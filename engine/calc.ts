@@ -16,6 +16,11 @@ export interface Resolver {
   now(): number;
   /** INDIRECT: a reference given as text. Only a workbook check provides it; elsewhere INDIRECT is unsupported. */
   reference?(text: string, ev: (n: Node) => Value): Value;
+  /**
+   * Whose function semantics apply where Excel and Google Sheets differ (SORT's arguments). A Google Sheets export
+   * keeps Google's own formulas, so its cells are evaluated with Google's semantics; everything else is Excel's.
+   */
+  dialect?: "google-sheets";
 }
 
 export const isErr = (v: unknown): v is { err: string } => typeof v === "object" && v !== null && !Array.isArray(v) && "err" in (v as object);
@@ -281,6 +286,8 @@ const FUNCTIONS: Record<string, Fn> = {
     return sign * n;
   },
   AVERAGEIFS: (a) => { const v = flat(a[0]); const p = ifsPairs(a, 1); const n = v.filter((x, i) => typeof x === "number" && p.every((q) => q.test(q.range[i] ?? null))) as number[]; return n.length ? n.reduce((x, y) => x + y, 0) / n.length : DIV0(); },
+  SORT: (a, r) => (r?.dialect === "google-sheets" ? googleSort(a) : excelSort(a)),
+  SORTBY: (a) => sortBy(a),
   SMALL: (a) => kth(a, (x, y) => x - y),
   LARGE: (a) => kth(a, (x, y) => y - x),
   FIND: (a) => findText(a, true),
@@ -326,6 +333,90 @@ function kth(a: Value[], order: (x: number, y: number) => number): Value {
   const k = toNum(first(a[1])); if (isErr(k)) return k;
   const n = flat(a[0]).filter((x): x is number => typeof x === "number").sort(order);
   return k >= 1 && k <= n.length ? n[Math.trunc(k) - 1] : err("#NUM!");
+}
+// ---- Sorting (SORT, SORTBY) ----------------------------------------------------------------------------------------
+// Rows are reordered by their keys in turn; equal keys keep their original order (both spreadsheets sort stably).
+// Within one direction values order as the comparison operators do (numbers, then text without regard to case, then
+// TRUE/FALSE); blanks and then errors go last in either direction, as both spreadsheets place them.
+const matrix = (v: Value): Scalar[][] => (Array.isArray(v) ? v : [[v]]);
+const transpose = (m: Scalar[][]): Scalar[][] => (m[0] ?? []).map((_, j) => m.map((row) => row[j] ?? null));
+function sortOrder(a: Scalar, b: Scalar, desc: boolean): number {
+  const tail = (x: Scalar) => (x === null || x === "" ? 2 : isErr(x) ? 1 : 0);
+  const ta = tail(a), tb = tail(b);
+  if (ta || tb) return ta - tb;
+  const c = compare(a, b);
+  return desc ? -c : c;
+}
+type SortKey = { values: Scalar[]; desc: boolean };
+function sortRows(rows: Scalar[][], keys: SortKey[]): Scalar[][] {
+  const idx = rows.map((_, i) => i);
+  idx.sort((i, j) => { for (const k of keys) { const c = sortOrder(k.values[i] ?? null, k.values[j] ?? null, k.desc); if (c) return c; } return i - j; });
+  return idx.map((i) => rows[i]);
+}
+/** A key given as a range or array beside the data: one value per row (a single column or a single row). */
+function keyValues(v: Value, n: number): Scalar[] | null {
+  const m = matrix(v);
+  if (m.length === n && m.every((row) => row.length === 1)) return m.map((row) => row[0]);
+  if (m.length === 1 && m[0].length === n) return m[0];
+  return null;
+}
+/** Excel: SORT(array, [sort_index], [sort_order], [by_col]); sort_order is 1 (ascending) or -1 (descending). */
+function excelSort(a: Value[]): Value {
+  const byCol = a.length > 3 && a[3] !== null ? toBool(first(a[3])) : false; if (isErr(byCol)) return byCol;
+  const data = byCol ? transpose(matrix(a[0])) : matrix(a[0]);
+  const idx = a.length > 1 && a[1] !== null ? flat(a[1]) : [1];
+  const ord = a.length > 2 && a[2] !== null ? flat(a[2]) : [1];
+  const keys: SortKey[] = [];
+  for (let i = 0; i < idx.length; i++) {
+    const k = toNum(idx[i]); if (isErr(k)) return k;
+    const o = toNum(ord[Math.min(i, ord.length - 1)] ?? 1); if (isErr(o)) return o;
+    const col = Math.trunc(k);
+    if (col < 1 || col > (data[0]?.length ?? 0) || (o !== 1 && o !== -1)) return VAL();
+    keys.push({ values: data.map((row) => row[col - 1] ?? null), desc: o === -1 });
+  }
+  const out = sortRows(data, keys);
+  return byCol ? transpose(out) : out;
+}
+/**
+ * Google Sheets: SORT(range, sort_column, is_ascending, [sort_column2, is_ascending2, …]). A sort column is a column
+ * number within range or a range of its own beside it; is_ascending is TRUE/FALSE (any non-zero number is TRUE).
+ * With the range alone it sorts by the first column, ascending.
+ */
+function googleSort(a: Value[]): Value {
+  const data = matrix(a[0]);
+  const keys: SortKey[] = [];
+  if (a.length === 1) keys.push({ values: data.map((row) => row[0] ?? null), desc: false });
+  for (let i = 1; i < a.length; i += 2) {
+    const asc = i + 1 < a.length && a[i + 1] !== null ? toBool(first(a[i + 1])) : true; if (isErr(asc)) return asc;
+    const spec = a[i];
+    if (Array.isArray(spec) && spec.flat().length > 1) {
+      const values = keyValues(spec, data.length); if (!values) return VAL();
+      keys.push({ values, desc: !asc });
+      continue;
+    }
+    const k = toNum(first(spec)); if (isErr(k)) return k;
+    const col = Math.trunc(k);
+    if (col < 1 || col > (data[0]?.length ?? 0)) return VAL();
+    keys.push({ values: data.map((row) => row[col - 1] ?? null), desc: !asc });
+  }
+  return sortRows(data, keys);
+}
+/** Excel: SORTBY(array, by_array1, [sort_order1], …): rows by keys of the same height, or columns by keys of the same width. */
+function sortBy(a: Value[]): Value {
+  const data = matrix(a[0]);
+  if (a.length < 2) return VAL();
+  const firstKey = matrix(a[1]);
+  const byCol = firstKey.length === 1 && firstKey[0].length > 1 && firstKey[0].length === (data[0]?.length ?? 0) && data.length !== firstKey[0].length;
+  const rows = byCol ? transpose(data) : data;
+  const keys: SortKey[] = [];
+  for (let i = 1; i < a.length; i += 2) {
+    const values = keyValues(a[i], rows.length); if (!values) return VAL();
+    const o = i + 1 < a.length && a[i + 1] !== null ? toNum(first(a[i + 1])) : 1; if (isErr(o)) return o;
+    if (o !== 1 && o !== -1) return VAL();
+    keys.push({ values, desc: o === -1 });
+  }
+  const out = sortRows(rows, keys);
+  return byCol ? transpose(out) : out;
 }
 function findText(a: Value[], exact: boolean): Value {
   const needle = toStr(first(a[0])), hay = toStr(first(a[1])), start = a.length > 2 ? toNum(first(a[2])) : 1;

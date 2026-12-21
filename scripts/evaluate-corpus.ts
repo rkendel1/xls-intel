@@ -193,8 +193,16 @@ function compatibility(inv: Inventory, rec: Reconstruction) {
 
 // ---- The factory, run for real ------------------------------------------------------------------------------------------
 async function factory(slug: string, inv: Inventory, rec: Reconstruction) {
-  const { spec, digest } = buildSpec(rec);
-  const out: any = { blocking: (spec as any).blocking ?? [], entities: spec.entities.length, steps: [] as string[] };
+  // A critical question has no default. To exercise the factory, the evaluation answers each one with its option that
+  // does not hold the application, and says so: these are the evaluation's decisions, not a customer's.
+  const first = buildSpec(rec);
+  const answers: Record<string, { choice: string }> = {};
+  for (const u of rec.unknowns) if (u.impact === "critical" && first.blocking.includes(u.question)) {
+    const choice = u.options?.find((o) => !u.holds?.includes(o)); if (choice) answers[u.id] = { choice };
+  }
+  const { spec, digest, blocking } = Object.keys(answers).length ? buildSpec(rec, { answers }) : first;
+  const out: any = { blocking: first.blocking, decidedByEvaluation: rec.unknowns.filter((u) => answers[u.id]).map((u) => ({ question: u.question, choice: answers[u.id].choice })), entities: spec.entities.length, steps: [] as string[] };
+  if (blocking.length) { out.failedAt = "blocked"; out.failure = blocking.join("\n"); return out; }
   const plan = planMigration(inv, rec, spec);
   out.migrationPlan = { records: plan.records.length, flagged: plan.records.filter((r: any) => r.flags?.length).length, expectations: plan.expectations.length };
   if (NO_DEPLOY) return out;
@@ -287,7 +295,11 @@ ${section("Advanced formulas", s.advanced)}
 ### Ambiguities
 
 The key lists ${s.ambiguities.expected} questions a person would need to answer; SI raised ${s.ambiguities.engineQuestions} open questions. These are free text and are not matched automatically.
+${f.blocking?.length ? `
+SI refused to build until ${f.blocking.length} critical question${f.blocking.length > 1 ? "s were" : " was"} answered. **The evaluation answered ${f.decidedByEvaluation.length === 1 ? "it" : "them"} itself, choosing to build without the results in question; no customer made this decision:**
 
+${f.decidedByEvaluation.map((d: any) => `- ${d.question} → *${d.choice}*`).join("\n")}
+` : ""}
 ## Generated application
 
 ${f.failedAt ? `**Stopped at ${f.failedAt}.**\n\n\`\`\`\n${String(f.failure).slice(-1500)}\n\`\`\`\n` : !v ? "Not run (--no-deploy).\n" : `- Steps: ${f.steps.join(", ")}; behaviour tests ${f.tests.passed} passed, ${f.tests.failed} failed.

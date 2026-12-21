@@ -95,10 +95,18 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   const rcEv = b.ev({ kind: "recompute", detail: `Recomputed ${rc.checked} formulas from their inputs: ${rc.matched} match the workbook's saved values, ${rc.mismatched.length} differ; ${rc.volatile.length} are time-dependent; ${rc.unsupported.length} use unsupported functions` });
   if (!inv.formulas.length) b.find("OBSERVED", "calculation", "No formulas", "The workbook has no formulas: every value in it was typed or pasted in. There is no calculation to reconstruct; only its data and structure.", [rcEv], { rule: "recompute" });
   else b.find("OBSERVED", "calculation", "Formulas recomputed", `${rc.matched} of ${rc.checked} formulas reproduce the values saved in the workbook when recalculated from their inputs.`, [rcEv], { rule: "recompute" });
+  if (rc.spills?.checked) {
+    const sp = rc.spills;
+    const blocked = sp.blocked ?? [];
+    const blockedCells = blocked.reduce((n, x) => n + x.cells, 0);
+    const e = b.ev({ kind: "recompute", detail: `${sp.anchors} Google Sheets formula(s) return several values; ${sp.checked} spilled value(s) were exported beside them. ${sp.matched} equal the recomputed results${sp.differ.length ? `; ${sp.differ.length} differ: ${sp.differ.slice(0, 20).map((d) => `${d.sheet}!${d.ref} (from ${d.anchor}) saved ${fmt(d.cached)}, computed ${fmt(d.computed)}${d.blocked ? ", not a spilled cell" : ""}`).join("; ")}${sp.differ.length > 20 ? "; …" : ""}` : ""}.`, values: [sp.matched, sp.checked] });
+    b.find("OBSERVED", "calculation", "Spilled results recomputed", `${sp.matched} of ${sp.checked} values that Google Sheets spilled from ${sp.anchors} formula(s) reproduce when the formula is recalculated.${blocked.length ? ` ${blocked.map((x) => `${x.sheet}!${x.anchor}`).join(", ")} saved #REF!: ${blockedCells} cell(s) below or beside ${blocked.length > 1 ? "them" : "it"} hold typed values, so Google could not spill there. The recomputed values are what ${blocked.length > 1 ? "these formulas" : "the formula"} would give if the area were clear, not what the sheet showed${sp.differ.length ? "" : "; the typed values happen to equal them"}.` : ""}`, [e], { rule: "recompute-spill" });
+  }
   // Differences are asked per cause, not per cell: a cell whose difference comes from another differing (or
   // uncomputed) cell it reads is part of that cell's question, and the same formula filled across cells is one rule.
   const anchors = new Set(inv.sheets.flatMap((sh) => sh.cells.filter((c) => c.google === "anchor").map((c) => `${sh.name}!${c.ref}`)));
   const covered = new Set<string>();
+  const blockedAt = new Set((rc.spills?.blocked ?? []).map((x) => `${x.sheet}!${x.anchor}`));
   for (const g of differenceGroups(inv)) {
     // Google Sheets formulas Excel lacks are asked about below, per column.
     if (g.roots.every((r) => anchors.has(`${r.sheet}!${r.ref}`)) && !g.downstream.length) continue;
@@ -112,7 +120,9 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     const savedError = isErr(head.cached) || (typeof head.cached === "string" && /^#[A-Z/0!?]+[!?]?$/.test(head.cached));
     const question = "fn" in head
       ? `${head.sheet}!${span} uses ${head.fn}, which SI does not evaluate, and the workbook saved ${fmt(head.cached)} there${savedError ? " — the spreadsheet itself could not compute it" : ""}.${restText} ${savedError ? "Should the spreadsheet be fixed first, or should the application work out what these cells were meant to show?" : "Should the application reproduce it?"}`
-      : `${head.sheet}!${span} saved ${fmt(head.cached)} but its formula gives ${fmt(head.computed)}.${restText} Which is right?`;
+      : blockedAt.has(`${head.sheet}!${head.ref}`)
+        ? `${head.sheet}!${span} saved ${fmt(head.cached)}: Google could not spill ${rootRefs.length > 1 ? "their results" : "its result"} because the cells below hold typed values${rc.spills?.differ.some((d) => d.blocked) ? "" : " (equal to what the formula would give)"}. The formula itself gives ${fmt(head.computed)}.${restText} Should the application compute what the formula gives (the sheet's typed values are then not needed), or keep the sheet as it is?`
+        : `${head.sheet}!${span} saved ${fmt(head.cached)} but its formula gives ${fmt(head.computed)}.${restText} Which is right?`;
     b.unknown({ key: `mismatch:${head.sheet}!${head.ref}`, question, why: savedError ? "The saved workbook shows an error here, so neither it nor the cells that depend on it can be used to check the application." : "The workbook's saved value does not follow from its own formula (stale calculation, manual calculation mode, or a function we evaluate differently).", impact: "material", evidence: [e], affects: `${head.sheet}!${head.ref}` });
   }
   // Google Sheets formulas Excel lacks: one question per column (a formula filled down is one rule), never per cell.
@@ -132,6 +142,10 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     b.find("OBSERVED", "calculation", `${sheet}!${first.ref} is a Google Sheets formula`, `=${first.formula}${spilled ? `, with ${spilled} spilled result(s)` : ""}.`, [e], { rule: "google-sheets-formula" });
     if (!computable) b.unknown({ key: `google:${sheet}!${first.ref}`, question: `${sheet}!${first.ref} uses the Google Sheets formula =${first.formula}, which SI cannot compute. Should the application work it out, or keep the values as they are?`, why: "Google exported only the values it showed for this formula, and SI does not evaluate it, so the application cannot be checked against it.", impact: "material", evidence: [e], assumption: GOOGLE_KEPT, affects: `${sheet}!${first.ref}` });
   }
+  // Columns that hold a sorted Google Sheets result (SORT/SORTBY and what it spilled): reading them reads records in
+  // an order the values decide.
+  const sortedSpill = new Map<string, { ref: string; row: number }>();
+  for (const { sheet, cells } of byColumn.values()) for (const c of cells) if (/^\s*(SORT|SORTBY|SORTN)\s*\(/i.test(c.formula ?? "")) sortedSpill.set(`${sheet.toLowerCase()}\u0000${c.col}`, { ref: `${sheet}!${c.ref}`, row: c.row });
   for (const u of rc.unsupported) {
     if (googleAnchor.has(`${u.sheet}!${u.ref}`)) continue;
     if (covered.has(`${u.sheet}!${u.ref}`)) continue;
@@ -381,7 +395,9 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
             b.unknown({ key: `volatile:${ent.name}.${field.name}`, question: `${col.header} depends on today's date (=${df.example}). Should the application compute it live, as the workbook does?`, why: "Time-dependent values change without any edit; the workbook's saved values are only true for the day it was saved.", impact: "minor", evidence: [fe], assumption: "Computed live from the current date, as the workbook does.", affects: `${ent.name}.${field.name}` });
           }
         } else if (!googleAnchor.has(`${sheet.name}!${df.exampleRef}`)) {
-          b.unknown({ key: `untranslated:${ent.name}.${field.name}`, question: `What does ${col.header} (=${df.example}) mean in business terms? It could not be mapped to the table's fields.`, why: problem ?? "The formula references cells outside any recognised table.", impact: "material", evidence: [fe], assumption: "Kept as an input field; its values are migrated as they are.", affects: `${ent.name}.${field.name}` });
+          const ordered = orderedDependency(parseFormula(df.example), sheet.name, parseCell(df.exampleRef).row, region, sortedSpill);
+          if (ordered) b.unknown(orderedUnknown(`${ent.name}.${field.name}`, col.header, df.example, ordered, fe));
+          else b.unknown({ key: `untranslated:${ent.name}.${field.name}`, question: `What does ${col.header} (=${df.example}) mean in business terms? It could not be mapped to the table's fields.`, why: problem ?? "The formula references cells outside any recognised table.", impact: "material", evidence: [fe], assumption: "Kept as an input field; its values are migrated as they are.", affects: `${ent.name}.${field.name}` });
         }
         // Constants typed where the formula should be: manual overrides.
         if (col.constantsInFormulaColumn.length && expr) {
@@ -389,7 +405,7 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
           const master = parseFormula(df.example);
           const m0 = parseCell(df.exampleRef);
           const host = sheet.cells;
-          const res = workbookResolver(gridFor(inv), sheet.name, inv.workbook.definedNames, now);
+          const res = workbookResolver(gridFor(inv), sheet.name, inv.workbook.definedNames, now, inv.workbook.producer);
           for (const ref of col.constantsInFormulaColumn) {
             const a = parseCell(ref);
             let would: Scalar = null;
@@ -530,7 +546,9 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
         p.field.calc = { expr, formula: p.formula, exampleRef: p.ref, volatile, explain: explain(expr, doc, [doc, ...entities]) };
         b.find("INFERRED", "rule", `Rule: ${p.field.label}`, `${p.field.label} = ${p.field.calc.explain}${p.region ? ` (the workbook's =${p.formula} under the lines)` : ""}`, [pe], { rule: "form-total", confidence: "high", basis: p.region ? "a totals row under the form's lines" : "the formula's references map to the form's fields and lines" });
       } else {
-        b.unknown({ key: `untranslated:${name}.${p.field.name}`, question: `What does ${p.field.label} (=${p.formula}) mean in business terms? It could not be mapped to the ${one.toLowerCase()}'s fields.`, why: problem || "The formula references cells outside the form.", impact: "material", evidence: [pe], assumption: "Kept as an input field; its value is migrated as it is.", affects: `${name}.${p.field.name}` });
+        const ordered = orderedDependency(parseFormula(p.formula), s.name, parseCell(p.ref).row, null, sortedSpill);
+        if (ordered) b.unknown(orderedUnknown(`${name}.${p.field.name}`, p.field.label, p.formula, ordered, pe));
+        else b.unknown({ key: `untranslated:${name}.${p.field.name}`, question: `What does ${p.field.label} (=${p.formula}) mean in business terms? It could not be mapped to the ${one.toLowerCase()}'s fields.`, why: problem || "The formula references cells outside the form.", impact: "material", evidence: [pe], assumption: "Kept as an input field; its value is migrated as it is.", affects: `${name}.${p.field.name}` });
       }
     }
     // Signature and approval lines: a lifecycle the form already implies (filled in, signed, approved).
@@ -690,6 +708,41 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     const ie = b.ev({ kind: "structure", detail: `${found}; no header row with records under it, no form of labelled values, no named settings` });
     b.find("OBSERVED", "missing", "No records, form or table found", `SI found ${found}, but no header row with records under it, no form of labelled values and no named settings: nothing that says what the application should keep.`, [ie], { rule: "insufficient-evidence" });
     b.unknown({ key: "insufficient", question: "SI could not find records, a form or a table in this workbook. What should the application keep track of?", why: "Without a table, a form or settings there is nothing to build from, and guessing would invent an application the workbook does not show.", impact: "critical", evidence: [ie], affects: "model" });
+  }
+
+  // ---- Results the application would not calculate ---------------------------------------------------------------------
+  // Every formula a person sees must end up in the specification: as a calculated field, a form field, a report or a
+  // setting. One that does not would silently disappear from the application, so it is a blocking question (one per
+  // sheet), with what the result depends on when that is a calculation SI cannot represent.
+  {
+    const inside = (range: string, row: number, col: number) => { const r = spanOf(range); return !!r && row >= r.r1 && row <= r.r2 && col >= r.c1 && col <= r.c2; };
+    // A copy of a form (one sheet per week, say) is modelled through the form it copies: its cells map back by row offset.
+    const shown = (sheet: string, c: CellInv, depth = 0): boolean =>
+      (depth < 2 && entities.some((e) => e.copies?.some((k) => k.sheet === sheet && shown(e.source.sheet, { ...c, row: c.row - k.rowOffset, ref: `${numToCol(c.col)}${c.row - k.rowOffset}` }, depth + 1)))) ||
+      entities.some((e) => e.source.sheet === sheet && !e.form && inside(e.source.range, c.row, c.col)) ||
+      entities.some((e) => e.fields.some((f) => f.source.sheet === sheet && f.source.cell === c.ref)) ||
+      reports.some((r) => r.source.sheet === sheet && (inside(r.source.range, c.row, c.col) || r.outputs.some((o) => o.ref === c.ref))) ||
+      parameters.some((p) => p.source.sheet === sheet && inside(p.source.ref, c.row, c.col));
+    for (const sh of inv.sheets) {
+      if (sh.state !== "visible") continue;
+      const loose = sh.cells.filter((c) => c.formula && !googleAnchor.has(`${sh.name}!${c.ref}`) && !shown(sh.name, c));
+      if (!loose.length) continue;
+      const at = (row: number, col: number) => sh.cells.find((x) => x.row === row && x.col === col);
+      const labelOf = (c: CellInv) => { const v = at(c.row - 1, c.col)?.value ?? at(c.row, c.col - 1)?.value; return typeof v === "string" && v.trim() && !at(c.row - 1, c.col)?.formula ? v.trim() : null; };
+      const named = loose.map((c) => { const l = labelOf(c); return l ? `${c.ref} (${l})` : c.ref; });
+      const why = orderedTrace(inv, loose.map((c) => `${sh.name}!${c.ref}`), sortedSpill);
+      const e = b.ev({ kind: "formula", sheet: sh.name, range: loose.map((c) => c.ref).join(","), detail: `${loose.length} formula cell(s) on ${sh.name} are not part of any table, form, report or setting SI found: ${loose.slice(0, 12).map((c) => `${c.ref} =${c.formula}`).join("; ")}${loose.length > 12 ? "; …" : ""}.${why ? ` They depend on ${why}.` : ""}` });
+      b.find("OBSERVED", "missing", `${sh.name} shows results SI did not model`, `${named.slice(0, 12).join(", ")}${named.length > 12 ? `, and ${named.length - 12} more` : ""}${why ? `, which depend on ${why}` : ""}.`, [e], { rule: "unmodelled-results" });
+      b.unknown({
+        key: `unmodelled:${sh.name}`,
+        question: `${sh.name} shows results the application would not calculate: ${named.slice(0, 8).join(", ")}${named.length > 8 ? `, and ${named.length - 8} more` : ""}.${why ? ` They depend on ${why}, which SI cannot reproduce yet.` : " SI could not map them to the application's records, forms or reports."} Build the application without these results, or hold it until they can be reproduced?`,
+        why: "The application would otherwise look complete while leaving out results people use the workbook for.",
+        impact: "critical", evidence: [e],
+        options: ["Build without these results; the application does not show them", ORDERED_HOLD],
+        holds: [ORDERED_HOLD],
+        affects: `results:${sh.name}`,
+      });
+    }
   }
 
   // ---- Who uses it ------------------------------------------------------------------------------------------------------
@@ -857,6 +910,9 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
       }
       case "ref": {
         const sheet = inv.sheets.find((s) => s.name.toLowerCase() === (e.sheet ?? ctx.sheet).toLowerCase())?.name ?? (e.sheet ?? ctx.sheet);
+        // A range anchored at one end only ($B$2:B2) changes with each row of a column: a running total, not a value
+        // of the row (it reads as one cell only at the first row).
+        if (e.end && e.start.rowAbs !== e.end.rowAbs && ctx.region.columns.length && roleOf(ctx.region) !== "report") throw new Error(`${sheet}!${refText(e)} grows with each row (a running calculation)`);
         if (!e.end || (e.end.row === e.start.row && e.end.col === e.start.col)) {
           const p = params.get(`${sheet}!${numToCol(e.start.col)}${e.start.row}`);
           if (p) return { k: "param", name: p.name };
@@ -954,6 +1010,102 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
     const x = tr(e, ctx);
     if (JSON.stringify(x).includes('"rowcells"')) throw new Error("A range across a row is used outside a function");
     return x;
+  };
+}
+
+// ---- Calculations that depend on the order of records --------------------------------------------------------------
+// The specification computes each record from its own fields, settings, lookups and totals over a table. It has no
+// representation for a result carried from one record to the next, so a formula that does that cannot be translated,
+// and keeping its saved values in its place would give an application that silently stops calculating it. Such a
+// formula is a blocking question, never an assumption.
+
+const ORDER_FNS = new Set(["SORT", "SORTBY", "SORTN", "RANK", "RANK.EQ", "RANK.AVG", "PERCENTRANK"]);
+
+/** Why a formula depends on the order of records, or null. */
+export function orderedDependency(e: Expr, sheet: string, row: number, region: RegionInv | null, sortedSpill: Map<string, { ref: string; row: number }>): string | null {
+  const reasons: string[] = [];
+  const cols = region?.columns.map((c) => c.col) ?? [];
+  const inTable = (col: number) => cols.length > 0 && col >= Math.min(...cols) && col <= Math.max(...cols);
+  const here = (x: { sheet?: string }) => !x.sheet || x.sheet.toLowerCase() === sheet.toLowerCase();
+  const rowVarying = (x: Expr): boolean => { let v = false; walk(x, (y) => { if ((y.k === "fn" && (y.name === "ROW" || y.name === "ROWS")) || (y.k === "ref" && (!y.start.rowAbs || (y.end && !y.end.rowAbs)))) v = true; }); return v; };
+  walk(e, (x) => {
+    if (x.k === "ref") {
+      let sorted: { ref: string; row: number } | undefined;
+      for (let c = x.start.col; c <= (x.end?.col ?? x.start.col) && !sorted; c++) { const hit = sortedSpill.get(`${(x.sheet ?? sheet).toLowerCase()}\u0000${c}`); if (hit && (x.end?.row ?? x.start.row) >= hit.row) sorted = hit; }
+      if (sorted) reasons.push(`it reads ${x.sheet ? `${x.sheet}!` : ""}${refText(x)}, which holds the sorted result of ${sorted.ref}`);
+      if (!region || !here(x)) return;
+      if (!x.end) {
+        if (!x.start.rowAbs && x.start.row !== row && inTable(x.start.col) && x.start.row >= region.headerRow && x.start.row <= region.lastDataRow) {
+          reasons.push(`it reads ${refText(x)}, ${x.start.row < row ? `${row - x.start.row} row(s) above` : `${x.start.row - row} row(s) below`} in the same table`);
+        }
+      } else if (x.start.rowAbs !== x.end.rowAbs && inTable(x.start.col)) {
+        reasons.push(`the range ${refText(x)} grows or shrinks with each row (a running total)`);
+      }
+    }
+    if (x.k === "fn" && ORDER_FNS.has(x.name)) reasons.push(`it uses ${x.name}, which orders records by their values`);
+    if (x.k === "fn" && (x.name === "LARGE" || x.name === "SMALL") && x.args[1] && rowVarying(x.args[1])) reasons.push(`it takes the n-th ${x.name === "LARGE" ? "largest" : "smallest"} value with n changing from row to row (a sorted list)`);
+  });
+  return reasons.length ? [...new Set(reasons)].join("; ") : null;
+}
+
+/** The rows and columns a reference spans; whole columns (M:M) and rows (3:3) included. */
+function spanOf(range: string): { r1: number; r2: number; c1: number; c2: number } | null {
+  const [x, y = x] = range.replace(/\$/g, "").split(":");
+  const one = (t: string) => { const m = /^([A-Za-z]{0,3})(\d*)$/.exec(t); return m && (m[1] || m[2]) ? { col: m[1] ? parseCell(`${m[1]}1`).col : null, row: m[2] ? Number(m[2]) : null } : null; };
+  const p = one(x), q = one(y);
+  if (!p || !q) return null;
+  return { r1: Math.min(p.row ?? 1, q.row ?? 1), r2: p.row === null || q.row === null ? 1e9 : Math.max(p.row, q.row), c1: Math.min(p.col ?? 1, q.col ?? 1), c2: p.col === null || q.col === null ? 1e9 : Math.max(p.col, q.col) };
+}
+
+/**
+ * What a set of cells depends on that is worked out in order: the order-dependent formulas among their precedents
+ * (following references across sheets), summarised per sheet and column. Null when there are none.
+ */
+export function orderedTrace(inv: Inventory, start: string[], sortedSpill: Map<string, { ref: string; row: number }>): string | null {
+  const formulaOf = new Map(inv.formulas.map((f) => [`${f.sheet}!${f.ref}`, f]));
+  const bySheet = new Map<string, { k: string; row: number; col: number }[]>();
+  for (const f of inv.formulas) { const a = parseCell(f.ref); (bySheet.get(f.sheet) ?? bySheet.set(f.sheet, []).get(f.sheet)!).push({ k: `${f.sheet}!${f.ref}`, row: a.row, col: a.col }); }
+  const seen = new Set<string>(start), queue = [...start];
+  const found = new Map<string, { sheet: string; cols: Set<string>; refs: string[] }>();
+  while (queue.length && seen.size < 20_000) {
+    const k = queue.shift()!;
+    const f = formulaOf.get(k); if (!f) continue;
+    const a = parseCell(f.ref);
+    let expr: Expr | null = null; try { expr = parseFormula(f.formula); } catch { /* unparsed: nothing to follow */ }
+    if (expr) {
+      const column: RegionInv = { id: "", sheet: f.sheet, range: "", headerRow: 1, firstDataRow: 1, lastDataRow: 1_000_000, rowCount: 0, columns: [{ col: a.col } as ColumnProfile] };
+      const reason = orderedDependency(expr, f.sheet, a.row, column, sortedSpill);
+      // Row-to-row and running patterns are order-dependent only when the formula is filled down: a one-off cell
+      // that reads the cells above it (a dashboard's B7 = (B5-B6)/B5) is an ordinary formula, not a chain.
+      const filled = !!f.r1c1 && [a.row - 1, a.row + 1].some((r) => formulaOf.get(`${f.sheet}!${numToCol(a.col)}${r}`)?.r1c1 === f.r1c1);
+      const chain = /row\(s\) (above|below)|running/.test(reason ?? "");
+      if (reason && (!chain || filled)) {
+        const kind = /SORT|RANK/.test(reason) ? "sorting" : /n-th/.test(reason) ? "an n-th largest or smallest list" : /row\(s\) (above|below)/.test(reason) ? "values carried from row to row" : /running/.test(reason) ? "a running calculation" : "a sorted range";
+        const key = `${f.sheet}\u0000${kind}`;
+        const g = found.get(key) ?? found.set(key, { sheet: f.sheet, cols: new Set(), refs: [] }).get(key)!;
+        g.cols.add(numToCol(a.col)); if (g.refs.length < 3) g.refs.push(f.ref);
+      }
+    }
+    for (const r of f.refs) {
+      const rg = spanOf(r.range); if (!rg) continue;
+      for (const c of bySheet.get(r.sheet) ?? []) if (c.row >= rg.r1 && c.row <= rg.r2 && c.col >= rg.c1 && c.col <= rg.c2 && !seen.has(c.k)) { seen.add(c.k); queue.push(c.k); }
+    }
+  }
+  if (!found.size) return null;
+  return [...found].map(([key, g]) => `${key.split("\u0000")[1]} in ${g.sheet} (column${g.cols.size > 1 ? "s" : ""} ${[...g.cols].slice(0, 10).join(", ")}${g.cols.size > 10 ? ", …" : ""})`).join("; ");
+}
+
+export const ORDERED_HOLD = "Hold the application until this calculation is reproduced";
+function orderedUnknown(affects: string, label: string, formula: string, reason: string, evidence: string) {
+  return {
+    key: `ordered:${affects}`,
+    question: `${label} (=${formula}) is worked out in order across records: ${reason}. SI cannot yet reproduce a calculation that carries results from one record to the next, so the application would not calculate ${label}. Keep the workbook's values as they are (nothing recalculates them), or hold the application until this calculation can be reproduced?`,
+    why: "The application would otherwise show stored numbers where the workbook calculates, and nothing would tell the people using it that they no longer follow from the inputs.",
+    impact: "critical" as const,
+    evidence: [evidence],
+    options: ["Keep the values as they are; they are not recalculated", ORDERED_HOLD],
+    holds: [ORDERED_HOLD],
+    affects,
   };
 }
 
