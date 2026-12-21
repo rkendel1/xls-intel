@@ -42,7 +42,7 @@ async function accept(ctx: any, projectId: string, fileId: string, name: string,
   void file;
   if (bytes.length > LIMITS.bytes) return reject("TOO_LARGE", `The file is larger than ${LIMITS.bytes / 1024 / 1024} MB.`);
   if (format === "xls") return reject("UNSUPPORTED_FORMAT", "This is a legacy .xls workbook. Save it as .xlsx and upload that; .xls is not read yet.");
-  if (format === "pdf" || format === "drive-shortcut") {
+  if (!bytes.length || format === "pdf" || format === "drive-shortcut") {
     try { inspectWorkbook(bytes, name); } catch (e) { if (e instanceof WorkbookRejected) return reject(e.code, e.message); throw e; }
   }
   if (format === "unknown") return reject("UNSUPPORTED_FORMAT", "This is not an XLSX workbook or a CSV file.");

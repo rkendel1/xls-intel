@@ -73,6 +73,7 @@ test("hostile and unsupported input is refused, never executed", () => {
   assert.equal(sniff(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), "a.xlsx"), "xls");
   const pdf = strToU8("%PDF-1.4\n4 0 obj << /Creator (Google Sheets) /Title () >> endobj\n");
   assert.equal(sniff(pdf, "x.gsheet"), "pdf");
+  assert.throws(() => inspect(new Uint8Array(0), "x.gsheet"), (e: any) => e instanceof WorkbookRejected && e.code === "EMPTY" && /empty/.test(e.message));
   assert.throws(() => inspect(pdf, "x.gsheet"), (e: any) => e instanceof WorkbookRejected && /PDF/.test(e.message) && /Google Sheets printed it/.test(e.message) && /formulas/.test(e.message));
   const shortcut = strToU8('{"url": "https://docs.google.com/spreadsheets/d/EXAMPLE/edit", "doc_id": "EXAMPLE", "resource_key": ""}');
   assert.equal(sniff(shortcut, "x.gsheet"), "drive-shortcut");

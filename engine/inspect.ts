@@ -38,6 +38,7 @@ export function sniff(bytes: Uint8Array, name: string): "xlsx" | "xls" | "csv" |
 
 export function inspect(bytes: Uint8Array, name: string, opts: { now?: number } = {}): Inventory {
   if (bytes.length > LIMITS.bytes) throw new WorkbookRejected("TOO_LARGE", `The file is ${bytes.length} bytes; the limit is ${LIMITS.bytes}.`);
+  if (!bytes.length) throw new WorkbookRejected("EMPTY", "The file is empty (0 bytes): nothing reached SI. A .gsheet file synced by Google Drive can arrive empty because the sheet itself lives online. In Google Sheets use File → Download → Microsoft Excel (.xlsx) and upload that, or paste the sheet's link.");
   const kind = sniff(bytes, name);
   if (kind === "xlsx") return inspectXlsx(bytes, name, opts);
   if (kind === "csv") return inspectCsv(new TextDecoder("utf-8", { fatal: false }).decode(bytes), name, bytes, opts);
