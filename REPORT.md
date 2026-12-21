@@ -52,7 +52,8 @@ host.
    - The old process is stopped and its deployment record is marked superseded.
    - All 14 orders carry over without duplication, and the new field works over HTTP.
 7. **Owner access.** An organization owner gets a fresh AppBoundry session for the application through
-   `generations:openSession`. Session tokens never appear in SI's records or history.
+   `generations:openSession`; the UI uses it to open the app already signed in. Session tokens never appear in
+   SI's records or history.
 8. **Independence.** SI's runtime is closed, and the generated application keeps answering over HTTP.
 
 **Verification gate.** In the second e2e test, the generated application's ROUND is tampered to round down, built
@@ -151,17 +152,23 @@ The run had no console errors. Screenshots are in `docs/screenshots/`.
 It then builds, tests, deploys, migrates and verifies as described above. Each step's command, exit code, duration
 and output tail is stored with the generation, and shown on the Generation screen.
 
-**Seven screens (`src/screens/`).**
+**Seven screens (`src/screens/`).** Each screen leads with the outcome in plain language and one next action.
+Everything technical is still there, behind collapsed "show more" sections:
 
-| Screen | What it does |
-| --- | --- |
-| Upload | Drag and drop; records the SHA-256 identity; downloads the original. |
-| Understanding | Purpose; findings filterable by classification, each with its cell evidence; material questions with answer controls; the inventory and recompute results. |
-| Proposed process | Entities and fields, each calculation explained with its formula; settings, workflow, reports, rules; what is kept and what changed; migration; proposals to accept or decline. |
-| Approval | Version, digest, decided answers, assumptions, exceptions and statement; the approval record; all versions. |
-| Generation | Request and run; step evidence; tests; generated files with hashes; the owner session shown once. |
-| Deployment | Runtime evidence; the verification report filtered by status; check, stop, and get a session. |
-| Evolution | Change requests, fork, delete, and history. |
+| Screen | Shown first | Behind "show more" |
+| --- | --- | --- |
+| Upload | Drop the spreadsheet; then "We've read it", with sheets, formulas and % of calculations reproduced | File fingerprint (SHA-256), uploader, download of the original |
+| Understanding | What the spreadsheet does; what it keeps track of; only the questions that have no safe default; a short "worth knowing" list | Decisions made for you (changeable); every finding by classification with its cell evidence; the workbook inventory and recalculation check |
+| Proposed process | The app as cards, in four plain sentences (calculations kept, workflow, reports, data coming across) | Suggested improvements (include or skip); the full specification |
+| Approval | One Approve button and one checkbox for the defaults | The defaults and your answers; the approval record (version, digest, approver, time); version history |
+| Generation | "Build and launch my app"; a live five-stage tracker; "Your app is live" with **Open your app** | Build logs, tests and generated files with hashes |
+| Deployment | "Your app is running", the result of checking it against the spreadsheet, Open and "Check it's healthy" | Runtime evidence and the full verification report; Stop; earlier versions |
+| Evolution | "Change your app anytime" | Fork, history, delete |
+
+**Opening the app.** "Open your app" signs the owner straight into the generated application. SI asks AppBoundry
+for a session and opens the app with it in the URL fragment. The app stores it once and clears it from the address
+bar; a fragment is never sent to the server. The browser walk-through confirms the app opens signed in at a clean
+URL.
 
 ## Tested
 
@@ -214,12 +221,14 @@ and output tail is stored with the generation, and shown on the Generation scree
   - Nothing claims a remote deployment.
 - **Process supervision.** Generated applications are detached processes. They do not restart if the host
   restarts, and SI's record says "running" until someone runs **Check**.
-- **Identity integration (AuthBoundry, SSO).** Users of a generated application are AppBoundry local users. The
-  owner signs in by pasting a session token.
+- **Identity integration (AuthBoundry, SSO).** Users of a generated application are AppBoundry local users. Owners
+  open it from SI with one click; anyone else needs an access key issued for them.
 - **Org EVE integration.** Not done.
 - **Time-based retention.** Deletion is explicit only.
 - **Automated tests of the SI frontend.** It is exercised by `scripts/ui-walk.mjs`, which is run manually and not
   part of `npm test`.
+- **A polished UI for the generated application.** It is functional (tables, forms, workflow, reports, settings,
+  history) but plain.
 
 ## Known limitations and risks
 
@@ -246,7 +255,8 @@ and output tail is stored with the generation, and shown on the Generation scree
 3. A stale-generation timeout and recovery; move generation to a durable job.
 4. A source download bundle, and editing calculations through change requests.
 5. Tested large-file upload through `uploadLink`.
-6. Identity: AuthBoundry or SSO for generated applications, replacing pasted tokens.
-7. An optional model-assisted interpretation step, constrained to cite existing evidence and kept separate from
+6. Identity: AuthBoundry or SSO for generated applications, replacing issued access keys.
+7. A more polished UI for generated applications.
+8. An optional model-assisted interpretation step, constrained to cite existing evidence and kept separate from
    OBSERVED.
-8. XLS support, if customers need it.
+9. XLS support, if customers need it.

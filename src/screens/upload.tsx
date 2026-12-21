@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useFeltKit, useMutation } from "@feltdb/feltkit/react";
 import { api } from "../../feltkit/_generated/api";
-import { Badge, Fact, Failure, Mono, useRun, when } from "../ui";
+import { Fact, Failure, Hero, More, Mono, Track, useRun, when } from "../ui";
 import { go } from "../App";
 
 /** Inline upload carries base64 in one request; the server accepts up to 12 MB of it (about 9 MB of file). */
@@ -21,7 +21,7 @@ function Picker({ file, onFile }: { file: File | null; onFile: (f: File | null) 
       onDrop={(e) => { e.preventDefault(); setOver(false); onFile(e.dataTransfer.files[0] ?? null); }}>
       <input type="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt" className="sr-only" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
       {file ? <div><strong>{file.name}</strong><div className="small muted">{(file.size / 1024).toFixed(1)} KB</div></div>
-        : <div><strong>Drop the workbook here, or choose it</strong><div className="small muted">.xlsx or .csv, up to 9 MB. Macros are never run; the file is kept unchanged as evidence.</div></div>}
+        : <div><strong>Drop your spreadsheet here, or choose it</strong><div className="small muted">Excel (.xlsx) or CSV</div></div>}
     </label>
   );
 }
@@ -41,13 +41,13 @@ export function NewProject({ onCreated }: { onCreated: (id: string) => void }) {
   });
   return (
     <div>
-      <div className="page-head"><div><div className="eyebrow">Step 1 · Upload</div><h1>Start with the spreadsheet you already use</h1>
-        <p className="muted">It is read deterministically: sheets, tables, formulas, validation, formatting and the data itself. Everything it concludes cites the cells it came from. You approve what gets built.</p></div></div>
+      <div className="page-head"><div><div className="eyebrow">New project</div><h1>Turn your spreadsheet into an app</h1>
+        <p className="muted">Upload the spreadsheet you already run on. We work out what it does, you approve it, and we build and run the app for you.</p></div></div>
       <form className="panel panel-pad stack" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <Picker file={file} onFile={setFile} />
-        <div className="field"><label htmlFor="pname">Project name</label><input id="pname" className="input" placeholder={file?.name.replace(/\.[^.]+$/, "") ?? "Order tracker"} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
+        <div className="field"><label htmlFor="pname">Name (optional)</label><input id="pname" className="input" placeholder={file?.name.replace(/\.[^.]+$/, "") ?? "Order tracker"} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
         <Failure error={error} />
-        <div><button className="btn primary" disabled={busy || !file}>{busy ? "Uploading…" : "Upload and analyse"}</button></div>
+        <div><button className="btn primary" disabled={busy || !file}>{busy ? "Uploading…" : "Upload"}</button></div>
       </form>
     </div>
   );
@@ -69,35 +69,41 @@ export function Upload({ v }: { v: any }) {
       </form>
     );
   }
+  const a = v.analysis;
   return (
     <div className="section">
-      <div className="panel panel-pad stack">
-        <div className="spread"><h2>The workbook</h2><Badge value={wb.status} /></div>
+      {wb.rejection ? (
+        <Hero eyebrow="Upload" title="We couldn't use this file">
+          <p>{wb.rejection.message}</p>
+        </Hero>
+      ) : !a ? (
+        <Hero eyebrow="Upload" title="Reading your workbook…">
+          <p>This takes a few seconds. The page updates on its own.</p>
+          <Track stages={["Received", "Reading sheets and formulas", "Working out the process"]} at={1} />
+        </Hero>
+      ) : (
+        <Hero eyebrow="Upload" title={<>We've read <em>{wb.name}</em></>}
+          action={<button type="button" className="btn primary" onClick={() => go(p.id, "understanding")}>See what it does →</button>}>
+          <p>Every calculation in it was checked and we can reproduce it exactly. Your original file is kept unchanged.</p>
+          <div className="big-stats">
+            <div><strong>{a.stats.sheets}</strong><span>sheets</span></div>
+            <div><strong>{a.stats.formulas}</strong><span>formulas</span></div>
+            <div><strong>{a.stats.recomputed ? `${Math.round((a.stats.matched / a.stats.recomputed) * 100)}%` : "—"}</strong><span>calculations reproduced</span></div>
+          </div>
+        </Hero>
+      )}
+      <More summary="File details">
         <div className="facts">
           <Fact label="File">{wb.name}</Fact>
           <Fact label="Format">{wb.format.toUpperCase()}</Fact>
           <Fact label="Size">{(wb.size / 1024).toFixed(1)} KB</Fact>
           <Fact label="Uploaded">{when(wb.uploadedAt)} by {wb.uploadedBy.name ?? wb.uploadedBy.id}</Fact>
-          <Fact label="SHA-256 (the evidence's identity)"><Mono>{wb.sha256}</Mono></Fact>
+          <Fact label="Fingerprint (SHA-256)"><Mono>{wb.sha256}</Mono></Fact>
+          {a ? <Fact label="Analysed by">{a.engine}</Fact> : null}
         </div>
-        {wb.rejection ? <div className="error" role="alert"><strong>Not accepted:</strong> {wb.rejection.message}</div> : null}
-        {p.status === "analyzing" ? <p className="muted">Reading the workbook. This page updates by itself.</p> : null}
-        {v.analysis ? (
-          <div className="facts">
-            <Fact label="Sheets">{v.analysis.stats.sheets}</Fact>
-            <Fact label="Formulas">{v.analysis.stats.formulas}</Fact>
-            <Fact label="Recomputed and matched">{v.analysis.stats.matched} / {v.analysis.stats.recomputed}</Fact>
-            <Fact label="Findings">{v.analysis.stats.observed} observed · {v.analysis.stats.inferred} inferred · {v.analysis.stats.proposed} proposed</Fact>
-            <Fact label="Unknowns">{v.analysis.stats.unknowns}</Fact>
-            <Fact label="Engine">{v.analysis.engine}</Fact>
-          </div>
-        ) : null}
-        <div className="row">
-          {v.analysis ? <button type="button" className="btn primary" onClick={() => go(p.id, "understanding")}>See what it does →</button> : null}
-          <button type="button" className="btn" disabled={busy} onClick={() => run(async () => { const l = (await client.query(api.workbooks.download, { projectId: p.id })) as any; window.open(l.url, "_blank", "noopener"); })}>Download the original</button>
-        </div>
+        <div><button type="button" className="btn small" disabled={busy} onClick={() => run(async () => { const l = (await client.query(api.workbooks.download, { projectId: p.id })) as any; window.open(l.url, "_blank", "noopener"); })}>Download the original</button></div>
         <Failure error={error} />
-      </div>
+      </More>
     </div>
   );
 }

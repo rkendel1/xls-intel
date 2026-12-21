@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAction, useAuth, useMutation, useQueryState } from "@feltdb/feltkit/react";
 import { api } from "../../feltkit/_generated/api";
-import { Failure, Loading, ago, useRun } from "../ui";
+import { Failure, Loading, More, ago, useRun } from "../ui";
 import { go } from "../App";
 
 const TYPES = ["string", "number", "integer", "currency", "percent", "date", "boolean", "enum"] as const;
@@ -33,9 +33,10 @@ function ChangeRequest({ projectId }: { projectId: string }) {
     return { op: "renameApp", title: title.trim() };
   };
   return (
-    <form className="panel panel-pad stack" onSubmit={(e) => { e.preventDefault(); void run(async () => { await requestChange({ projectId, ops: [op()], note: note.trim() }); setLabel(""); setValue(""); setState(""); setTitle(""); setNote(""); go(projectId, "approval"); }); }}>
-      <h2>Request a change</h2>
-      <p className="small muted">A change is an explicit edit to the specification. It makes a new version, which needs its own approval; the running application is upgraded only after the new version passes verification on a copy of its data.</p>
+    <form className="hero stack" onSubmit={(e) => { e.preventDefault(); void run(async () => { await requestChange({ projectId, ops: [op()], note: note.trim() }); setLabel(""); setValue(""); setState(""); setTitle(""); setNote(""); go(projectId, "approval"); }); }}>
+      <div className="eyebrow">Evolve</div>
+      <h2 className="hero-title">Change your app anytime</h2>
+      <p className="hero-body">Tell us what to change. You approve it, and we update your running app once the new version passes every check, with your data intact.</p>
       <div className="row" style={{ flexWrap: "wrap" }}>
         {[["addField", "Add a field"], ["setParameter", "Change a setting"], ["addState", "Add a status"], ["renameApp", "Rename"]].map(([k, l]) => <button type="button" key={k} className={`btn small ${kind === k ? "primary" : ""}`} onClick={() => setKind(k)}>{l}</button>)}
       </div>
@@ -54,9 +55,9 @@ function ChangeRequest({ projectId }: { projectId: string }) {
         <label className="field"><span>After</span><select className="select" value={after} onChange={(e) => setAfter(e.target.value)}><option value="">at the end</option>{wf.states.map((x: string) => <option key={x}>{x}</option>)}</select></label>
       </div> : <div className="small muted">This record has no status workflow.</div>) : null}
       {kind === "renameApp" ? <label className="field"><span>New name</span><input className="input" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={120} /></label> : null}
-      <label className="field"><span>Why (kept with the change)</span><textarea className="textarea" value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} /></label>
+      <label className="field"><span>Why (optional)</span><textarea className="textarea" value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} /></label>
       <Failure error={error} />
-      <div><button className="btn primary" disabled={busy}>Make a new version</button></div>
+      <div><button className="btn primary" disabled={busy}>Continue to approval →</button></div>
     </form>
   );
 }
@@ -66,7 +67,7 @@ function History({ projectId }: { projectId: string }) {
   if (h.data === undefined) return <Loading />;
   const events = ((h.data as any).events ?? h.data) as any[];
   return (
-    <div className="panel"><div className="panel-head"><h2>History</h2><span className="small muted">recorded in the same transaction as each change</span></div>
+    <div className="panel">
       <table className="t"><tbody>{[...events].reverse().map((e) => <tr key={e.id}><td className="small">{ago(e.at)}</td><td><strong>{e.type}</strong></td><td className="small">{e.actor}</td><td className="small muted">{JSON.stringify(e.data ?? {}).slice(0, 200)}</td></tr>)}</tbody></table></div>
   );
 }
@@ -81,22 +82,24 @@ export function Evolution({ projectId, v }: { projectId: string; v: any }) {
   return (
     <div className="section">
       {v.spec ? <ChangeRequest projectId={projectId} /> : null}
-      <div className="grid-2">
-        <form className="panel panel-pad stack" onSubmit={(e) => { e.preventDefault(); void run(async () => go((await fork({ id: projectId, name: forkName.trim() })) as string, "process")); }}>
-          <h2>Fork</h2>
-          <p className="small muted">A new project starting from this one's evidence and decisions, with its own versions, approvals and application. It records where it came from.</p>
-          <input className="input" value={forkName} onChange={(e) => setForkName(e.target.value)} maxLength={120} />
-          <div><button className="btn" disabled={busy || !v.project.approvedSpec}>{v.project.approvedSpec ? "Fork" : "Fork (needs an approved version)"}</button></div>
+      <More summary="Start a variation of this app (fork)">
+        <form className="stack" onSubmit={(e) => { e.preventDefault(); void run(async () => go((await fork({ id: projectId, name: forkName.trim() })) as string, "process")); }}>
+          <p className="small muted">A separate project that starts from this one's understanding and decisions, with its own app. Useful for another team, region or variant.</p>
+          <input className="input" value={forkName} onChange={(e) => setForkName(e.target.value)} maxLength={120} aria-label="Name of the new project" />
+          <div><button className="btn" disabled={busy || !v.project.approvedSpec}>{v.project.approvedSpec ? "Create the variation" : "Approve this app first"}</button></div>
         </form>
-        <form className="panel panel-pad stack" onSubmit={(e) => { e.preventDefault(); void run(async () => { await destroy.run({ id: projectId, confirm: confirmName }); go(null); }); }}>
-          <h2>Delete</h2>
-          <p className="small muted">Deletes the uploaded workbook, its analysis, specifications, approvals, generation records and the generated sources on this host. Stop a running application first. The deletion itself stays in the history.</p>
-          <input className="input" placeholder={`Type “${v.project.name}”`} value={confirmName} onChange={(e) => setConfirmName(e.target.value)} />
+      </More>
+      <More summary="History of this project">
+        <History projectId={projectId} />
+      </More>
+      <More summary="Delete this project">
+        <form className="stack" onSubmit={(e) => { e.preventDefault(); void run(async () => { await destroy.run({ id: projectId, confirm: confirmName }); go(null); }); }}>
+          <p className="small muted">Deletes the uploaded spreadsheet, everything we worked out from it, every version and approval, and the app's files on our side. Stop a running app first.</p>
+          <input className="input" placeholder={`Type “${v.project.name}” to confirm`} value={confirmName} onChange={(e) => setConfirmName(e.target.value)} aria-label="Confirm the project name" />
           <div><button className="btn" disabled={busy || confirmName !== v.project.name || !auth.can("si.delete")}>Delete everything</button></div>
         </form>
-      </div>
+      </More>
       <Failure error={error} />
-      <History projectId={projectId} />
     </div>
   );
 }

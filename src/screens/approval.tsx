@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth, useMutation, useQueryState } from "@feltdb/feltkit/react";
 import { api } from "../../feltkit/_generated/api";
-import { Badge, Fact, Failure, Loading, Mono, useRun, when } from "../ui";
+import { Badge, Fact, Failure, Hero, Loading, More, Mono, useRun, when } from "../ui";
 import { go } from "../App";
 
 export function Approval({ projectId }: { projectId: string; v: any }) {
@@ -16,55 +16,57 @@ export function Approval({ projectId }: { projectId: string; v: any }) {
   if (spec.data === undefined) return <Loading />;
   const { record, spec: s, approval } = spec.data as any;
   const assumed = s.assumptions.filter((a: any) => a.by === "assumption");
+  const answered = s.assumptions.filter((a: any) => a.by === "answer");
   const canApprove = auth.can("si.approve");
+  const blocked = record.blocking.length > 0;
+
   return (
     <div className="section">
-      <div className="panel panel-pad stack">
-        <div className="spread"><h2>Version {record.version} of {s.app.title}</h2><Badge value={record.status} /></div>
-        <div className="facts">
-          <Fact label="Specification digest (SHA-256)"><Mono>{record.digest}</Mono></Fact>
-          <Fact label="Written">{when(record.createdAt)} by {record.createdBy.name ?? record.createdBy.id}</Fact>
-          <Fact label="Source workbook"><span>{s.source.workbook} <Mono>{s.source.sha256.slice(0, 12)}</Mono></span></Fact>
-        </div>
-        {record.material.length ? <div className="small"><strong>What changed from the previous version</strong><ul>{record.material.map((m: string) => <li key={m}>{m}</li>)}</ul></div> : null}
-      </div>
-      <div className="grid-2">
-        <div className="panel panel-pad stack"><h2>Decided by your answers</h2>
-          {s.assumptions.filter((a: any) => a.by === "answer").map((a: any) => <div key={a.unknown} className="small"><strong>{a.question}</strong><div>{a.resolution}</div></div>)}
-          {!s.assumptions.some((a: any) => a.by === "answer") ? <span className="small muted">None yet.</span> : null}</div>
-        <div className="panel panel-pad stack"><h2>Assumptions you would accept</h2>
-          {assumed.map((a: any) => <div key={a.unknown} className="small"><strong>{a.question}</strong><div>Assumed: {a.resolution}</div></div>)}
-          {!assumed.length ? <span className="small muted">None: every material question is answered.</span> : null}</div>
-      </div>
-      {s.unresolved.length ? <div className="panel panel-pad stack"><h2>Known exceptions (recorded with the approval)</h2><ul className="small">{s.unresolved.map((u: any) => <li key={u.unknown}><Badge value={u.impact} /> {u.question}</li>)}</ul></div> : null}
       {approval ? (
-        <div className="panel panel-pad stack">
-          <h2>Approved</h2>
-          <div className="facts">
-            <Fact label="Version">{approval.specVersion}</Fact>
-            <Fact label="Digest"><Mono>{approval.specDigest}</Mono></Fact>
-            <Fact label="Approved by">{approval.approvedBy.name ?? approval.approvedBy.id} ({approval.approvedBy.id})</Fact>
-            <Fact label="At">{when(approval.approvedAt)}</Fact>
-          </div>
-          <blockquote className="small">“{approval.statement}”</blockquote>
-          <div className="small muted">{approval.assumptions.filter((a: any) => a.by === "assumption").length} assumption(s) and {approval.exceptions.length} exception(s) accepted with it.</div>
-          <div><button className="btn primary" onClick={() => go(projectId, "generation")}>Generate the application →</button></div>
-        </div>
+        <Hero eyebrow="Approved" title={<>✓ {s.app.title} is approved</>}
+          action={<button className="btn primary" onClick={() => go(projectId, "generation")}>Build and launch it →</button>}>
+          <p>Approved by {approval.approvedBy.name ?? approval.approvedBy.id} on {when(approval.approvedAt)}. We'll build exactly this — nothing more.</p>
+        </Hero>
       ) : (
-        <form className="panel panel-pad stack" onSubmit={(e) => { e.preventDefault(); void run(() => approve({ projectId, specVersion: record.version, specDigest: record.digest, acceptAssumptions: accept, statement: statement.trim() || undefined })); }}>
-          <h2>Approve this exact version</h2>
-          {record.blocking.length ? <div className="error">Not yet: answer {record.blocking.join(" · ")}</div> : null}
-          {!canApprove ? <div className="small muted">Only an owner or admin of the organization can approve. You can review, answer and request changes.</div> : null}
-          {assumed.length ? <label className="row small"><input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} /> I accept the {assumed.length} assumption(s) above.</label> : null}
-          <div className="field"><label htmlFor="st">Statement (optional)</label><textarea id="st" className="textarea" value={statement} onChange={(e) => setStatement(e.target.value)} placeholder={`I approve version ${record.version} of the ${s.app.title} specification, including its assumptions.`} maxLength={2000} /></div>
-          <Failure error={error} />
-          <div><button className="btn primary" disabled={busy || !canApprove || record.blocking.length > 0 || (assumed.length > 0 && !accept)}>Approve version {record.version}</button></div>
-          <div className="tiny muted">Approval is for this digest only. Any later change makes a new version that needs its own approval.</div>
+        <form onSubmit={(e) => { e.preventDefault(); void run(() => approve({ projectId, specVersion: record.version, specDigest: record.digest, acceptAssumptions: accept, statement: statement.trim() || undefined })); }}>
+          <Hero eyebrow={record.version > 1 ? `Version ${record.version}` : "Your approval"} title={record.version > 1 ? `Approve the changes to ${s.app.title}` : `Approve ${s.app.title}`}
+            action={<button className="btn primary" disabled={busy || !canApprove || blocked || (assumed.length > 0 && !accept)}>{busy ? "Approving…" : "Approve"}</button>}>
+            <p>Once you approve, we build the app, check it against your spreadsheet, and launch it. Nothing is built that you haven't approved.</p>
+            {record.material.length ? <ul className="small">{record.material.map((m: string) => <li key={m}>{m}</li>)}</ul> : null}
+            {blocked ? <div className="error">First answer: {record.blocking[0]} <button type="button" className="btn small" onClick={() => go(projectId, "understanding")}>Answer</button></div> : null}
+            {assumed.length ? (
+              <label className="row" style={{ marginTop: 10 }}><input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+                <span>I'm fine with the {assumed.length} sensible default{assumed.length === 1 ? "" : "s"} used where the spreadsheet didn't say.</span></label>
+            ) : null}
+            {!canApprove ? <div className="small muted">An owner or admin of your organization approves.</div> : null}
+            <Failure error={error} />
+          </Hero>
         </form>
       )}
-      <div className="panel"><div className="panel-head"><h2>All versions</h2></div>
-        <table className="t"><thead><tr><th>Version</th><th>Status</th><th>Digest</th><th>Written</th><th>Changes</th></tr></thead>
-          <tbody>{((versions.data as any[]) ?? []).map((x) => <tr key={x.version}><td>{x.version}</td><td><Badge value={x.status} /></td><td><Mono>{x.digest.slice(0, 16)}</Mono></td><td className="small">{when(x.createdAt)}</td><td className="small">{x.material.join("; ")}</td></tr>)}</tbody></table></div>
+
+      {assumed.length || answered.length || s.unresolved.length ? (
+        <More summary={`Review the defaults and your answers (${assumed.length + answered.length})`}>
+          {assumed.map((a: any) => <div key={a.unknown} className="small"><strong>{a.question}</strong><div className="muted">Default: {a.resolution}</div></div>)}
+          {answered.map((a: any) => <div key={a.unknown} className="small"><strong>{a.question}</strong><div className="muted">Your answer: {a.resolution}</div></div>)}
+          {s.unresolved.length ? <div className="small"><strong>Left as they are:</strong><ul>{s.unresolved.map((u: any) => <li key={u.unknown}>{u.question}</li>)}</ul></div> : null}
+          {!approval ? <div className="field"><label htmlFor="st">Add a note to your approval (optional)</label><textarea id="st" className="textarea" value={statement} onChange={(e) => setStatement(e.target.value)} maxLength={2000} /></div> : null}
+        </More>
+      ) : null}
+
+      <More summary="Approval record and version history">
+        <div className="facts">
+          <Fact label="Version">{record.version}</Fact>
+          <Fact label="Specification fingerprint (SHA-256)"><Mono>{record.digest}</Mono></Fact>
+          <Fact label="Written">{when(record.createdAt)}</Fact>
+          <Fact label="From workbook"><span>{s.source.workbook} <Mono>{s.source.sha256.slice(0, 12)}</Mono></span></Fact>
+          {approval ? <Fact label="Approved by">{approval.approvedBy.name ?? approval.approvedBy.id} ({approval.approvedBy.id})</Fact> : null}
+          {approval ? <Fact label="Accepted with it">{approval.assumptions.filter((a: any) => a.by === "assumption").length} default(s), {approval.exceptions.length} exception(s)</Fact> : null}
+        </div>
+        {approval ? <blockquote className="small">“{approval.statement}”</blockquote> : null}
+        <div className="small muted">An approval covers this exact version only; any later change needs a new approval.</div>
+        <table className="t"><thead><tr><th>Version</th><th>Status</th><th>Fingerprint</th><th>Written</th><th>Changes</th></tr></thead>
+          <tbody>{((versions.data as any[]) ?? []).map((x) => <tr key={x.version}><td>{x.version}</td><td><Badge value={x.status} /></td><td><Mono>{x.digest.slice(0, 16)}</Mono></td><td className="small">{when(x.createdAt)}</td><td className="small">{x.material.join("; ")}</td></tr>)}</tbody></table>
+      </More>
     </div>
   );
 }

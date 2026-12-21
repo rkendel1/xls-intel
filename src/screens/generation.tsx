@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAction, useAuth, useMutation, useQueryState } from "@feltdb/feltkit/react";
 import { api } from "../../feltkit/_generated/api";
-import { Badge, Empty, Fact, Failure, Mono, ago, short, useRun, when } from "../ui";
+import { Badge, Fact, Failure, Hero, More, Mono, Track, ago, short, useRun, when } from "../ui";
 import { go } from "../App";
 
 function Steps({ g }: { g: any }) {
@@ -40,44 +40,79 @@ export function GenerationCard({ g }: { g: any }) {
   );
 }
 
+export const STAGES = ["Writing your app", "Building it", "Testing it", "Launching it", "Checking it against your spreadsheet"];
+const STAGE_OF: Record<string, number> = { queued: 0, generating: 0, building: 1, testing: 2, deploying: 3, verifying: 4 };
+
+/** Open a running app signed in. The window opens synchronously (so no popup blocker), then gets its one-time link. */
+export async function openApp(get: () => Promise<{ url: string; token: string }>) {
+  const w = window.open("about:blank", "_blank");
+  try { const { url, token } = await get(); if (w) w.location.href = `${url}/#session=${token}`; else location.href = `${url}/#session=${token}`; }
+  catch (e) { w?.close(); throw e; }
+}
+
+/** Where a finished-but-not-live run stopped. */
+function failedAt(g: any) { if (!g.artifact) return g.sourceDigest ? 1 : 0; if (g.tests?.failed) return 2; return g.status === "rejected" ? 4 : 3; }
+
 export function Generation({ projectId, v }: { projectId: string; v: any }) {
   const auth = useAuth();
   const versions = useQueryState(api.specs.versions, { projectId });
   const request = useMutation(api.generations.request);
   const runIt = useAction(api.generations.run);
+  const open = useAction(api.generations.openSession);
   const { busy, error, run } = useRun();
   const [result, setResult] = useState<any>(null);
   const approved = ((versions.data as any[]) ?? []).filter((x) => x.status === "approved");
-  const latest = approved.sort((a, b) => b.version - a.version)[0];
+  const latest = [...approved].sort((a, b) => b.version - a.version)[0];
   const live = v.deployments.find((d: any) => d.status === "running");
   const current = live && latest && live.specVersion === latest.version;
-  const busyGen = v.generations.find((g: any) => !["live", "rejected", "failed"].includes(g.status));
+  const g = v.generations[0];
+  const inFlight = g && !["live", "rejected", "failed"].includes(g.status);
+  const canDeploy = auth.can("si.deploy");
+  const start = () => run(async () => {
+    setResult(null);
+    const id = (await request({ projectId, specVersion: latest.version })) as string;
+    setResult(await runIt.run({ generationId: id }));
+  });
+
+  let hero;
+  if (!latest) {
+    hero = <Hero eyebrow="Launch" title="Approve your app first" action={<button className="btn primary" onClick={() => go(projectId, "approval")}>Go to approval →</button>}><p>We build only what you've approved.</p></Hero>;
+  } else if (inFlight || busy) {
+    hero = <Hero eyebrow="Launch" title={live ? "Updating your app…" : "Building and launching your app…"}>
+      <p>About a minute. You don't need to do anything{live ? "; your current version keeps running until the new one has passed every check" : ""}.</p>
+      <Track stages={STAGES} at={g ? STAGE_OF[g.status] ?? 0 : 0} />
+    </Hero>;
+  } else if (current) {
+    const d = live;
+    const sum = d.verification?.summary;
+    hero = <Hero eyebrow="Launch" title={<>✓ Your app is live</>}
+      action={<>
+        <button className="btn primary" disabled={busy} onClick={() => run(() => openApp(async () => (result?.ownerSession ? { url: result.url, token: result.ownerSession } : ((await open.run({ deploymentId: d.id })) as any))))}>Open your app ↗</button>
+        <button className="btn" onClick={() => go(projectId, "deployment")}>Manage it</button>
+      </>}>
+      <p>{sum ? `It gives the same results as your spreadsheet: ${sum.verified} values checked, ${sum.difference} differences.` : ""} Your records are already in it.</p>
+      <Track stages={STAGES} at={STAGES.length} done />
+    </Hero>;
+  } else {
+    const failed = g && ["rejected", "failed"].includes(g.status) && g.specVersion === latest.version;
+    hero = <Hero eyebrow="Launch" title={failed ? "That didn't go live" : live ? `Ready to update to version ${latest.version}` : "Ready to launch"}
+      action={<button className="btn primary" disabled={busy || !canDeploy} onClick={() => start()}>{failed ? "Try again" : live ? "Update my app" : "Build and launch my app"}</button>}>
+      {failed ? <p>{g.status === "rejected" ? "It didn't match your spreadsheet, so we didn't launch it." : "Something went wrong while building it."} {live ? "Your current version is still running. " : ""}The details are below.</p>
+        : <p>We'll write the app, build it, test it, launch it and check it against your spreadsheet. {live ? "Your current version keeps running until the new one passes." : "Your records come across automatically."}</p>}
+      {failed ? <Track stages={STAGES} at={failedAt(g)} failed /> : null}
+      {!canDeploy ? <div className="small muted">An owner or admin of your organization launches apps.</div> : null}
+    </Hero>;
+  }
   return (
     <div className="section">
-      <div className="panel panel-pad stack">
-        <h2>Generate, build, test, deploy, verify</h2>
-        <p className="small muted">The application is generated from the approved specification only. It is built into an AppBoundry artifact, its behaviour tests run against that artifact, it starts on AppBoundry in production, the workbook's records are migrated through its own functions, and the running application is checked against the workbook. If verification finds a difference it is stopped, not deployed.{live ? " A running version is upgraded only after the new one passes on a copy of its live data." : ""}</p>
-        {!latest ? <Empty title="No approved version" action={<button className="btn" onClick={() => go(projectId, "approval")}>Go to approval</button>} /> : (
-          <div className="row">
-            <button className="btn primary" disabled={busy || !!busyGen || !!current || !auth.can("si.deploy")} onClick={() => run(async () => {
-              setResult(null);
-              const id = (await request({ projectId, specVersion: latest.version })) as string;
-              setResult(await runIt.run({ generationId: id }));
-            })}>{busy ? "Working… (about a minute)" : current ? `Version ${latest.version} is running` : `${live ? "Upgrade to" : "Generate"} version ${latest.version}`}</button>
-            {!auth.can("si.deploy") ? <span className="small muted">Only an owner or admin can deploy.</span> : null}
-          </div>
-        )}
-        <Failure error={error} />
-        {result?.status === "live" ? (
-          <div className="stack">
-            <div><Badge value="live" /> Running at <a href={result.url} target="_blank" rel="noreferrer">{result.url}</a> — {result.summary.verified} values verified, {result.summary.difference} differences.</div>
-            <div className="small">Your owner session for the application (shown once, not stored here; paste it on the application's sign-in page):</div>
-            <div className="secret mono">{result.ownerSession}</div>
-            <div><button className="btn" onClick={() => go(projectId, "deployment")}>See the verification →</button></div>
-          </div>
-        ) : result ? <div className="error">Not deployed: {result.reason}{result.critical ? ` — ${result.critical.slice(0, 5).join(" · ")}` : ""}</div> : null}
-      </div>
-      {v.generations.map((g: any) => <GenerationCard key={g.id} g={g} />)}
+      {hero}
+      <Failure error={error} />
+      {result && result.status !== "live" ? <div className="error">Not launched: {result.reason}{result.critical ? ` — ${result.critical.slice(0, 3).join(" · ")}` : ""}</div> : null}
+      {v.generations.length ? (
+        <More summary={`Technical details: build logs, tests and generated files (${v.generations.length} run${v.generations.length === 1 ? "" : "s"})`}>
+          {v.generations.map((x: any) => <GenerationCard key={x.id} g={x} />)}
+        </More>
+      ) : null}
     </div>
   );
 }

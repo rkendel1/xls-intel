@@ -67,3 +67,37 @@ export function Fact({ label, children }: { label: string; children: ReactNode }
 }
 
 export function Mono({ children }: { children: ReactNode }) { return <code className="mono">{children}</code>; }
+
+/** Detail the user can open if they want it; closed by default. */
+export function More({ summary, children, open = false }: { summary: ReactNode; children: ReactNode; open?: boolean }) {
+  return (
+    <details className="more" open={open}>
+      <summary>{summary}</summary>
+      <div className="more-body">{children}</div>
+    </details>
+  );
+}
+
+/** A short, friendly progress track. `at` is the index of the stage in progress; `done` marks all complete. */
+export function Track({ stages, at, done, failed }: { stages: string[]; at: number; done?: boolean; failed?: boolean }) {
+  return (
+    <ol className="track">
+      {stages.map((s, i) => {
+        const state = done || i < at ? "done" : i === at ? (failed ? "failed" : "now") : "todo";
+        return <li key={s} className={state}><span className="mark" aria-hidden>{state === "done" ? "✓" : state === "failed" ? "!" : i + 1}</span>{s}</li>;
+      })}
+    </ol>
+  );
+}
+
+/** The one thing to say on a screen, and the one thing to do next. */
+export function Hero({ eyebrow, title, children, action }: { eyebrow?: string; title: ReactNode; children?: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="hero">
+      {eyebrow ? <div className="eyebrow">{eyebrow}</div> : null}
+      <h2 className="hero-title">{title}</h2>
+      {children ? <div className="hero-body">{children}</div> : null}
+      {action ? <div className="row" style={{ marginTop: 14, flexWrap: "wrap" }}>{action}</div> : null}
+    </div>
+  );
+}

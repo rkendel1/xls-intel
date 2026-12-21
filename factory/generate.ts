@@ -566,6 +566,12 @@ import { createRoot } from "react-dom/client";
 import { browserTokenStore, createClient, ref } from "@feltdb/feltkit/client";
 import { SPEC } from "../feltkit/_spec";
 
+// One-click sign-in from Spreadsheet Intelligence: #session=<token> is stored once and removed from the address bar
+// (a URL fragment never reaches the server).
+{
+  const hit = /[#&]session=([A-Za-z0-9_-]+)/.exec(location.hash);
+  if (hit) { browserTokenStore("app-session").set(hit[1]); history.replaceState(null, "", location.pathname + location.search); }
+}
 const client = createClient({ session: "bearer", tokens: browserTokenStore("app-session") });
 const q = (n: string, a: any = {}) => client.query(ref<"query">(n), a) as Promise<any>;
 const m = (n: string, a: any = {}) => client.mutation(ref<"mutation">(n), a) as Promise<any>;
@@ -584,8 +590,8 @@ function SignIn({ onDone }: { onDone: () => void }) {
   return (
     <div className="card narrow">
       <h1>{(SPEC as any).reports ? document.title : ""}</h1>
-      <p>Sign in with the session your administrator issued (AppBoundry: <code>appboundry admin sessions issue</code>).</p>
-      <input placeholder="Session token" value={token} onChange={(e) => setToken(e.target.value)} />
+      <p>Open this app from Spreadsheet Intelligence to sign in, or paste the access key you were given.</p>
+      <input placeholder="Access key" value={token} onChange={(e) => setToken(e.target.value)} />
       <button onClick={async () => { try { browserTokenStore("app-session").set(token.trim()); await client.session(); onDone(); } catch (e: any) { setError(e.message); } }}>Sign in</button>
       <details><summary>Development</summary>{["olive", "eddie", "vera"].map((u) => <button key={u} onClick={async () => { try { await client.signInAsDevUser(u); onDone(); } catch (e: any) { setError(e.message); } }}>{u}</button>)}</details>
       {error && <p className="error">{error}</p>}

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useMutation, useQueryState } from "@feltdb/feltkit/react";
 import { api } from "../../feltkit/_generated/api";
-import { Badge, Failure, Loading, Mono, useRun } from "../ui";
+import { Badge, Failure, Hero, Loading, More, Mono, useRun } from "../ui";
+import { go } from "../App";
 
 const CLASSES = ["OBSERVED", "INFERRED", "PROPOSED"] as const;
 const MEANING: Record<string, string> = {
@@ -47,9 +48,9 @@ function Question({ q, projectId }: { q: any; projectId: string }) {
   const { busy, error, run } = useRun();
   return (
     <div className="finding">
-      <div><Badge value={q.impact} /> <strong>{q.question}</strong></div>
-      <div className="small muted">{q.why} · affects {q.affects}</div>
-      {q.assumption && !q.answer ? <div className="small">Until you answer, the specification assumes: <em>{q.assumption}</em></div> : null}
+      <div><strong>{q.question}</strong></div>
+      <div className="small muted">{q.why}</div>
+      {q.assumption && !q.answer ? <div className="small">Our default: <strong>{q.assumption}</strong></div> : null}
       {q.answer ? <div className="small" style={{ marginTop: 4 }}>Answered by {q.answer.by.name ?? q.answer.by.id}: <strong>{q.answer.choice ?? q.answer.text}</strong></div> : null}
       <div className="row" style={{ marginTop: 6, flexWrap: "wrap" }}>
         {(q.options ?? []).map((o: string) => <button key={o} className={`btn small ${q.answer?.choice === o ? "primary" : ""}`} disabled={busy} onClick={() => run(() => answer({ projectId, questionId: q.id, choice: o }))}>{o}</button>)}
@@ -86,34 +87,76 @@ function Inventory({ projectId }: { projectId: string }) {
   );
 }
 
+const NOTABLE = new Set(["duplicate", "anomaly", "exception", "missing", "manual-step"]);
+
 export function Understanding({ projectId, v }: { projectId: string; v: any }) {
   const [cls, setCls] = useState<string>("all");
   const findings = useQueryState(api.analysis.findingsOf, { projectId });
   const questions = useQueryState(api.analysis.questionsOf, { projectId });
+  const spec = useQueryState(api.specs.get, { projectId });
   const all = (findings.data as any[] | undefined) ?? [];
   const shown = cls === "all" ? all : all.filter((f) => f.classification === cls);
   const qs = (questions.data as any[] | undefined) ?? [];
-  const open = qs.filter((q) => !q.answer && q.impact !== "minor");
+  const unanswered = qs.filter((q) => !q.answer && q.impact !== "minor");
+  const open = unanswered.filter((q) => !q.assumption);      // no safe default: only the customer can say
+  const decided = unanswered.filter((q) => q.assumption);    // a default we can stand behind; changeable
+  const rest = qs.filter((q) => !unanswered.includes(q));
+  const s = (spec.data as any)?.spec;
+  const rows = (name: string) => s?.migration.entities.find((m: any) => m.entity === name)?.rows;
+  const notable = all.filter((f) => NOTABLE.has(f.category)).slice(0, 6);
   return (
     <div className="section">
-      <div className="panel panel-pad stack">
-        <h2>What this workbook does</h2>
-        <p>{v.analysis.purpose}</p>
-        <ul className="small muted">{CLASSES.map((c) => <li key={c}><Badge value={c} /> {MEANING[c]}</li>)}</ul>
-      </div>
-      {qs.length ? (
+      <Hero eyebrow="What your spreadsheet does" title={v.analysis.purpose}
+        action={<button className="btn primary" onClick={() => go(projectId, "process")}>See the app we'd build →</button>}>
+        {s ? (
+          <div className="cards" style={{ marginTop: 14 }}>
+            {s.entities.map((e: any) => (
+              <div className="card-s" key={e.name}><h3>{e.label}</h3>
+                <div className="small muted">{rows(e.name) ?? 0} records · {e.fields.length} fields{e.fields.some((f: any) => f.calc) ? ` · ${e.fields.filter((f: any) => f.calc).length} calculated` : ""}</div></div>
+            ))}
+          </div>
+        ) : null}
+      </Hero>
+
+      {open.length ? (
         <div className="panel">
-          <div className="panel-head"><h2>Questions only you can answer</h2><span className="small muted">{open.length} open · asked only where the answer changes the application or its correctness</span></div>
-          {qs.map((q) => <Question key={q.id} q={q} projectId={projectId} />)}
+          <div className="panel-head"><h2>{open.length === 1 ? "One question for you" : `${open.length} questions for you`}</h2><span className="small muted">only where your answer changes the app</span></div>
+          {open.map((q) => <Question key={q.id} q={q} projectId={projectId} />)}
+        </div>
+      ) : (
+        <div className="panel panel-pad"><span className="ok-line">✓ Nothing needs your input.</span> <span className="muted small">We understood everything we need to build it.</span></div>
+      )}
+
+      {decided.length ? (
+        <More summary={<span>We made {decided.length} sensible decision{decided.length === 1 ? "" : "s"} for you — review or change {decided.length === 1 ? "it" : "them"}</span>}>
+          <div className="panel">{decided.map((q) => <Question key={q.id} q={q} projectId={projectId} />)}</div>
+        </More>
+      ) : null}
+
+      {notable.length ? (
+        <div className="panel panel-pad stack">
+          <h2>Worth knowing</h2>
+          <ul className="small" style={{ margin: 0 }}>{notable.map((f) => <li key={f.id}>{f.title}</li>)}</ul>
+          <div className="small muted">The new app handles these for you; nothing is lost.</div>
         </div>
       ) : null}
-      <div className="panel">
-        <div className="panel-head spread"><h2>Findings</h2>
-          <div className="row">{["all", ...CLASSES].map((c) => <button key={c} className={`btn small ${cls === c ? "primary" : ""}`} onClick={() => setCls(c)}>{c === "all" ? `All ${all.length}` : `${c} ${all.filter((f) => f.classification === c).length}`}</button>)}</div></div>
-        <Failure error={findings.error} />
-        {shown.map((f) => <FindingRow key={f.id} f={f} projectId={projectId} />)}
-      </div>
-      <Inventory projectId={projectId} />
+
+      {rest.length ? (
+        <More summary={`Answered and minor questions (${rest.length})`}>
+          <div className="panel">{rest.map((q) => <Question key={q.id} q={q} projectId={projectId} />)}</div>
+        </More>
+      ) : null}
+      <More summary={`Everything we found, with the cells behind it (${all.length})`}>
+        <ul className="small muted" style={{ margin: 0 }}>{CLASSES.map((c) => <li key={c}><Badge value={c} /> {MEANING[c]}</li>)}</ul>
+        <div className="panel">
+          <div className="panel-head"><div className="row" style={{ flexWrap: "wrap" }}>{["all", ...CLASSES].map((c) => <button key={c} className={`btn small ${cls === c ? "primary" : ""}`} onClick={() => setCls(c)}>{c === "all" ? `All ${all.length}` : `${c} ${all.filter((f) => f.classification === c).length}`}</button>)}</div></div>
+          <Failure error={findings.error} />
+          {shown.map((f) => <FindingRow key={f.id} f={f} projectId={projectId} />)}
+        </div>
+      </More>
+      <More summary="Workbook inventory: sheets, formulas, recalculation check">
+        <Inventory projectId={projectId} />
+      </More>
     </div>
   );
 }

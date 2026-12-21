@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { AcceptInvitation, SignIn, TenantSwitcher, useAuth, useAuthRedirect, useConnectionState, useMutation, useQueryState, useTenant } from "@feltdb/feltkit/react";
 import { api } from "../feltkit/_generated/api";
 import { ThemeToggle } from "./theme";
-import { Badge, Empty, Failure, Loading, ago, useRun } from "./ui";
+import { Badge, Empty, Failure, Loading, useRun } from "./ui";
 import { Upload, NewProject } from "./screens/upload";
 import { Understanding } from "./screens/understanding";
 import { Process } from "./screens/process";
@@ -119,15 +119,24 @@ function ProjectView({ id, screen }: { id: string; screen: ScreenId }) {
   if (view.data === undefined) return <Loading label="Opening the project" />;
   const v = view.data as any;
   const p = v.project;
+  const done: Record<ScreenId, boolean> = {
+    upload: !!v.analysis,
+    understanding: !!v.analysis && !!v.spec && v.spec.blocking.length === 0,
+    process: !!p.approvedSpec,
+    approval: !!p.approvedSpec,
+    generation: v.generations.some((g: any) => g.status === "live"),
+    deployment: v.deployments.some((d: any) => d.status === "running"),
+    evolution: false,
+  };
+  const STATUS_WORDS: Record<string, string> = { new: "Getting started", analyzing: "Reading your workbook", rejected: "Workbook not accepted", ready: "Ready for your review", approved: "Approved, ready to launch", generating: "Building your app", live: "Your app is live", failed: "Needs attention" };
   return (
     <div>
       <div className="page-head spread">
-        <div><div className="eyebrow">{v.workbook?.name ?? "No workbook yet"}</div><h1>{p.name}</h1>
-          <div className="small muted">{p.statusDetail || ""} {p.forkedFrom ? `· forked from ${p.forkedFrom.name} v${p.forkedFrom.specVersion}` : ""} · updated {ago(p.updatedAt)}</div></div>
-        <Badge value={p.status} />
+        <div><div className="eyebrow">{p.forkedFrom ? `Forked from ${p.forkedFrom.name}` : "Project"}</div><h1>{p.name}</h1></div>
+        <Badge value={p.status} label={STATUS_WORDS[p.status] ?? p.status} />
       </div>
       <nav className="steps" aria-label="Steps">
-        {SCREENS.map((s, i) => <button key={s.id} aria-current={screen === s.id ? "page" : undefined} onClick={() => go(id, s.id)}><span className="n">{i + 1}</span>{s.label}</button>)}
+        {SCREENS.map((s, i) => <button key={s.id} className={done[s.id] ? "done" : ""} aria-current={screen === s.id ? "page" : undefined} onClick={() => go(id, s.id)}><span className="n">{done[s.id] ? "✓" : i + 1}</span>{s.label}</button>)}
       </nav>
       {screen === "upload" && <Upload v={v} />}
       {screen === "understanding" && (p.analysisId ? <Understanding projectId={id} v={v} /> : <Empty title="Nothing to understand yet">Upload the workbook first.</Empty>)}

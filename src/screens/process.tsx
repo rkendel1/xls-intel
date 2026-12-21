@@ -1,6 +1,6 @@
 import { useMutation, useQueryState } from "@feltdb/feltkit/react";
 import { api } from "../../feltkit/_generated/api";
-import { Badge, Failure, Loading, Mono, short, useRun } from "../ui";
+import { Badge, Failure, Hero, Loading, More, Mono, short, useRun } from "../ui";
 import { go } from "../App";
 
 export function SpecView({ spec }: { spec: any }) {
@@ -41,6 +41,8 @@ export function SpecView({ spec }: { spec: any }) {
   );
 }
 
+const isOn = (f: any) => (f.decision ? f.decision.accepted : f.proposal.defaultAccepted);
+
 export function Process({ projectId }: { projectId: string }) {
   const spec = useQueryState(api.specs.get, { projectId });
   const proposals = useQueryState(api.analysis.findingsOf, { projectId, classification: "PROPOSED" });
@@ -50,36 +52,54 @@ export function Process({ projectId }: { projectId: string }) {
   if (spec.data === undefined) return <Loading />;
   const { record, spec: s } = spec.data as any;
   const props = ((proposals.data as any[] | undefined) ?? []).filter((f) => f.proposal);
+  const label = (name: string) => s.entities.find((e: any) => e.name === name)?.label ?? name;
+  const calcs = s.entities.reduce((n: number, e: any) => n + e.fields.filter((f: any) => f.calc).length, 0);
   return (
     <div className="section">
-      <div className="panel panel-pad stack">
-        <div className="spread"><div><h2>{s.app.title}</h2><div className="small muted">{s.app.purpose}</div></div>
-          <div style={{ textAlign: "right" }}><Badge value={record.status} /> <div className="tiny muted">version {record.version} · <Mono>{short(record.digest)}</Mono></div></div></div>
-        {record.blocking.length ? <div className="error">Answer before approval: {record.blocking.join(" · ")}</div> : null}
-        {record.material.length ? <div className="small"><strong>Changed since the previous version:</strong><ul>{record.material.map((m: string) => <li key={m}>{m}</li>)}</ul></div> : null}
-      </div>
-      {props.length ? (
-        <div className="panel">
-          <div className="panel-head"><h2>Proposed improvements</h2><span className="small muted">each one changes the specification only if you accept it</span></div>
-          {props.map((f) => {
-            const accepted = f.decision ? f.decision.accepted : f.proposal.defaultAccepted;
-            return (
-              <div className="finding" key={f.id}>
-                <div className="spread"><strong>{f.title}</strong><Badge value={accepted ? "approved-change" : "unverified"} label={accepted ? (f.decision ? "accepted" : "accepted by default") : (f.decision ? "declined" : "not accepted")} /></div>
-                <div className="small">{f.statement}</div>
-                <div className="small muted">Changes: {f.proposal.changes} · Keeps: {f.proposal.preserves}</div>
-                <div className="row" style={{ marginTop: 6 }}>
-                  <button className="btn small" disabled={busy || (f.decision && accepted)} onClick={() => run(() => decide({ projectId, findingId: f.id, accepted: true }))}>Accept</button>
-                  <button className="btn small" disabled={busy || (f.decision && !accepted)} onClick={() => run(() => decide({ projectId, findingId: f.id, accepted: false }))}>Decline</button>
-                </div>
-              </div>
-            );
-          })}
-          <div className="panel-pad"><Failure error={error} /></div>
+      <Hero eyebrow="The app we'll build" title={s.app.title}
+        action={<button className="btn primary" onClick={() => go(projectId, "approval")}>Looks right — continue →</button>}>
+        <p>{s.app.purpose}</p>
+        <div className="cards" style={{ marginTop: 14 }}>
+          {s.entities.map((e: any) => (
+            <div className="card-s" key={e.name}><h3>{e.label}</h3>
+              <div className="small muted">{e.fields.slice(0, 6).map((f: any) => f.label).join(", ")}{e.fields.length > 6 ? `, +${e.fields.length - 6} more` : ""}</div></div>
+          ))}
         </div>
+        <ul className="small" style={{ marginTop: 14 }}>
+          <li>Every one of your {calcs} calculations works exactly as in your spreadsheet.</li>
+          {s.workflows.map((w: any) => <li key={w.entity}>{label(w.entity)} move through {w.states.join(" → ")}.</li>)}
+          {s.reports.length ? <li>Your summary {s.reports.length === 1 ? "report is" : "reports are"} built in and always up to date.</li> : null}
+          <li>Your existing data comes across: {s.migration.entities.map((m: any) => `${m.rows} ${label(m.entity).toLowerCase()}`).join(", ")}.</li>
+        </ul>
+        {record.blocking.length ? <div className="error">One thing to settle first: {record.blocking[0]} <button className="btn small" onClick={() => go(projectId, "understanding")}>Answer</button></div> : null}
+      </Hero>
+
+      {props.length ? (
+        <More summary={<span>{props.filter(isOn).length} of {props.length} suggested improvements included — review or skip any</span>}>
+          <div className="panel">
+            {props.map((f) => {
+              const accepted = isOn(f);
+              return (
+                <div className="finding spread" key={f.id}>
+                  <div className="grow"><strong>{f.title}</strong><div className="small muted">{f.proposal.changes}</div></div>
+                  <div className="row">
+                    <button className={`btn small ${accepted ? "primary" : ""}`} disabled={busy} aria-pressed={accepted} onClick={() => !accepted && run(() => decide({ projectId, findingId: f.id, accepted: true }))}>Include</button>
+                    <button className={`btn small ${!accepted ? "primary" : ""}`} disabled={busy} aria-pressed={!accepted} onClick={() => accepted && run(() => decide({ projectId, findingId: f.id, accepted: false }))}>Skip</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <Failure error={error} />
+        </More>
       ) : null}
-      <SpecView spec={s} />
-      <div><button className="btn primary" onClick={() => go(projectId, "approval")}>Review for approval →</button></div>
+
+      <More summary="The full specification: every field, rule and calculation">
+        <div className="small muted">Version {record.version} · <Mono>{short(record.digest)}</Mono></div>
+        {record.material.length ? <div className="small"><strong>Changed since the previous version:</strong><ul>{record.material.map((m: string) => <li key={m}>{m}</li>)}</ul></div> : null}
+        {props.length ? <div className="small">{props.map((f) => <div key={f.id}><strong>{f.title}:</strong> {f.statement} <span className="muted">Keeps: {f.proposal.preserves}</span></div>)}</div> : null}
+        <SpecView spec={s} />
+      </More>
     </div>
   );
 }

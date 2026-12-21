@@ -316,3 +316,31 @@ table.t th { font-weight: 600; color: var(--ink-2); font-size: 12.5px; }
 .secret { word-break: break-all; background: var(--warn-soft); padding: 8px; border-radius: var(--radius-sm); }
 .section { display: grid; gap: 14px; margin-bottom: 18px; }
 label.field > span:first-child { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+
+/* Calm by default: the outcome first, detail on request. */
+.hero { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 26px; box-shadow: var(--shadow); }
+.hero-title { font-family: var(--serif); font-size: 24px; font-weight: 600; letter-spacing: -0.01em; margin-top: 4px; }
+.hero-body { color: var(--ink-2); margin-top: 8px; max-width: 70ch; }
+.hero-body p { margin: 6px 0; }
+.big-stats { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 14px; }
+.big-stats div strong { display: block; font-size: 24px; font-family: var(--serif); color: var(--ink); }
+.big-stats div span { font-size: 13px; color: var(--muted); }
+details.more { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+details.more > summary { cursor: pointer; padding: 12px 18px; color: var(--ink-2); font-size: 14px; list-style: none; display: flex; align-items: center; gap: 8px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "›"; display: inline-block; transition: transform .15s; font-size: 16px; color: var(--muted); }
+details.more[open] > summary::before { transform: rotate(90deg); }
+details.more > .more-body { padding: 0 18px 16px; display: grid; gap: 14px; }
+details.more .panel { box-shadow: none; }
+.track { list-style: none; padding: 0; margin: 14px 0 0; display: flex; gap: 6px; flex-wrap: wrap; }
+.track li { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--muted); padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); }
+.track .mark { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; background: var(--line); color: var(--ink-2); }
+.track li.done { color: var(--ok); } .track li.done .mark { background: var(--ok-soft); color: var(--ok); }
+.track li.now { color: var(--accent); border-color: var(--accent); } .track li.now .mark { background: var(--accent); color: var(--accent-ink); animation: pulse 1.2s ease-in-out infinite; }
+.track li.failed { color: var(--danger); } .track li.failed .mark { background: var(--danger-soft); color: var(--danger); }
+@keyframes pulse { 50% { opacity: .55; } }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.card-s { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.card-s h3 { font-size: 15px; }
+.steps button.done .n { color: var(--ok); opacity: 1; }
+.ok-line { color: var(--ok); font-weight: 600; }
