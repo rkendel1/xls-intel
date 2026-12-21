@@ -5,11 +5,14 @@
  *   SI_ASSIST_LABEL=… SI_ASSIST_PROTOCOL=… SI_ASSIST_ENDPOINT=… SI_ASSIST_MODEL=… SI_ASSIST_KEY=… \
  *   node scripts/benchmark-cost.ts run <dir> [repeats, default 3]      one file per call in <dir>; none is overwritten
  *   node scripts/benchmark-cost.ts report <dir> [out dir]              cost.json and cost.md; no network
+ *   node scripts/benchmark-cost.ts rescore <dir> <new dir> [git ref]   the same replies judged by today's checker, or by
+ *                                                                      the one at a commit; no network, <dir> is only read
  *
  * Prices come from docs/evaluation/pricing.json, with their source and date. Calls keep the provider's raw usage.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { streamGeneration } from "@appport/services";
 import { decisions } from "../assist/decisions.ts";
@@ -22,7 +25,7 @@ const ROOT = join(import.meta.dirname, ".."), BOOKS = ["job-costing", "inventory
 const MAX_TOKENS = 24_000, TIMEOUT_MS = 120_000;
 const sha = (t: string) => createHash("sha256").update(t).digest("hex").slice(0, 16);
 const [mode, dir, extra] = process.argv.slice(2);
-if (!["run", "report"].includes(mode) || !dir) { console.error("usage: benchmark-cost.ts run|report <dir> [repeats | out dir]"); process.exit(2); }
+if (!["run", "report", "rescore"].includes(mode) || !dir || (mode === "rescore" && !extra)) { console.error("usage: benchmark-cost.ts run|report|rescore <dir> [repeats | out dir | new dir [git ref]]"); process.exit(2); }
 
 export interface Call {
   label: string; protocol: string; endpoint: string; model: string; servedModel: string | null; workbook: string; repeat: number;
@@ -66,6 +69,25 @@ if (mode === "run") {
   process.exit(0);
 }
 
+if (mode === "rescore") {
+  const ref = process.argv[5], parts = ["wording", "interview", "decisions"], at = (f: string) => (ref ? execFileSync("git", ["show", `${ref}:assist/${f}.ts`], { cwd: ROOT, encoding: "utf8" }) : readFileSync(join(ROOT, "assist", `${f}.ts`), "utf8"));
+  const source = parts.map(at), old = join(ROOT, "assist", `.wording-${process.pid}.ts`);
+  // Only the check of a rewording may differ: with other decisions, or another prompt, old replies would answer another question.
+  if (source[1] !== readFileSync(join(ROOT, "assist", "interview.ts"), "utf8") || source[2] !== readFileSync(join(ROOT, "assist", "decisions.ts"), "utf8")) { console.error("the decisions or the basic checks differ at that commit"); process.exit(1); }
+  mkdirSync(extra, { recursive: true }); writeFileSync(old, source[0]);
+  try {
+    const { checkWording: check, wordingRequest: request }: typeof import("../assist/wording.ts") = await import(old);
+    for (const f of readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "cost.json")) {
+      const c: Call = JSON.parse(readFileSync(join(dir, f), "utf8"));
+      const rec = reconstruct(inspect(new Uint8Array(readFileSync(join(ROOT, "corpus", `${c.workbook}.xlsx`))), `${c.workbook}.xlsx`)), ds = decisions(rec), need = new Set(ds.filter((d) => d.level !== "confirm").map((d) => d.id));
+      if (sha(JSON.stringify(request(wordingInput(rec, ds)))) !== c.promptDigest) throw new Error(`${f} answered another prompt`);
+      const out = c.error ? null : parseWording(c.reply), k = out ? check(rec, ds, out) : { accepted: [], rejected: [], missing: ds.map((d) => d.id) };
+      writeFileSync(join(extra, f), `${JSON.stringify({ ...c, checkerDigest: sha(source.join("\0")), accepted: k.accepted.length, acceptedNeedOwner: k.accepted.filter((a) => need.has(a.id)).length, rejected: k.rejected.map((x) => ({ id: x.id, reasons: x.reasons })), missing: k.missing.length }, null, 2)}\n`, { flag: "wx" });
+    }
+  } finally { rmSync(old); }
+  process.exit(0);
+}
+
 const calls: Call[] = readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "cost.json").map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
 const pricing: { models: Record<string, Price & { provider: string }>; sources: { what: string; url: string; retrieved: string }[] } = JSON.parse(readFileSync(join(ROOT, "docs", "evaluation", "pricing.json"), "utf8"));
 const labels = [...new Set(calls.map((c) => c.label))], base = "existing";
@@ -102,7 +124,7 @@ const ref = rows.find((r) => r.label === base)!;
 const usd = (x: number | null, d = 4) => (x === null ? "unavailable" : `$${x.toFixed(d)}`), n = (x: number | null) => (x === null ? "not reported" : Math.round(x).toLocaleString("en-US")), pct = (x: number) => `${(100 * x).toFixed(1)}%`, sec = (x: number) => `${(x / 1000).toFixed(1)}`;
 const versus = (r: (typeof rows)[number]) => (r === ref ? "–" : r.perWorkbook === null || ref.perWorkbook === null ? "unavailable" : `${pct(1 - r.perWorkbook / ref.perWorkbook)} less`.replace(/^-(.*) less$/, "$1 more"));
 const table = (head: string[], body: string[][]) => `| ${head.join(" | ")} |\n|${head.map(() => "---").join("|")}|\n${body.map((b) => `| ${b.join(" | ")} |`).join("\n")}`;
-const reasonOf = (r: string) => (/application will do/.test(r) ? "says what the application will do" : /^drops/.test(r) ? "drops what the decision is about" : /^cites|none of its questions cite/.test(r) ? "unusable evidence reference" : /exactly one question|second question/.test(r) ? "not exactly one question" : /choices do not answer/.test(r) ? "question does not fit the choices" : /did not count|do not$|SI did not/.test(r) ? "number or name SI did not state" : /should not need to know/.test(r) ? "jargon or cell address" : "other");
+const reasonOf = (r: string) => (/application will do/.test(r) ? "says what the application will do" : /what comes next|what an answer does/.test(r) ? "promises what comes next or what an answer does" : /decision as made/.test(r) ? "treats the decision as made" : /leaves out what SI/.test(r) ? "leaves out what SI could not do" : /^drops/.test(r) ? "drops what the decision is about" : /^cites|none of its questions cite/.test(r) ? "unusable evidence reference" : /exactly one question|second question/.test(r) ? "not exactly one question" : /choices do not answer/.test(r) ? "question does not fit the choices" : /did not count|do not$|SI did not/.test(r) ? "number or name SI did not state" : /should not need to know/.test(r) ? "jargon or cell address" : "other");
 const why = (label: string) => { const m = new Map<string, number>(); for (const c of calls.filter((x) => x.label === label)) for (const x of c.rejected) for (const k of new Set(x.reasons.map(reasonOf))) m.set(k, (m.get(k) ?? 0) + 1); return [...m].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} (${v})`).join(", ") || "none"; };
 
 const md = `# What the model call costs

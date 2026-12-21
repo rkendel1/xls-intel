@@ -92,6 +92,31 @@ test("a rewording that invents, promises, steers, drops the subject or turns tec
   assert.equal(parseWording(`<think>hm {"a":1}</think>\n\`\`\`json\n{"decisions":[]}\n\`\`\``)?.decisions.length, 0, "a reasoning model's preamble and a fence are tolerated");
 });
 
+test("the same statement in other words passes, whoever wrote it; a changed meaning does not", () => {
+  const d = ds.find((x) => x.kind === "not-calculated")!, about = d.about.join(" and "), typed = ds.find((x) => x.kind === "typed-over")!;
+  const why = (w: Partial<Wording>, of = d) => checkWording(rec, ds, { decisions: [{ ...asIs(of), ...w }] }).rejected.flatMap((r) => r.reasons).join("; ");
+  const says = (s: string) => why({ observed: `${about}: worked out by the spreadsheet itself, but ${s}` });
+  for (const s of [
+    "that could not be turned into rules the application can follow.", "SI could not translate this into instructions that the system could carry out.",
+    "SI was unable to make this a rule the program can use.", "it couldn’t be captured as steps the new application can repeat.", "it can't be expressed as a calculation the app can run; it needs you.",
+  ]) assert.equal(says(s), "", s);
+  for (const [s, reason] of [
+    ["this could not be kept, but it is now a rule the application can follow.", /only SI states that/],
+    ["this could not be kept. It has become a rule the application can follow.", /only SI states that/],
+    ["this could not be made a rule the application can follow yet.", /only SI states that/],
+    ["this could not be turned into a rule the application can follow, so the application will ask you.", /only SI states that/],
+    ["this was turned into a rule the application can follow.", /only SI states that/],
+    ["this could not be read, though these will be turned into rules soon.", /promises what comes next/],
+  ] as const) assert.match(says(s), reason, s);
+  assert.match(why({ observed: `${typed.observed} It could not be turned into a rule the application can follow.` }, typed), /only SI states that/, "only where SI's draft says so itself");
+  assert.match(why({ observed: `The spreadsheet works out ${about} by itself.` }), /leaves out what SI could not do/);
+  assert.match(why({ ask: `You have agreed to fill in ${about} by hand: is that right?` }), /treats the decision as made/);
+  assert.match(why({ matters: "If you say yes, nothing changes." }), /what an answer does/);
+  assert.match(why({ matters: "The application will calculate them for you." }), /only SI states that/);
+  assert.match(why({ observed: `${d.observed} This affects 40 people.` }), /"40"/);
+  assert.match(why({ ask: `Should ${about} be typed by hand, calculated, or removed?` }), /choices do not answer/);
+});
+
 // ---- Through the backend ----------------------------------------------------------------------------------------------
 
 let mode = "good", base = "", asked: { auth?: string; body: any }[] = [];

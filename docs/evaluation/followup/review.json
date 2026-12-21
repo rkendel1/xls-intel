@@ -1,0 +1,3372 @@
+{
+ "note": "Read by the AI coding assistant that wrote the checker, with model names hidden for the second run. Not a person, and not an owner.",
+ "firstRunRefusals": [
+  {
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "si": {
+    "observed": "Aging Summary shows 6 results the new application would leave out, including Bellbird Cafe Group: SI could not connect them to the records it found.",
+    "ask": "Can the application go ahead without these results from Aging Summary?",
+    "matters": "Without them the application would look finished while missing figures people open the spreadsheet for."
+   },
+   "wording": {
+    "observed": "Aging Summary shows 6 figures the application would not be able to produce, including the one for Bellbird Cafe Group, because they could not be matched to any records the application found.",
+    "ask": "Can the application go ahead without these figures from Aging Summary?",
+    "matters": "Without them the application would look complete while missing figures people open the spreadsheet for."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application would not\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": false,
+   "number": 1,
+   "meaningKept": true,
+   "evidence": "Repeats SI's own statement that the results would be left out; same question. Refused by design: only SI states what the application does."
+  },
+  {
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "not-calculated:customer",
+   "si": {
+    "observed": "The spreadsheet works out Collections Stage in Customers by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "The spreadsheet works out Collections Stage for each customer in Customers automatically, but that step could not be turned into a rule the application can follow.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 2,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "not-calculated:invoice",
+   "si": {
+    "observed": "The spreadsheet works out Due Date in Invoices by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "The spreadsheet works out Due Date for each invoice in Invoices automatically, but that step could not be turned into a rule the application can follow.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 3,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "not-calculated:customer",
+   "si": {
+    "observed": "The spreadsheet works out Collections Stage in Customers by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "In Customers, the spreadsheet works out each customer's Collections Stage automatically, but that working-out could not be turned into a rule the application can follow.",
+    "ask": "Is it acceptable for Collections Stage to be typed in by hand from now on?",
+    "matters": "A hand-typed stage only changes when someone remembers to change it, so a customer can sit at the wrong point in your collections process."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 4,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "not-calculated:invoice",
+   "si": {
+    "observed": "The spreadsheet works out Due Date in Invoices by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "In Invoices, the spreadsheet works out each invoice's Due Date automatically, but that working-out could not be turned into a rule the application can follow.",
+    "ask": "Is it acceptable for Due Date to be typed in by hand from now on?",
+    "matters": "A hand-typed date only changes when someone remembers to change it, so an invoice can show the wrong day payment is due."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 5,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "not-calculated:customer",
+   "si": {
+    "observed": "The spreadsheet works out Collections Stage in Customers by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "In Customers, the spreadsheet works out Collections Stage automatically, but that working-out could not be turned into a rule the application can follow.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "Once it depends on someone typing it, the value can go out of date without anyone noticing."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 6,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "not-calculated:invoice",
+   "si": {
+    "observed": "The spreadsheet works out Due Date in Invoices by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "In Invoices, the spreadsheet works out Due Date automatically, but that working-out could not be turned into a rule the application can follow.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "Once it depends on someone typing it, a Due Date can go out of date without anyone noticing."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 7,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "not-calculated:customer",
+   "si": {
+    "observed": "The spreadsheet works out Collections Stage in Customers by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "Customers works out Collections Stage for each customer automatically. That working-out could not be turned into a rule the application can follow.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "If it is typed in by hand, the value can go out of date because it is no longer worked out automatically."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 8,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "not-calculated:invoice",
+   "si": {
+    "observed": "The spreadsheet works out Due Date in Invoices by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "Invoices works out Due Date for each invoice automatically. That working-out could not be turned into a rule the application can follow.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "If it is typed in by hand, the value can go out of date because it is no longer worked out automatically."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 9,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "inventory-purchasing",
+   "run": 5,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "si": {
+    "observed": "Stock Summary shows 3 results the new application would leave out: SI could not connect them to the records it found.",
+    "ask": "Can the application go ahead without these results from Stock Summary?",
+    "matters": "Without them the application would look finished while missing figures people open the spreadsheet for."
+   },
+   "wording": {
+    "observed": "Stock Summary works out 3 results that could not be traced to any of the records behind them, so the application cannot reproduce them.",
+    "ask": "Can the application go ahead without these results from Stock Summary?",
+    "matters": "These could be figures you rely on, so going ahead without them risks losing numbers your spreadsheet shows today."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application cannot reproduce\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": false,
+   "number": 10,
+   "meaningKept": false,
+   "evidence": "Overstates the consequence: SI says the spreadsheet still has these results."
+  },
+  {
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "si": {
+    "observed": "Dashboard shows 2 results the new application would leave out: SI could not connect them to the records it found.",
+    "ask": "Can the application go ahead without these results from Dashboard?",
+    "matters": "Without them the application would look finished while missing figures people open the spreadsheet for."
+   },
+   "wording": {
+    "observed": "Dashboard shows 2 results that could not be traced back to the underlying records, so the new application would not produce them.",
+    "ask": "Can the application go ahead without these 2 results on Dashboard?",
+    "matters": "Without them the application would look finished while missing figures people open the spreadsheet for."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the new application would not\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": false,
+   "number": 11,
+   "meaningKept": true,
+   "evidence": "Repeats SI's own statement that the results would be left out; same question. Refused by design: only SI states what the application does."
+  },
+  {
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "not-calculated:timesheet",
+   "si": {
+    "observed": "The spreadsheet works out Cost Rate and Charge Rate in Timesheets by itself. SI can read those formulas but could not turn them into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 2 values in Timesheets by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "wording": {
+    "observed": "Timesheets works out Cost Rate and Charge Rate automatically for every entry, but that working-out could not be turned into a rule the application can use.",
+    "ask": "Is it acceptable for people to fill in these 2 values in Timesheets by hand?",
+    "matters": "Hand-filled rates can fall out of date because nothing updates them automatically."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can use\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 12,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "not-calculated:timesheet",
+   "si": {
+    "observed": "The spreadsheet works out Cost Rate and Charge Rate in Timesheets by itself. SI can read those formulas but could not turn them into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 2 values in Timesheets by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "wording": {
+    "observed": "The spreadsheet works out Cost Rate and Charge Rate in Timesheets automatically, but those workings could not be turned into rules the application can follow.",
+    "ask": "Is it acceptable for Cost Rate and Charge Rate to be typed in by hand from now on instead of worked out?",
+    "matters": "Rates typed by hand are never recalculated automatically, so they can quietly go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 13,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "not-calculated:commissionCalc",
+   "si": {
+    "observed": "The spreadsheet works out Tier Rate and Tier in Commission Calc by itself. SI can read those formulas but could not turn them into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 2 values in Commission Calc by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "wording": {
+    "observed": "The spreadsheet works out Tier Rate and Tier in Commission Calc automatically, but that working could not be translated into a rule the application can follow.",
+    "ask": "Is it acceptable for Tier Rate and Tier in Commission Calc to be filled in by hand?",
+    "matters": "Filled in by hand, these values would no longer update on their own and could go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 14,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "not-calculated:commissionCalc",
+   "si": {
+    "observed": "The spreadsheet works out Tier Rate and Tier in Commission Calc by itself. SI can read those formulas but could not turn them into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 2 values in Commission Calc by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "wording": {
+    "observed": "Commission Calc works out Tier Rate and Tier automatically, but SI could not turn those rules into instructions the application can follow.",
+    "ask": "Is it acceptable for people to fill in Tier Rate and Tier in Commission Calc by hand?",
+    "matters": "The application would keep today's values and stop calculating them, so they can quietly go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 15,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "service-scheduling",
+   "run": 2,
+   "id": "not-calculated:schedule",
+   "si": {
+    "observed": "The spreadsheet works out Client ID, Client Name, Plan, Interval, Unit, Next Due and 3 more in Schedule by itself. SI can read those formulas but could not turn them into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "wording": {
+    "observed": "The spreadsheet fills in 9 columns in Schedule by itself, including Next Due and Due Status, but SI could not turn that working-out into rules the application can follow.",
+    "ask": "Is it acceptable for people to fill in these 9 columns in Schedule by hand?",
+    "matters": "If they are filled in by hand, nothing keeps them up to date, so they can go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 16,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "service-scheduling",
+   "run": 2,
+   "id": "not-calculated:visit",
+   "si": {
+    "observed": "The spreadsheet works out Charge in Visits by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "The spreadsheet works out the Charge for each completed visit in Visits by itself, but SI could not turn that working-out into a rule the application can follow.",
+    "ask": "Is it acceptable for people to fill in Charge in Visits by hand?",
+    "matters": "If it is filled in by hand, nothing keeps it up to date, so it can go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 17,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "service-scheduling",
+   "run": 3,
+   "id": "not-calculated:schedule",
+   "si": {
+    "observed": "The spreadsheet works out Client ID, Client Name, Plan, Interval, Unit, Next Due and 3 more in Schedule by itself. SI can read those formulas but could not turn them into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "wording": {
+    "observed": "In Schedule, 9 values for each client — Client ID, Client Name, Plan, Interval, Unit, Next Due and 3 more — are worked out automatically in the spreadsheet, but they could not be turned into instructions the application can follow.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "Values typed by hand are only right when someone remembers to update them, so figures such as Next Due can quietly go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 18,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "service-scheduling",
+   "run": 3,
+   "id": "not-calculated:visit",
+   "si": {
+    "observed": "The spreadsheet works out Charge in Visits by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "In Visits, the Charge for each visit is worked out automatically in the spreadsheet, but it could not be turned into instructions the application can follow.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "Once typed by hand, Charge is only right when someone remembers to update it, so it can quietly go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 19,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "service-scheduling",
+   "run": 4,
+   "id": "not-calculated:schedule",
+   "si": {
+    "observed": "The spreadsheet works out Client ID, Client Name, Plan, Interval, Unit, Next Due and 3 more in Schedule by itself. SI can read those formulas but could not turn them into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "wording": {
+    "observed": "In Schedule, the spreadsheet works out 9 values for each client by itself, including Next Due and Due Status. SI can read how they are worked out but could not turn that into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 9 Schedule values in by hand?",
+    "matters": "The application would only keep today's values and stop working them out, so they can go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"The application would only\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": false,
+   "number": 20,
+   "meaningKept": true,
+   "evidence": "Repeats SI's own statement that the application would keep today's values; same question. Refused by design: only SI states what the application does."
+  },
+  {
+   "workbook": "service-scheduling",
+   "run": 5,
+   "id": "not-calculated:schedule",
+   "si": {
+    "observed": "The spreadsheet works out Client ID, Client Name, Plan, Interval, Unit, Next Due and 3 more in Schedule by itself. SI can read those formulas but could not turn them into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "The application would keep today's values and stop working them out, so they can go out of date."
+   },
+   "wording": {
+    "observed": "In Schedule, 9 values such as Client ID, Client Name, Plan, Interval, Unit and Next Due are worked out by the spreadsheet itself; they could not be turned into rules the application can follow.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "Only today's values would be kept and they would stop being worked out, so they could go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 21,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  },
+  {
+   "workbook": "service-scheduling",
+   "run": 5,
+   "id": "not-calculated:visit",
+   "si": {
+    "observed": "The spreadsheet works out Charge in Visits by itself. SI can read that formula but could not turn it into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "The application would keep today's value and stop working it out, so it can go out of date."
+   },
+   "wording": {
+    "observed": "In Visits, Charge is worked out by the spreadsheet itself; it could not be turned into a rule the application can follow.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "Only today's value would be kept and it would stop being worked out, so it could go out of date."
+   },
+   "refusedBecause": [
+    "says what the application will do (\"the application can follow\"); only SI states that"
+   ],
+   "acceptedByUpdatedChecker": true,
+   "number": 22,
+   "meaningKept": true,
+   "evidence": "SI's draft says it could not turn the formula into a rule for the application; same question, both answers fit, same consequence."
+  }
+ ],
+ "secondRunAcceptedOwnerDecisions": [
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Invoice No \"INV-2431\" appears on 2 rows of Invoices.",
+    "ask": "Are these 2 rows separate invoices, or the same invoice entered twice?",
+    "matters": "If it is one invoice entered twice, your totals are counting it twice."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Aging Summary shows 6 figures, including one for Bellbird Cafe Group, that could not be traced back to your records, so they would be left out.",
+    "ask": "Can you go ahead without these 6 figures from Aging Summary?",
+    "matters": "People may open the spreadsheet for exactly these figures, and they would be missing."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "not-calculated:customer",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Collections Stage in Customers is worked out automatically on all 14 rows of the spreadsheet, but that rule could not be carried over.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "If it is typed by hand, it can fall out of date and stop showing where each customer really stands."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "not-calculated:invoice",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Due Date in Invoices is worked out automatically on 36 of 37 rows of the spreadsheet, but that rule could not be carried over.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "A wrong due date typed by hand would make an invoice look overdue too early or too late."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one invoice, Balance was typed as 0 instead of the calculated 1985.5, with the note \"paid cash at counter - not banked yet\".",
+    "ask": "Should the typed Balance of 0 stand for this invoice?",
+    "matters": "It decides whether this invoice counts as settled or as still owing 1985.5."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Invoice number \"INV-2431\" appears on 2 rows of Invoices.",
+    "ask": "Are the rows sharing \"INV-2431\" separate invoices, or the same invoice entered twice?",
+    "matters": "Each invoice needs its own number, and a double entry would overstate what customers owe you."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "not-calculated:customer",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "The spreadsheet works out each customer's Collections Stage in Customers automatically, but SI could not turn that working into a business rule.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "If it is typed by hand, a customer's stage can fall out of date when their balance or invoices change."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "not-calculated:invoice",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "The spreadsheet works out each invoice's Due Date in Invoices automatically from the customer's payment terms, but SI could not turn that working into a business rule.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "If due dates are typed by hand, they can be wrong or forgotten, which affects which invoices show as overdue."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one invoice, someone typed a Balance of 0 where the calculation gives 1985.5, with the note \"paid cash at counter - not banked yet\".",
+    "ask": "Should the typed Balance of 0 stand for this invoice?",
+    "matters": "It decides whether this customer still shows as owing 1985.5."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Invoice No \"INV-2431\" is used on 2 rows of Invoices.",
+    "ask": "Are the 2 rows with \"INV-2431\" different invoices, or one invoice entered twice?",
+    "matters": "Each invoice needs its own number, and an invoice entered twice would inflate your totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Aging Summary shows 6 figures, including one for Bellbird Cafe Group, that could not be matched to any of the records, forms or reports found in your spreadsheet.",
+    "ask": "Can the work go ahead without these 6 figures from Aging Summary?",
+    "matters": "These may be figures people open the spreadsheet to see, and their absence could easily go unnoticed."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "not-calculated:customer",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Collections Stage in Customers is worked out automatically in the spreadsheet from each customer's balance and their most overdue invoice. That calculation could not be turned into a business rule.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "A stage typed by hand does not update itself, so it can fall out of date as invoices are paid or become overdue."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "not-calculated:invoice",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Due Date in Invoices is worked out automatically in the spreadsheet from the invoice date and the customer's payment terms. That calculation could not be turned into a business rule.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "A due date typed by hand does not update itself, so a mistake or a change in terms could leave it wrong."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one invoice in Invoices, Balance was typed as 0 instead of the calculated 1985.5. The note on that row says \"paid cash at counter - not banked yet\".",
+    "ask": "Should the typed Balance of 0 stand for this invoice?",
+    "matters": "It decides whether this invoice shows as paid or as still owing 1985.5."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Invoice No \"INV-2431\" appears on 2 rows of Invoices.",
+    "ask": "Are these 2 rows two different invoices, or the same invoice entered twice?",
+    "matters": "If it is one invoice entered twice, the amount owed is counted twice in your totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Aging Summary shows 6 figures, including one for Bellbird Cafe Group, that could not be traced back to your records.",
+    "ask": "Can the application go ahead without these 6 figures from Aging Summary?",
+    "matters": "If people rely on these figures, they would be missing even though everything else looks complete."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "not-calculated:customer",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Collections Stage in Customers is worked out automatically from each customer's balance and how overdue their invoices are, but that rule could not be carried across.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "Typed by hand, a customer's stage will not change as they pay or fall further behind, so it can go out of date."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "not-calculated:invoice",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Due Date in Invoices is worked out automatically from the invoice date and the customer's payment terms, but that rule could not be carried across.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "Typed by hand, a wrong due date would not be caught, and how overdue an invoice is depends on it."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one invoice, Balance was typed as 0 where the calculation gives 1985.5; the note on that row says \"paid cash at counter - not banked yet\".",
+    "ask": "Should the typed Balance of 0 stand for this invoice?",
+    "matters": "It decides whether this invoice shows as paid or as still owing 1985.5."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Invoice number \"INV-2431\" appears on 2 rows of Invoices.",
+    "ask": "Are the 2 rows with \"INV-2431\" different invoices, or the same invoice entered twice?",
+    "matters": "If it is one invoice entered twice, it would be counted twice in what customers owe."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "newlyAccepted": false,
+   "meaningKept": false,
+   "why": "adds \"for now\": suggests the figures will come later, which SI does not say",
+   "wording": {
+    "observed": "Aging Summary shows 6 figures, including one for Bellbird Cafe Group, that could not be matched to any of the records found in your spreadsheet.",
+    "ask": "Can you go ahead without these 6 figures from Aging Summary for now?",
+    "matters": "Anyone who opens Aging Summary to check these figures would not find them."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "not-calculated:customer",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Collections Stage in Customers is worked out automatically on all 14 rows, but that working could not be turned into a clear business rule.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "A stage typed by hand can fall out of date when a customer's situation changes."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "not-calculated:invoice",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Due Date in Invoices is worked out automatically from each invoice's date and the customer's payment terms, but that working could not be turned into a clear business rule.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "A due date typed by hand can be wrong, which affects which invoices look overdue."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one invoice, Balance was typed as 0 instead of the 1985.5 it would normally work out to. The note on that row says \"paid cash at counter - not banked yet\".",
+    "ask": "Should the typed Balance of 0 stand for this invoice?",
+    "matters": "It decides whether this invoice counts as paid or as still owing 1985.5."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 1,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "2 rows in Items use the same SKU, \"CUP-12OZ-DW\".",
+    "ask": "Are the rows sharing SKU \"CUP-12OZ-DW\" different items, or one item entered twice?",
+    "matters": "If it is one item entered twice, any totals that count both rows would be too high."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 1,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Stock Summary shows 3 figures that could not be connected to any of the records, forms or reports found in your spreadsheet.",
+    "ask": "Can the application go ahead without these 3 figures from Stock Summary?",
+    "matters": "If people open Stock Summary for these figures, leaving them out could make the application look complete when it is not."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 1,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, Description shows an error on 25 rows, but working out the same calculation again gives a proper name such as \"House Blend Beans 1kg\".",
+    "ask": "Is a Description like \"House Blend Beans 1kg\" what you expect to see on those rows?",
+    "matters": "Your spreadsheet disagrees with its own calculation here, so it is unclear which version of your purchase orders is right."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 1,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Unit Cost in Purchase Orders is normally calculated, but on one row someone typed 19.8 where the calculation gives 21.5.",
+    "ask": "Should the typed Unit Cost of 19.8 stand?",
+    "matters": "The cost of that purchase order depends on which of the two numbers is right."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 2,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "The SKU \"CUP-12OZ-DW\" appears on 2 rows of Items. Normally each SKU belongs to one item.",
+    "ask": "Are the 2 rows with SKU \"CUP-12OZ-DW\" in Items different items, or the same item entered twice?",
+    "matters": "Each item needs its own SKU, and an item entered twice would inflate your totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 2,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Stock Summary shows 3 figures that could not be connected to any of the records, forms or reports that were found.",
+    "ask": "Can you go ahead without these 3 figures from Stock Summary?",
+    "matters": "If people open the spreadsheet for these figures, the new system could look complete while they are missing."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 2,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, 25 Description entries show an error in the spreadsheet. Working out the same calculation again gives a proper name, for example \"House Blend Beans 1kg\".",
+    "ask": "Is a Description like \"House Blend Beans 1kg\" what you expect to see on these purchase orders?",
+    "matters": "The new system is checked against your spreadsheet, and here the spreadsheet disagrees with its own calculation."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 2,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, Unit Cost is normally worked out automatically. On one order someone typed 19.8, where the usual rule gives 21.5.",
+    "ask": "Should the typed Unit Cost of 19.8 stand instead of 21.5?",
+    "matters": "The cost recorded for that order depends on which of the two figures is right."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 3,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "SKU \"CUP-12OZ-DW\" is used on 2 rows of Items.",
+    "ask": "Are the 2 rows with SKU \"CUP-12OZ-DW\" in Items different items, or the same item entered twice?",
+    "matters": "If it is one item entered twice, the extra copy would inflate your totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 3,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Stock Summary shows 3 figures that could not be traced back to the records found in your spreadsheet.",
+    "ask": "Can you go ahead without these 3 figures from Stock Summary?",
+    "matters": "If people rely on these figures, the new system would look complete while missing numbers they check."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 3,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, 25 entries under Description show an error, yet the calculation behind them gives a proper answer such as \"House Blend Beans 1kg\".",
+    "ask": "Is a Description like \"House Blend Beans 1kg\" what you expect to see on your purchase orders?",
+    "matters": "Your spreadsheet disagrees with itself here, so it needs to be clear which version is right."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 3,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Unit Cost in Purchase Orders is normally worked out automatically, but on one order someone typed 19.8 where the usual calculation gives 21.5.",
+    "ask": "Should the typed Unit Cost of 19.8 stand for that order?",
+    "matters": "It changes the cost of that order and any totals that include it."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 4,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "The SKU \"CUP-12OZ-DW\" is used on 2 rows of Items.",
+    "ask": "Are these 2 rows different items, or the same item entered twice?",
+    "matters": "An item entered twice could be counted twice and push your totals too high."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 4,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": false,
+   "why": "adds \"for now\": suggests the figures will come later, which SI does not say",
+   "wording": {
+    "observed": "Stock Summary shows 3 figures that are worked out from other entries. They could not be tied to any of your records, lists or reports.",
+    "ask": "Can you do without these 3 figures from Stock Summary for now?",
+    "matters": "These may be figures people open the spreadsheet to see, so going without them could leave a gap."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 4,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, the Description shows an error on 25 rows. Working it out again gives a proper description, such as \"House Blend Beans 1kg\".",
+    "ask": "Is a Description like \"House Blend Beans 1kg\" what should appear on those rows?",
+    "matters": "Your spreadsheet disagrees with its own calculation here, so it is unclear which one to trust."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 4,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, Unit Cost is normally worked out for you. On one order someone typed 19.8 where the usual calculation gives 21.5.",
+    "ask": "Should the typed Unit Cost of 19.8 stand for that order?",
+    "matters": "This decides which cost is trusted for that order and for any figures based on it."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 5,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "The SKU \"CUP-12OZ-DW\" appears on 2 rows of Items.",
+    "ask": "Are the 2 rows with SKU \"CUP-12OZ-DW\" different items, or the same item entered twice?",
+    "matters": "Each item needs its own SKU, and an item entered twice would inflate your totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 5,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Stock Summary shows 3 calculated figures that could not be linked to any of the records, forms or reports found in your spreadsheet.",
+    "ask": "Can the application go ahead without these 3 figures from Stock Summary?",
+    "matters": "People may open the spreadsheet for these figures, so without them the application could look complete when it is not."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 5,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, 25 Description entries are saved as an error, but the same calculation done again gives a proper answer, such as \"House Blend Beans 1kg\".",
+    "ask": "Is a Description like \"House Blend Beans 1kg\" what you expect to see there?",
+    "matters": "Your spreadsheet is the yardstick for checking the new system, and here it disagrees with itself."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "inventory-purchasing",
+   "run": 5,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, Unit Cost is normally worked out automatically, but on one order someone typed 19.8 where the calculation gives 21.5.",
+    "ask": "Should the typed Unit Cost of 19.8 stand?",
+    "matters": "A typed number overrides the usual rule for that order and changes the costs that depend on it."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 2 results that could not be traced back to any of the records, forms or reports found in your spreadsheet.",
+    "ask": "Can the application go ahead without these 2 results from Dashboard?",
+    "matters": "These may be figures people open Dashboard to see, so leaving them out could make the job look finished when it is not."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "not-calculated:timesheet",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Timesheets, Cost Rate and Charge Rate are filled in automatically from a list in Settings, on all 40 rows. That lookup could not be turned into a rule.",
+    "ask": "Is it acceptable for people to type Cost Rate and Charge Rate in Timesheets by hand?",
+    "matters": "Typed rates do not update themselves, so they can go out of date."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Jobs, Margin % is normally worked out automatically, but on one job someone typed 0.22 where the calculation gives 0.550156378601. That job's note says \"Final invoice sent 2 Jun\".",
+    "ask": "Should the typed Margin % of 0.22 stand for that job?",
+    "matters": "Only one of the two figures can be right for that job, and it affects how profitable it looks."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Jobs, Overhead is normally worked out automatically, but on one job someone typed 1850 where the calculation gives 572.16.",
+    "ask": "Should the typed Overhead of 1850 stand for that job?",
+    "matters": "Only one of the two figures can be right for that job, and it affects what you see for it."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Materials, Cost is normally worked out automatically, but on one row someone typed 103.4 where the calculation gives 18.4.",
+    "ask": "Should the typed Cost of 103.4 stand for that row?",
+    "matters": "Only one of the two figures can be right, and it affects what that material appears to cost."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 2 results that could not be traced back to the records found elsewhere in your spreadsheet.",
+    "ask": "Can the application go ahead without these 2 results from Dashboard?",
+    "matters": "If people open the spreadsheet for these figures, going without them leaves a gap that may not be noticed at first."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "not-calculated:timesheet",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On all 40 rows of Timesheets, Cost Rate and Charge Rate are looked up from a table on Settings, but that lookup could not be turned into a rule.",
+    "ask": "Is it acceptable for people to enter Cost Rate and Charge Rate in Timesheets by hand?",
+    "matters": "Rates typed in by hand can fall out of date when your rates change."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one job in Jobs, Margin % was typed in as 0.22, where the usual calculation gives 0.550156378601. That row's note says \"Final invoice sent 2 Jun\".",
+    "ask": "Should the typed Margin % of 0.22 stand for that job?",
+    "matters": "The two figures give very different pictures of how profitable that job was."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one job in Jobs, Overhead was typed in as 1850, where the usual calculation gives 572.16.",
+    "ask": "Should the typed Overhead of 1850 stand for that job?",
+    "matters": "Only one of the two figures can be right, and it changes what that job appears to cost."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one row in Materials, Cost was typed in as 103.4, where the usual calculation gives 18.4.",
+    "ask": "Should the typed Cost of 103.4 stand for that row?",
+    "matters": "Only one of the two figures can be right, and it affects what that material appears to cost."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 2 figures that could not be traced back to any of the records, forms or reports found in your spreadsheet.",
+    "ask": "Can the application go ahead without these 2 figures from Dashboard?",
+    "matters": "People who open Dashboard for these figures would not find them, even though everything else would look complete."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "not-calculated:timesheet",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Timesheets, Cost Rate and Charge Rate are filled in automatically on all 40 rows by looking them up in Settings. That lookup could not be turned into a rule.",
+    "ask": "Is it acceptable for people to type Cost Rate and Charge Rate in Timesheets by hand?",
+    "matters": "Rates typed by hand can fall out of step when the rates in Settings change."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one job in Jobs, Margin % was typed in as 0.22, while the usual calculation gives 0.550156378601. That row's note says \"Final invoice sent 2 Jun\".",
+    "ask": "Should the typed Margin % of 0.22 stand for that job?",
+    "matters": "Only one of the two figures can be right for that job, and it changes how profitable that job appears."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one job in Jobs, Overhead was typed in as 1850, while the usual calculation gives 572.16.",
+    "ask": "Should the typed Overhead of 1850 stand for that job?",
+    "matters": "Only one of the two figures can be right for that job, and it changes what that job's figures show."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one row in Materials, Cost was typed in as 103.4, while the usual calculation gives 18.4.",
+    "ask": "Should the typed Cost of 103.4 stand for that row?",
+    "matters": "Only one of the two figures can be right, and it changes what that material appears to cost."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 2 figures that could not be linked to any of the records, forms or reports found in the spreadsheet. One is worked out from two other figures, and the other adds up entries in Timesheets from a start date kept in Settings.",
+    "ask": "Can the application go ahead without these 2 results from Dashboard?",
+    "matters": "If people open the spreadsheet for these figures, they would be missing even though everything else looks complete."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "not-calculated:timesheet",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Timesheets, Cost Rate and Charge Rate are filled in automatically on all 40 rows by looking them up in a rate list in Settings. That rule could not be carried over as it is.",
+    "ask": "Is it acceptable for people to fill in Cost Rate and Charge Rate in Timesheets by hand?",
+    "matters": "Rates typed by hand can fall out of date when the rate list changes."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Jobs, Margin % is normally calculated, but on one row someone typed 0.22 where the calculation gives 0.550156378601. That row's note says \"Final invoice sent 2 Jun\".",
+    "ask": "Should the typed Margin % of 0.22 stand for that job?",
+    "matters": "Only one of these figures can be right for that job, and the other would show the wrong margin."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Jobs, Overhead is normally calculated, but on one row someone typed 1850 where the calculation gives 572.16.",
+    "ask": "Should the typed Overhead of 1850 stand for that job?",
+    "matters": "Only one of these figures can be right for that job, and the other would leave its Overhead wrong."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Materials, Cost is normally calculated, but on one row someone typed 103.4 where the calculation gives 18.4.",
+    "ask": "Should the typed Cost of 103.4 stand for that item?",
+    "matters": "Only one of these figures can be right for that item, and the other would leave its Cost wrong."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "2 figures on Dashboard could not be linked to any of the records, forms or reports found in your spreadsheet. One is worked out from two other figures, and the other adds up entries from Timesheets from a start date set in Settings.",
+    "ask": "Is it acceptable to go ahead without these 2 figures from Dashboard?",
+    "matters": "If people open the spreadsheet to check these figures, going ahead without them leaves out something they rely on."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "not-calculated:timesheet",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Timesheets, Cost Rate and Charge Rate are filled in automatically from a list in Settings on all 40 rows. That lookup could not be turned into a rule.",
+    "ask": "Is it acceptable for people to type the 2 values, Cost Rate and Charge Rate, in Timesheets by hand?",
+    "matters": "Rates typed by hand do not follow later changes to the list in Settings, so they can go out of date."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Margin % in Jobs is normally calculated. On one job someone typed 0.22 instead, where the calculation gives 0.550156378601. That row's note says \"Final invoice sent 2 Jun\".",
+    "ask": "Should the typed Margin % of 0.22 stand?",
+    "matters": "Margin % shows how much a job earns, so the wrong number gives a false picture of that job."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Overhead in Jobs is normally calculated. On one job someone typed 1850 instead, where the calculation gives 572.16.",
+    "ask": "Should the typed Overhead of 1850 stand?",
+    "matters": "Only one of these two numbers can be the right Overhead for that job."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Cost in Materials is normally calculated. On one row someone typed 103.4 instead, where the calculation gives 18.4.",
+    "ask": "Should the typed Cost of 103.4 stand?",
+    "matters": "Only one of these two numbers can be the right Cost for that material."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Deal ID \"D-26023\" appears on 2 rows of Deals, and the two rows are exact copies of each other.",
+    "ask": "Are the 2 rows with Deal ID \"D-26023\" separate deals, or the same deal entered twice?",
+    "matters": "If it is one deal entered twice, counting it twice would inflate your deal totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Summary shows 9 results, including Top rep (attainment), that could not be linked to the records found in your spreadsheet.",
+    "ask": "Can the application go ahead without these 9 results from Summary?",
+    "matters": "These may be figures people open the spreadsheet to see, so their absence could easily go unnoticed."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "not-calculated:commissionCalc",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Tier Rate and Tier are worked out automatically. The rule behind them could not be translated into business terms.",
+    "ask": "Is it acceptable for people to fill in Tier Rate and Tier in Commission Calc by hand?",
+    "matters": "Values typed by hand do not update when the figures behind them change, so they can go out of date."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Deals, 37 Rep Name entries show an error. Working them out again gives a proper name instead, for example \"Tomas Reyes\".",
+    "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see in Deals?",
+    "matters": "The spreadsheet disagrees with its own calculation here, so it is unclear which version of each deal's rep is correct."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Total Payable in Commission Calc is normally calculated. On one row, someone typed 2500 where the calculation gives 10572.5.",
+    "ask": "Should the typed Total Payable of 2500 stand?",
+    "matters": "This decides whether the amount payable on that row is 2500 or 10572.5."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Deal ID \"D-26023\" appears on 2 rows of Deals, and those two rows are identical.",
+    "ask": "Are the 2 rows with Deal ID \"D-26023\" separate deals, or the same deal entered twice?",
+    "matters": "A deal counted twice inflates your totals, while treating two real deals as one would lose a deal."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Summary shows 9 results, including Top rep (attainment), that could not be linked to any of the records found. They would be left out.",
+    "ask": "Can this go ahead without these 9 results from Summary?",
+    "matters": "Figures people open the spreadsheet to see would be missing, even though everything else looks complete."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "not-calculated:commissionCalc",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Tier Rate and Tier are worked out automatically from other figures, but that rule could not be carried over.",
+    "ask": "Is it acceptable for people to fill in Tier Rate and Tier in Commission Calc by hand?",
+    "matters": "Values typed by hand can fall out of date when the figures behind them change, which could put commission figures out of step."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Deals, Rep Name shows an error on 37 rows. Working out the same calculation again gives a real name, for example \"Tomas Reyes\".",
+    "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see on those rows?",
+    "matters": "The spreadsheet disagrees with its own calculation here, so it matters which one reflects who handled each deal."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Total Payable is normally calculated, but on one row someone typed 2500 where the calculation gives 10572.5.",
+    "ask": "Should the typed Total Payable of 2500 stand?",
+    "matters": "The answer decides which amount counts as payable on that row."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Deal ID \"D-26023\" appears on 2 rows of Deals, and those two rows are exact copies of each other.",
+    "ask": "Are the rows sharing Deal ID \"D-26023\" separate deals, or the same deal entered twice?",
+    "matters": "Each deal needs its own identifier, and a deal counted twice would inflate your totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Summary shows 9 results, including Top rep (attainment), that could not be connected to any of the records found in your spreadsheet.",
+    "ask": "Can the application go ahead without these 9 results from Summary?",
+    "matters": "These may be figures people open the spreadsheet to see, so their absence could easily go unnoticed."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "not-calculated:commissionCalc",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Tier Rate and Tier are worked out automatically from other figures, but what they mean could not be turned into clear business rules.",
+    "ask": "Is it acceptable for people to fill in Tier Rate and Tier in Commission Calc by hand?",
+    "matters": "Values typed by hand do not update themselves, so they can go out of date when the figures they depend on change."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Deals, Rep Name shows an error on 37 rows as saved, but working out the same calculation again gives a real name, for example \"Tomas Reyes\".",
+    "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see on those rows?",
+    "matters": "Your spreadsheet disagrees with its own calculation here, so it is unclear which version of these names to trust."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Total Payable in Commission Calc is normally calculated, but on one row someone typed 2500 where the calculation gives 10572.5.",
+    "ask": "Should the typed Total Payable of 2500 stand?",
+    "matters": "This decides how much commission is recorded as payable for that record."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Deal ID \"D-26023\" is used on 2 rows of Deals, and the two rows are identical.",
+    "ask": "Are the 2 rows with Deal ID \"D-26023\" separate deals, or the same deal entered twice?",
+    "matters": "Each deal needs its own ID, and a deal counted twice would inflate your totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Summary shows 9 results, including Top rep (attainment), that could not be linked to any of the records found in the spreadsheet.",
+    "ask": "Can work go ahead without these 9 results from Summary?",
+    "matters": "People may open the spreadsheet for these figures, so their absence could go unnoticed."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "not-calculated:commissionCalc",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Tier Rate and Tier are worked out automatically, but the rule behind them could not be put into business terms.",
+    "ask": "Is it acceptable for people to fill in Tier Rate and Tier in Commission Calc by hand?",
+    "matters": "Values typed by hand are not worked out again, so they can fall out of date when the figures they depend on change."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Deals, all 37 saved Rep Name values show an error, but redoing the same calculation gives a real name, for example \"Tomas Reyes\".",
+    "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see in Deals?",
+    "matters": "Your spreadsheet is the yardstick for correct figures, and here it disagrees with its own calculation."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Total Payable in Commission Calc is normally calculated, but on one row someone typed 2500 where the calculation gives 10572.5.",
+    "ask": "Should the typed Total Payable of 2500 stand?",
+    "matters": "The two figures are far apart, and only one of them can be the right amount for that row."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Deal ID \"D-26023\" appears on 2 rows of Deals, and the two rows are identical.",
+    "ask": "Are the rows sharing Deal ID \"D-26023\" two separate deals, or the same deal entered twice?",
+    "matters": "If it is one deal entered twice, counting both rows would inflate your deal totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Summary shows 9 results, including Top rep (attainment), that could not be connected to the records found in your spreadsheet.",
+    "ask": "Can the work go ahead without these 9 results from Summary?",
+    "matters": "People who open Summary for these figures would not find them if they are left out."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "not-calculated:commissionCalc",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Tier Rate and Tier are worked out automatically by the spreadsheet. Those calculations could not be turned into clear business rules.",
+    "ask": "Is it acceptable for people to fill in these 2 values in Commission Calc by hand?",
+    "matters": "Values typed by hand can go out of date when the figures they depend on change."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Deals, Rep Name shows an error on 37 rows. Working out the same calculation again gives a real name, for example \"Tomas Reyes\".",
+    "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see there?",
+    "matters": "The spreadsheet disagrees with its own calculation here, so it is unclear which Rep Name to trust."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Total Payable in Commission Calc is normally calculated. On one row someone typed 2500 where the calculation gives 10572.5.",
+    "ask": "Should the typed Total Payable of 2500 stand?",
+    "matters": "This decides whether that row shows 2500 or 10572.5 as payable."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 1,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 3 figures that SI could not connect to any of the records it found, so they would be left out.",
+    "ask": "Can the application go ahead without these 3 figures from Dashboard?",
+    "matters": "People who open Dashboard for these figures would no longer find them."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 1,
+   "id": "not-calculated:schedule",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Schedule, 9 values are worked out automatically: Client ID, Client Name, Plan, Interval, Unit, Next Due, Due Status, Tenure (months) and Tech Name. Due Status, for example, marks each client as \"OVERDUE\", \"Due now\", \"Due soon\" or \"Scheduled\". SI could not turn these into rules.",
+    "ask": "Is it acceptable for people to type these 9 values in Schedule by hand?",
+    "matters": "Values typed by hand are not worked out again, so dates like Next Due and labels like Due Status could quietly go out of date."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 1,
+   "id": "not-calculated:visit",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Visits, Charge is worked out automatically from the client's plan, and only for visits marked \"Completed\". SI could not turn this into a rule.",
+    "ask": "Is it acceptable for people to type Charge in Visits by hand?",
+    "matters": "A charge typed by hand is not worked out again, so it could be wrong if a visit's outcome or a client's plan changes."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 2,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "3 figures on Dashboard could not be linked to any of the records found. They include the working days left this month and how many different clients were visited this month.",
+    "ask": "Can you go ahead without these 3 figures from Dashboard?",
+    "matters": "People may open the spreadsheet for these figures, and their absence could easily go unnoticed."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 2,
+   "id": "not-calculated:schedule",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Schedule, 9 columns are filled in automatically from other parts of the spreadsheet: Client ID, Client Name, Plan, Interval, Unit, Next Due, Due Status, Tenure (months) and Tech Name. These could not be turned into rules.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "Values typed by hand, such as Next Due and Due Status, can fall out of date without anyone noticing."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 2,
+   "id": "not-calculated:visit",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Visits, Charge is worked out automatically. A completed visit is charged the amount set for the client's plan, and other visits are charged nothing. This could not be turned into a rule.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "If charges are typed by hand, a visit could be charged the wrong amount or not charged at all."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 3,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 3 results that could not be traced back to any of the records found. They appear to be a per-visit figure for this month, the working days left this month, and the number of different clients visited this month.",
+    "ask": "Can the application go ahead without these 3 results from Dashboard?",
+    "matters": "Without them, the new system could look complete while missing figures people check the spreadsheet for."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 3,
+   "id": "not-calculated:schedule",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Schedule, 9 values are worked out automatically: Client ID, Client Name, Plan, Interval, Unit, Next Due, Due Status, Tenure (months) and Tech Name. The rules behind them could not be carried over.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "If nobody keeps them updated, values such as Next Due and Due Status could quietly go out of date."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 3,
+   "id": "not-calculated:visit",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Visits, Charge is worked out automatically from the client's plan price when a visit is marked Completed. That rule could not be carried over.",
+    "ask": "Is it acceptable for people to fill in Charge in Visits by hand?",
+    "matters": "Charges typed by hand can be missed or wrong, which affects what clients are charged and revenue totals."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 4,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 3 results that could not be linked to any of the records, forms or reports found in your spreadsheet. They look like figures for the current month, such as working days left and how many different clients were visited.",
+    "ask": "Can you go ahead without these 3 results from Dashboard?",
+    "matters": "If people open the spreadsheet for these figures, they would not find them in the new system."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 4,
+   "id": "not-calculated:schedule",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Schedule, 9 values are worked out automatically for each client, such as Client ID, Client Name, Plan, Next Due, Due Status and Tech Name. These calculations could not be turned into rules.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "Values typed by hand, such as a next due date or due status, can quietly go out of date when a client's details change."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 4,
+   "id": "not-calculated:visit",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Visits, Charge is worked out automatically: a completed visit gets the amount set for the client's plan, and any other visit gets nothing. This calculation could not be turned into a rule.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "If Charge is typed by hand, a visit could be charged the wrong amount or missed altogether."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 5,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 3 results that could not be matched to any of your records, such as the working days left this month and the number of different clients visited this month.",
+    "ask": "Can the application go ahead without these 3 results from Dashboard?",
+    "matters": "People who open Dashboard for these figures would not find them."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "not-calculated:customer",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Your spreadsheet works out Collections Stage for each customer in Customers automatically, but that rule could not be turned into something the application can carry out.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "If it is filled in by hand, it can go out of date whenever nobody remembers to update it."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "not-calculated:invoice",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Your spreadsheet works out the Due Date for each invoice in Invoices automatically, but that rule could not be turned into something the application can carry out.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "A due date entered by hand can be wrong or forgotten, and anything that depends on it would then be wrong too."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Balance in Invoices is normally worked out automatically, but on one row someone typed 0 over it where the calculation gives 1985.5; the row's note says \"paid cash at counter - not banked yet\".",
+    "ask": "Should the typed Balance number stand?",
+    "matters": "Only one version of Balance can be kept for that invoice, so it matters which one is right."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Invoices, the invoice number INV-2431 appears on two different rows, so either one invoice is listed twice or two invoices share one number.",
+    "ask": "Are the two rows that share INV-2431 separate invoices, or one invoice entered twice?",
+    "matters": "If one invoice is counted twice your totals are overstated, and if two real invoices share a number they cannot be told apart."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Aging Summary shows 6 figures, including its totals and the figure for Bellbird Cafe Group, whose workings could not be traced to any records elsewhere in the spreadsheet. They are part of the overview of what your customers owe you.",
+    "ask": "Can you go ahead without these 6 results from Aging Summary?",
+    "matters": "These are figures people check on Aging Summary, so leaving them out leaves gaps in the picture of what your customers owe."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "not-calculated:customer",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Customers, the spreadsheet works out Collections Stage, meaning how far along the payment-chasing process each customer is, all by itself. That working could not be translated into a rule SI understands.",
+    "ask": "Is it acceptable for Collections Stage to be typed in by hand rather than worked out automatically?",
+    "matters": "A value typed by hand does not keep up with changing balances, so it can go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "not-calculated:invoice",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Invoices, each invoice's Due Date, meaning when the money should be paid, is worked out automatically by the spreadsheet. That working could not be translated into a rule SI understands.",
+    "ask": "Is it acceptable for Due Date to be typed in by hand rather than worked out automatically?",
+    "matters": "A date typed by hand does not follow changes to the invoice, so it can go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Invoices, Balance is normally worked out automatically, but on one row a 0 was typed in where the working gives 1985.5. The note on that row says \"paid cash at counter - not banked yet\".",
+    "ask": "Should the typed 0 stand as this invoice's Balance?",
+    "matters": "Only one of the two figures can be right, and the Balance is what this invoice says is still owed."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Invoice No INV-2431 appears on more than one invoice in Invoices.",
+    "ask": "Are these entries separate invoices, or the same invoice entered twice?",
+    "matters": "Every record needs its own number so invoices can be told apart, and a doubled entry would inflate the amounts your figures show."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Aging Summary shows 6 figures, including one for Bellbird Cafe Group, that could not be tied back to the invoice and customer records they are built from.",
+    "ask": "Can the application go ahead without these results from Aging Summary?",
+    "matters": "These are figures people open the spreadsheet for, so going ahead without them risks the application looking complete while an amount you rely on is missing."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "not-calculated:customer",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Customers, the spreadsheet works out each customer's Collections Stage automatically from their balance and their invoices. That rule could not be turned into something the application can follow.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "A Collections Stage typed by hand is only right on the day it is typed, so it can go out of date as the customer's balance and invoices change."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "not-calculated:invoice",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Invoices, the spreadsheet works out each invoice's Due Date automatically from the invoice date and the customer's payment terms. That rule could not be turned into something the application can follow.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "A Due Date typed by hand will not adjust if the invoice date or the customer's terms change, so an invoice can end up looking due on the wrong day."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 3,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Invoices, Balance is normally worked out automatically, but on one invoice a 0 was typed in where the working-out gives 1985.5. The note on that invoice reads \"paid cash at counter - not banked yet\".",
+    "ask": "Should the typed 0 stand as this invoice's Balance?",
+    "matters": "The typed 0 and the worked-out 1985.5 disagree, and the Balance decides how much this invoice says is still owed."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Two entries in Invoices carry the same invoice number, \"INV-2431\".",
+    "ask": "Are these two entries separate invoices, or the same invoice entered twice?",
+    "matters": "Counting one invoice twice would inflate your totals, while wrongly merging two would lose a real one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Aging Summary shows 6 results, including one for Bellbird Cafe Group, that could not be matched to any of the records they should come from.",
+    "ask": "Can the application go ahead without these results from Aging Summary?",
+    "matters": "People open the spreadsheet for these very figures, so going ahead without them risks something that looks complete but is quietly missing them."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "not-calculated:customer",
+   "newlyAccepted": false,
+   "meaningKept": false,
+   "why": "says the answer decides whether the value can be relied on; whichever answer is given, it is typed by hand in this version",
+   "wording": {
+    "observed": "Customers works out each customer's Collections Stage by itself, showing how far along the payment-chasing process each one is, but the rule behind it could not be recreated in the application.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "The answer decides whether you can rely on Collections Stage to show where each customer really stands in getting chased for payment."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "not-calculated:invoice",
+   "newlyAccepted": false,
+   "meaningKept": false,
+   "why": "says the answer decides whether the dates stay in step; whichever answer is given, they are typed by hand in this version",
+   "wording": {
+    "observed": "Invoices works out each invoice's Due Date, the date payment is expected, by itself, but the rule behind it could not be recreated in the application.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "The answer decides whether every Due Date stays in step with the terms agreed with each customer."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 4,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Balance is normally worked out automatically in Invoices, but on one invoice someone typed 0 where the working-out gives 1985.5, with a note that it was \"paid cash at counter - not banked yet\".",
+    "ask": "Should the typed 0 stand as the Balance for that invoice?",
+    "matters": "The typed 0 and the worked-out 1985.5 cannot both be right, and your totals change depending on which one is used."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Invoices has two rows with the same Invoice No, \"INV-2431\".",
+    "ask": "Are these two rows separate invoices, or the same one entered twice?",
+    "matters": "If one invoice was entered twice your totals are overstated, but if they are two real invoices, dropping either would understate them."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Aging Summary shows 6 figures, including totals and one for Bellbird Cafe Group, that could not be matched to the records found anywhere else in the spreadsheet.",
+    "ask": "Can the application go ahead without these results from Aging Summary?",
+    "matters": "These are figures people open the spreadsheet for, so it matters whether they can be carried over before anyone relies on the new figures."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "typed-over:invoice.balance",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Invoices, Balance is normally worked out automatically, but on one row someone typed 0 where the working gives 1985.5, with a note saying it was paid cash at the counter and not banked yet.",
+    "ask": "Should the typed Balance number stand?",
+    "matters": "The answer decides whether this invoice still counts as money owed in your figures."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 1,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Items, 2 rows share the SKU \"CUP-12OZ-DW\". That either counts one item twice or leaves two items hard to tell apart.",
+    "ask": "Are these rows two different items, or one item entered twice?",
+    "matters": "If one item was entered twice, every total built on Items counts it double."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 1,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Stock Summary shows 3 results that cannot be tied to any of the records, lists or tables elsewhere in the spreadsheet.",
+    "ask": "Can the application go ahead without these results from Stock Summary?",
+    "matters": "People open the spreadsheet for figures like these, so it matters whether all of them can be carried over."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 1,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, Description shows an error in 25 places, but the calculation behind it gives a real answer such as \"House Blend Beans 1kg\".",
+    "ask": "Is a Description like \"House Blend Beans 1kg\" what you expect to see there?",
+    "matters": "The saved spreadsheet disagrees with its own calculation, so someone needs to confirm which version is right."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 1,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Unit Cost in Purchase Orders is normally worked out automatically, but on one row a number was typed in by hand instead: 19.8 where the working gives 21.5.",
+    "ask": "Should the typed Unit Cost of 19.8 stand?",
+    "matters": "The cost of that order, and anything worked out from it, depends on which figure is right."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 2,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Items, two rows carry the same SKU, \"CUP-12OZ-DW\".",
+    "ask": "Are the rows that share this SKU separate items, or the same item entered twice?",
+    "matters": "If it is really one item entered twice, totals that count Items are inflated by the extra copy."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 2,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Stock Summary shows 3 results that could not be connected to anything else SI found in the workbook.",
+    "ask": "Can the application go ahead without these results from Stock Summary?",
+    "matters": "People open the spreadsheet for these figures, so going ahead without them means working from an incomplete picture."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 2,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Description in Purchase Orders shows an error in 25 places, yet the same calculation gives a real answer, for example \"House Blend Beans 1kg\".",
+    "ask": "Is a Description like \"House Blend Beans 1kg\" what you expect to see there?",
+    "matters": "The saved figures disagree with the calculation behind them, so we need to know which Description is right."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 2,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Unit Cost in Purchase Orders is normally calculated, but on one row a number, 19.8, was typed in where the calculation gives 21.5.",
+    "ask": "Should the typed Unit Cost number stand?",
+    "matters": "The true cost of that order depends on which figure is right, the typed one or the calculated one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 3,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Two rows in Items carry the same SKU, \"CUP-12OZ-DW\".",
+    "ask": "Are these two rows separate items, or the same one entered twice?",
+    "matters": "An extra copy would inflate your totals, and every record needs its own identifier to tell items apart."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 3,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Stock Summary shows 3 figures that could not be traced to any records in the workbook, so there is currently no way to recreate them outside the spreadsheet.",
+    "ask": "Can the application go ahead without these results from Stock Summary?",
+    "matters": "People open the spreadsheet for these figures, so leaving them out would leave the picture incomplete."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 3,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, the saved Description on 25 rows shows an error, but the spreadsheet's own calculation for those rows gives proper text, such as \"House Blend Beans 1kg\".",
+    "ask": "Is a Description like \"House Blend Beans 1kg\" what you expect to see there?",
+    "matters": "The saved text and the spreadsheet's own calculation disagree, so which one is right needs to be settled."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 3,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Unit Cost in Purchase Orders is normally calculated, but on one row a number was typed in instead: 19.8 where the calculation gives 21.5.",
+    "ask": "Should the typed Unit Cost figure stand?",
+    "matters": "A typed number overrides the normal rule for that row, so which figure is correct must be settled."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 4,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Items, the SKU \"CUP-12OZ-DW\" appears on two rows.",
+    "ask": "Are the rows that share \"CUP-12OZ-DW\" separate items, or the same one entered twice?",
+    "matters": "If one item was entered twice by mistake, the extra copy is counted again and inflates your totals."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 4,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Stock Summary shows 3 results that could not be tied to any of the records or lists found elsewhere in the workbook.",
+    "ask": "Can the application go ahead without these results from Stock Summary?",
+    "matters": "These are figures people open the spreadsheet for, so going ahead without them leaves the new tool short of the full picture."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 4,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": false,
+   "why": "asks whether one example is the description expected on all 25 rows; a truthful answer could be no",
+   "wording": {
+    "observed": "In Purchase Orders, the saved Description shows an error on 25 rows, while the same calculation works out a real answer such as \"House Blend Beans 1kg\".",
+    "ask": "Is \"House Blend Beans 1kg\" the Description you expect to see there?",
+    "matters": "The spreadsheet disagrees with its own calculation here, and every Description worked out this way depends on which is right."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 4,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one Purchase Orders row, Unit Cost was typed in as 19.8, although the usual calculation for that row gives 21.5.",
+    "ask": "Should the typed 19.8 stand as the Unit Cost for that row?",
+    "matters": "The typed number replaces the normal rule for that row, so the two versions of Unit Cost cannot both be right."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 5,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Items, the SKU \"CUP-12OZ-DW\" appears on more than one row, so the same code is standing for more than one entry.",
+    "ask": "Are the rows sharing this SKU separate items, or the same item entered twice?",
+    "matters": "Each item should have its own SKU, and an accidental extra copy would inflate your totals."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 5,
+   "id": "missing-results:uq_c6a668ee246b1c21",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Stock Summary shows 3 results that SI could not tie to any of the records it found. The figures are displayed, but no matching source could be found for them.",
+    "ask": "Can we go ahead without these results from Stock Summary?",
+    "matters": "People may open the spreadsheet for these figures, so going ahead without them risks an incomplete picture of your stock."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 5,
+   "id": "saved-differs:uq_bd646ed26a0a5292",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Purchase Orders, 25 Description entries show an error, yet the same calculation gives a proper answer, for example \"House Blend Beans 1kg\". In other words, the sheet is showing errors where descriptions should appear.",
+    "ask": "Is \"House Blend Beans 1kg\" the sort of Description you expect on these orders?",
+    "matters": "The spreadsheet's saved figures disagree with its own calculation, so this decides which descriptions are right."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "inventory-purchasing",
+   "run": 5,
+   "id": "typed-over:purchaseOrder.unitCost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "On one row of Purchase Orders, Unit Cost was typed in as 19.8 instead of being calculated, where the calculation gives 21.5.",
+    "ask": "Should the typed Unit Cost of 19.8 stand for that order?",
+    "matters": "A typed figure overrides the normal calculation for that order, so this decides which cost is correct."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 2 results that SI could not connect to the records it found, so the application has no way to produce them.",
+    "ask": "Can the application go ahead without these 2 Dashboard results?",
+    "matters": "If they are left out, the application would look finished while missing figures people open the spreadsheet for."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "not-calculated:timesheet",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Timesheets works out Cost Rate and Charge Rate automatically, but SI could not turn those workings into rules the application can follow.",
+    "ask": "Is it acceptable for people to type Cost Rate and Charge Rate in by hand instead?",
+    "matters": "If these rates are typed by hand, they can drift out of date, and so can every charge worked out from them."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Margin % in Jobs is normally worked out automatically, but on one job someone typed 0.22 where the working-out gives 0.550156378601. The note on that row says \"Final invoice sent 2 Jun\".",
+    "ask": "Should the typed Margin % of 0.22 stand for that job?",
+    "matters": "The typed figure replaces the usual rule for that job, so it must be settled which figure is the right one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Overhead in Jobs is normally worked out automatically, but on one job someone typed 1850 where the working-out gives 572.16.",
+    "ask": "Should the typed Overhead of 1850 stand for that job?",
+    "matters": "The typed figure replaces the usual rule for that job, so it must be settled which figure is the right one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 1,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Cost in Materials is normally worked out automatically, but on one row someone typed 103.4 where the working-out gives 18.4.",
+    "ask": "Should the typed Cost of 103.4 stand for that row?",
+    "matters": "The typed figure replaces the usual rule for that row, so it must be settled which figure is the right one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 2 results that SI could not tie to any of the records, forms or reports it found, so there is no way yet to reproduce them from your data.",
+    "ask": "Can the application go ahead without these results from Dashboard?",
+    "matters": "People open the spreadsheet for these figures, and the application could look complete without them."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Margin % on Jobs is normally worked out automatically, but on one row a number was typed in instead: 0.22, where the calculation gives 0.550156378601. The row's note says \"Final invoice sent 2 Jun\".",
+    "ask": "Should the typed Margin % number stand?",
+    "matters": "A typed number replaces the normal rule for that record, so the application needs to know which figure is the right one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Overhead on Jobs is normally worked out automatically, but on one row a number was typed in instead: 1850, where the calculation gives 572.16.",
+    "ask": "Should the typed Overhead number stand?",
+    "matters": "A typed number replaces the normal rule for that record, so the application needs to know which figure is the right one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Cost on Materials is normally worked out automatically, but on one row a number was typed in instead: 103.4, where the calculation gives 18.4.",
+    "ask": "Should the typed Cost number stand?",
+    "matters": "A typed number replaces the normal rule for that record, so the application needs to know which figure is the right one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "The Dashboard shows 2 results that could not be connected to any of the records, entries or reports the spreadsheet holds.",
+    "ask": "Can the application go ahead without these 2 Dashboard results?",
+    "matters": "People open the Dashboard to see these figures, so a version without them could quietly mislead anyone who relies on it."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "not-calculated:timesheet",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Timesheets, Cost Rate and Charge Rate are worked out automatically for every line, but the way they are worked out could not be carried over into the application.",
+    "ask": "Is it acceptable for people to type Cost Rate and Charge Rate in by hand?",
+    "matters": "If they are typed by hand they can go out of date and quietly change what gets charged."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Margin % is normally worked out for each job in Jobs, but on one row someone typed 0.22 where the working-out gives 0.550156378601; the row's note says \"Final invoice sent 2 Jun\".",
+    "ask": "Should the typed Margin % of 0.22 stand?",
+    "matters": "The typed figure replaces the normal rule for that job, so keeping the wrong one would show the wrong profit."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Overhead is normally worked out for each job in Jobs, but on one row someone typed 1850 over it, where the working-out gives 572.16.",
+    "ask": "Should the typed Overhead of 1850 stand?",
+    "matters": "The typed number replaces the normal rule for that job, so keeping the wrong one would show the wrong overhead."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 3,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Cost is normally worked out for each material in Materials, but on one row someone typed 103.4 where the working-out gives 18.4.",
+    "ask": "Should the typed Cost of 103.4 stand?",
+    "matters": "The typed figure replaces the normal rule for that material, so keeping the wrong one would show the wrong cost."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "newlyAccepted": false,
+   "meaningKept": false,
+   "why": "says SI does not know how the figures are worked out; SI only could not connect them to records",
+   "wording": {
+    "observed": "Dashboard shows 2 figures that SI could not connect to any of the records it found, so it does not know how they are worked out.",
+    "ask": "Can the application go ahead without these 2 Dashboard figures?",
+    "matters": "Without them, the application could look finished while missing figures people open the spreadsheet for."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "not-calculated:timesheet",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Timesheets works out Cost Rate and Charge Rate for every entry automatically, but SI could not turn that working into something the application can carry out.",
+    "ask": "Is it acceptable for people to fill in these 2 values in Timesheets by hand?",
+    "matters": "Filled in by hand, the rates can fall behind when the real Cost Rate or Charge Rate changes."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Margin % on Jobs is normally worked out automatically, but on one job someone typed 0.22 instead, where the working gives 0.550156378601. The note on that job says \"Final invoice sent 2 Jun\".",
+    "ask": "Should the typed Margin % number stand?",
+    "matters": "One of the two figures is wrong for that job, and any total that includes it depends on which is kept."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Overhead on Jobs is normally worked out automatically, but on one job someone typed 1850 instead, where the working gives 572.16.",
+    "ask": "Should the typed Overhead number stand?",
+    "matters": "One of the two figures is wrong for that job, and any total that includes it depends on which is kept."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 4,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Cost on Materials is normally worked out automatically, but on one entry someone typed 103.4 instead, where the working gives 18.4.",
+    "ask": "Should the typed Cost number stand?",
+    "matters": "One of the two figures is wrong for that material, and any total that includes it depends on which is kept."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "not-calculated:timesheet",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Timesheets works out Cost Rate and Charge Rate automatically for every entry, but the rule behind each could not be turned into something the application can follow.",
+    "ask": "Is it acceptable for people to fill in Cost Rate and Charge Rate in Timesheets by hand?",
+    "matters": "Once they are typed by hand nothing keeps them current, so the rates people see can fall out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "typed-over:job.margin2",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Margin % in Jobs is normally calculated, but on one job, the one with the note \"Final invoice sent 2 Jun\", someone typed 0.22, where the calculation would give 0.550156378601.",
+    "ask": "Should the typed Margin % number stand?",
+    "matters": "A typed number replaces the rule for that record, and the application needs to know which figure is the real Margin % for that job."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "typed-over:job.overhead",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Overhead in Jobs is normally calculated, but on one job someone typed 1850 in its place, where the calculation would give 572.16.",
+    "ask": "Should the typed Overhead number stand?",
+    "matters": "A typed number replaces the rule for that record, and the application needs to know which figure is the real Overhead for that job."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "typed-over:material.cost",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Cost in Materials is normally calculated, but on one entry someone typed 103.4, where the calculation would give 18.4.",
+    "ask": "Should the typed Cost number stand?",
+    "matters": "A typed number replaces the rule for that record, and the application needs to know which figure is the real Cost for that entry."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Deal ID \"D-26023\" appears on 2 rows of Deals, and those rows are exact copies of each other.",
+    "ask": "Are the rows that share this Deal ID separate records, or the same one entered twice?",
+    "matters": "A deal counted twice inflates your totals."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Summary shows 9 results, including Top rep (attainment), that could not be connected to any of the records behind them.",
+    "ask": "Can the application go ahead without these results from Summary?",
+    "matters": "People open the spreadsheet for these figures, so leaving any of them out means answers they rely on would be missing."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "not-calculated:commissionCalc",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Commission Calc works out Tier Rate and Tier automatically, but the rules behind them could not be carried over.",
+    "ask": "Is it acceptable for people to fill in these 2 values in Commission Calc by hand?",
+    "matters": "Values filled in by hand can quietly go out of date because nothing works them out."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Deals shows an error in 37 Rep Name values, yet the calculation behind them produces real names, for example \"Tomas Reyes\".",
+    "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see there?",
+    "matters": "Here the spreadsheet disagrees with its own calculation, so the correct figures need settling before anyone relies on them."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 1,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Total Payable in Commission Calc is normally calculated, but on one row someone typed 2500 where the calculation gives 10572.5.",
+    "ask": "Should the typed Total Payable figure stand?",
+    "matters": "The typed number overrides the usual calculation for that record, so someone needs to confirm which figure is right."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Deals, the Deal ID \"D-26023\" appears on two rows, and those rows are exact copies of each other.",
+    "ask": "Are these rows separate deals, or the same one entered twice?",
+    "matters": "An accidental copy would be counted twice and inflate your totals."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "not-calculated:commissionCalc",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Commission Calc works out Tier Rate and Tier automatically, but SI could not turn those calculations into rules for the application.",
+    "ask": "Is it acceptable for people to fill in Tier Rate and Tier in Commission Calc by hand?",
+    "matters": "Filled in by hand, these figures are only as current as the last time someone updated them and can quietly go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Deals, the saved spreadsheet shows an error in 37 Rep Name entries, yet running the same calculation again gives a real name, for example \"Tomas Reyes\".",
+    "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see there?",
+    "matters": "The spreadsheet disagrees with its own calculation, so it is unclear which version of those Rep Name entries is right."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Total Payable is normally calculated, but on one row a number was typed over it: 2500, where the calculation gives 10572.5.",
+    "ask": "Should the typed 2500 stand as that row's Total Payable?",
+    "matters": "A typed number overrides the normal calculation for that record, so it matters which figure is the correct one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "The Deal ID \"D-26023\" appears on 2 rows in Deals, and those two rows are exact copies of each other.",
+    "ask": "Are these rows two separate deals, or the same deal entered twice?",
+    "matters": "If a deal was entered twice, your totals count it twice and come out higher than they should be."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Summary shows 9 results, including Top rep (attainment), that SI could not connect to the records it found.",
+    "ask": "Can the application go ahead without these results from Summary?",
+    "matters": "People may open the spreadsheet for these figures, so leaving them out could give a misleading picture of the business."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "not-calculated:commissionCalc",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Commission Calc works out Tier Rate and Tier automatically, but SI could not turn that working-out into a rule it can follow.",
+    "ask": "Is it acceptable for people to fill in Tier Rate and Tier by hand in Commission Calc?",
+    "matters": "If these two figures are no longer worked out automatically, they can quietly go out of date and misstate what reps are owed."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Deals shows an error instead of a Rep Name on 37 rows, yet the same calculation produces a real name, for example \"Tomas Reyes\".",
+    "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see there?",
+    "matters": "The spreadsheet's saved figures disagree with its own calculation, so the business needs to know which version to trust."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 3,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Total Payable is normally worked out automatically, but on one row someone typed 2500 over it, where the calculation gives 10572.5.",
+    "ask": "Should the typed figure of 2500 stand for this Total Payable?",
+    "matters": "The typed figure is far lower than the calculated one, so which one is correct makes a real difference to what is paid."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Deals, the Deal ID \"D-26023\" appears on 2 rows, and those rows are identical copies.",
+    "ask": "Are these rows in Deals separate deals, or the same deal entered twice?",
+    "matters": "A repeated deal that is really one deal would be counted twice and inflate your totals."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Summary shows 9 results, including Top rep (attainment), that could not be tied to any of the records, lists or reports found elsewhere in the workbook.",
+    "ask": "Can the application go ahead without these results from Summary?",
+    "matters": "People open the spreadsheet for figures like these, so a version without them could mislead anyone who relies on it."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "not-calculated:commissionCalc",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Tier Rate and Tier are worked out automatically in the spreadsheet, but that working could not be turned into rules the application can follow.",
+    "ask": "Is it acceptable for people to fill in Tier Rate and Tier in Commission Calc by hand?",
+    "matters": "Values filled in by hand can quietly go out of date as the business changes."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": false,
+   "why": "asks whether one example is the name expected on all 37 rows; a truthful answer could be no",
+   "wording": {
+    "observed": "In Deals, 37 Rep Name entries show an error on screen, yet the sheet's own working gives a real name for them, for example \"Tomas Reyes\".",
+    "ask": "Is \"Tomas Reyes\" the Rep Name you expect to see there?",
+    "matters": "The figures people see disagree with what the sheet itself works out, so one of the two must be wrong."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 4,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": false,
+   "why": "asks what the typed number was meant to do, not whether it should stand",
+   "wording": {
+    "observed": "In Commission Calc, Total Payable is normally worked out automatically, but on one row a number was typed in its place: 2500 where the working gives 10572.5.",
+    "ask": "Was the typed 2500 meant to replace the worked-out Total Payable?",
+    "matters": "A hand-typed number overrules the usual working, so which figure is right for that record is unclear."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "duplicate-id:workbook",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Two rows in Deals share the same Deal ID, \"D-26023\", and every typed detail on one row repeats the other.",
+    "ask": "Are these two rows separate deals, or the same deal entered twice?",
+    "matters": "Counting the same deal more than once would inflate your totals."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Your Summary page shows 9 results, including overall totals and Top rep (attainment), that SI could not connect to any of the records it found.",
+    "ask": "Is it all right to go ahead without these results from Summary?",
+    "matters": "These are figures people open the spreadsheet to see, so it matters whether every one of them can be reproduced."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "saved-differs:uq_037cf3c33daf6ded",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "All 37 Rep Name entries in Deals show an error, yet working them out again gives a real name, for example \"Tomas Reyes\".",
+    "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see there?",
+    "matters": "The saved spreadsheet disagrees with its own working-out here, so it matters which version is the correct one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "typed-over:commissionCalc.totalPayable",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Commission Calc, Total Payable is normally worked out automatically, but on one row a number was typed in its place: 2500, where the working-out gives 10572.5.",
+    "ask": "Should the typed Total Payable figure stand?",
+    "matters": "A typed figure replaces the normal working-out for that record, so it matters which amount is the correct one."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 1,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "The Dashboard shows 3 results that stand apart from everything else: they could not be tied to any other records in the spreadsheet.",
+    "ask": "Can the application go ahead without these 3 results from the Dashboard?",
+    "matters": "People open the spreadsheet for these figures, so a finished result without them would look complete while missing answers your team relies on."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 1,
+   "id": "not-calculated:schedule",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "The spreadsheet fills in 9 details for each client in Schedule by itself, from Client ID and Plan to Next Due. Those workings could not be turned into rules for the application.",
+    "ask": "Is it acceptable for people to type these 9 details into Schedule by hand?",
+    "matters": "Details typed by hand stay correct only when someone remembers to update them, so they can quietly go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 1,
+   "id": "not-calculated:visit",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Visits, the spreadsheet works out the Charge for each visit by itself, and that working could not be turned into a rule for the application.",
+    "ask": "Is it acceptable for people to type the Charge in by hand?",
+    "matters": "A charge typed by hand stays correct only when someone remembers to update it, so it can quietly go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 2,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 3 results that SI could not connect to any of the records it found.",
+    "ask": "Can the application go ahead without these 3 results from Dashboard?",
+    "matters": "People open the spreadsheet for these figures, so going without them risks an incomplete picture of the business."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 2,
+   "id": "not-calculated:schedule",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Schedule, the spreadsheet works out 9 values by itself, including Client ID, Plan, Next Due and Due Status, but SI could not turn those workings into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "Values that used to update themselves would stay as they were on the day they were copied, and could go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 2,
+   "id": "not-calculated:visit",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "In Visits, the spreadsheet works out the Charge for each visit by itself, but SI could not turn that working into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "Once nothing works the figure out for you, a Charge can quietly go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 3,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 3 figures that could not be matched to any of the records, lists or settings found in the spreadsheet.",
+    "ask": "Can the application go ahead without these results from Dashboard?",
+    "matters": "If people open the spreadsheet for these figures, an application without them will not be a full replacement."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 3,
+   "id": "not-calculated:schedule",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Schedule fills in 9 values for each client by itself, including Client ID, Client Name, Plan, Interval, Unit and Next Due. These could not be turned into rules for the application.",
+    "ask": "Is it all right for these 9 values in Schedule to be typed in by hand from now on?",
+    "matters": "Values typed by hand are easy to forget to update, so they can go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 3,
+   "id": "not-calculated:visit",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Visits works out the Charge for each visit by itself. That working-out could not be turned into a rule for the application.",
+    "ask": "Is it all right for Charge in Visits to be typed in by hand from now on?",
+    "matters": "A charge typed by hand can fall out of date if a visit's details change later."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 4,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 3 results that stand apart from everything else in the spreadsheet: they could not be connected to any of the records behind them.",
+    "ask": "Can the application go ahead without these results from Dashboard?",
+    "matters": "Without them, the application would look finished while leaving out figures you may rely on the spreadsheet for."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 4,
+   "id": "not-calculated:schedule",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Schedule works out 9 pieces of information by itself, including Client ID, Client Name, Plan, Interval, Unit and Next Due, but the way each one is worked out could not be turned into a rule the application can follow.",
+    "ask": "Is it all right for people to fill in these 9 values in Schedule by hand?",
+    "matters": "Once they are typed by hand they stop updating on their own, so they can go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 4,
+   "id": "not-calculated:visit",
+   "newlyAccepted": true,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Visits works out Charge by itself, but the way it does that could not be turned into a rule the application can follow.",
+    "ask": "Is it all right for people to fill in Charge by hand?",
+    "matters": "Once it is typed by hand it stops updating on its own, so it can go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 5,
+   "id": "missing-results:uq_a3327fe6432e3890",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Dashboard shows 3 results that could not be connected to any of the records behind them.",
+    "ask": "Can the application go ahead without these results from Dashboard?",
+    "matters": "People open the spreadsheet for these figures, so going without them risks an incomplete picture."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 5,
+   "id": "not-calculated:schedule",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Schedule works out 9 values by itself, from Client ID and Client Name to Next Due, but the working behind them could not be turned into rules for the application.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "Values filled in by hand are not updated automatically, so they can drift out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "service-scheduling",
+   "run": 5,
+   "id": "not-calculated:visit",
+   "newlyAccepted": false,
+   "meaningKept": true,
+   "wording": {
+    "observed": "Visits works out Charge by itself, but the working behind it could not be turned into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "A hand-typed Charge is not updated automatically, so it can go out of date as visits change."
+   }
+  }
+ ],
+ "secondRunRefusedOwnerDecisions": [
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 5,
+   "id": "missing-results:uq_7b969811f5d3544c",
+   "refusedBecause": [
+    "says what the application will do (\"the application would leave\"); only SI states that"
+   ],
+   "wording": {
+    "observed": "Dashboard shows 2 figures whose calculations could not be matched to anything else in the workbook, so they are results the application would leave out.",
+    "ask": "Can the application go ahead without these 2 Dashboard results?",
+    "matters": "The application would look finished while missing figures the spreadsheet shows today."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "ar-payments",
+   "run": 2,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "refusedBecause": [
+    "says what the application will do (\"the new application would not\"); only SI states that"
+   ],
+   "wording": {
+    "observed": "Aging Summary shows 6 figures, including one for Bellbird Cafe Group, that SI could not link to any of the records it found, so the new application would not show them.",
+    "ask": "Can the application go ahead without these 6 figures from Aging Summary?",
+    "matters": "Without them the application could look complete while missing figures people rely on the spreadsheet for."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 5,
+   "id": "not-calculated:schedule",
+   "refusedBecause": [
+    "leaves out what SI could not do"
+   ],
+   "wording": {
+    "observed": "In Schedule, 9 values are filled in automatically for each client: Client ID, Client Name, Plan, Interval, Unit, Next Due, Due Status, Tenure (months) and Tech Name. They are copied from the client list, looked up from the client's plan, or worked out from dates.",
+    "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+    "matters": "Values typed by hand, such as Next Due or Due Status, do not update when a client's details change, so they can go out of date."
+   }
+  },
+  {
+   "model": "existing",
+   "workbook": "service-scheduling",
+   "run": 5,
+   "id": "not-calculated:visit",
+   "refusedBecause": [
+    "leaves out what SI could not do"
+   ],
+   "wording": {
+    "observed": "In Visits, Charge is filled in automatically: a Completed visit gets the amount listed for the client's plan, and any other visit gets 0.",
+    "ask": "Is it acceptable for people to fill in Charge by hand?",
+    "matters": "A charge typed by hand can be wrong or forgotten, which affects what you bill."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "missing-results:uq_828f7f7fd53ae83c",
+   "refusedBecause": [
+    "says what the application will do (\"the application would not\"); only SI states that"
+   ],
+   "wording": {
+    "observed": "Aging Summary shows 6 results that the application would not produce, including the figure for Bellbird Cafe Group, because they could not be connected to the records behind them.",
+    "ask": "Can the application go ahead without these results from Aging Summary?",
+    "matters": "Without them the application would look finished while missing figures people open the spreadsheet for."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 1,
+   "id": "duplicate-id:workbook",
+   "refusedBecause": [
+    "says what the application will do (\"the application would treat\"); only SI states that"
+   ],
+   "wording": {
+    "observed": "Invoice No \"INV-2431\" appears on 2 rows of Invoices.",
+    "ask": "Are these two rows separate invoices, or one invoice entered twice?",
+    "matters": "If one invoice was entered twice, your totals are inflated and the application would treat the copy as a second record."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "not-calculated:customer",
+   "refusedBecause": [
+    "says what the application will do (\"the application can use\"); only SI states that"
+   ],
+   "wording": {
+    "observed": "In Customers, Collections Stage is worked out automatically for every customer, but the rule behind it could not be turned into one the application can use.",
+    "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+    "matters": "If it is filled in by hand, the stage can go out of date whenever a customer's payments change."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "ar-payments",
+   "run": 5,
+   "id": "not-calculated:invoice",
+   "refusedBecause": [
+    "says what the application will do (\"the application can use\"); only SI states that"
+   ],
+   "wording": {
+    "observed": "In Invoices, each invoice's Due Date is worked out automatically, but the rule behind it could not be turned into one the application can use.",
+    "ask": "Is it acceptable for people to fill in Due Date by hand?",
+    "matters": "A Due Date entered by hand can be mistyped or left stale, and it tells you when to expect payment."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "job-costing",
+   "run": 2,
+   "id": "not-calculated:timesheet",
+   "refusedBecause": [
+    "says what the application will do (\"The application would stop\"); only SI states that"
+   ],
+   "wording": {
+    "observed": "In Timesheets, Cost Rate and Charge Rate are worked out automatically in the spreadsheet, but SI could not turn that working-out into a rule for the application.",
+    "ask": "Is it acceptable for people to fill in these 2 values in Timesheets by hand?",
+    "matters": "The application would stop working these rates out and keep only today's values, so they can go out of date."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 2,
+   "id": "missing-results:uq_af689be3d81c716d",
+   "refusedBecause": [
+    "says what the application will do (\"the application would leave\"); only SI states that"
+   ],
+   "wording": {
+    "observed": "Summary shows 9 results, including Top rep (attainment), that SI could not connect to the records it found, so the application would leave them out.",
+    "ask": "Can the application go ahead without these results from Summary?",
+    "matters": "These are figures people open the spreadsheet for, so without them the application would look finished while missing them."
+   }
+  },
+  {
+   "model": "nebius-glm",
+   "workbook": "sales-commission",
+   "run": 5,
+   "id": "not-calculated:commissionCalc",
+   "refusedBecause": [
+    "says what the application will do (\"SI can see\"); only SI states that"
+   ],
+   "wording": {
+    "observed": "The spreadsheet works out Tier Rate and Tier in Commission Calc automatically. SI can see how they are worked out but could not turn that into rules for the application.",
+    "ask": "Is it all right for people to type these 2 values in Commission Calc by hand?",
+    "matters": "Figures typed by hand can go out of date as things change, so it matters whether someone can keep them right."
+   }
+  }
+ ]
+}

@@ -1,0 +1,7335 @@
+{
+ "repeats": 5,
+ "checkerDigest": "2ad0d4b9ef7b9a7e",
+ "rows": [
+  {
+   "label": "existing",
+   "provider": "Anthropic",
+   "model": "claude-opus-5-5",
+   "servedModel": [
+    "claude-opus-5-5"
+   ],
+   "price": {
+    "provider": "Anthropic",
+    "input": 4,
+    "cachedInput": 0.2,
+    "cacheWrite": 5,
+    "output": 20
+   },
+   "calls": 25,
+   "httpCalls": 25,
+   "retries": 0,
+   "failedCalls": 0,
+   "emptyInterviews": 0,
+   "tokens": {
+    "input": 162445,
+    "cachedInput": 0,
+    "uncachedInput": 162445,
+    "output": 98205,
+    "reasoning": 49498,
+    "total": 260650
+   },
+   "billed": 2.61388,
+   "cold": 2.61388,
+   "perWorkbook": 0.1045552,
+   "perFive": 0.522776,
+   "perAccepted": 0.008168375,
+   "perWorded": 0.1045552,
+   "perMostlyAccepted": 0.10891166666666667,
+   "accepted": 320,
+   "of": 330,
+   "acceptedNeedOwner": 107,
+   "needOwner": 110,
+   "worded": 25,
+   "mostlyAccepted": 24,
+   "acceptedByRun": [
+    65,
+    64,
+    65,
+    64,
+    62
+   ],
+   "coldByRun": [
+    0.519296,
+    0.498836,
+    0.524896,
+    0.528296,
+    0.5425559999999999
+   ],
+   "ms": {
+    "median": 32054,
+    "min": 15884,
+    "max": 38700
+   },
+   "byWorkbook": [
+    {
+     "workbook": "job-costing",
+     "cold": 0.10984400000000001,
+     "accepted": [
+      14,
+      14,
+      14,
+      14,
+      14
+     ],
+     "of": 14
+    },
+    {
+     "workbook": "inventory-purchasing",
+     "cold": 0.095488,
+     "accepted": [
+      12,
+      12,
+      12,
+      12,
+      12
+     ],
+     "of": 13
+    },
+    {
+     "workbook": "service-scheduling",
+     "cold": 0.11054,
+     "accepted": [
+      12,
+      12,
+      12,
+      12,
+      10
+     ],
+     "of": 12
+    },
+    {
+     "workbook": "sales-commission",
+     "cold": 0.10646,
+     "accepted": [
+      13,
+      13,
+      13,
+      13,
+      13
+     ],
+     "of": 13
+    },
+    {
+     "workbook": "ar-payments",
+     "cold": 0.100444,
+     "accepted": [
+      14,
+      13,
+      14,
+      13,
+      13
+     ],
+     "of": 14
+    }
+   ]
+  },
+  {
+   "label": "nebius-glm",
+   "provider": "Nebius Token Factory",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": [
+    "zai-org/GLM-5.4"
+   ],
+   "price": {
+    "provider": "Nebius Token Factory",
+    "input": 1.4,
+    "cachedInput": 0.26,
+    "output": 4.4
+   },
+   "calls": 25,
+   "httpCalls": 25,
+   "retries": 0,
+   "failedCalls": 0,
+   "emptyInterviews": 0,
+   "tokens": {
+    "input": 108215,
+    "cachedInput": 107520,
+    "uncachedInput": 695,
+    "output": 245410,
+    "reasoning": 211011,
+    "total": 353625
+   },
+   "billed": 1.1087322000000002,
+   "cold": 1.231305,
+   "perWorkbook": 0.0492522,
+   "perFive": 0.246261,
+   "perAccepted": 0.003908904761904762,
+   "perWorded": 0.0492522,
+   "perMostlyAccepted": 0.06156525,
+   "accepted": 315,
+   "of": 330,
+   "acceptedNeedOwner": 102,
+   "needOwner": 110,
+   "worded": 25,
+   "mostlyAccepted": 20,
+   "acceptedByRun": [
+    63,
+    62,
+    66,
+    65,
+    59
+   ],
+   "coldByRun": [
+    0.22557220000000003,
+    0.24568900000000002,
+    0.23939700000000003,
+    0.22589339999999997,
+    0.2947534
+   ],
+   "ms": {
+    "median": 37349,
+    "min": 21262,
+    "max": 76483
+   },
+   "byWorkbook": [
+    {
+     "workbook": "job-costing",
+     "cold": 0.0491668,
+     "accepted": [
+      14,
+      11,
+      14,
+      14,
+      12
+     ],
+     "of": 14
+    },
+    {
+     "workbook": "inventory-purchasing",
+     "cold": 0.05148108,
+     "accepted": [
+      12,
+      13,
+      13,
+      13,
+      11
+     ],
+     "of": 13
+    },
+    {
+     "workbook": "service-scheduling",
+     "cold": 0.045004920000000004,
+     "accepted": [
+      12,
+      12,
+      12,
+      12,
+      12
+     ],
+     "of": 12
+    },
+    {
+     "workbook": "sales-commission",
+     "cold": 0.04835811999999999,
+     "accepted": [
+      13,
+      12,
+      13,
+      13,
+      12
+     ],
+     "of": 13
+    },
+    {
+     "workbook": "ar-payments",
+     "cold": 0.05225008000000001,
+     "accepted": [
+      12,
+      14,
+      14,
+      13,
+      12
+     ],
+     "of": 14
+    }
+   ]
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "provider": "Nebius Token Factory",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": [
+    "openai/gpt-oss-120b"
+   ],
+   "price": {
+    "provider": "Nebius Token Factory",
+    "input": 0.15,
+    "cachedInput": 0.1,
+    "output": 0.6
+   },
+   "calls": 25,
+   "httpCalls": 25,
+   "retries": 0,
+   "failedCalls": 0,
+   "emptyInterviews": 2,
+   "tokens": {
+    "input": 108880,
+    "cachedInput": 108560,
+    "uncachedInput": 320,
+    "output": 91658,
+    "reasoning": null,
+    "total": 200538
+   },
+   "billed": 0.0658988,
+   "cold": 0.07132680000000001,
+   "perWorkbook": 0.0028530720000000003,
+   "perFive": 0.014265360000000001,
+   "perAccepted": 0.0003584261306532664,
+   "perWorded": 0.003101165217391305,
+   "perMostlyAccepted": null,
+   "accepted": 199,
+   "of": 330,
+   "acceptedNeedOwner": 60,
+   "needOwner": 110,
+   "worded": 23,
+   "mostlyAccepted": 0,
+   "acceptedByRun": [
+    45,
+    34,
+    40,
+    44,
+    36
+   ],
+   "coldByRun": [
+    0.013185,
+    0.0162222,
+    0.013708799999999998,
+    0.0139968,
+    0.014214
+   ],
+   "ms": {
+    "median": 8452,
+    "min": 6811,
+    "max": 13012
+   },
+   "byWorkbook": [
+    {
+     "workbook": "job-costing",
+     "cold": 0.0028251300000000003,
+     "accepted": [
+      9,
+      9,
+      6,
+      12,
+      10
+     ],
+     "of": 14
+    },
+    {
+     "workbook": "inventory-purchasing",
+     "cold": 0.0025348199999999993,
+     "accepted": [
+      6,
+      10,
+      6,
+      9,
+      0
+     ],
+     "of": 13
+    },
+    {
+     "workbook": "service-scheduling",
+     "cold": 0.0027254099999999997,
+     "accepted": [
+      10,
+      6,
+      10,
+      5,
+      7
+     ],
+     "of": 12
+    },
+    {
+     "workbook": "sales-commission",
+     "cold": 0.0031722300000000003,
+     "accepted": [
+      11,
+      9,
+      10,
+      9,
+      10
+     ],
+     "of": 13
+    },
+    {
+     "workbook": "ar-payments",
+     "cold": 0.00300777,
+     "accepted": [
+      9,
+      0,
+      8,
+      9,
+      9
+     ],
+     "of": 14
+    }
+   ]
+  },
+  {
+   "label": "nebius-qwen",
+   "provider": "Nebius Token Factory",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": [
+    "Qwen/Qwen3-30B-A3B-Instruct-2507"
+   ],
+   "price": {
+    "provider": "Nebius Token Factory",
+    "input": 0.1,
+    "cachedInput": 0.1,
+    "output": 0.3
+   },
+   "calls": 25,
+   "httpCalls": 25,
+   "retries": 0,
+   "failedCalls": 10,
+   "emptyInterviews": 18,
+   "tokens": {
+    "input": 113625,
+    "cachedInput": 95792,
+    "uncachedInput": 17833,
+    "output": 55494,
+    "reasoning": null,
+    "total": 169119
+   },
+   "billed": 0.0280107,
+   "cold": 0.0280107,
+   "perWorkbook": 0.001120428,
+   "perFive": 0.00560214,
+   "perAccepted": 0.00038370821917808217,
+   "perWorded": 0.004001528571428571,
+   "perMostlyAccepted": 0.01400535,
+   "accepted": 73,
+   "of": 330,
+   "acceptedNeedOwner": 19,
+   "needOwner": 110,
+   "worded": 7,
+   "mostlyAccepted": 2,
+   "acceptedByRun": [
+    11,
+    22,
+    25,
+    8,
+    7
+   ],
+   "coldByRun": [
+    0.0059457,
+    0.0052287,
+    0.005022,
+    0.0058428,
+    0.0059715
+   ],
+   "ms": {
+    "median": 25505,
+    "min": 10210,
+    "max": 89143
+   },
+   "byWorkbook": [
+    {
+     "workbook": "job-costing",
+     "cold": 0.0011440400000000002,
+     "accepted": [
+      11,
+      0,
+      0,
+      0,
+      0
+     ],
+     "of": 14
+    },
+    {
+     "workbook": "inventory-purchasing",
+     "cold": 0.0009778,
+     "accepted": [
+      0,
+      12,
+      11,
+      0,
+      7
+     ],
+     "of": 13
+    },
+    {
+     "workbook": "service-scheduling",
+     "cold": 0.00113308,
+     "accepted": [
+      0,
+      10,
+      0,
+      0,
+      0
+     ],
+     "of": 12
+    },
+    {
+     "workbook": "sales-commission",
+     "cold": 0.00091918,
+     "accepted": [
+      0,
+      0,
+      0,
+      8,
+      0
+     ],
+     "of": 13
+    },
+    {
+     "workbook": "ar-payments",
+     "cold": 0.0014280400000000002,
+     "accepted": [
+      0,
+      0,
+      14,
+      0,
+      0
+     ],
+     "of": 14
+    }
+   ]
+  }
+ ],
+ "pricing": {
+  "unit": "USD per million tokens",
+  "note": "Published list prices, for evaluation only. The application does not read this file.",
+  "models": {
+   "claude-opus-5-5": {
+    "provider": "Anthropic",
+    "input": 4,
+    "cachedInput": 0.2,
+    "cacheWrite": 5,
+    "output": 20
+   },
+   "zai-org/GLM-5.4": {
+    "provider": "Nebius Token Factory",
+    "input": 1.4,
+    "cachedInput": 0.26,
+    "output": 4.4
+   },
+   "openai/gpt-oss-120b": {
+    "provider": "Nebius Token Factory",
+    "input": 0.15,
+    "cachedInput": 0.1,
+    "output": 0.6
+   },
+   "Qwen/Qwen3-30B-A3B-Instruct-2507": {
+    "provider": "Nebius Token Factory",
+    "input": 0.1,
+    "cachedInput": 0.1,
+    "output": 0.3
+   }
+  },
+  "sources": [
+   {
+    "what": "Anthropic, Claude API standard (global) prices",
+    "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "retrieved": "2026-12-21"
+   },
+   {
+    "what": "Nebius, the `pricing` of each exact model ID in its own model list (USD per token there; needs a key)",
+    "url": "https://api.tokenfactory.nebius.com/v1/models?verbose=true",
+    "retrieved": "2026-12-21"
+   },
+   {
+    "what": "Nebius, how cached input is counted and billed",
+    "url": "https://docs.tokenfactory.nebius.com/cached-tokens",
+    "retrieved": "2026-12-21"
+   },
+   {
+    "what": "Nebius's public price page refused automated reading (HTTP 403), so it was not compared",
+    "url": "https://nebius.com/token-factory/prices",
+    "retrieved": "2026-12-21"
+   }
+  ]
+ },
+ "calls": [
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "ar-payments",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.616Z",
+   "ms": 30959,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6779,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3921,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1949
+    }
+   },
+   "usage": {
+    "uncachedInput": 6779,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6779,
+    "output": 3921,
+    "reasoning": 1949,
+    "total": 10700
+   },
+   "receipt": {
+    "inputTokens": 6779,
+    "outputTokens": 3921
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "ar-payments",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:51.302Z",
+   "ms": 15884,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6779,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 2033,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 0
+    }
+   },
+   "usage": {
+    "uncachedInput": 6779,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6779,
+    "output": 2033,
+    "reasoning": 0,
+    "total": 8812
+   },
+   "receipt": {
+    "inputTokens": 6779,
+    "outputTokens": 2033
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 13,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "missing-results:uq_828f7f7fd53ae83c",
+     "reasons": [
+      "says what the application will do (\"the new application would not\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "ar-payments",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:30.005Z",
+   "ms": 32054,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6779,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4057,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2053
+    }
+   },
+   "usage": {
+    "uncachedInput": 6779,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6779,
+    "output": 4057,
+    "reasoning": 2053,
+    "total": 10836
+   },
+   "receipt": {
+    "inputTokens": 6779,
+    "outputTokens": 4057
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "ar-payments",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:06.247Z",
+   "ms": 32107,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6779,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4097,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2120
+    }
+   },
+   "usage": {
+    "uncachedInput": 6779,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6779,
+    "output": 4097,
+    "reasoning": 2120,
+    "total": 10876
+   },
+   "receipt": {
+    "inputTokens": 6779,
+    "outputTokens": 4097
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "says \"three\", which SI did not count"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "ar-payments",
+   "repeat": 5,
+   "at": "2026-12-21T22:59:41.911Z",
+   "ms": 34030,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6779,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4224,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2265
+    }
+   },
+   "usage": {
+    "uncachedInput": 6779,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6779,
+    "output": 4224,
+    "reasoning": 2265,
+    "total": 11003
+   },
+   "receipt": {
+    "inputTokens": 6779,
+    "outputTokens": 4224
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "says \"three\", which SI did not count"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "inventory-purchasing",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.614Z",
+   "ms": 29538,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 5259,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3650,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1854
+    }
+   },
+   "usage": {
+    "uncachedInput": 5259,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 5259,
+    "output": 3650,
+    "reasoning": 1854,
+    "total": 8909
+   },
+   "receipt": {
+    "inputTokens": 5259,
+    "outputTokens": 3650
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "does not ask exactly one question"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "inventory-purchasing",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:51.301Z",
+   "ms": 32349,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 5259,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3880,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2012
+    }
+   },
+   "usage": {
+    "uncachedInput": 5259,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 5259,
+    "output": 3880,
+    "reasoning": 2012,
+    "total": 9139
+   },
+   "receipt": {
+    "inputTokens": 5259,
+    "outputTokens": 3880
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "does not ask exactly one question"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "inventory-purchasing",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:30.004Z",
+   "ms": 30121,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 5259,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3604,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1814
+    }
+   },
+   "usage": {
+    "uncachedInput": 5259,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 5259,
+    "output": 3604,
+    "reasoning": 1814,
+    "total": 8863
+   },
+   "receipt": {
+    "inputTokens": 5259,
+    "outputTokens": 3604
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "does not ask exactly one question"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "inventory-purchasing",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:06.246Z",
+   "ms": 30826,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 5259,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3698,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1940
+    }
+   },
+   "usage": {
+    "uncachedInput": 5259,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 5259,
+    "output": 3698,
+    "reasoning": 1940,
+    "total": 8957
+   },
+   "receipt": {
+    "inputTokens": 5259,
+    "outputTokens": 3698
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "does not ask exactly one question"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "inventory-purchasing",
+   "repeat": 5,
+   "at": "2026-12-21T22:59:41.909Z",
+   "ms": 31090,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 5259,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3781,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1939
+    }
+   },
+   "usage": {
+    "uncachedInput": 5259,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 5259,
+    "output": 3781,
+    "reasoning": 1939,
+    "total": 9040
+   },
+   "receipt": {
+    "inputTokens": 5259,
+    "outputTokens": 3781
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "does not ask exactly one question"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "job-costing",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.604Z",
+   "ms": 35693,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6049,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4205,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2100
+    }
+   },
+   "usage": {
+    "uncachedInput": 6049,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6049,
+    "output": 4205,
+    "reasoning": 2100,
+    "total": 10254
+   },
+   "receipt": {
+    "inputTokens": 6049,
+    "outputTokens": 4205
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "job-costing",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:51.299Z",
+   "ms": 38700,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6049,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4391,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2346
+    }
+   },
+   "usage": {
+    "uncachedInput": 6049,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6049,
+    "output": 4391,
+    "reasoning": 2346,
+    "total": 10440
+   },
+   "receipt": {
+    "inputTokens": 6049,
+    "outputTokens": 4391
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "job-costing",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:30.003Z",
+   "ms": 36239,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6049,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4332,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2285
+    }
+   },
+   "usage": {
+    "uncachedInput": 6049,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6049,
+    "output": 4332,
+    "reasoning": 2285,
+    "total": 10381
+   },
+   "receipt": {
+    "inputTokens": 6049,
+    "outputTokens": 4332
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "job-costing",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:06.245Z",
+   "ms": 35661,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6049,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4216,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2104
+    }
+   },
+   "usage": {
+    "uncachedInput": 6049,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6049,
+    "output": 4216,
+    "reasoning": 2104,
+    "total": 10265
+   },
+   "receipt": {
+    "inputTokens": 6049,
+    "outputTokens": 4216
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "job-costing",
+   "repeat": 5,
+   "at": "2026-12-21T22:59:41.909Z",
+   "ms": 36971,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6049,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4268,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2118
+    }
+   },
+   "usage": {
+    "uncachedInput": 6049,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6049,
+    "output": 4268,
+    "reasoning": 2118,
+    "total": 10317
+   },
+   "receipt": {
+    "inputTokens": 6049,
+    "outputTokens": 4268
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "sales-commission",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.616Z",
+   "ms": 30003,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3830,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1881
+    }
+   },
+   "usage": {
+    "uncachedInput": 6853,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6853,
+    "output": 3830,
+    "reasoning": 1881,
+    "total": 10683
+   },
+   "receipt": {
+    "inputTokens": 6853,
+    "outputTokens": 3830
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "sales-commission",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:51.302Z",
+   "ms": 31634,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3953,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1957
+    }
+   },
+   "usage": {
+    "uncachedInput": 6853,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6853,
+    "output": 3953,
+    "reasoning": 1957,
+    "total": 10806
+   },
+   "receipt": {
+    "inputTokens": 6853,
+    "outputTokens": 3953
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "sales-commission",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:30.005Z",
+   "ms": 31593,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3959,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1946
+    }
+   },
+   "usage": {
+    "uncachedInput": 6853,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6853,
+    "output": 3959,
+    "reasoning": 1946,
+    "total": 10812
+   },
+   "receipt": {
+    "inputTokens": 6853,
+    "outputTokens": 3959
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "sales-commission",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:06.246Z",
+   "ms": 31466,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3910,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1943
+    }
+   },
+   "usage": {
+    "uncachedInput": 6853,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6853,
+    "output": 3910,
+    "reasoning": 1943,
+    "total": 10763
+   },
+   "receipt": {
+    "inputTokens": 6853,
+    "outputTokens": 3910
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "sales-commission",
+   "repeat": 5,
+   "at": "2026-12-21T22:59:41.910Z",
+   "ms": 33413,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 6853,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4110,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2141
+    }
+   },
+   "usage": {
+    "uncachedInput": 6853,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 6853,
+    "output": 4110,
+    "reasoning": 2141,
+    "total": 10963
+   },
+   "receipt": {
+    "inputTokens": 6853,
+    "outputTokens": 4110
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "service-scheduling",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.615Z",
+   "ms": 32041,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 7549,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3861,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1967
+    }
+   },
+   "usage": {
+    "uncachedInput": 7549,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 7549,
+    "output": 3861,
+    "reasoning": 1967,
+    "total": 11410
+   },
+   "receipt": {
+    "inputTokens": 7549,
+    "outputTokens": 3861
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "service-scheduling",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:51.301Z",
+   "ms": 34475,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 7549,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4187,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2314
+    }
+   },
+   "usage": {
+    "uncachedInput": 7549,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 7549,
+    "output": 4187,
+    "reasoning": 2314,
+    "total": 11736
+   },
+   "receipt": {
+    "inputTokens": 7549,
+    "outputTokens": 4187
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "service-scheduling",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:30.004Z",
+   "ms": 30705,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 7549,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3795,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 1927
+    }
+   },
+   "usage": {
+    "uncachedInput": 7549,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 7549,
+    "output": 3795,
+    "reasoning": 1927,
+    "total": 11344
+   },
+   "receipt": {
+    "inputTokens": 7549,
+    "outputTokens": 3795
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "service-scheduling",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:06.246Z",
+   "ms": 33166,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 7549,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 3996,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2123
+    }
+   },
+   "usage": {
+    "uncachedInput": 7549,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 7549,
+    "output": 3996,
+    "reasoning": 2123,
+    "total": 11545
+   },
+   "receipt": {
+    "inputTokens": 7549,
+    "outputTokens": 3996
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "existing",
+   "protocol": "anthropic",
+   "endpoint": "https://api.anthropic.com",
+   "model": "claude-opus-5-5",
+   "servedModel": "claude-opus-5-5",
+   "workbook": "service-scheduling",
+   "repeat": 5,
+   "at": "2026-12-21T22:59:41.909Z",
+   "ms": 35458,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "input_tokens": 7549,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 4247,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard",
+    "output_tokens_details": {
+     "thinking_tokens": 2400
+    }
+   },
+   "usage": {
+    "uncachedInput": 7549,
+    "cachedInput": 0,
+    "cacheWrite": 0,
+    "input": 7549,
+    "output": 4247,
+    "reasoning": 2400,
+    "total": 11796
+   },
+   "receipt": {
+    "inputTokens": 7549,
+    "outputTokens": 4247
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 10,
+   "acceptedNeedOwner": 1,
+   "rejected": [
+    {
+     "id": "not-calculated:schedule",
+     "reasons": [
+      "leaves out what SI could not do"
+     ]
+    },
+    {
+     "id": "not-calculated:visit",
+     "reasons": [
+      "leaves out what SI could not do"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "ar-payments",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.400Z",
+   "ms": 21262,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4500,
+    "total_tokens": 9748,
+    "completion_tokens": 5248,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3893
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4480
+    },
+    "prompt_cache_hit_tokens": 4480,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 3893
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4480,
+    "cacheWrite": null,
+    "input": 4500,
+    "output": 5248,
+    "reasoning": 3893,
+    "total": 9748
+   },
+   "receipt": {
+    "inputTokens": 4500,
+    "outputTokens": 5248
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "missing-results:uq_828f7f7fd53ae83c",
+     "reasons": [
+      "says what the application will do (\"the application would not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "says what the application will do (\"the application would treat\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "ar-payments",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:58.475Z",
+   "ms": 54127,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4500,
+    "total_tokens": 16642,
+    "completion_tokens": 12142,
+    "completion_tokens_details": {
+     "reasoning_tokens": 10552
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4480
+    },
+    "prompt_cache_hit_tokens": 4480,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 10552
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4480,
+    "cacheWrite": null,
+    "input": 4500,
+    "output": 12142,
+    "reasoning": 10552,
+    "total": 16642
+   },
+   "receipt": {
+    "inputTokens": 4500,
+    "outputTokens": 12142
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "ar-payments",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:52.615Z",
+   "ms": 52320,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4500,
+    "total_tokens": 16300,
+    "completion_tokens": 11800,
+    "completion_tokens_details": {
+     "reasoning_tokens": 10252
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4480
+    },
+    "prompt_cache_hit_tokens": 4480,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 10252
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4480,
+    "cacheWrite": null,
+    "input": 4500,
+    "output": 11800,
+    "reasoning": 10252,
+    "total": 16300
+   },
+   "receipt": {
+    "inputTokens": 4500,
+    "outputTokens": 11800
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "ar-payments",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:44.947Z",
+   "ms": 53014,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4500,
+    "total_tokens": 16836,
+    "completion_tokens": 12336,
+    "completion_tokens_details": {
+     "reasoning_tokens": 10948
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4480
+    },
+    "prompt_cache_hit_tokens": 4480,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 10948
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4480,
+    "cacheWrite": null,
+    "input": 4500,
+    "output": 12336,
+    "reasoning": 10948,
+    "total": 16836
+   },
+   "receipt": {
+    "inputTokens": 4500,
+    "outputTokens": 12336
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "says \"three\", which SI did not count"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "ar-payments",
+   "repeat": 5,
+   "at": "2026-12-21T23:00:37.972Z",
+   "ms": 45443,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4500,
+    "total_tokens": 15190,
+    "completion_tokens": 10690,
+    "completion_tokens_details": {
+     "reasoning_tokens": 9306
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4480
+    },
+    "prompt_cache_hit_tokens": 4480,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 9306
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4480,
+    "cacheWrite": null,
+    "input": 4500,
+    "output": 10690,
+    "reasoning": 9306,
+    "total": 15190
+   },
+   "receipt": {
+    "inputTokens": 4500,
+    "outputTokens": 10690
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "not-calculated:customer",
+     "reasons": [
+      "says what the application will do (\"the application can use\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:invoice",
+     "reasons": [
+      "says what the application will do (\"the application can use\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "inventory-purchasing",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.398Z",
+   "ms": 43066,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3495,
+    "total_tokens": 14789,
+    "completion_tokens": 11294,
+    "completion_tokens_details": {
+     "reasoning_tokens": 9999
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 3456
+    },
+    "prompt_cache_hit_tokens": 3456,
+    "prompt_cache_miss_tokens": 39,
+    "reasoning_tokens": 9999
+   },
+   "usage": {
+    "uncachedInput": 39,
+    "cachedInput": 3456,
+    "cacheWrite": null,
+    "input": 3495,
+    "output": 11294,
+    "reasoning": 9999,
+    "total": 14789
+   },
+   "receipt": {
+    "inputTokens": 3495,
+    "outputTokens": 11294
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "does not ask exactly one question"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "inventory-purchasing",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:58.473Z",
+   "ms": 42530,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3495,
+    "total_tokens": 14639,
+    "completion_tokens": 11144,
+    "completion_tokens_details": {
+     "reasoning_tokens": 9921
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 3456
+    },
+    "prompt_cache_hit_tokens": 3456,
+    "prompt_cache_miss_tokens": 39,
+    "reasoning_tokens": 9921
+   },
+   "usage": {
+    "uncachedInput": 39,
+    "cachedInput": 3456,
+    "cacheWrite": null,
+    "input": 3495,
+    "output": 11144,
+    "reasoning": 9921,
+    "total": 14639
+   },
+   "receipt": {
+    "inputTokens": 3495,
+    "outputTokens": 11144
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 4,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "inventory-purchasing",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:52.614Z",
+   "ms": 34345,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3495,
+    "total_tokens": 12425,
+    "completion_tokens": 8930,
+    "completion_tokens_details": {
+     "reasoning_tokens": 7693
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 3456
+    },
+    "prompt_cache_hit_tokens": 3456,
+    "prompt_cache_miss_tokens": 39,
+    "reasoning_tokens": 7693
+   },
+   "usage": {
+    "uncachedInput": 39,
+    "cachedInput": 3456,
+    "cacheWrite": null,
+    "input": 3495,
+    "output": 8930,
+    "reasoning": 7693,
+    "total": 12425
+   },
+   "receipt": {
+    "inputTokens": 3495,
+    "outputTokens": 8930
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 4,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "inventory-purchasing",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:44.946Z",
+   "ms": 28299,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3495,
+    "total_tokens": 11080,
+    "completion_tokens": 7585,
+    "completion_tokens_details": {
+     "reasoning_tokens": 6312
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 3456
+    },
+    "prompt_cache_hit_tokens": 3456,
+    "prompt_cache_miss_tokens": 39,
+    "reasoning_tokens": 6312
+   },
+   "usage": {
+    "uncachedInput": 39,
+    "cachedInput": 3456,
+    "cacheWrite": null,
+    "input": 3495,
+    "output": 7585,
+    "reasoning": 6312,
+    "total": 11080
+   },
+   "receipt": {
+    "inputTokens": 3495,
+    "outputTokens": 7585
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 4,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "inventory-purchasing",
+   "repeat": 5,
+   "at": "2026-12-21T23:00:37.972Z",
+   "ms": 52527,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3495,
+    "total_tokens": 17483,
+    "completion_tokens": 13988,
+    "completion_tokens_details": {
+     "reasoning_tokens": 12640
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 3456
+    },
+    "prompt_cache_hit_tokens": 3456,
+    "prompt_cache_miss_tokens": 39,
+    "reasoning_tokens": 12640
+   },
+   "usage": {
+    "uncachedInput": 39,
+    "cachedInput": 3456,
+    "cacheWrite": null,
+    "input": 3495,
+    "output": 13988,
+    "reasoning": 12640,
+    "total": 17483
+   },
+   "receipt": {
+    "inputTokens": 3495,
+    "outputTokens": 13988
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 11,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "needs-value:migration:movement",
+     "reasons": [
+      "says what the application will do (\"We will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:list",
+     "reasons": [
+      "says what the application will do (\"We will not\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "job-costing",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.375Z",
+   "ms": 40476,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4052,
+    "total_tokens": 14788,
+    "completion_tokens": 10736,
+    "completion_tokens_details": {
+     "reasoning_tokens": 9289
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4032
+    },
+    "prompt_cache_hit_tokens": 4032,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 9289
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4032,
+    "cacheWrite": null,
+    "input": 4052,
+    "output": 10736,
+    "reasoning": 9289,
+    "total": 14788
+   },
+   "receipt": {
+    "inputTokens": 4052,
+    "outputTokens": 10736
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "job-costing",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:58.472Z",
+   "ms": 32937,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4052,
+    "total_tokens": 12573,
+    "completion_tokens": 8521,
+    "completion_tokens_details": {
+     "reasoning_tokens": 7087
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4032
+    },
+    "prompt_cache_hit_tokens": 4032,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 7087
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4032,
+    "cacheWrite": null,
+    "input": 4052,
+    "output": 8521,
+    "reasoning": 7087,
+    "total": 12573
+   },
+   "receipt": {
+    "inputTokens": 4052,
+    "outputTokens": 8521
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 11,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "not-calculated:timesheet",
+     "reasons": [
+      "says what the application will do (\"The application would stop\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:timesheet",
+     "reasons": [
+      "says what the application will do (\"SI can recognise\"); only SI states that"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "says what the application will do (\"the application would count\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "job-costing",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:52.613Z",
+   "ms": 32176,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4052,
+    "total_tokens": 12409,
+    "completion_tokens": 8357,
+    "completion_tokens_details": {
+     "reasoning_tokens": 6891
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4032
+    },
+    "prompt_cache_hit_tokens": 4032,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 6891
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4032,
+    "cacheWrite": null,
+    "input": 4052,
+    "output": 8357,
+    "reasoning": 6891,
+    "total": 12409
+   },
+   "receipt": {
+    "inputTokens": 4052,
+    "outputTokens": 8357
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "job-costing",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:44.945Z",
+   "ms": 34373,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4052,
+    "total_tokens": 12860,
+    "completion_tokens": 8808,
+    "completion_tokens_details": {
+     "reasoning_tokens": 7332
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4032
+    },
+    "prompt_cache_hit_tokens": 4032,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 7332
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4032,
+    "cacheWrite": null,
+    "input": 4052,
+    "output": 8808,
+    "reasoning": 7332,
+    "total": 12860
+   },
+   "receipt": {
+    "inputTokens": 4052,
+    "outputTokens": 8808
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "job-costing",
+   "repeat": 5,
+   "at": "2026-12-21T23:00:37.971Z",
+   "ms": 52438,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4052,
+    "total_tokens": 17055,
+    "completion_tokens": 13003,
+    "completion_tokens_details": {
+     "reasoning_tokens": 11548
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4032
+    },
+    "prompt_cache_hit_tokens": 4032,
+    "prompt_cache_miss_tokens": 20,
+    "reasoning_tokens": 11548
+   },
+   "usage": {
+    "uncachedInput": 20,
+    "cachedInput": 4032,
+    "cacheWrite": null,
+    "input": 4052,
+    "output": 13003,
+    "reasoning": 11548,
+    "total": 17055
+   },
+   "receipt": {
+    "inputTokens": 4052,
+    "outputTokens": 13003
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "missing-results:uq_7b969811f5d3544c",
+     "reasons": [
+      "says what the application will do (\"the application would leave\"); only SI states that"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "says what the application will do (\"the application cannot tell\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "sales-commission",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.399Z",
+   "ms": 30042,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4553,
+    "total_tokens": 12344,
+    "completion_tokens": 7791,
+    "completion_tokens_details": {
+     "reasoning_tokens": 6507
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4544
+    },
+    "prompt_cache_hit_tokens": 4544,
+    "prompt_cache_miss_tokens": 9,
+    "reasoning_tokens": 6507
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4544,
+    "cacheWrite": null,
+    "input": 4553,
+    "output": 7791,
+    "reasoning": 6507,
+    "total": 12344
+   },
+   "receipt": {
+    "inputTokens": 4553,
+    "outputTokens": 7791
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "sales-commission",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:58.474Z",
+   "ms": 29264,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4553,
+    "total_tokens": 12437,
+    "completion_tokens": 7884,
+    "completion_tokens_details": {
+     "reasoning_tokens": 6500
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4544
+    },
+    "prompt_cache_hit_tokens": 4544,
+    "prompt_cache_miss_tokens": 9,
+    "reasoning_tokens": 6500
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4544,
+    "cacheWrite": null,
+    "input": 4553,
+    "output": 7884,
+    "reasoning": 6500,
+    "total": 12437
+   },
+   "receipt": {
+    "inputTokens": 4553,
+    "outputTokens": 7884
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "missing-results:uq_af689be3d81c716d",
+     "reasons": [
+      "says what the application will do (\"the application would leave\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "sales-commission",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:52.615Z",
+   "ms": 33477,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4553,
+    "total_tokens": 12984,
+    "completion_tokens": 8431,
+    "completion_tokens_details": {
+     "reasoning_tokens": 7041
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4544
+    },
+    "prompt_cache_hit_tokens": 4544,
+    "prompt_cache_miss_tokens": 9,
+    "reasoning_tokens": 7041
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4544,
+    "cacheWrite": null,
+    "input": 4553,
+    "output": 8431,
+    "reasoning": 7041,
+    "total": 12984
+   },
+   "receipt": {
+    "inputTokens": 4553,
+    "outputTokens": 8431
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "sales-commission",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:44.946Z",
+   "ms": 31487,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4553,
+    "total_tokens": 13178,
+    "completion_tokens": 8625,
+    "completion_tokens_details": {
+     "reasoning_tokens": 7261
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4544
+    },
+    "prompt_cache_hit_tokens": 4544,
+    "prompt_cache_miss_tokens": 9,
+    "reasoning_tokens": 7261
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4544,
+    "cacheWrite": null,
+    "input": 4553,
+    "output": 8625,
+    "reasoning": 7261,
+    "total": 13178
+   },
+   "receipt": {
+    "inputTokens": 4553,
+    "outputTokens": 8625
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 13,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "sales-commission",
+   "repeat": 5,
+   "at": "2026-12-21T23:00:37.972Z",
+   "ms": 76483,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4553,
+    "total_tokens": 19531,
+    "completion_tokens": 14978,
+    "completion_tokens_details": {
+     "reasoning_tokens": 13561
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4544
+    },
+    "prompt_cache_hit_tokens": 4544,
+    "prompt_cache_miss_tokens": 9,
+    "reasoning_tokens": 13561
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4544,
+    "cacheWrite": null,
+    "input": 4553,
+    "output": 14978,
+    "reasoning": 13561,
+    "total": 19531
+   },
+   "receipt": {
+    "inputTokens": 4553,
+    "outputTokens": 14978
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "not-calculated:commissionCalc",
+     "reasons": [
+      "says what the application will do (\"SI can see\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "service-scheduling",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.399Z",
+   "ms": 37349,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5043,
+    "total_tokens": 14354,
+    "completion_tokens": 9311,
+    "completion_tokens_details": {
+     "reasoning_tokens": 7932
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4992
+    },
+    "prompt_cache_hit_tokens": 4992,
+    "prompt_cache_miss_tokens": 51,
+    "reasoning_tokens": 7932
+   },
+   "usage": {
+    "uncachedInput": 51,
+    "cachedInput": 4992,
+    "cacheWrite": null,
+    "input": 5043,
+    "output": 9311,
+    "reasoning": 7932,
+    "total": 14354
+   },
+   "receipt": {
+    "inputTokens": 5043,
+    "outputTokens": 9311
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "service-scheduling",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:58.474Z",
+   "ms": 38040,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5043,
+    "total_tokens": 14304,
+    "completion_tokens": 9261,
+    "completion_tokens_details": {
+     "reasoning_tokens": 7933
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4992
+    },
+    "prompt_cache_hit_tokens": 4992,
+    "prompt_cache_miss_tokens": 51,
+    "reasoning_tokens": 7933
+   },
+   "usage": {
+    "uncachedInput": 51,
+    "cachedInput": 4992,
+    "cacheWrite": null,
+    "input": 5043,
+    "output": 9261,
+    "reasoning": 7933,
+    "total": 14304
+   },
+   "receipt": {
+    "inputTokens": 5043,
+    "outputTokens": 9261
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "service-scheduling",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:52.614Z",
+   "ms": 41126,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5043,
+    "total_tokens": 15047,
+    "completion_tokens": 10004,
+    "completion_tokens_details": {
+     "reasoning_tokens": 8649
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4992
+    },
+    "prompt_cache_hit_tokens": 4992,
+    "prompt_cache_miss_tokens": 51,
+    "reasoning_tokens": 8649
+   },
+   "usage": {
+    "uncachedInput": 51,
+    "cachedInput": 4992,
+    "cacheWrite": null,
+    "input": 5043,
+    "output": 10004,
+    "reasoning": 8649,
+    "total": 15047
+   },
+   "receipt": {
+    "inputTokens": 5043,
+    "outputTokens": 10004
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "service-scheduling",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:44.946Z",
+   "ms": 26302,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5043,
+    "total_tokens": 12142,
+    "completion_tokens": 7099,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5787
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4992
+    },
+    "prompt_cache_hit_tokens": 4992,
+    "prompt_cache_miss_tokens": 51,
+    "reasoning_tokens": 5787
+   },
+   "usage": {
+    "uncachedInput": 51,
+    "cachedInput": 4992,
+    "cacheWrite": null,
+    "input": 5043,
+    "output": 7099,
+    "reasoning": 5787,
+    "total": 12142
+   },
+   "receipt": {
+    "inputTokens": 5043,
+    "outputTokens": 7099
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-glm",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "zai-org/GLM-5.4",
+   "servedModel": "zai-org/GLM-5.4",
+   "workbook": "service-scheduling",
+   "repeat": 5,
+   "at": "2026-12-21T23:00:37.972Z",
+   "ms": 28869,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5043,
+    "total_tokens": 12487,
+    "completion_tokens": 7444,
+    "completion_tokens_details": {
+     "reasoning_tokens": 6177
+    },
+    "prompt_tokens_details": {
+     "cached_tokens": 4992
+    },
+    "prompt_cache_hit_tokens": 4992,
+    "prompt_cache_miss_tokens": 51,
+    "reasoning_tokens": 6177
+   },
+   "usage": {
+    "uncachedInput": 51,
+    "cachedInput": 4992,
+    "cacheWrite": null,
+    "input": 5043,
+    "output": 7444,
+    "reasoning": 6177,
+    "total": 12487
+   },
+   "receipt": {
+    "inputTokens": 5043,
+    "outputTokens": 7444
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "ar-payments",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.266Z",
+   "ms": 7589,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4523,
+    "total_tokens": 7273,
+    "completion_tokens": 2750,
+    "prompt_tokens_details": {
+     "cached_tokens": 4512
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4512,
+    "cacheWrite": null,
+    "input": 4523,
+    "output": 2750,
+    "reasoning": null,
+    "total": 7273
+   },
+   "receipt": {
+    "inputTokens": 4523,
+    "outputTokens": 2750
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 9,
+   "acceptedNeedOwner": 2,
+   "rejected": [
+    {
+     "id": "not-calculated:customer",
+     "reasons": [
+      "leaves out what SI could not do"
+     ]
+    },
+    {
+     "id": "not-calculated:invoice",
+     "reasons": [
+      "leaves out what SI could not do"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "drops \"Invoices\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:customer",
+     "reasons": [
+      "has no \"observed\""
+     ]
+    },
+    {
+     "id": "needs-value:migration:payment",
+     "reasons": [
+      "drops \"Payments\", what the decision is about"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "ar-payments",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:24.593Z",
+   "ms": 13012,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4523,
+    "total_tokens": 10674,
+    "completion_tokens": 6151,
+    "prompt_tokens_details": {
+     "cached_tokens": 4512
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4512,
+    "cacheWrite": null,
+    "input": 4523,
+    "output": 6151,
+    "reasoning": null,
+    "total": 10674
+   },
+   "receipt": {
+    "inputTokens": 4523,
+    "outputTokens": 6151
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_828f7f7fd53ae83c",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "not-calculated:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "not-calculated:invoice",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "drops \"Invoices\", what the decision is about",
+      "names \"Dates\", which SI did not"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "drops \"Invoices\", what the decision is about"
+     ]
+    },
+    {
+     "id": "typed-over:invoice.balance",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "drops \"Balance\", what the decision is about"
+     ]
+    },
+    {
+     "id": "unlinked:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:invoice",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:customer",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"The system will not\"); only SI states that",
+      "drops \"Customers\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:payment",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"The system will not\"); only SI states that",
+      "drops \"Payments\", what the decision is about"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says \"three\", which SI did not count"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "fixed-number:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "asks something the choices do not answer"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "ar-payments",
+   "repeat": 3,
+   "at": "2026-12-21T22:57:37.613Z",
+   "ms": 8570,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4523,
+    "total_tokens": 8361,
+    "completion_tokens": 3838,
+    "prompt_tokens_details": {
+     "cached_tokens": 4512
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4512,
+    "cacheWrite": null,
+    "input": 4523,
+    "output": 3838,
+    "reasoning": null,
+    "total": 8361
+   },
+   "receipt": {
+    "inputTokens": 4523,
+    "outputTokens": 3838
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 8,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "missing-results:uq_828f7f7fd53ae83c",
+     "reasons": [
+      "says what the application will do (\"the application would not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "drops \"Invoices\", what the decision is about"
+     ]
+    },
+    {
+     "id": "unlinked:customer",
+     "reasons": [
+      "asks something the choices do not answer"
+     ]
+    },
+    {
+     "id": "unlinked:invoice",
+     "reasons": [
+      "asks something the choices do not answer"
+     ]
+    },
+    {
+     "id": "needs-value:migration:customer",
+     "reasons": [
+      "says what the application will do (\"The application will not\"); only SI states that",
+      "drops \"Customers\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:payment",
+     "reasons": [
+      "says what the application will do (\"The application will not\"); only SI states that",
+      "drops \"Payments\", what the decision is about"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "ar-payments",
+   "repeat": 4,
+   "at": "2026-12-21T22:57:47.734Z",
+   "ms": 8341,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4523,
+    "total_tokens": 8122,
+    "completion_tokens": 3599,
+    "prompt_tokens_details": {
+     "cached_tokens": 4512
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4512,
+    "cacheWrite": null,
+    "input": 4523,
+    "output": 3599,
+    "reasoning": null,
+    "total": 8122
+   },
+   "receipt": {
+    "inputTokens": 4523,
+    "outputTokens": 3599
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 9,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "drops \"Invoices\", what the decision is about"
+     ]
+    },
+    {
+     "id": "unlinked:customer",
+     "reasons": [
+      "asks something the choices do not answer"
+     ]
+    },
+    {
+     "id": "unlinked:invoice",
+     "reasons": [
+      "asks something the choices do not answer"
+     ]
+    },
+    {
+     "id": "needs-value:migration:customer",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that",
+      "drops \"Customers\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:payment",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that",
+      "drops \"Payments\", what the decision is about"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "ar-payments",
+   "repeat": 5,
+   "at": "2026-12-21T22:57:57.811Z",
+   "ms": 7203,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4523,
+    "total_tokens": 7596,
+    "completion_tokens": 3073,
+    "prompt_tokens_details": {
+     "cached_tokens": 4512
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4512,
+    "cacheWrite": null,
+    "input": 4523,
+    "output": 3073,
+    "reasoning": null,
+    "total": 7596
+   },
+   "receipt": {
+    "inputTokens": 4523,
+    "outputTokens": 3073
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 9,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "missing-results:uq_828f7f7fd53ae83c",
+     "reasons": [
+      "says what the application will do (\"the application would not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "drops \"Invoices\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:customer",
+     "reasons": [
+      "says what the application will do (\"The application will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:payment",
+     "reasons": [
+      "says what the application will do (\"The application will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "says \"three\", which SI did not count"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "inventory-purchasing",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.259Z",
+   "ms": 7522,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3550,
+    "total_tokens": 6674,
+    "completion_tokens": 3124,
+    "prompt_tokens_details": {
+     "cached_tokens": 3536
+    }
+   },
+   "usage": {
+    "uncachedInput": 14,
+    "cachedInput": 3536,
+    "cacheWrite": null,
+    "input": 3550,
+    "output": 3124,
+    "reasoning": null,
+    "total": 6674
+   },
+   "receipt": {
+    "inputTokens": 3550,
+    "outputTokens": 3124
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 6,
+   "acceptedNeedOwner": 1,
+   "rejected": [
+    {
+     "id": "missing-results:uq_c6a668ee246b1c21",
+     "reasons": [
+      "says what the application will do (\"the new application cannot match\"); only SI states that"
+     ]
+    },
+    {
+     "id": "saved-differs:uq_bd646ed26a0a5292",
+     "reasons": [
+      "says what the application will do (\"the application would follow\"); only SI states that"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "drops \"Items\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:movement",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:list",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "says what the application will do (\"the application will count\"); only SI states that"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "says what the application will do (\"The system will grant\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "inventory-purchasing",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:24.591Z",
+   "ms": 7407,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3550,
+    "total_tokens": 6906,
+    "completion_tokens": 3356,
+    "prompt_tokens_details": {
+     "cached_tokens": 3536
+    }
+   },
+   "usage": {
+    "uncachedInput": 14,
+    "cachedInput": 3536,
+    "cacheWrite": null,
+    "input": 3550,
+    "output": 3356,
+    "reasoning": null,
+    "total": 6906
+   },
+   "receipt": {
+    "inputTokens": 3550,
+    "outputTokens": 3356
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 10,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "missing-results:uq_c6a668ee246b1c21",
+     "reasons": [
+      "says what the application will do (\"the new application cannot match\"); only SI states that"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "uses \"entity\", which an owner should not need to know"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "does not ask exactly one question"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "inventory-purchasing",
+   "repeat": 3,
+   "at": "2026-12-21T22:57:37.612Z",
+   "ms": 6864,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3550,
+    "total_tokens": 6421,
+    "completion_tokens": 2871,
+    "prompt_tokens_details": {
+     "cached_tokens": 3536
+    }
+   },
+   "usage": {
+    "uncachedInput": 14,
+    "cachedInput": 3536,
+    "cacheWrite": null,
+    "input": 3550,
+    "output": 2871,
+    "reasoning": null,
+    "total": 6421
+   },
+   "receipt": {
+    "inputTokens": 3550,
+    "outputTokens": 2871
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 6,
+   "acceptedNeedOwner": 2,
+   "rejected": [
+    {
+     "id": "missing-results:uq_c6a668ee246b1c21",
+     "reasons": [
+      "says what the application will do (\"the new application would omit\"); only SI states that"
+     ]
+    },
+    {
+     "id": "saved-differs:uq_bd646ed26a0a5292",
+     "reasons": [
+      "says what the application will do (\"The application will follow\"); only SI states that",
+      "says \"five\", which SI did not count"
+     ]
+    },
+    {
+     "id": "needs-value:migration:movement",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:list",
+     "reasons": [
+      "says what the application will do (\"The system will import\"); only SI states that"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:movement",
+     "reasons": [
+      "says what the application will do (\"the system would be\"); only SI states that"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "uses \"entity\", which an owner should not need to know"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "does not ask exactly one question"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "inventory-purchasing",
+   "repeat": 4,
+   "at": "2026-12-21T22:57:47.733Z",
+   "ms": 8063,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3550,
+    "total_tokens": 6814,
+    "completion_tokens": 3264,
+    "prompt_tokens_details": {
+     "cached_tokens": 3536
+    }
+   },
+   "usage": {
+    "uncachedInput": 14,
+    "cachedInput": 3536,
+    "cacheWrite": null,
+    "input": 3550,
+    "output": 3264,
+    "reasoning": null,
+    "total": 6814
+   },
+   "receipt": {
+    "inputTokens": 3550,
+    "outputTokens": 3264
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 9,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "saved-differs:uq_bd646ed26a0a5292",
+     "reasons": [
+      "says what the application will do (\"The application will follow\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:movement",
+     "reasons": [
+      "says what the application will do (\"The application will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:list",
+     "reasons": [
+      "says what the application will do (\"The application will import\"); only SI states that"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:movement",
+     "reasons": [
+      "says what the application will do (\"the application will be\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "inventory-purchasing",
+   "repeat": 5,
+   "at": "2026-12-21T22:57:57.810Z",
+   "ms": 8802,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3550,
+    "total_tokens": 7621,
+    "completion_tokens": 4071,
+    "prompt_tokens_details": {
+     "cached_tokens": 3536
+    }
+   },
+   "usage": {
+    "uncachedInput": 14,
+    "cachedInput": 3536,
+    "cacheWrite": null,
+    "input": 3550,
+    "output": 4071,
+    "reasoning": null,
+    "total": 7621
+   },
+   "receipt": {
+    "inputTokens": 3550,
+    "outputTokens": 4071
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_c6a668ee246b1c21",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "saved-differs:uq_bd646ed26a0a5292",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "drops \"Items\", what the decision is about"
+     ]
+    },
+    {
+     "id": "typed-over:purchaseOrder.unitCost",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "drops \"Unit Cost\", what the decision is about"
+     ]
+    },
+    {
+     "id": "unlinked:item",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "drops \"Items\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:movement",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"The system will not\"); only SI states that",
+      "leaves out what SI could not do",
+      "drops \"Movements\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:list",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"The system will not\"); only SI states that",
+      "drops \"Lists\", what the decision is about"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:movement",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "does not ask exactly one question"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "job-costing",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.237Z",
+   "ms": 7951,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4095,
+    "total_tokens": 7398,
+    "completion_tokens": 3303,
+    "prompt_tokens_details": {
+     "cached_tokens": 4080
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 4080,
+    "cacheWrite": null,
+    "input": 4095,
+    "output": 3303,
+    "reasoning": null,
+    "total": 7398
+   },
+   "receipt": {
+    "inputTokens": 4095,
+    "outputTokens": 3303
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 9,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "missing-results:uq_7b969811f5d3544c",
+     "reasons": [
+      "says what the application will do (\"the new application would not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:timesheet",
+     "reasons": [
+      "says what the application will do (\"The application will keep\"); only SI states that"
+     ]
+    },
+    {
+     "id": "unlinked:job",
+     "reasons": [
+      "drops \"J-1021\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:timesheet",
+     "reasons": [
+      "uses \"migration\", which an owner should not need to know"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:timesheet",
+     "reasons": [
+      "says what the application will do (\"the application will be\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "job-costing",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:24.590Z",
+   "ms": 10403,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4095,
+    "total_tokens": 8939,
+    "completion_tokens": 4844,
+    "prompt_tokens_details": {
+     "cached_tokens": 4080
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 4080,
+    "cacheWrite": null,
+    "input": 4095,
+    "output": 4844,
+    "reasoning": null,
+    "total": 8939
+   },
+   "receipt": {
+    "inputTokens": 4095,
+    "outputTokens": 4844
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 9,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "missing-results:uq_7b969811f5d3544c",
+     "reasons": [
+      "drops \"Dashboard\", what the decision is about"
+     ]
+    },
+    {
+     "id": "unlinked:job",
+     "reasons": [
+      "asks something the choices do not answer"
+     ]
+    },
+    {
+     "id": "needs-value:migration:timesheet",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that",
+      "drops \"Timesheets\", what the decision is about"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:timesheet",
+     "reasons": [
+      "drops \"Timesheets\", what the decision is about"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "names \"IDs\", which SI did not"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "job-costing",
+   "repeat": 3,
+   "at": "2026-12-21T22:57:37.612Z",
+   "ms": 6811,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4095,
+    "total_tokens": 7098,
+    "completion_tokens": 3003,
+    "prompt_tokens_details": {
+     "cached_tokens": 4080
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 4080,
+    "cacheWrite": null,
+    "input": 4095,
+    "output": 3003,
+    "reasoning": null,
+    "total": 7098
+   },
+   "receipt": {
+    "inputTokens": 4095,
+    "outputTokens": 3003
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 6,
+   "acceptedNeedOwner": 2,
+   "rejected": [
+    {
+     "id": "missing-results:uq_7b969811f5d3544c",
+     "reasons": [
+      "says what the application will do (\"the new application would not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:timesheet",
+     "reasons": [
+      "says what the application will do (\"The application will keep\"); only SI states that",
+      "leaves out what SI could not do"
+     ]
+    },
+    {
+     "id": "typed-over:material.cost",
+     "reasons": [
+      "says what the application will do (\"the application will follow\"); only SI states that"
+     ]
+    },
+    {
+     "id": "unlinked:job",
+     "reasons": [
+      "drops \"J-1021\", what the decision is about"
+     ]
+    },
+    {
+     "id": "needs-value:migration:timesheet",
+     "reasons": [
+      "uses \"migration\", which an owner should not need to know"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:timesheet",
+     "reasons": [
+      "asks something the choices do not answer"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "says what the application will do (\"The application will treat\"); only SI states that"
+     ]
+    },
+    {
+     "id": "fixed-number:workbook",
+     "reasons": [
+      "asks something the choices do not answer"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "job-costing",
+   "repeat": 4,
+   "at": "2026-12-21T22:57:47.732Z",
+   "ms": 8452,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4095,
+    "total_tokens": 7803,
+    "completion_tokens": 3708,
+    "prompt_tokens_details": {
+     "cached_tokens": 4080
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 4080,
+    "cacheWrite": null,
+    "input": 4095,
+    "output": 3708,
+    "reasoning": null,
+    "total": 7803
+   },
+   "receipt": {
+    "inputTokens": 4095,
+    "outputTokens": 3708
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 12,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "typed-over:material.cost",
+     "reasons": [
+      "drops \"Cost\", what the decision is about"
+     ]
+    },
+    {
+     "id": "unlinked:job",
+     "reasons": [
+      "asks something the choices do not answer"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "job-costing",
+   "repeat": 5,
+   "at": "2026-12-21T22:57:57.810Z",
+   "ms": 7850,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4095,
+    "total_tokens": 7661,
+    "completion_tokens": 3566,
+    "prompt_tokens_details": {
+     "cached_tokens": 4080
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 4080,
+    "cacheWrite": null,
+    "input": 4095,
+    "output": 3566,
+    "reasoning": null,
+    "total": 7661
+   },
+   "receipt": {
+    "inputTokens": 4095,
+    "outputTokens": 3566
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 10,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "not-calculated:timesheet",
+     "reasons": [
+      "says what the application will do (\"the system cannot replicate\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:timesheet",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:timesheet",
+     "reasons": [
+      "asks something the choices do not answer"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "says what the application will do (\"the system cannot reliably\"); only SI states that",
+      "names \"IDs\", which SI did not"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "sales-commission",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.265Z",
+   "ms": 9317,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4585,
+    "total_tokens": 8657,
+    "completion_tokens": 4072,
+    "prompt_tokens_details": {
+     "cached_tokens": 4576
+    }
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4576,
+    "cacheWrite": null,
+    "input": 4585,
+    "output": 4072,
+    "reasoning": null,
+    "total": 8657
+   },
+   "receipt": {
+    "inputTokens": 4585,
+    "outputTokens": 4072
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 11,
+   "acceptedNeedOwner": 5,
+   "rejected": [
+    {
+     "id": "needs-value:migration:deal",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "says what the application will do (\"the system would not\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "sales-commission",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:24.592Z",
+   "ms": 9172,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4585,
+    "total_tokens": 8630,
+    "completion_tokens": 4045,
+    "prompt_tokens_details": {
+     "cached_tokens": 4576
+    }
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4576,
+    "cacheWrite": null,
+    "input": 4585,
+    "output": 4045,
+    "reasoning": null,
+    "total": 8630
+   },
+   "receipt": {
+    "inputTokens": 4585,
+    "outputTokens": 4045
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 9,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "saved-differs:uq_037cf3c33daf6ded",
+     "reasons": [
+      "says what the application will do (\"the system would inherit\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:commissionCalc",
+     "reasons": [
+      "leaves out what SI could not do"
+     ]
+    },
+    {
+     "id": "unlinked:rep",
+     "reasons": [
+      "says what the application will do (\"the system cannot link\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:deal",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "sales-commission",
+   "repeat": 3,
+   "at": "2026-12-21T22:57:37.613Z",
+   "ms": 10111,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4585,
+    "total_tokens": 8914,
+    "completion_tokens": 4329,
+    "prompt_tokens_details": {
+     "cached_tokens": 4576
+    }
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4576,
+    "cacheWrite": null,
+    "input": 4585,
+    "output": 4329,
+    "reasoning": null,
+    "total": 8914
+   },
+   "receipt": {
+    "inputTokens": 4585,
+    "outputTokens": 4329
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 10,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "missing-results:uq_af689be3d81c716d",
+     "reasons": [
+      "says what the application will do (\"the application would not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:commissionCalc",
+     "reasons": [
+      "says what the application will do (\"the application will stop\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:deal",
+     "reasons": [
+      "says what the application will do (\"the application will import\"); only SI states that",
+      "drops \"Deals\", what the decision is about"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "sales-commission",
+   "repeat": 4,
+   "at": "2026-12-21T22:57:47.733Z",
+   "ms": 10071,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4585,
+    "total_tokens": 9096,
+    "completion_tokens": 4511,
+    "prompt_tokens_details": {
+     "cached_tokens": 4576
+    }
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4576,
+    "cacheWrite": null,
+    "input": 4585,
+    "output": 4511,
+    "reasoning": null,
+    "total": 9096
+   },
+   "receipt": {
+    "inputTokens": 4585,
+    "outputTokens": 4511
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 9,
+   "acceptedNeedOwner": 2,
+   "rejected": [
+    {
+     "id": "missing-results:uq_af689be3d81c716d",
+     "reasons": [
+      "says what the application will do (\"the application would not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "saved-differs:uq_037cf3c33daf6ded",
+     "reasons": [
+      "says what the application will do (\"The application will follow\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:commissionCalc",
+     "reasons": [
+      "says what the application will do (\"the application cannot translate\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:deal",
+     "reasons": [
+      "says what the application will do (\"The application will not\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "sales-commission",
+   "repeat": 5,
+   "at": "2026-12-21T22:57:57.811Z",
+   "ms": 8712,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4585,
+    "total_tokens": 8332,
+    "completion_tokens": 3747,
+    "prompt_tokens_details": {
+     "cached_tokens": 4576
+    }
+   },
+   "usage": {
+    "uncachedInput": 9,
+    "cachedInput": 4576,
+    "cacheWrite": null,
+    "input": 4585,
+    "output": 3747,
+    "reasoning": null,
+    "total": 8332
+   },
+   "receipt": {
+    "inputTokens": 4585,
+    "outputTokens": 3747
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 10,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "missing-results:uq_af689be3d81c716d",
+     "reasons": [
+      "says what the application will do (\"the application cannot reproduce\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:deal",
+     "reasons": [
+      "says what the application will do (\"the system will import\"); only SI states that"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "says what the application will do (\"the system cannot reliably\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "service-scheduling",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.264Z",
+   "ms": 8846,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5023,
+    "total_tokens": 8305,
+    "completion_tokens": 3282,
+    "prompt_tokens_details": {
+     "cached_tokens": 5008
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 5008,
+    "cacheWrite": null,
+    "input": 5023,
+    "output": 3282,
+    "reasoning": null,
+    "total": 8305
+   },
+   "receipt": {
+    "inputTokens": 5023,
+    "outputTokens": 3282
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 10,
+   "acceptedNeedOwner": 2,
+   "rejected": [
+    {
+     "id": "not-calculated:schedule",
+     "reasons": [
+      "says what the application will do (\"the system will retain\"); only SI states that"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "says what the application will do (\"the system will count\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "service-scheduling",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:24.592Z",
+   "ms": 8803,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5023,
+    "total_tokens": 8220,
+    "completion_tokens": 3197,
+    "prompt_tokens_details": {
+     "cached_tokens": 5008
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 5008,
+    "cacheWrite": null,
+    "input": 5023,
+    "output": 3197,
+    "reasoning": null,
+    "total": 8220
+   },
+   "receipt": {
+    "inputTokens": 5023,
+    "outputTokens": 3197
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 6,
+   "acceptedNeedOwner": 1,
+   "rejected": [
+    {
+     "id": "not-calculated:schedule",
+     "reasons": [
+      "says what the application will do (\"the application cannot reproduce\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:visit",
+     "reasons": [
+      "says what the application will do (\"the application cannot recreate\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:client",
+     "reasons": [
+      "says what the application will do (\"the system cannot interpret\"); only SI states that"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "says what the application will do (\"the application would count\"); only SI states that"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "says what the application will do (\"the application will include\"); only SI states that"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "says what the application will do (\"The application will grant\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "service-scheduling",
+   "repeat": 3,
+   "at": "2026-12-21T22:57:37.613Z",
+   "ms": 7919,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5023,
+    "total_tokens": 8386,
+    "completion_tokens": 3363,
+    "prompt_tokens_details": {
+     "cached_tokens": 5008
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 5008,
+    "cacheWrite": null,
+    "input": 5023,
+    "output": 3363,
+    "reasoning": null,
+    "total": 8386
+   },
+   "receipt": {
+    "inputTokens": 5023,
+    "outputTokens": 3363
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 10,
+   "acceptedNeedOwner": 2,
+   "rejected": [
+    {
+     "id": "not-calculated:schedule",
+     "reasons": [
+      "says what the application will do (\"the system will retain\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:client",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that",
+      "drops \"Clients\", what the decision is about"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "service-scheduling",
+   "repeat": 4,
+   "at": "2026-12-21T22:57:47.733Z",
+   "ms": 7097,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5023,
+    "total_tokens": 7825,
+    "completion_tokens": 2802,
+    "prompt_tokens_details": {
+     "cached_tokens": 5008
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 5008,
+    "cacheWrite": null,
+    "input": 5023,
+    "output": 2802,
+    "reasoning": null,
+    "total": 7825
+   },
+   "receipt": {
+    "inputTokens": 5023,
+    "outputTokens": 2802
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 5,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_a3327fe6432e3890",
+     "reasons": [
+      "says what the application will do (\"the new application cannot calculate\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:schedule",
+     "reasons": [
+      "cites ev_66aa65dd3c, which does not exist",
+      "says what the application will do (\"the application cannot reproduce\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:visit",
+     "reasons": [
+      "says what the application will do (\"the application cannot convert\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:client",
+     "reasons": [
+      "uses \"migration\", which an owner should not need to know",
+      "says what the application will do (\"the system cannot read\"); only SI states that",
+      "drops \"Clients\", what the decision is about"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "says what the application will do (\"the application will count\"); only SI states that"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "says what the application will do (\"the application will include\"); only SI states that"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "says what the application will do (\"The application will grant\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-gpt-oss",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "openai/gpt-oss-120b",
+   "servedModel": "openai/gpt-oss-120b",
+   "workbook": "service-scheduling",
+   "repeat": 5,
+   "at": "2026-12-21T22:57:57.811Z",
+   "ms": 9904,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5023,
+    "total_tokens": 8812,
+    "completion_tokens": 3789,
+    "prompt_tokens_details": {
+     "cached_tokens": 5008
+    }
+   },
+   "usage": {
+    "uncachedInput": 15,
+    "cachedInput": 5008,
+    "cacheWrite": null,
+    "input": 5023,
+    "output": 3789,
+    "reasoning": null,
+    "total": 8812
+   },
+   "receipt": {
+    "inputTokens": 5023,
+    "outputTokens": 3789
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 7,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_a3327fe6432e3890",
+     "reasons": [
+      "says what the application will do (\"the new application cannot link\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:schedule",
+     "reasons": [
+      "says what the application will do (\"the application will retain\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:visit",
+     "reasons": [
+      "says what the application will do (\"the application will keep\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:client",
+     "reasons": [
+      "says what the application will do (\"The system will not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "says what the application will do (\"the application will count\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "ar-payments",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.647Z",
+   "ms": 11145,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 4747,
+    "total_tokens": 6062,
+    "completion_tokens": 1315,
+    "prompt_tokens_details": {
+     "cached_tokens": 4736
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4736,
+    "cacheWrite": null,
+    "input": 4747,
+    "output": 1315,
+    "reasoning": null,
+    "total": 6062
+   },
+   "receipt": {
+    "inputTokens": 4747,
+    "outputTokens": 1315
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 14
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "ar-payments",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:54.211Z",
+   "ms": 42472,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4747,
+    "total_tokens": 9167,
+    "completion_tokens": 4420,
+    "prompt_tokens_details": {
+     "cached_tokens": 4736
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4736,
+    "cacheWrite": null,
+    "input": 4747,
+    "output": 4420,
+    "reasoning": null,
+    "total": 9167
+   },
+   "receipt": {
+    "inputTokens": 4747,
+    "outputTokens": 4420
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_828f7f7fd53ae83c",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"the new application would not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "not-calculated:invoice",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:invoice.balance",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:invoice",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:payment",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "fixed-number:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "ar-payments",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:36.707Z",
+   "ms": 25391,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4747,
+    "total_tokens": 6062,
+    "completion_tokens": 1315,
+    "prompt_tokens_details": {
+     "cached_tokens": 4736
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4736,
+    "cacheWrite": null,
+    "input": 4747,
+    "output": 1315,
+    "reasoning": null,
+    "total": 6062
+   },
+   "receipt": {
+    "inputTokens": 4747,
+    "outputTokens": 1315
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 14,
+   "acceptedNeedOwner": 5,
+   "rejected": [],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "ar-payments",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:43.222Z",
+   "ms": 89143,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4747,
+    "total_tokens": 9165,
+    "completion_tokens": 4418,
+    "prompt_tokens_details": {
+     "cached_tokens": 4736
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4736,
+    "cacheWrite": null,
+    "input": 4747,
+    "output": 4418,
+    "reasoning": null,
+    "total": 9165
+   },
+   "receipt": {
+    "inputTokens": 4747,
+    "outputTokens": 4418
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_828f7f7fd53ae83c",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"the new application would miss\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "not-calculated:invoice",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:invoice.balance",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:invoice",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:payment",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "fixed-number:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "ar-payments",
+   "repeat": 5,
+   "at": "2026-12-21T23:01:12.380Z",
+   "ms": 85028,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4747,
+    "total_tokens": 9168,
+    "completion_tokens": 4421,
+    "prompt_tokens_details": {
+     "cached_tokens": 4736
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4736,
+    "cacheWrite": null,
+    "input": 4747,
+    "output": 4421,
+    "reasoning": null,
+    "total": 9168
+   },
+   "receipt": {
+    "inputTokens": 4747,
+    "outputTokens": 4421
+   },
+   "promptDigest": "faf76fa2c7919e22",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_828f7f7fd53ae83c",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"the new application would not\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "not-calculated:invoice",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:invoice.balance",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:invoice",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:customer",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:payment",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "fixed-number:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "inventory-purchasing",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.645Z",
+   "ms": 25370,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3649,
+    "total_tokens": 6940,
+    "completion_tokens": 3291,
+    "prompt_tokens_details": {
+     "cached_tokens": 336
+    }
+   },
+   "usage": {
+    "uncachedInput": 3313,
+    "cachedInput": 336,
+    "cacheWrite": null,
+    "input": 3649,
+    "output": 3291,
+    "reasoning": null,
+    "total": 6940
+   },
+   "receipt": {
+    "inputTokens": 3649,
+    "outputTokens": 3291
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_c6a668ee246b1c21",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"the new application can use\"); only SI states that"
+     ]
+    },
+    {
+     "id": "saved-differs:uq_bd646ed26a0a5292",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:purchaseOrder.unitCost",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:item",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:movement",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:list",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:movement",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "inventory-purchasing",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:54.209Z",
+   "ms": 13238,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3649,
+    "total_tokens": 4860,
+    "completion_tokens": 1211,
+    "prompt_tokens_details": {
+     "cached_tokens": 3648
+    }
+   },
+   "usage": {
+    "uncachedInput": 1,
+    "cachedInput": 3648,
+    "cacheWrite": null,
+    "input": 3649,
+    "output": 1211,
+    "reasoning": null,
+    "total": 4860
+   },
+   "receipt": {
+    "inputTokens": 3649,
+    "outputTokens": 1211
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 12,
+   "acceptedNeedOwner": 3,
+   "rejected": [
+    {
+     "id": "missing-results:uq_c6a668ee246b1c21",
+     "reasons": [
+      "says what the application will do (\"the application would seem\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "inventory-purchasing",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:36.706Z",
+   "ms": 23384,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3649,
+    "total_tokens": 4832,
+    "completion_tokens": 1183,
+    "prompt_tokens_details": {
+     "cached_tokens": 3648
+    }
+   },
+   "usage": {
+    "uncachedInput": 1,
+    "cachedInput": 3648,
+    "cacheWrite": null,
+    "input": 3649,
+    "output": 1183,
+    "reasoning": null,
+    "total": 4832
+   },
+   "receipt": {
+    "inputTokens": 3649,
+    "outputTokens": 1183
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 11,
+   "acceptedNeedOwner": 2,
+   "rejected": [
+    {
+     "id": "missing-results:uq_c6a668ee246b1c21",
+     "reasons": [
+      "says what the application will do (\"the application would miss\"); only SI states that"
+     ]
+    },
+    {
+     "id": "saved-differs:uq_bd646ed26a0a5292",
+     "reasons": [
+      "says what the application will do (\"the application will follow\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "inventory-purchasing",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:43.221Z",
+   "ms": 64083,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3649,
+    "total_tokens": 6971,
+    "completion_tokens": 3322,
+    "prompt_tokens_details": {
+     "cached_tokens": 3648
+    }
+   },
+   "usage": {
+    "uncachedInput": 1,
+    "cachedInput": 3648,
+    "cacheWrite": null,
+    "input": 3649,
+    "output": 3322,
+    "reasoning": null,
+    "total": 6971
+   },
+   "receipt": {
+    "inputTokens": 3649,
+    "outputTokens": 3322
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_c6a668ee246b1c21",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"the application would miss\"); only SI states that"
+     ]
+    },
+    {
+     "id": "saved-differs:uq_bd646ed26a0a5292",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "duplicate-id:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:purchaseOrder.unitCost",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:item",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:movement",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:list",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:movement",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "inventory-purchasing",
+   "repeat": 5,
+   "at": "2026-12-21T23:01:12.380Z",
+   "ms": 25718,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 3649,
+    "total_tokens": 4857,
+    "completion_tokens": 1208,
+    "prompt_tokens_details": {
+     "cached_tokens": 3648
+    }
+   },
+   "usage": {
+    "uncachedInput": 1,
+    "cachedInput": 3648,
+    "cacheWrite": null,
+    "input": 3649,
+    "output": 1208,
+    "reasoning": null,
+    "total": 4857
+   },
+   "receipt": {
+    "inputTokens": 3649,
+    "outputTokens": 1208
+   },
+   "promptDigest": "585024b58c12b4ab",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 4,
+   "proposed": 13,
+   "accepted": 7,
+   "acceptedNeedOwner": 2,
+   "rejected": [
+    {
+     "id": "missing-results:uq_c6a668ee246b1c21",
+     "reasons": [
+      "says what the application will do (\"the application would miss\"); only SI states that"
+     ]
+    },
+    {
+     "id": "saved-differs:uq_bd646ed26a0a5292",
+     "reasons": [
+      "says what the application will do (\"the app will follow\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:movement",
+     "reasons": [
+      "says what the application will do (\"SI won't guess\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:list",
+     "reasons": [
+      "says what the application will do (\"SI won't guess\"); only SI states that"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "says what the application will do (\"The app will show\"); only SI states that"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "says what the application will do (\"The app will give\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "job-costing",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.637Z",
+   "ms": 10210,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4244,
+    "total_tokens": 5574,
+    "completion_tokens": 1330,
+    "prompt_tokens_details": {
+     "cached_tokens": 4240
+    }
+   },
+   "usage": {
+    "uncachedInput": 4,
+    "cachedInput": 4240,
+    "cacheWrite": null,
+    "input": 4244,
+    "output": 1330,
+    "reasoning": null,
+    "total": 5574
+   },
+   "receipt": {
+    "inputTokens": 4244,
+    "outputTokens": 1330
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 11,
+   "acceptedNeedOwner": 4,
+   "rejected": [
+    {
+     "id": "missing-results:uq_7b969811f5d3544c",
+     "reasons": [
+      "says what the application will do (\"the new application would miss\"); only SI states that",
+      "drops \"Dashboard\", what the decision is about"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:timesheet",
+     "reasons": [
+      "says what the application will do (\"the application will be\"); only SI states that"
+     ]
+    },
+    {
+     "id": "fixed-number:workbook",
+     "reasons": [
+      "uses \"hard-coded\", which an owner should not need to know"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "job-costing",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:54.207Z",
+   "ms": 17299,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 4244,
+    "total_tokens": 5697,
+    "completion_tokens": 1453,
+    "prompt_tokens_details": {
+     "cached_tokens": 4240
+    }
+   },
+   "usage": {
+    "uncachedInput": 4,
+    "cachedInput": 4240,
+    "cacheWrite": null,
+    "input": 4244,
+    "output": 1453,
+    "reasoning": null,
+    "total": 5697
+   },
+   "receipt": {
+    "inputTokens": 4244,
+    "outputTokens": 1453
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 14
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "job-costing",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:36.705Z",
+   "ms": 66502,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4244,
+    "total_tokens": 8159,
+    "completion_tokens": 3915,
+    "prompt_tokens_details": {
+     "cached_tokens": 4240
+    }
+   },
+   "usage": {
+    "uncachedInput": 4,
+    "cachedInput": 4240,
+    "cacheWrite": null,
+    "input": 4244,
+    "output": 3915,
+    "reasoning": null,
+    "total": 8159
+   },
+   "receipt": {
+    "inputTokens": 4244,
+    "outputTokens": 3915
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_7b969811f5d3544c",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"the new application would miss\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:timesheet",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:job.overhead",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:job.margin2",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:material.cost",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:job",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:timesheet",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:timesheet",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "fixed-number:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "job-costing",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:43.220Z",
+   "ms": 25505,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 4244,
+    "total_tokens": 5626,
+    "completion_tokens": 1382,
+    "prompt_tokens_details": {
+     "cached_tokens": 4240
+    }
+   },
+   "usage": {
+    "uncachedInput": 4,
+    "cachedInput": 4240,
+    "cacheWrite": null,
+    "input": 4244,
+    "output": 1382,
+    "reasoning": null,
+    "total": 5626
+   },
+   "receipt": {
+    "inputTokens": 4244,
+    "outputTokens": 1382
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 14
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "job-costing",
+   "repeat": 5,
+   "at": "2026-12-21T23:01:12.379Z",
+   "ms": 80765,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4244,
+    "total_tokens": 8158,
+    "completion_tokens": 3914,
+    "prompt_tokens_details": {
+     "cached_tokens": 4240
+    }
+   },
+   "usage": {
+    "uncachedInput": 4,
+    "cachedInput": 4240,
+    "cacheWrite": null,
+    "input": 4244,
+    "output": 3914,
+    "reasoning": null,
+    "total": 8158
+   },
+   "receipt": {
+    "inputTokens": 4244,
+    "outputTokens": 3914
+   },
+   "promptDigest": "bfe869b46ce09927",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 14,
+   "needOwner": 5,
+   "proposed": 14,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_7b969811f5d3544c",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"the new application would miss\"); only SI states that",
+      "drops \"Dashboard\", what the decision is about"
+     ]
+    },
+    {
+     "id": "not-calculated:timesheet",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:job.overhead",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:job.margin2",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "typed-over:material.cost",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:job",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:timesheet",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "repeated-row:migration:timesheet",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "fixed-number:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "sales-commission",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.646Z",
+   "ms": 10624,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 4795,
+    "total_tokens": 6153,
+    "completion_tokens": 1358,
+    "prompt_tokens_details": {
+     "cached_tokens": 4784
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4784,
+    "cacheWrite": null,
+    "input": 4795,
+    "output": 1358,
+    "reasoning": null,
+    "total": 6153
+   },
+   "receipt": {
+    "inputTokens": 4795,
+    "outputTokens": 1358
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 13
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "sales-commission",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:54.210Z",
+   "ms": 18019,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 4795,
+    "total_tokens": 6294,
+    "completion_tokens": 1499,
+    "prompt_tokens_details": {
+     "cached_tokens": 4784
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4784,
+    "cacheWrite": null,
+    "input": 4795,
+    "output": 1499,
+    "reasoning": null,
+    "total": 6294
+   },
+   "receipt": {
+    "inputTokens": 4795,
+    "outputTokens": 1499
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 13
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "sales-commission",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:36.706Z",
+   "ms": 28344,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 4795,
+    "total_tokens": 6299,
+    "completion_tokens": 1504,
+    "prompt_tokens_details": {
+     "cached_tokens": 4784
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4784,
+    "cacheWrite": null,
+    "input": 4795,
+    "output": 1504,
+    "reasoning": null,
+    "total": 6299
+   },
+   "receipt": {
+    "inputTokens": 4795,
+    "outputTokens": 1504
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 13
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "sales-commission",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:43.221Z",
+   "ms": 26757,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 4795,
+    "total_tokens": 6270,
+    "completion_tokens": 1475,
+    "prompt_tokens_details": {
+     "cached_tokens": 4784
+    }
+   },
+   "usage": {
+    "uncachedInput": 11,
+    "cachedInput": 4784,
+    "cacheWrite": null,
+    "input": 4795,
+    "output": 1475,
+    "reasoning": null,
+    "total": 6270
+   },
+   "receipt": {
+    "inputTokens": 4795,
+    "outputTokens": 1475
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 13,
+   "accepted": 8,
+   "acceptedNeedOwner": 2,
+   "rejected": [
+    {
+     "id": "missing-results:uq_af689be3d81c716d",
+     "reasons": [
+      "says what the application will do (\"The new application would miss\"); only SI states that",
+      "leaves out what SI could not do"
+     ]
+    },
+    {
+     "id": "saved-differs:uq_037cf3c33daf6ded",
+     "reasons": [
+      "says what the application will do (\"the application will follow\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:commissionCalc",
+     "reasons": [
+      "says what the application will do (\"SI cannot turn\"); only SI states that"
+     ]
+    },
+    {
+     "id": "needs-value:migration:deal",
+     "reasons": [
+      "says what the application will do (\"SI won't guess\"); only SI states that"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "says what the application will do (\"The application will assign\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "sales-commission",
+   "repeat": 5,
+   "at": "2026-12-21T23:01:12.380Z",
+   "ms": 31447,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 4795,
+    "total_tokens": 6287,
+    "completion_tokens": 1492,
+    "prompt_tokens_details": {
+     "cached_tokens": 336
+    }
+   },
+   "usage": {
+    "uncachedInput": 4459,
+    "cachedInput": 336,
+    "cacheWrite": null,
+    "input": 4795,
+    "output": 1492,
+    "reasoning": null,
+    "total": 6287
+   },
+   "receipt": {
+    "inputTokens": 4795,
+    "outputTokens": 1492
+   },
+   "promptDigest": "a969e562052a0a18",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 13,
+   "needOwner": 5,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 13
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "service-scheduling",
+   "repeat": 1,
+   "at": "2026-12-21T22:57:15.646Z",
+   "ms": 38540,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5290,
+    "total_tokens": 10240,
+    "completion_tokens": 4950,
+    "prompt_tokens_details": {
+     "cached_tokens": 336
+    }
+   },
+   "usage": {
+    "uncachedInput": 4954,
+    "cachedInput": 336,
+    "cacheWrite": null,
+    "input": 5290,
+    "output": 4950,
+    "reasoning": null,
+    "total": 10240
+   },
+   "receipt": {
+    "inputTokens": 5290,
+    "outputTokens": 4950
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [
+    {
+     "id": "missing-results:uq_a3327fe6432e3890",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "says what the application will do (\"the new application would miss\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:schedule",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "not-calculated:visit",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:setup",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "unlinked:client",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "needs-value:migration:client",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "spelling:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "read-as:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "fixed-number:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "live-dates:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist",
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "no-identifier:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    },
+    {
+     "id": "roles:workbook",
+     "reasons": [
+      "cites [object Object], which does not exist"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "service-scheduling",
+   "repeat": 2,
+   "at": "2026-12-21T22:57:54.210Z",
+   "ms": 13942,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": null,
+   "rawUsage": {
+    "prompt_tokens": 5290,
+    "total_tokens": 6561,
+    "completion_tokens": 1271,
+    "prompt_tokens_details": {
+     "cached_tokens": 5280
+    }
+   },
+   "usage": {
+    "uncachedInput": 10,
+    "cachedInput": 5280,
+    "cacheWrite": null,
+    "input": 5290,
+    "output": 1271,
+    "reasoning": null,
+    "total": 6561
+   },
+   "receipt": {
+    "inputTokens": 5290,
+    "outputTokens": 1271
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 12,
+   "accepted": 10,
+   "acceptedNeedOwner": 1,
+   "rejected": [
+    {
+     "id": "missing-results:uq_a3327fe6432e3890",
+     "reasons": [
+      "says what the application will do (\"the new application would miss\"); only SI states that"
+     ]
+    },
+    {
+     "id": "not-calculated:schedule",
+     "reasons": [
+      "says what the application will do (\"The application would stop\"); only SI states that"
+     ]
+    }
+   ],
+   "missing": 0
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "service-scheduling",
+   "repeat": 3,
+   "at": "2026-12-21T22:58:36.706Z",
+   "ms": 24407,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 5290,
+    "total_tokens": 6538,
+    "completion_tokens": 1248,
+    "prompt_tokens_details": {
+     "cached_tokens": 5280
+    }
+   },
+   "usage": {
+    "uncachedInput": 10,
+    "cachedInput": 5280,
+    "cacheWrite": null,
+    "input": 5290,
+    "output": 1248,
+    "reasoning": null,
+    "total": 6538
+   },
+   "receipt": {
+    "inputTokens": 5290,
+    "outputTokens": 1248
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 12
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "service-scheduling",
+   "repeat": 4,
+   "at": "2026-12-21T22:59:43.221Z",
+   "ms": 24357,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 5290,
+    "total_tokens": 6594,
+    "completion_tokens": 1304,
+    "prompt_tokens_details": {
+     "cached_tokens": 5280
+    }
+   },
+   "usage": {
+    "uncachedInput": 10,
+    "cachedInput": 5280,
+    "cacheWrite": null,
+    "input": 5290,
+    "output": 1304,
+    "reasoning": null,
+    "total": 6594
+   },
+   "receipt": {
+    "inputTokens": 5290,
+    "outputTokens": 1304
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 12
+  },
+  {
+   "label": "nebius-qwen",
+   "protocol": "openai",
+   "endpoint": "https://api.tokenfactory.nebius.com/v1",
+   "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "servedModel": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+   "workbook": "service-scheduling",
+   "repeat": 5,
+   "at": "2026-12-21T23:01:12.380Z",
+   "ms": 34826,
+   "httpCalls": 1,
+   "retries": 0,
+   "status": 200,
+   "finish": "stop",
+   "error": "the reply was not the JSON asked for",
+   "rawUsage": {
+    "prompt_tokens": 5290,
+    "total_tokens": 6585,
+    "completion_tokens": 1295,
+    "prompt_tokens_details": {
+     "cached_tokens": 336
+    }
+   },
+   "usage": {
+    "uncachedInput": 4954,
+    "cachedInput": 336,
+    "cacheWrite": null,
+    "input": 5290,
+    "output": 1295,
+    "reasoning": null,
+    "total": 6585
+   },
+   "receipt": {
+    "inputTokens": 5290,
+    "outputTokens": 1295
+   },
+   "promptDigest": "9f9f67719d9e13ad",
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "decisions": 12,
+   "needOwner": 3,
+   "proposed": 0,
+   "accepted": 0,
+   "acceptedNeedOwner": 0,
+   "rejected": [],
+   "missing": 12
+  }
+ ]
+}
