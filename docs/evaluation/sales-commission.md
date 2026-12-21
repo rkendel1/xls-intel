@@ -2,7 +2,7 @@
 
 **What it is (answer key):** An office-equipment dealer calculates quarterly sales commission for each rep from won deals, using tiered rates by quota attainment, accelerators, product bonuses, clawbacks and manual adjustments.
 
-**What SI said it is:** Tracks commission calc for reps, calculating rep name, quarter start, quarter end, quarter quota, credited bookings, attainment, base commission, accelerator, spiffs, clawbacks, and summarises them in Summary, Summary: Team, Summary: Rep lookup.
+**What SI said it is:** Tracks commission calc for reps, calculating rep name, quarter start, quarter end, quarter quota, credited bookings, attainment, base commission, accelerator, spiffs, clawbacks, total payable, and summarises them in Summary, Summary: Team, Summary: Rep lookup.
 
 ## Compatibility
 
@@ -18,7 +18,7 @@
 | Not evaluated | 0 cells |
 | Named ranges, tables | 4 names, 1 tables |
 | Validations, conditional formats | 6, 3 |
-| Hand-typed values in formula columns | 0 |
+| Hand-typed values in formula columns | 1 |
 | Macros, external links | none, 0 |
 
 Differences (first 12):
@@ -65,7 +65,7 @@ Record types SI found that the key does not have (false positives or summaries):
 | ✔ | Deal.Product Line → ProductSpiff.Product Line | deal.productLine → planRate.productLine |
 | ✔ | Commission Calc.Rep ID → Rep.Rep ID | commissionCalc.repId → rep.repId |
 
-### Calculations — 21/40 fully, 19 partly
+### Calculations — 22/40 fully, 18 partly
 
 | | Expected | Engine |
 |---|---|---|
@@ -88,7 +88,7 @@ Record types SI found that the key does not have (false positives or summaries):
 | ✔ | Commission Calc!K2 Accelerator | recomputes to the cached value; rule on commissionCalc.accelerator |
 | ✔ | Commission Calc!L2 SPIFFs | recomputes to the cached value; rule on commissionCalc.spiffs |
 | ✔ | Commission Calc!M2 Clawbacks | recomputes to the cached value; rule on commissionCalc.clawbacks |
-| ◐ | Commission Calc!P2 Total Payable | recomputes to the cached value; not modelled |
+| ✔ | Commission Calc!P2 Total Payable | recomputes to the cached value; rule on commissionCalc.totalPayable |
 | ◐ | Commission Calc!Q2 Tier | recomputes to the cached value; not modelled |
 | ✔ | Summary!B6 Rep (per rep) | recomputes to the cached value; report output |
 | ◐ | Summary!C6 Quota (per rep) | recomputes to the cached value; not modelled |
@@ -129,12 +129,12 @@ Record types SI found that the key does not have (false positives or summaries):
 |---|---|---|
 | ✔ | Deal.Status: Pending / Closed Won / Cancelled | found: Closed Won / Pending / Cancelled |
 
-### Hand-typed overrides — 0/2 fully, 0 partly
+### Hand-typed overrides — 1/2 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
 | ✖ | Commission Calc!I16: tier rate typed (manager-approved) instead of the tier lookup | not found |
-| ✖ | Commission Calc!P19: total payable typed as an agreed exit payout instead of the formula | not found |
+| ✔ | Commission Calc!P19: total payable typed as an agreed exit payout instead of the formula | found on commissionCalc.totalPayable |
 
 ### Data issues — 8/9 fully, 0 partly
 
@@ -195,25 +195,26 @@ The key lists 9 questions a person would need to answer; SI raised 57 open quest
 ## Generated application
 
 - Steps: typecheck=0, build=0; behaviour tests 5 passed, 0 failed.
-- Migration: deal 37, rep 7, commissionCalc 24, planRate 5, x2025Plan 5 records (4 flagged for a person to check).
-- Verification: **passed** — verified 461, partial 7, unverified 1, difference 40, approved-change 4.
+- Migration: deal 37, rep 7, commissionCalc 24, planRate 5, x2025Plan 5 records (5 flagged for a person to check).
+- Verification: **passed** — verified 484, partial 7, unverified 1, difference 40, approved-change 6.
 
 Where each category comes from (in this evaluation SI's default decisions were accepted on the customer's behalf, so
 "approved-change" means *a change the default decisions make*, not one a customer approved):
 
 | Category | Kind | Reason | Count | Examples |
 |---|---|---|---|---|
-| Change under the default decisions | migration | migrated as the approved assumptions say | 4 | Deals Deals!11: Deal Value "42250" stored as text at Deals!H11, migrated as 42250; Deals Deals!19: Rep ID R08 is not a known reps (unlinked); Deals Deals!25: Duplicate D-26023 at Deals row 25: migrated as D-26023-2 |
+| Change under the default decisions | migration | migrated as the approved assumptions say | 5 | Deals Deals!11: Deal Value "42250" stored as text at Deals!H11, migrated as 42250; Deals Deals!19: Rep ID R08 is not a known reps (unlinked); Deals Deals!25: Duplicate D-26023 at Deals row 25: migrated as D-26023-2 |
+| Change under the default decisions | calculation | kept as a recorded override | 1 | Commission Calc Commission Calc!19 totalPayable |
 | Difference requiring customer review | calculation | needs your review: the file's saved value is an error (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives a value, and so does the application | 37 | Deals D-26001 repName; Deals D-26002 repName; Deals D-26003 repName |
 | Difference requiring customer review | calculation | needs your review: migration converted a value from text, and the workbook computed with the text; the application applies the approved rule to the converted value | 3 | Deals D-26010 creditedValue; Commission Calc Commission Calc!11 creditedBookings; Commission Calc Commission Calc!11 attainment |
 | Partially verified | calculation | depends on today's date: the workbook's value was true on the day it was saved; the formula is the same | 7 | Reps R01 tenureYrs; Reps R02 tenureYrs; Reps R03 tenureYrs |
 | Unverified | behaviour | the workbook holds no users; owner/editor/viewer were approved as an assumption | 1 | Who may do what in your business (roles were assumed, not observed) |
-| Verified | calculation | matches the workbook | 429 | Deals D-26001 quarter; Deals D-26001 creditedValue; Deals D-26001 spiff |
+| Verified | calculation | matches the workbook | 452 | Deals D-26001 quarter; Deals D-26001 creditedValue; Deals D-26001 spiff |
 | Verified | report | matches the workbook | 16 | Summary: R01 rep; Summary: R01 payableYtd; Summary: R02 rep |
 | Verified | migration | matches the workbook | 5 | Deals: 37 of 37 workbook rows present; Reps: 7 of 7 workbook rows present; Commission Calc: 24 of 24 workbook rows present |
-| Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 5 | Deals: application computes what the approved specification computes (222 values, 37 records); Reps: application computes what the approved specification computes (14 values, 7 records); Commission Calc: application computes what the approved specification computes (240 values, 24 records) |
+| Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 5 | Deals: application computes what the approved specification computes (222 values, 37 records); Reps: application computes what the approved specification computes (14 values, 7 records); Commission Calc: application computes what the approved specification computes (264 values, 24 records) |
 | Verified | behaviour | generated behaviour test, run against the artifact | 5 | migrated records compute what the workbook computed; roles: viewers read only; editors write but do not remove or import; rules hold for new records: required, lists, references and unique identifiers |
-| Verified | runtime | module sha256 a7568949df5e47f7…, environment production | 1 | Application answers on AppBoundry |
+| Verified | runtime | module sha256 ad76b3cc3e19a78c…, environment production | 1 | Application answers on AppBoundry |
 
 Differences requiring customer review (first 12):
 

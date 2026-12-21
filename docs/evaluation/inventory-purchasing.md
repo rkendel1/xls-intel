@@ -198,7 +198,7 @@ Where each category comes from (in this evaluation SI's default decisions were a
 | Verified | migration | matches the workbook | 5 | Items: 18 of 18 workbook rows present; Purchase Orders: 25 of 25 workbook rows present; Movements: 40 of 40 workbook rows present |
 | Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 5 | Items: application computes what the approved specification computes (126 values, 18 records); Purchase Orders: application computes what the approved specification computes (175 values, 25 records); Movements: application computes what the approved specification computes (40 values, 40 records) |
 | Verified | behaviour | generated behaviour test, run against the artifact | 5 | migrated records compute what the workbook computed; roles: viewers read only; editors write but do not remove or import; rules hold for new records: required, lists, references and unique identifiers |
-| Verified | runtime | module sha256 6c49e3bf00782d2f…, environment production | 1 | Application answers on AppBoundry |
+| Verified | runtime | module sha256 3cd413ec50564dae…, environment production | 1 | Application answers on AppBoundry |
 
 Differences requiring customer review (first 12):
 

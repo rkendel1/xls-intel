@@ -90,7 +90,9 @@ stand-in portal, and that would prove the client, not AppBoundry.
 
 - `npm test`: 30/30.
 - Shape matrix: 16/16.
-- Corpus: unchanged in substance.
+- Corpus: one change, an improvement. The row-range rule now models sales-commission's Total Payable
+  (calculations 21/40 → 22/40), and its seeded hand-typed override is found (0/2 → 1/2). The other four
+  workbooks are unchanged apart from build hashes. All five still pass verification.
 - Lifecycle walk: 27/27 in Chromium, no page errors.
 - `scripts/change-smoke.ts`: passes.
 - `tsc`: clean.

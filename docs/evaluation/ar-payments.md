@@ -197,7 +197,7 @@ Where each category comes from (in this evaluation SI's default decisions were a
 | Verified | behaviour | generated behaviour test, run against the artifact | 5 | migrated records compute what the workbook computed; roles: viewers read only; editors write but do not remove or import; rules hold for new records: required, lists, references and unique identifiers |
 | Verified | migration | matches the workbook | 3 | Customers: 14 of 14 workbook rows present; Invoices: 37 of 37 workbook rows present; Payments: 33 of 33 workbook rows present |
 | Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 3 | Customers: application computes what the approved specification computes (42 values, 14 records); Invoices: application computes what the approved specification computes (333 values, 37 records); Payments: application computes what the approved specification computes (33 values, 33 records) |
-| Verified | runtime | module sha256 6aab19074123f7c1…, environment production | 1 | Application answers on AppBoundry |
+| Verified | runtime | module sha256 65b57c241846ebfe…, environment production | 1 | Application answers on AppBoundry |
 
 Differences requiring customer review (first 12):
 

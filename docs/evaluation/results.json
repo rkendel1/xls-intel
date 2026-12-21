@@ -1,10 +1,10 @@
 {
-  "generator": "spreadsheet-intelligence-factory/3 (feltkit 0.6.11, appboundry 1.18.0)",
-  "at": "2026-12-21T18:00:29.138Z",
+  "generator": "spreadsheet-intelligence-factory/4 (feltkit 0.6.11, appboundry 1.18.0)",
+  "at": "2026-12-21T19:48:55.862Z",
   "results": [
     {
       "slug": "job-costing",
-      "analysisMs": 134,
+      "analysisMs": 97,
       "compatibility": {
         "format": "xlsx",
         "bytes": 31279,
@@ -323,7 +323,7 @@
             {
               "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 6331921371fd590b…, environment production",
+              "reason": "module sha256 d3e133e0c7db3c6f…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"
@@ -341,7 +341,7 @@
     },
     {
       "slug": "inventory-purchasing",
-      "analysisMs": 90,
+      "analysisMs": 88,
       "compatibility": {
         "format": "xlsx",
         "bytes": 32714,
@@ -841,7 +841,7 @@
             {
               "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 6c49e3bf00782d2f…, environment production",
+              "reason": "module sha256 3cd413ec50564dae…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"
@@ -859,7 +859,7 @@
     },
     {
       "slug": "service-scheduling",
-      "analysisMs": 51,
+      "analysisMs": 87,
       "compatibility": {
         "format": "xlsx",
         "bytes": 28790,
@@ -1152,7 +1152,7 @@
             {
               "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 c5db2b92a5badc12…, environment production",
+              "reason": "module sha256 a2668092260ed0eb…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"
@@ -1170,7 +1170,7 @@
     },
     {
       "slug": "sales-commission",
-      "analysisMs": 83,
+      "analysisMs": 100,
       "compatibility": {
         "format": "xlsx",
         "bytes": 31889,
@@ -1314,7 +1314,7 @@
         "conditionalFormats": 3,
         "macros": false,
         "externalLinks": 0,
-        "overridesFound": 0,
+        "overridesFound": 1,
         "warnings": [
           "Summary!B15 holds an array formula; it is recorded but array semantics are not evaluated."
         ]
@@ -1336,8 +1336,8 @@
         },
         "calculations": {
           "expected": 40,
-          "found": 21,
-          "partial": 19
+          "found": 22,
+          "partial": 18
         },
         "parameters": {
           "expected": 8,
@@ -1351,7 +1351,7 @@
         },
         "overrides": {
           "expected": 2,
-          "found": 0,
+          "found": 1,
           "partial": 0
         },
         "dataIssues": {
@@ -1394,8 +1394,8 @@
         ],
         "migrationPlan": {
           "records": 78,
-          "flagged": 4,
-          "expectations": 476
+          "flagged": 5,
+          "expectations": 500
         },
         "tests": {
           "passed": 5,
@@ -1438,11 +1438,11 @@
         "verification": {
           "ok": true,
           "summary": {
-            "verified": 461,
+            "verified": 484,
             "partial": 7,
             "unverified": 1,
             "difference": 40,
-            "approved-change": 4
+            "approved-change": 6
           },
           "critical": [],
           "differences": [
@@ -1558,11 +1558,20 @@
               "status": "approved-change",
               "kind": "migration",
               "reason": "migrated as the approved assumptions say",
-              "count": 4,
+              "count": 5,
               "examples": [
                 "Deals Deals!11: Deal Value \"42250\" stored as text at Deals!H11, migrated as 42250",
                 "Deals Deals!19: Rep ID R08 is not a known reps (unlinked)",
                 "Deals Deals!25: Duplicate D-26023 at Deals row 25: migrated as D-26023-2"
+              ]
+            },
+            {
+              "status": "approved-change",
+              "kind": "calculation",
+              "reason": "kept as a recorded override",
+              "count": 1,
+              "examples": [
+                "Commission Calc Commission Calc!19 totalPayable"
               ]
             },
             {
@@ -1611,7 +1620,7 @@
               "status": "verified",
               "kind": "calculation",
               "reason": "matches the workbook",
-              "count": 429,
+              "count": 452,
               "examples": [
                 "Deals D-26001 quarter",
                 "Deals D-26001 creditedValue",
@@ -1648,7 +1657,7 @@
               "examples": [
                 "Deals: application computes what the approved specification computes (222 values, 37 records)",
                 "Reps: application computes what the approved specification computes (14 values, 7 records)",
-                "Commission Calc: application computes what the approved specification computes (240 values, 24 records)"
+                "Commission Calc: application computes what the approved specification computes (264 values, 24 records)"
               ]
             },
             {
@@ -1665,7 +1674,7 @@
             {
               "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 a7568949df5e47f7…, environment production",
+              "reason": "module sha256 ad76b3cc3e19a78c…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"
@@ -1675,15 +1684,15 @@
         }
       },
       "stats": {
-        "observed": 53,
-        "inferred": 31,
-        "proposed": 15,
+        "observed": 54,
+        "inferred": 32,
+        "proposed": 16,
         "unknowns": 57
       }
     },
     {
       "slug": "ar-payments",
-      "analysisMs": 60,
+      "analysisMs": 102,
       "compatibility": {
         "format": "xlsx",
         "bytes": 32224,
@@ -2041,7 +2050,7 @@
             {
               "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 6aab19074123f7c1…, environment production",
+              "reason": "module sha256 65b57c241846ebfe…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"

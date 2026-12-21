@@ -192,7 +192,7 @@ Where each category comes from (in this evaluation SI's default decisions were a
 | Verified | behaviour | generated behaviour test, run against the artifact | 5 | migrated records compute what the workbook computed; roles: viewers read only; editors write but do not remove or import; rules hold for new records: required, lists, references and unique identifiers |
 | Verified | migration | matches the workbook | 3 | Schedule: 20 of 20 workbook rows present; Clients: 20 of 20 workbook rows present; Visits: 39 of 39 workbook rows present |
 | Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 3 | Schedule: application computes what the approved specification computes (100 values, 20 records); Clients: application computes what the approved specification computes (0 values, 20 records); Visits: application computes what the approved specification computes (78 values, 39 records) |
-| Verified | runtime | module sha256 c5db2b92a5badc12…, environment production | 1 | Application answers on AppBoundry |
+| Verified | runtime | module sha256 a2668092260ed0eb…, environment production | 1 | Application answers on AppBoundry |
 
 Differences requiring customer review (first 4):
 
