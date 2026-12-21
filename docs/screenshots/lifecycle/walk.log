@@ -1,0 +1,32 @@
+✔ A: the timesheet app is live and matches the workbook — {"verified":11,"differences":0}
+✔ B: the fork is a project of its own, shown as a fork
+✔ B: the fork's app is live and matches the workbook — {"verified":11,"differences":0}
+✔ B: the fork runs at its own address — http://127.0.0.1:37889 vs http://127.0.0.1:41053
+✔ B: the fork starts from the workbook's records, not the original's live data — 1 timesheet(s)
+✔ isolation: the original app's session cannot read the fork's data — UNAUTHORIZED 401
+✔ the original keeps its own data after the fork
+✔ C: the change makes a new version to approve, listing exactly what changes
+✔ C: the upgraded fork is live and still matches the workbook — {"verified":11,"differences":0}
+✔ C: the fork now has Cost center
+✔ C: the fork's data survived the upgrade
+✔ a vague request: questions, and nothing to accept — You asked: “Make it better for the team.”  What we understood. You want the timesheet app to work better for your field team, but the description doesn't say what to change, so no changes are proposed
+✔ a discarded proposal changes nothing — still version 2
+✔ D: SI shows what it understood, the exact change set, its questions and what it cannot do
+✔ D: nothing changed before acceptance
+✔ D: accepting makes the next version, which lists the mileage change
+✔ D: the upgraded fork is live and still matches the workbook — {"verified":13,"differences":0}
+✔ D: the fork has mileage, and timesheet totals for it — mileage; reference,resourceName,resourceId,hiringManagerName,weekEnding,totalHours,status,costCenter,totalMiles,approvedMiles
+✔ D: mileage is totalled on the timesheet, apart from hours — {"totalMiles":60,"approvedMiles":0} hours 37.5
+✔ D: approved mileage counts only once approved (Pending → Approved) — {"totalMiles":60,"approvedMiles":42}
+✔ D: the open app shows mileage entered elsewhere, without a reload — Total miles
+60; Approved miles
+42
+✔ the original is untouched by the fork's changes
+✔ a proposal made on an older version is refused
+✔ E: the second change is proposed
+✔ E: the fork is live after the second change and still matches the workbook — {"verified":13,"differences":0}
+✔ E: timesheet lines have the new task field
+✔ E: earlier mileage survived the second upgrade
+no page errors
+WALK OK 27/27
+EXIT 0

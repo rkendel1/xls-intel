@@ -28,7 +28,88 @@ customer workbooks: they measure these constructions, not a success rate on real
 
 All figures below come from runs in this session.
 
-## Latest: forms (timesheets), sidebar, no empty projects
+## Latest: generalized reconstruction, application lifecycle, hosted deployment status
+
+### Status, kept apart
+
+| Requirement | Implemented | Tested | Deployed | Verified at runtime |
+|---|---|---|---|---|
+| Shape matrix (16 invented layouts) | yes | `scripts/shape-matrix.ts`: 16/16 read as expected | 14 buildable shapes, **local** AppBoundry runtime | each with 0 differences; 2 negatives refused |
+| Insufficient evidence | yes | engine test, plus 2 negative shapes | n/a (refused, nothing built) | n/a |
+| Fork (B) | yes, an SI-level fork | lifecycle walk | **local** | own URL, own data, cross-app session refused (401), original unchanged |
+| Change through the change form (C) | yes | lifecycle walk | **local** | v2 live, data kept |
+| Change described in plain words (D, E) | yes | walk + `scripts/evaluate-change.ts` (real model) + unit test on recorded model output | **local** | mileage: totals 60 / 42 approved, hours unchanged at 37.5; task field added; 13 verified, 0 differences |
+| Refusals (vague, stale, destructive, invalid ops, failed verification) | yes | walk + engine and e2e tests | n/a | stale proposal refused; original A still v1, same digest |
+| **Hosted AppBoundry deployment** | **no** | **no** | **no** | **no** |
+| **Public reachability** | **no** | **no** | **no** | **no** |
+
+**Hosted AppBoundry was not done.** Every deployment in this report runs on the real AppBoundry runtime on this
+machine. Its exact prerequisites are in [docs/APPBOUNDRY-HOSTING.md](docs/APPBOUNDRY-HOSTING.md), each owned by the
+AppBoundry platform owner:
+1. an organization deploy token (requested in this session, declined);
+2. customer execution opened on the portal. Production answers `NO_EXECUTION_CAPACITY` until an operator pins a
+   verified runtime and registers an execution host;
+3. routing (`address: null` today);
+4. the forkability branch deployed, so the portal can record forks.
+
+SI's deploy step is not wired to `feltkit deploy --target appboundry`. Wiring it could only be tested against a
+stand-in portal, and that would prove the client, not AppBoundry.
+
+### What was built
+
+- **Generalized reconstruction** ([docs/WORKBOOK-SHAPES.md](docs/WORKBOOK-SHAPES.md)). New general rules, none of
+  them tied to one file:
+  - repeated forms, one per sheet or stacked down one sheet, read as copies of one document type;
+  - insufficient evidence blocks approval;
+  - constant formulas read as values;
+  - a range along one row read as that row's own fields;
+  - days or months laid across columns reported and turned into a question, not silently reshaped;
+  - label/value lists flagged as ambiguous (records or settings?).
+- **Lifecycle** ([docs/LIFECYCLE.md](docs/LIFECYCLE.md)): A original → B fork → C change form → D described change
+  (mileage with Pending → Approved) → E second described change, each one a new specification version with its own
+  explicit approval, build, tests, migration rehearsal and verification.
+- **Described changes.** The model only interprets: it gives proposed operations, questions and what it cannot do.
+  Deterministic code does the rest:
+  - applies the operations to a trial copy and refuses invalid ones;
+  - writes the change set shown to the person;
+  - refuses stale and incomplete proposals.
+  Nothing reaches the live app without an approved version. The proposal is stored in `change_proposals` with its
+  model receipt.
+  - New operations: `addEntity`, `addTotal`, `addWorkflow`.
+  - The model call goes through FeltKit (`ctx.model.generate`), not a separate client.
+
+### Defects found by the end-to-end runs, and fixed
+
+- **Agent permission.** Describing a change failed with "Missing permission: feltkit.agent.write". The roles now
+  carry it, and the walk check that had passed on that failure was tightened.
+- **False claim.** The specification promised "live updates" that the generated app did not have. Generated apps
+  now refresh on focus, on navigation and every 10 seconds while visible, and the claim says exactly that. The walk
+  checks that an app opened earlier shows a new field without a reload.
+
+### Regression (this round)
+
+- `npm test`: 30/30.
+- Shape matrix: 16/16.
+- Corpus: unchanged in substance.
+- Lifecycle walk: 27/27 in Chromium, no page errors.
+- `scripts/change-smoke.ts`: passes.
+- `tsc`: clean.
+
+Screenshots are in `docs/screenshots/lifecycle/`.
+
+### Not proven
+
+- **The reporter's own timesheet.** It is not available here, and SI does not claim compatibility with it. To test
+  it, send the file, or a copy with names replaced; changing any layout would defeat the test. Days laid across
+  columns are now handled as a grid with row totals, and the layout is put as a question.
+- **AppBoundry-level forks** (fork grants and lineage on the portal) live on an unmerged branch.
+- **Role per state** ("only managers approve mileage"), described reports, and removing or renaming fields: no
+  operation exists for these. The model says so, and SI does not approximate them.
+- **Isolation between customers.** Each generated application has its own process, state and sessions, and SI
+  scopes projects to an organization. Neither has been reviewed as a hosted multi-tenant service, and a local
+  process is not a security boundary for running untrusted generated code on shared hosts.
+
+## Earlier: forms (timesheets), sidebar, no empty projects
 
 Reported from a real run: a simple timesheet became a "table" of its label rows (a person's name taken as a column
 header), hours could not be entered, nothing could be submitted, and long project names overhung the sidebar.

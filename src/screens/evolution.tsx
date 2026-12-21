@@ -62,6 +62,60 @@ function ChangeRequest({ projectId }: { projectId: string }) {
   );
 }
 
+/** Describe a change in plain words: the environment's model proposes, SI checks, the owner decides. Nothing changes here. */
+function DescribeChange({ projectId }: { projectId: string }) {
+  const proposals = useQueryState(api.changes.list, { projectId });
+  const propose = useAction(api.changes.propose);
+  const accept = useMutation(api.changes.accept);
+  const reject = useMutation(api.changes.reject);
+  const [text, setText] = useState("");
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const { busy, error, run } = useRun();
+  // The latest proposal while it is open (or could not be made); a discarded or accepted one is history.
+  const latest = ((proposals.data ?? []) as any[])[0];
+  const p = latest && (latest.status === "proposed" || latest.status === "failed") ? latest : null;
+  const open = p && p.status === "proposed" ? p : null;
+  const again = (base: any) => run(async () => {
+    const given = (base.questions as any[]).map((q) => ({ ask: q.ask, answer: (answers[q.ask] ?? "").trim() })).filter((a) => a.answer);
+    await propose.run({ projectId, description: base.description, answers: [...(base.answers ?? []), ...given] });
+    setAnswers({});
+  });
+  return (
+    <div className="hero stack">
+      <div className="eyebrow">Evolve</div>
+      <h2 className="hero-title">Change your app anytime</h2>
+      <p className="hero-body">Describe what should change. We show you exactly what that means for your app; nothing changes until you accept it and approve the new version, and your running app is only updated once the new one passes every check with your data.</p>
+      {!open ? <form className="stack" onSubmit={(e) => { e.preventDefault(); void run(async () => { await propose.run({ projectId, description: text.trim() }); setText(""); }); }}>
+        <textarea className="textarea" rows={4} value={text} onChange={(e) => setText(e.target.value)} placeholder="For example: add a mileage section where people enter the date, destination, purpose and miles driven…" aria-label="Describe the change" maxLength={4000} />
+        <div><button className="btn primary" disabled={busy || text.trim().length < 3}>{busy ? "Working out what that means…" : "Show me what would change"}</button></div>
+      </form> : null}
+      {p ? <div className="panel stack" data-proposal={p.id}>
+        <div className="small muted">You asked: “{p.description}”</div>
+        {p.status === "failed" ? <div className="error">We could not turn that into a change{p.error ? `: ${p.error}` : "."} Nothing was changed.</div> : null}
+        {p.interpretation ? <p><strong>What we understood.</strong> {p.interpretation}</p> : null}
+        {p.changeSet?.length ? <div><strong>Exactly what would change</strong><ul className="ticks">{p.changeSet.map((c: string) => <li key={c}>{c}</li>)}</ul></div> : null}
+        {p.questions?.length ? <div className="stack"><strong>Please confirm</strong>{p.questions.map((q: any) => <label className="field" key={q.ask}><span>{q.ask}</span>
+          {open ? (q.options?.length ? <select className="select" value={answers[q.ask] ?? ""} onChange={(e) => setAnswers({ ...answers, [q.ask]: e.target.value })}><option value="">{`Keep the assumption: ${q.assumed}`}</option>{q.options.map((o: string) => <option key={o}>{o}</option>)}</select>
+            : <input className="input" value={answers[q.ask] ?? ""} onChange={(e) => setAnswers({ ...answers, [q.ask]: e.target.value })} placeholder={`Until you say: ${q.assumed}`} />) : <span className="small muted">Assumed: {q.assumed}</span>}
+        </label>)}</div> : null}
+        {p.cannot?.length ? <div><strong>Not part of this change</strong><ul>{p.cannot.map((c: string) => <li key={c}>{c}</li>)}</ul></div> : null}
+        <More summary="Details">
+          <div className="small">Based on version {p.basedOn.version} · interpreted by {p.model.provider}/{p.model.model} · checked by Spreadsheet Intelligence · {p.status}{p.specVersion ? ` → version ${p.specVersion}` : ""}</div>
+          {p.impact?.length ? <div className="small">Touches: {p.impact.join("; ")}</div> : null}
+          {(p.rejected as any[])?.length ? <div className="small">Refused by SI's checks: {(p.rejected as any[]).map((r) => r.reason).join("; ")}</div> : null}
+          <pre className="small code">{JSON.stringify(p.ops, null, 1)}</pre>
+        </More>
+        {open ? <div className="row" style={{ flexWrap: "wrap" }}>
+          <button type="button" className="btn primary" disabled={busy || !open.complete} onClick={() => void run(async () => { await accept({ proposalId: open.id }); go(projectId, "approval"); })}>Use this change → review and approve</button>
+          {Object.values(answers).some((a) => a.trim()) ? <button type="button" className="btn" disabled={busy} onClick={() => void again(open)}>Update it with my answers</button> : null}
+          <button type="button" className="btn" disabled={busy} onClick={() => void run(async () => { await reject({ proposalId: open.id }); })}>Discard</button>
+        </div> : null}
+      </div> : null}
+      <Failure error={error} />
+    </div>
+  );
+}
+
 function History({ projectId }: { projectId: string }) {
   const h = useQueryState(api.projects.history, { id: projectId });
   if (h.data === undefined) return <Loading />;
@@ -81,7 +135,8 @@ export function Evolution({ projectId, v }: { projectId: string; v: any }) {
   const { busy, error, run } = useRun();
   return (
     <div className="section">
-      {v.spec ? <ChangeRequest projectId={projectId} /> : null}
+      {v.spec ? <DescribeChange projectId={projectId} /> : null}
+      {v.spec ? <More summary="Make a specific change yourself"><ChangeRequest projectId={projectId} /></More> : null}
       <More summary="Start a variation of this app (fork)">
         <form className="stack" onSubmit={(e) => { e.preventDefault(); void run(async () => go((await fork({ id: projectId, name: forkName.trim() })) as string, "process")); }}>
           <p className="small muted">A separate project that starts from this one's understanding and decisions, with its own app. Useful for another team, region or variant.</p>

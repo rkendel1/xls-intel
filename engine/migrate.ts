@@ -36,24 +36,31 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
   // A form is one document; the workbook's own copy is named after the file (the reconstruction's stated assumption).
   const documentRef = inv.source.name.replace(/\.[^.]+$/, "");
   for (const ent of spec.entities) {
-    const sheet = inv.sheets.find((s) => s.name === ent.source.sheet)!;
+    if (!ent.source.sheet) continue; // added by a change request: no sheet holds it, nothing to migrate
     const model = rec.model.entities.find((e) => e.name === ent.name)!;
-    const formField = (ref: string) => sheet.form?.find((x) => x.ref === ref);
     const seen = new Map<string, number>();
-    for (let row = ent.source.firstDataRow; row <= ent.source.lastDataRow; row++) {
+    // A form filled in several times is read once per copy: the same cells, moved down by the copy's offset.
+    const copies = ent.copies ?? [{ sheet: ent.source.sheet, rowOffset: 0, reference: documentRef }];
+    for (const copy of copies) {
+    const sheet = inv.sheets.find((s) => s.name === copy.sheet)!;
+    const formField = (ref: string) => sheet.form?.find((x) => x.ref === ref);
+    const at = (ref: string) => copy.rowOffset ? cellRef({ row: parseCell(ref).row + copy.rowOffset, col: parseCell(ref).col }) : ref;
+    const from = copy.firstDataRow ?? ent.source.firstDataRow + copy.rowOffset;
+    const to = copy.lastDataRow ?? ent.source.lastDataRow + copy.rowOffset;
+    for (let row = from; row <= to; row++) {
       const cell = (col: string) => sheet.cells.find((c) => c.row === row && c.col === parseCell(`${col}1`).col);
       const flags: string[] = [];
       const values: Record<string, unknown> = {};
       for (const f of ent.fields) {
         if (!f.source) continue;
-        if (f.source.fill === "document" || f.source.fill === "partOf") { values[f.name] = documentRef; continue; }
+        if (f.source.fill === "document" || f.source.fill === "partOf") { values[f.name] = copy.reference; continue; }
         if (f.source.fill === "signoff") {
           // The furthest step whose signature or approval line is filled in; none filled: the first step.
-          const reached = (f.source.signoff ?? []).filter((x) => { const v = formField(x.ref)?.value; return v !== null && v !== undefined && v !== ""; }).map((x) => x.state);
+          const reached = (f.source.signoff ?? []).filter((x) => { const v = formField(at(x.ref))?.value; return v !== null && v !== undefined && v !== ""; }).map((x) => x.state);
           values[f.name] = [...(f.enum ?? [])].reverse().find((st) => reached.includes(st)) ?? f.enum?.[0] ?? null;
           continue;
         }
-        const fixed = f.source.cell;
+        const fixed = f.source.cell ? at(f.source.cell) : undefined;
         const c = fixed ? (f.source.inline ? { value: formField(fixed)?.value ?? null, formula: undefined } : sheet.cells.find((x) => x.ref === fixed)) : cell(f.source.column);
         const ref = fixed ? `${sheet.name}!${fixed}` : `${sheet.name}!${f.source.column}${row}`;
         const mf = model.fields.find((x) => x.name === f.name);
@@ -114,6 +121,7 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
       const key = ent.idField ? String(values[ent.idField]) : `${sheet.name}!${row}`;
       for (const x of expectations) if (x.sourceRow === `${sheet.name}!${row}` && x.entity === ent.name) x.key = key;
       records.push({ entity: ent.name, sourceRow: `${sheet.name}!${cellRef({ row, col: 1 }).replace(/^A/, "")}`, values, flags });
+    }
     }
   }
   const reportExpectations: MigrationPlan["reportExpectations"] = [];

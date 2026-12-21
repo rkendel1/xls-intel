@@ -1,0 +1,162 @@
+{
+  "checks": [
+    {
+      "n": "A: the timesheet app is live and matches the workbook",
+      "ok": true,
+      "d": "{\"verified\":11,\"differences\":0}"
+    },
+    {
+      "n": "B: the fork is a project of its own, shown as a fork",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "B: the fork's app is live and matches the workbook",
+      "ok": true,
+      "d": "{\"verified\":11,\"differences\":0}"
+    },
+    {
+      "n": "B: the fork runs at its own address",
+      "ok": true,
+      "d": "http://127.0.0.1:37889 vs http://127.0.0.1:41053"
+    },
+    {
+      "n": "B: the fork starts from the workbook's records, not the original's live data",
+      "ok": true,
+      "d": "1 timesheet(s)"
+    },
+    {
+      "n": "isolation: the original app's session cannot read the fork's data",
+      "ok": true,
+      "d": "UNAUTHORIZED 401"
+    },
+    {
+      "n": "the original keeps its own data after the fork",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "C: the change makes a new version to approve, listing exactly what changes",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "C: the upgraded fork is live and still matches the workbook",
+      "ok": true,
+      "d": "{\"verified\":11,\"differences\":0}"
+    },
+    {
+      "n": "C: the fork now has Cost center",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "C: the fork's data survived the upgrade",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "a vague request: questions, and nothing to accept",
+      "ok": true,
+      "d": "You asked: “Make it better for the team.”  What we understood. You want the timesheet app to work better for your field team, but the description doesn't say what to change, so no changes are proposed"
+    },
+    {
+      "n": "a discarded proposal changes nothing",
+      "ok": true,
+      "d": "still version 2"
+    },
+    {
+      "n": "D: SI shows what it understood, the exact change set, its questions and what it cannot do",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "D: nothing changed before acceptance",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "D: accepting makes the next version, which lists the mileage change",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "D: the upgraded fork is live and still matches the workbook",
+      "ok": true,
+      "d": "{\"verified\":13,\"differences\":0}"
+    },
+    {
+      "n": "D: the fork has mileage, and timesheet totals for it",
+      "ok": true,
+      "d": "mileage; reference,resourceName,resourceId,hiringManagerName,weekEnding,totalHours,status,costCenter,totalMiles,approvedMiles"
+    },
+    {
+      "n": "D: mileage is totalled on the timesheet, apart from hours",
+      "ok": true,
+      "d": "{\"totalMiles\":60,\"approvedMiles\":0} hours 37.5"
+    },
+    {
+      "n": "D: approved mileage counts only once approved (Pending → Approved)",
+      "ok": true,
+      "d": "{\"totalMiles\":60,\"approvedMiles\":42}"
+    },
+    {
+      "n": "D: the open app shows mileage entered elsewhere, without a reload",
+      "ok": true,
+      "d": "Total miles\n60; Approved miles\n42"
+    },
+    {
+      "n": "the original is untouched by the fork's changes",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "a proposal made on an older version is refused",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "E: the second change is proposed",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "E: the fork is live after the second change and still matches the workbook",
+      "ok": true,
+      "d": "{\"verified\":13,\"differences\":0}"
+    },
+    {
+      "n": "E: timesheet lines have the new task field",
+      "ok": true,
+      "d": ""
+    },
+    {
+      "n": "E: earlier mileage survived the second upgrade",
+      "ok": true,
+      "d": ""
+    }
+  ],
+  "log": [
+    {
+      "A": {
+        "url": "http://127.0.0.1:37889",
+        "specVersion": 1,
+        "specDigest": "16388145d0d21dda33f6511a770cced7e513e856e6eae6ef1ab9ac906b2e0d95",
+        "timesheets": 2
+      }
+    },
+    {
+      "B": {
+        "url": "http://127.0.0.1:44931",
+        "specVersion": 5,
+        "specDigest": "3e2356106aa2cfd6c430b6ce8ddb14cd9cd2243b0787a503fcb1115bd77f7c66"
+      },
+      "A": {
+        "url": "http://127.0.0.1:37889",
+        "specVersion": 1,
+        "specDigest": "16388145d0d21dda33f6511a770cced7e513e856e6eae6ef1ab9ac906b2e0d95"
+      }
+    }
+  ],
+  "errors": []
+}

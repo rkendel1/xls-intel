@@ -75,6 +75,9 @@ export interface EntityModel {
   rowCount: number;
   /** A form: the sheet is one document (a timesheet, an invoice), filled in once per period or case, not a list. */
   form?: true;
+  /** A form filled in more than once (one per sheet, or several down one sheet): each copy is one document with the
+   *  same layout, `rowOffset` rows below the first. Lines carry their own rows per copy. Absent: one copy, `source`. */
+  copies?: { sheet: string; rowOffset: number; reference: string; firstDataRow?: number; lastDataRow?: number }[];
   /** Lines of a form: each belongs to one document, named in `field`. */
   partOf?: { entity: string; field: string };
 }
@@ -98,6 +101,8 @@ export interface BusinessModel {
   parameters: ParameterModel[];
   workflows: WorkflowModel[];
   reports: ReportModel[];
+  /** Set when the workbook does not show enough to build from: said plainly instead of forcing a classification. */
+  insufficient?: string;
 }
 export interface Reconstruction {
   version: 1;

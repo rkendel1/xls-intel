@@ -184,21 +184,87 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     entities.push({ name, collection: `${name}s`.replace(/ys$/, "ies").replace(/ss$/, "sses"), label: sheet.name, source: { sheet: sheet.name, range: region.range, headerRow: region.headerRow, firstDataRow: region.firstDataRow, lastDataRow: region.lastDataRow }, fields: [], rowCount: region.rowCount });
   }
   const entityOf = (r: RegionInv) => entities.find((e) => e.source.sheet === r.sheet && e.source.range === r.range)!;
+  // Days (or months) across the columns: a horizontal grid. Kept as laid out, one value per day on each line, and said.
+  const DAY = /^(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(day|nesday|sday|urday)?\.?$|^(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?$/i;
+  for (const { region, sheet } of entityRegions) {
+    const across = region.columns.filter((c) => DAY.test(c.header.trim()));
+    if (across.length < 4) continue;
+    const he = b.ev({ kind: "range", sheet: sheet.name, range: region.range, detail: `Columns ${across.map((c) => c.header).join(", ")} are periods, across the grid` });
+    b.find("OBSERVED", "structure", `${sheet.name} runs ${across.length} periods across the columns`, `${sheet.name}!${region.range} has one column per period (${across.map((c) => c.header).join(", ")}), and one row per ${region.columns[0].header.toLowerCase()}: a horizontal grid.`, [he], { rule: "horizontal-grid" });
+    b.unknown({ key: `across:${sheet.name}!${region.range}`, question: `${sheet.name} puts ${across.map((c) => c.header).join(", ")} across the columns. Keep one line per ${region.columns[0].header.toLowerCase()} with a value for each, as laid out?`, why: "The alternative is one record per period (a date and a value), which suits reports by date but changes how people fill it in.", impact: "minor", evidence: [he], options: ["Keep the grid as laid out", "One record per period"], assumption: "Kept as laid out: one line per row, one field per period.", affects: `entity:${entityOf(region).name}` });
+  }
 
   // Forms: a sheet of "Label:" rows (with or without a grid of lines) is one document, filled in again for each week or
   // case, not a list. Its tables are the document's lines. A summary or settings sheet with labels is not a form.
   const formSheets = inv.sheets.filter((s) => s.form && !roles.some((r) => r.sheet === s && r.role !== "entity"));
   const formLines = new Set<EntityModel>();
   const formDocName = new Map<string, string>();
+  // Repeated forms: the same form filled in several times, one copy per sheet or several down one sheet, is one kind of
+  // document with several documents, never one kind per copy. Copies are grouped only when their labels and line grids
+  // sit at the same places; anything less alike stays separate (and is reported as such).
+  const fileStem = inv.source.name.replace(/\.[^.]+$/, "");
+  const formFields = new Map<string, FormFieldInv[]>();
+  const formTitle = new Map<string, string>();
+  const docCopies = new Map<string, NonNullable<EntityModel["copies"]>>();
+  const regionOfEnt = (e: EntityModel) => entityRegions.find((r) => entityOf(r.region) === e)?.region;
+  const gridShape = (e: EntityModel, offset: number) => `${e.source.headerRow - offset}:${regionOfEnt(e)!.columns.map((c) => `${c.col}=${c.header}`).join(",")}`;
+  const dropEntity = (e: EntityModel) => {
+    entities.splice(entities.indexOf(e), 1);
+    const i = entityRegions.findIndex((r) => r.region.sheet === e.source.sheet && r.region.range === e.source.range);
+    if (i >= 0) entityRegions.splice(i, 1);
+    usedNames.delete(e.name);
+  };
+  for (const s of [...formSheets]) {
+    const blocks = s.formCopies;
+    const b0 = blocks?.[0];
+    formFields.set(s.name, b0 ? s.form!.filter((f) => parseCell(f.labelRef).row <= b0.lastRow) : s.form!);
+    formTitle.set(s.name, s.name);
+    if (!blocks || !b0) continue;
+    const lines0 = entities.filter((e) => e.source.sheet === s.name && e.source.headerRow <= b0.lastRow);
+    const grids = new Map(lines0.map((l) => [l, [] as EntityModel[]]));
+    const ok = blocks.every((bl) => lines0.every((l) => {
+      const off = bl.firstRow - b0.firstRow;
+      const e = entities.find((x) => x.source.sheet === s.name && x.source.headerRow === l.source.headerRow + off && gridShape(x, off) === gridShape(l, 0));
+      if (e) grids.get(l)!.push(e);
+      return Boolean(e);
+    }));
+    if (!ok) continue; // copies whose grids differ: kept as one form; the extra labels and grids are reported as they are
+    docCopies.set(s.name, blocks.map((bl, i) => ({ sheet: s.name, rowOffset: bl.firstRow - b0.firstRow, reference: `${fileStem} ${i + 1}` })));
+    for (const [l, copies] of grids) {
+      l.copies = copies.map((e, i) => ({ sheet: s.name, rowOffset: blocks[i].firstRow - b0.firstRow, reference: `${fileStem} ${i + 1}`, firstDataRow: e.source.firstDataRow, lastDataRow: e.source.lastDataRow }));
+      l.rowCount = copies.reduce((n, e) => n + e.rowCount, 0);
+      for (const e of copies.slice(1)) dropEntity(e);
+    }
+  }
+  const signature = (s: SheetInv) => `${formFields.get(s.name)!.map((f) => `${f.labelRef}=${f.label}`).join("|")}#${entities.filter((e) => e.source.sheet === s.name).map((e) => gridShape(e, 0)).join("|")}`;
+  const groups = new Map<string, SheetInv[]>();
+  for (const s of formSheets) if (!docCopies.has(s.name)) groups.set(signature(s), [...(groups.get(signature(s)) ?? []), s]);
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    const [first, ...rest] = group;
+    // Named for what the copies share: "Week 1", "Week 2" are copies of "Week".
+    const common = group.map((s) => s.name).reduce((a, n) => { let i = 0; while (i < a.length && a[i] === n[i]) i++; return a.slice(0, i); });
+    formTitle.set(first.name, common.replace(/[\s\d#_-]+$/, "").trim() || first.name);
+    docCopies.set(first.name, group.map((s) => ({ sheet: s.name, rowOffset: 0, reference: s.name })));
+    for (const l of entities.filter((e) => e.source.sheet === first.name)) {
+      const copies = group.map((s) => entities.find((e) => e.source.sheet === s.name && gridShape(e, 0) === gridShape(l, 0))!);
+      l.copies = copies.map((e) => ({ sheet: e.source.sheet, rowOffset: 0, reference: e.source.sheet, firstDataRow: e.source.firstDataRow, lastDataRow: e.source.lastDataRow }));
+      l.rowCount = copies.reduce((n, e) => n + e.rowCount, 0);
+      for (const e of copies.slice(1)) dropEntity(e);
+    }
+    for (const s of rest) formSheets.splice(formSheets.indexOf(s), 1);
+  }
   for (const s of formSheets) {
-    const base = camel(singular(s.name));
+    const title = formTitle.get(s.name)!;
+    const own = camel(singular(s.name));
+    const base = camel(singular(title));
     for (const l of entities.filter((e) => e.source.sheet === s.name)) {
       formLines.add(l);
-      if (l.name !== base) continue;
+      if (l.name !== own && !(l.name.startsWith(own) && sheetOf(s.name)!.regions.length > 1)) continue;
       let n = `${base}Line`, k = 2;
       while (usedNames.has(n)) n = `${base}Line${k++}`;
-      usedNames.delete(base); usedNames.add(n);
-      l.name = n; l.collection = `${n}s`; l.label = `${singular(s.name)} lines`;
+      usedNames.delete(l.name); usedNames.add(n);
+      l.name = n; l.collection = `${n}s`; l.label = `${singular(title)} lines`;
     }
     let name = base, k = 2;
     while (usedNames.has(name)) name = `${base}${k++}`;
@@ -350,14 +416,21 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   const formWorkflows: WorkflowModel[] = [];
   for (const s of formSheets) {
     const name = formDocName.get(s.name)!;
-    const one = singular(s.name);
+    const title = formTitle.get(s.name)!;
+    const one = singular(title);
     const lines = entities.filter((e) => formLines.has(e) && e.source.sheet === s.name);
-    const form = s.form!;
+    const form = formFields.get(s.name)!;
+    const copies = docCopies.get(s.name);
     const fileName = inv.source.name.replace(/\.[^.]+$/, "");
     const at = form.flatMap((f) => [parseCell(f.labelRef), parseCell(f.ref)]);
     const docRange = `${cellRef({ row: Math.min(...at.map((a) => a.row)), col: Math.min(...at.map((a) => a.col)) })}:${cellRef({ row: Math.max(...at.map((a) => a.row)), col: Math.max(...at.map((a) => a.col)) })}`;
     const firstRow = Math.min(...at.map((a) => a.row));
-    const doc: EntityModel = { name, collection: `${name}s`, label: s.name, form: true, idField: "reference", rowCount: 1, fields: [], source: { sheet: s.name, range: docRange, headerRow: firstRow, firstDataRow: firstRow, lastDataRow: firstRow } };
+    const doc: EntityModel = { name, collection: `${name}s`, label: title, form: true, idField: "reference", rowCount: copies?.length ?? 1, fields: [], source: { sheet: s.name, range: docRange, headerRow: firstRow, firstDataRow: firstRow, lastDataRow: firstRow }, ...(copies ? { copies } : {}) };
+    if (copies) {
+      const ce = b.ev({ kind: "structure", sheet: s.name, range: docRange, detail: `The same labels${lines.length ? " and line grid" : ""} at the same places in ${copies.map((c) => c.rowOffset ? `${c.sheet} (${c.rowOffset} rows down)` : c.sheet).join(", ")}` });
+      b.find("OBSERVED", "structure", `${title} is filled in ${copies.length} times`, `The workbook holds ${copies.length} copies of one form (${copies.map((c) => c.rowOffset ? `${c.sheet}, ${c.rowOffset} rows down` : c.sheet).join("; ")}), each with the same labels${lines.length ? " and the same grid of lines" : ""} in the same places.`, [ce], { rule: "form-copies" });
+      b.find("INFERRED", "entity", `One kind of ${one.toLowerCase()}, ${copies.length} of them`, `Each copy is one ${one.toLowerCase()}; the application keeps them as ${copies.length} records of one kind rather than ${copies.length} different things.`, [ce], { rule: "form-copies", confidence: "high", basis: "identical labels and grids at identical positions" });
+    }
     const signoffs = form.filter((f) => f.signoff);
     const filled = form.filter((f) => !f.signoff);
     const fe = b.ev({ kind: "structure", sheet: s.name, range: docRange, detail: `Labels: ${form.map((f) => `${f.labelRef} "${f.label}"${f.inline ? " (value typed after the colon)" : ` → ${f.ref} ${fmt(f.value)}`}`).join("; ")}${lines.length ? `; lines in ${lines.map((l) => l.source.range).join(", ")}` : ""}` });
@@ -365,8 +438,10 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     b.find("INFERRED", "entity", `Each copy of ${s.name} is one ${one.toLowerCase()}`, `The workbook holds one ${one.toLowerCase()}. The application keeps many, each with its own ${lines.length ? "lines" : "values"}: a person starts a new ${one.toLowerCase()} instead of copying the sheet.`, [fe], { rule: "form-document", confidence: "medium", basis: "label/value rows filled in once, rather than a list of records" });
     // Identity: the form has no number, so each document gets a reference; the workbook's own one is named after the file.
     doc.fields.push({ name: "reference", label: "Reference", type: "string", required: true, identifier: true, source: { sheet: s.name, column: "", header: "(workbook name)", range: "", fill: "document" } });
-    b.find("INFERRED", "identifier", `Reference identifies each ${one.toLowerCase()}`, `The form has no number of its own, so each ${one.toLowerCase()} gets a reference. The one in this workbook is "${fileName}", its file name.`, [fe], { rule: "form-reference", confidence: "medium", basis: "no label on the form identifies it" });
-    b.unknown({ key: `formref:${name}`, question: `How are ${one.toLowerCase()}s told apart? The form has no number; the one in this workbook is called "${fileName}" after its file.`, why: `Each ${one.toLowerCase()} needs a reference so its lines can belong to it.`, impact: "minor", evidence: [fe], assumption: `The workbook's ${one.toLowerCase()} is "${fileName}"; whoever starts a new one names it.`, affects: `entity:${name}` });
+    const refs = copies ? copies.map((c) => `"${c.reference}"`).join(", ") : `"${fileName}"`;
+    const refBasis = copies ? (copies[0].rowOffset === 0 && copies.length > 1 && copies[1].sheet !== copies[0].sheet ? "their sheet names" : "the file name, numbered down the sheet") : "its file name";
+    b.find("INFERRED", "identifier", `Reference identifies each ${one.toLowerCase()}`, `The form has no number of its own, so each ${one.toLowerCase()} gets a reference. ${copies ? `The ones in this workbook are ${refs}, from ${refBasis}.` : `The one in this workbook is "${fileName}", its file name.`}`, [fe], { rule: "form-reference", confidence: "medium", basis: "no label on the form identifies it" });
+    b.unknown({ key: `formref:${name}`, question: `How are ${one.toLowerCase()}s told apart? The form has no number; ${copies ? `the ones in this workbook are called ${refs} after ${refBasis}` : `the one in this workbook is called "${fileName}" after its file`}.`, why: `Each ${one.toLowerCase()} needs a reference so its lines can belong to it.`, impact: "minor", evidence: [fe], assumption: `${copies ? `The workbook's ${one.toLowerCase()}s are ${refs}` : `The workbook's ${one.toLowerCase()} is "${fileName}"`}; whoever starts a new one names it.`, affects: `entity:${name}` });
     // Lines belong to their document.
     for (const l of lines) {
       let fname = camel(one), k = 2;
@@ -402,7 +477,11 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
       const sums = row.filter((c) => c.formula);
       for (const c of sums) {
         const header = region.columns.find((x) => x.col === c.col)?.header;
-        const flabel = label && sums.length === 1 ? label.replace(/:\s*$/, "") : `Total ${header ?? c.ref}`;
+        const flabel = label && sums.length === 1 ? label.replace(/:\s*$/, "") : header && /^total\b/i.test(header) ? `${label ? label.replace(/:\s*$/, "") : "Total"} ${header}`.replace(/^total total$/i, "Grand total") : `Total ${header ?? c.ref}`;
+        // A column left empty in this copy (no hours on Sunday) but added up under the lines holds numbers.
+        const col = region.columns.find((x) => x.col === c.col);
+        const lf = header ? l.fields.find((x) => x.label === header) : undefined;
+        if (lf && col && lf.type === "string" && col.counts.blank === region.rowCount && /^SUM\(/i.test(c.formula ?? "")) lf.type = "number";
         const field: FieldModel = { name: fieldName(flabel, used), label: flabel, type: header ? (l.fields.find((x) => x.label === header)?.type ?? "number") : "number", required: false, source: { sheet: s.name, column: c.ref.replace(/\d+$/, ""), header: flabel, range: c.ref, cell: c.ref } };
         formCells.set(`${s.name}!${c.ref}`, field.name);
         doc.fields.push(field);
@@ -572,6 +651,24 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     b.find("OBSERVED", "exception", `${header} is highlighted when ${cf.rules.map((r) => `${r.operator ?? r.type} ${r.formulas.join(" ")}`).join(" or ")}`, `${s.name}!${cf.sqref} is formatted to stand out when ${cf.rules.map((r) => `${r.operator ?? r.type} ${r.formulas.join(" ")}`).join(" or ")}: an exception someone is meant to notice.`, [e], { rule: "conditional-format" });
   }
 
+  // ---- Ambiguous and insufficient evidence: said, never forced --------------------------------------------------------
+  for (const ent of entities) {
+    const region = regionOfEnt(ent);
+    if (!region || region.columns.length !== 2 || ent.form || ent.partOf) continue;
+    const [k, v] = region.columns;
+    const textual = k.counts.string === region.rowCount && !k.dominantFormula;
+    if (!textual || !(/^(value|values|setting|answer|detail|details)$/i.test(v.header.trim()) || /^(field|setting|property|key|attribute|parameter|item)s?$/i.test(k.header.trim()))) continue;
+    const ae = b.ev({ kind: "range", sheet: ent.source.sheet, range: ent.source.range, detail: `Two columns, "${k.header}" and "${v.header}"; every ${k.header} is a different label` });
+    b.find("INFERRED", "entity", `${ent.label} may be settings, not records`, `${ent.source.sheet}!${ent.source.range} pairs labels ("${k.header}") with values ("${v.header}"). That reads as one set of settings as easily as a list of records; the workbook does not say which.`, [ae], { rule: "label-value-list", confidence: "low", basis: "two columns of labels and values; no formula reads them" });
+    b.unknown({ key: `kv:${ent.name}`, question: `Is ${ent.label} a list of records people add to, or one set of settings (${region.columns[0].header} → ${region.columns[1].header})?`, why: "A list becomes a table people add rows to; settings become single values the owner changes. The layout fits both.", impact: "material", evidence: [ae], options: ["A list of records", "One set of settings"], assumption: "Kept as a list of records, as laid out.", affects: `entity:${ent.name}` });
+  }
+  if (!entities.length) {
+    const found = [`${inv.sheets.length} sheet(s)`, `${inv.sheets.reduce((n, s) => n + s.cellCount, 0)} populated cells`, `${inv.formulas.length} formulas`].join(", ");
+    const ie = b.ev({ kind: "structure", detail: `${found}; no header row with records under it, no form of labelled values, no named settings` });
+    b.find("OBSERVED", "missing", "No records, form or table found", `SI found ${found}, but no header row with records under it, no form of labelled values and no named settings: nothing that says what the application should keep.`, [ie], { rule: "insufficient-evidence" });
+    b.unknown({ key: "insufficient", question: "SI could not find records, a form or a table in this workbook. What should the application keep track of?", why: "Without a table, a form or settings there is nothing to build from, and guessing would invent an application the workbook does not show.", impact: "critical", evidence: [ie], affects: "model" });
+  }
+
   // ---- Who uses it ------------------------------------------------------------------------------------------------------
   b.unknown({ key: "roles", question: "Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?", why: "A workbook has no users or permissions; the application needs them.", impact: "material", evidence: [rcEv], assumption: "Three roles: owners manage everything and settings; editors create and update records; viewers read.", affects: "roles" });
 
@@ -579,8 +676,8 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   const main = [...entities].sort((a, b2) => b2.fields.filter((f) => f.calc).length - a.fields.filter((f) => f.calc).length || b2.rowCount - a.rowCount)[0];
   const wf = workflows.find((w) => w.entity === main?.name);
   const purpose = main
-    ? `Tracks ${main.label.toLowerCase()}${wf ? ` from ${wf.states[0]} to ${wf.states[wf.states.length - 1]}` : ""}${entities.filter((e) => e !== main && main.fields.some((f) => f.reference?.entity === e.name)).map((e) => ` for ${e.label.toLowerCase()}`).join(" and")}, calculating ${main.fields.filter((f) => f.calc).map((f) => f.label.toLowerCase()).join(", ")}${reports.length ? `, and summarises them in ${reports.map((r) => r.label).join(", ")}` : ""}.`
-    : "Holds tabular records.";
+    ? `Tracks ${main.label.toLowerCase()}${wf ? ` from ${wf.states[0]} to ${wf.states[wf.states.length - 1]}` : ""}${entities.filter((e) => e !== main && main.fields.some((f) => f.reference?.entity === e.name)).map((e) => ` for ${e.label.toLowerCase()}`).join(" and")}${main.fields.some((f) => f.calc) ? `, calculating ${main.fields.filter((f) => f.calc).map((f) => f.label.toLowerCase()).join(", ")}` : ""}${reports.length ? `, and summarises them in ${reports.map((r) => r.label).join(", ")}` : ""}.`
+    : "Not enough evidence: no records, form or table were found.";
   b.find("INFERRED", "purpose", "What the workbook is for", purpose, main ? [b.ev({ kind: "range", sheet: main.source.sheet, range: main.source.range, detail: `Main table: ${main.label}, ${main.rowCount} rows, ${main.fields.filter((f) => f.calc).length} calculated columns` }), rcEv] : [rcEv], { rule: "purpose", confidence: "medium", basis: "the table with the most calculations, its status list, its references and the summary" });
 
   // ---- Proposals ----------------------------------------------------------------------------------------------------------
@@ -605,7 +702,7 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     evidence: [...b.evidence.values()],
     findings,
     unknowns: b.unknowns,
-    model: { purpose, entities, parameters, workflows, reports },
+    model: { purpose, entities, parameters, workflows, reports, ...(entities.length ? {} : { insufficient: "No records, form or table were found in the workbook." }) },
     stats: { observed: findings.filter((f) => f.classification === "OBSERVED").length, inferred: findings.filter((f) => f.classification === "INFERRED").length, proposed: findings.filter((f) => f.classification === "PROPOSED").length, unknowns: b.unknowns.length },
   };
 }
@@ -658,6 +755,11 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
           }
           throw new Error(`${sheet}!${refText(e)} is not a column of the same row, a setting or a report cell`);
         }
+        // Across one row of the same table (a horizontal grid's row total): that row's own fields, one by one.
+        if (sheet === ctx.sheet && e.start.row === ctx.row && e.end.row === ctx.row && roleOf(ctx.region) !== "report") {
+          const cols = ctx.region.columns.filter((c) => c.col >= e.start.col && c.col <= e.end!.col);
+          if (cols.length === e.end.col - e.start.col + 1) return { k: "rowcells", items: cols.map((c) => ({ k: "field", field: c.field })) };
+        }
         const hit = entityRegion(sheet, e.start.col, e.start.row, e.end.row);
         if (hit && e.start.col === e.end.col) return { k: "column", entity: hit.ent.name, field: hit.col.field };
         if (hit) return { k: "table", entity: hit.ent.name, fields: hit.region.columns.filter((c) => c.col >= e.start.col && c.col <= e.end!.col).map((c) => c.field) };
@@ -672,7 +774,7 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
           if (result.k !== "column" || keys.k !== "column" || result.entity !== keys.entity) throw new Error("INDEX/MATCH does not look up within one table");
           return { k: "lookup", entity: result.entity, keyField: keys.field, field: result.field, key };
         }
-        const args = e.args.map((a) => tr(a, ctx));
+        const args = e.args.flatMap((a) => { const x = tr(a, ctx); return x.k === "rowcells" ? x.items as SpecExpr[] : [x]; });
         if (name === "VLOOKUP" && args[1]?.k === "table") {
           const t = args[1];
           const n = args[2]?.k === "num" ? args[2].v : NaN;
@@ -729,7 +831,11 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
     if (cell?.formula) return tr(parseFormula(cell.formula), { ...ctx, region: roles.find((r) => r.sheet.name === ctx.sheet && r.region.columns.includes(c))!.region });
     return typeof cell?.value === "number" ? { k: "num", v: cell.value } : { k: "str", v: String(cell?.value ?? "") };
   };
-  return tr;
+  return (e: Expr, ctx: { sheet: string; region: RegionInv; row: number }): SpecExpr => {
+    const x = tr(e, ctx);
+    if (JSON.stringify(x).includes('"rowcells"')) throw new Error("A range across a row is used outside a function");
+    return x;
+  };
 }
 
 // ---- Helpers -----------------------------------------------------------------------------------------------------------
@@ -822,9 +928,12 @@ export function explain(e: SpecExpr, ent?: EntityModel, all: EntityModel[] = [])
       case "lookup": return `the ${label(x.entity, x.field)} of the ${singular(all.find((a) => a.name === x.entity)?.label ?? x.entity).toLowerCase()} whose ${label(x.entity, x.keyField)} is ${ex(x.key)}`;
       case "agg": {
         const lines = all.find((a) => a.name === x.entity);
-        if (lines?.partOf && x.where.length === 1 && x.where[0].field === lines.partOf.field) {
+        if (lines?.partOf && x.where.length >= 1 && x.where[0].field === lines.partOf.field) {
           const doc = singular(all.find((a) => a.name === lines.partOf!.entity)?.label ?? "document").toLowerCase();
-          return x.fn === "count" ? `the number of this ${doc}'s lines` : `the ${x.fn} of ${label(x.entity, x.field)} over this ${doc}'s lines`;
+          // A form's own grid reads "lines"; a kind of line added later reads by its own name ("this timesheet's mileage").
+          const own = lines.source.sheet ? "lines" : lines.label.toLowerCase();
+          const also = x.where.slice(1).map((w: any) => `${label(x.entity, w.field)} is ${ex(w.test)}`).join(" and ");
+          return `${x.fn === "count" ? `the number of this ${doc}'s ${own}` : `the ${x.fn} of ${label(x.entity, x.field)} over this ${doc}'s ${own}`}${also ? ` whose ${also}` : ""}`;
         }
         const what = x.fn === "count" ? `the number of ${all.find((a) => a.name === x.entity)?.label.toLowerCase() ?? x.entity}` : `the ${x.fn} of ${label(x.entity, x.field)} over ${all.find((a) => a.name === x.entity)?.label.toLowerCase() ?? x.entity}`;
         return x.where.length ? `${what} where ${x.where.map((w: any) => `${label(x.entity, w.field)} is ${ex(w.test)}`).join(" and ")}` : what;

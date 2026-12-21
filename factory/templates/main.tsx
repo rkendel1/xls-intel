@@ -576,6 +576,15 @@ function App() {
   }, [check]);
   const signedIn = Boolean(session?.principal);
   useEffect(() => { if (signedIn) void reload(); }, [signedIn, reload]);
+  // Others' changes appear without a reload: on returning to the window, on moving between screens, and every 10
+  // seconds while the window is visible.
+  useEffect(() => {
+    if (!signedIn) return;
+    const again = () => { if (document.visibilityState === "visible") void reload(); };
+    const t = setInterval(again, 10_000);
+    addEventListener("focus", again); addEventListener("hashchange", again); document.addEventListener("visibilitychange", again);
+    return () => { clearInterval(t); removeEventListener("focus", again); removeEventListener("hashchange", again); document.removeEventListener("visibilitychange", again); };
+  }, [signedIn, reload]);
   useEffect(() => { if (about?.title) document.title = about.title; }, [about]);
   const perms = useMemo(() => new Set<string>(session?.permissions ?? []), [session]);
   if (session === undefined) return null;

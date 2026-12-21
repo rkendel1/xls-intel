@@ -1,0 +1,607 @@
+[
+  {
+    "name": "flat-table",
+    "pattern": "Flat table",
+    "expect": "One list of customers keyed by Customer ID; the TRUE/FALSE column is data, not a rule.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks customers.",
+    "stats": {
+      "observed": 2,
+      "inferred": 2,
+      "proposed": 1,
+      "unknowns": 1
+    },
+    "entities": [
+      "Customers: 5 fields"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 5,
+    "expectations": 0,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "customer 5",
+    "verification": {
+      "ok": true,
+      "verified": 8,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "form",
+    "pattern": "Form",
+    "expect": "One expense-claim document type with its labelled fields and a Draft → Submitted → Approved lifecycle from the signature lines.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks expense claim from Draft to Approved.",
+    "stats": {
+      "observed": 2,
+      "inferred": 4,
+      "proposed": 3,
+      "unknowns": 2
+    },
+    "entities": [
+      "Expense Claim (document): 7 fields"
+    ],
+    "workflows": [
+      "expenseClaim: Draft → Submitted → Approved"
+    ],
+    "reports": [],
+    "unknowns": [
+      "minor: How are expense claims told apart? The form has no number; the one in this workbook is called \"form\" after its file.",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 1,
+    "expectations": 0,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "expenseClaim 1",
+    "verification": {
+      "ok": true,
+      "verified": 8,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "form-grid",
+    "pattern": "Form + grid",
+    "expect": "A timesheet document with lines (date, project, hours) that refer to Projects; Total Hours sums this timesheet's lines.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks timesheet from Draft to Approved, calculating total hours.",
+    "stats": {
+      "observed": 5,
+      "inferred": 9,
+      "proposed": 6,
+      "unknowns": 2
+    },
+    "entities": [
+      "Timesheet (document): 5 fields, 1 calculated",
+      "Timesheet lines (lines): 5 fields",
+      "Projects: 3 fields"
+    ],
+    "workflows": [
+      "timesheet: Draft → Submitted → Approved"
+    ],
+    "reports": [],
+    "unknowns": [
+      "minor: How are timesheets told apart? The form has no number; the one in this workbook is called \"form-grid\" after its file.",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 9,
+    "expectations": 1,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "timesheet 1, timesheetLine 5, project 3",
+    "verification": {
+      "ok": true,
+      "verified": 13,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "register",
+    "pattern": "Transaction register",
+    "expect": "One list of payments, one record per row, dates as dates and amounts as numbers.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks payments.",
+    "stats": {
+      "observed": 2,
+      "inferred": 1,
+      "proposed": 0,
+      "unknowns": 2
+    },
+    "entities": [
+      "Payments: 5 fields"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "minor: What identifies a row of Payments? No column holds a distinct value for every row.",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 6,
+    "expectations": 0,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "payment 6",
+    "verification": {
+      "ok": true,
+      "verified": 8,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "header-detail",
+    "pattern": "Header + detail (invoice)",
+    "expect": "An invoice with lines; line total = quantity × unit price; subtotal over this invoice's lines; tax and total due from the subtotal.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks invoice, calculating tax, total due, subtotal.",
+    "stats": {
+      "observed": 4,
+      "inferred": 9,
+      "proposed": 2,
+      "unknowns": 3
+    },
+    "entities": [
+      "Invoice (document): 8 fields, 3 calculated",
+      "Invoice lines (lines): 5 fields, 1 calculated"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "minor: How are invoices told apart? The form has no number; the one in this workbook is called \"header-detail\" after its file.",
+      "minor: Why 0.2 in Tax (=D12*0.2)? Is it a fixed business rule or a setting someone should be able to change?",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 4,
+    "expectations": 6,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "invoice 1, invoiceLine 3",
+    "verification": {
+      "ok": true,
+      "verified": 16,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "cross-sheet-lookup",
+    "pattern": "Cross-sheet lookup",
+    "expect": "Orders refer to Products; Unit Price is looked up from the product; Order Value = Quantity × Unit Price.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks orders for products, calculating unit price, order value.",
+    "stats": {
+      "observed": 6,
+      "inferred": 6,
+      "proposed": 3,
+      "unknowns": 1
+    },
+    "entities": [
+      "Orders: 5 fields, 2 calculated",
+      "Products: 3 fields"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 8,
+    "expectations": 10,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "order 5, product 3",
+    "verification": {
+      "ok": true,
+      "verified": 20,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "summary-detail",
+    "pattern": "Summary + detail",
+    "expect": "Sales records, and a live report totalling sales and counting deals by region.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks sales, and summarises them in Summary.",
+    "stats": {
+      "observed": 3,
+      "inferred": 2,
+      "proposed": 1,
+      "unknowns": 2
+    },
+    "entities": [
+      "Sales: 4 fields"
+    ],
+    "workflows": [],
+    "reports": [
+      "Summary"
+    ],
+    "unknowns": [
+      "minor: What identifies a row of Sales? No column holds a distinct value for every row.",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 6,
+    "expectations": 0,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "sale 6",
+    "verification": {
+      "ok": true,
+      "verified": 12,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "repeated-forms",
+    "pattern": "Repeated forms (one per sheet)",
+    "expect": "Week 1–3 are three documents of one kind, not three kinds: one document type, three records, 15 lines.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks week, calculating total.",
+    "stats": {
+      "observed": 6,
+      "inferred": 7,
+      "proposed": 2,
+      "unknowns": 2
+    },
+    "entities": [
+      "Week (document): 4 fields, 1 calculated",
+      "Week lines (lines): 3 fields"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "minor: How are weeks told apart? The form has no number; the ones in this workbook are called \"Week 1\", \"Week 2\", \"Week 3\" after their sheet names.",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 18,
+    "expectations": 3,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "week 3, weekLine 15",
+    "verification": {
+      "ok": true,
+      "verified": 13,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "repeated-forms-one-sheet",
+    "pattern": "Repeated forms (stacked on one sheet)",
+    "expect": "Two copies of the same form down one sheet are two documents of one kind, with their own lines.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks timesheets, calculating total.",
+    "stats": {
+      "observed": 5,
+      "inferred": 7,
+      "proposed": 2,
+      "unknowns": 2
+    },
+    "entities": [
+      "Timesheets (document): 4 fields, 1 calculated",
+      "Timesheet lines (lines): 3 fields"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "minor: How are timesheets told apart? The form has no number; the ones in this workbook are called \"repeated-forms-one-sheet 1\", \"repeated-forms-one-sheet 2\" after the file name, numbered down the sheet.",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 8,
+    "expectations": 2,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "timesheet 2, timesheetLine 6",
+    "verification": {
+      "ok": true,
+      "verified": 12,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "horizontal-grid",
+    "pattern": "Horizontal grid (days across columns)",
+    "expect": "A timesheet whose lines have one field per day; each line's total is the sum of its days; the days-across layout is reported and offered as a question.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks timesheet, calculating total mon, total tue, total wed, total thu, total fri, total sat, total sun, grand total.",
+    "stats": {
+      "observed": 5,
+      "inferred": 14,
+      "proposed": 2,
+      "unknowns": 3
+    },
+    "entities": [
+      "Timesheet (document): 11 fields, 8 calculated",
+      "Timesheet lines (lines): 10 fields, 1 calculated"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "minor: Timesheet puts Mon, Tue, Wed, Thu, Fri, Sat, Sun across the columns. Keep one line per project with a value for each, as laid out?",
+      "minor: How are timesheets told apart? The form has no number; the one in this workbook is called \"horizontal-grid\" after its file.",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 4,
+    "expectations": 11,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "timesheet 1, timesheetLine 3",
+    "verification": {
+      "ok": true,
+      "verified": 21,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "sparse-grid",
+    "pattern": "Sparse grid",
+    "expect": "A log whose blank cells stay blank; rows with only a date are still records.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks log.",
+    "stats": {
+      "observed": 2,
+      "inferred": 1,
+      "proposed": 0,
+      "unknowns": 2
+    },
+    "entities": [
+      "Log: 4 fields"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "minor: What identifies a row of Log? No column holds a distinct value for every row.",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 6,
+    "expectations": 0,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "log 6",
+    "verification": {
+      "ok": true,
+      "verified": 8,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "mixed",
+    "pattern": "Mixed workbook",
+    "expect": "Timesheet (form + lines), Projects, Rates (looked up), and a By Project report, in one workbook.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks timesheet lines for timesheet and for projects, calculating rate, amount, and summarises them in By Project.",
+    "stats": {
+      "observed": 9,
+      "inferred": 14,
+      "proposed": 8,
+      "unknowns": 2
+    },
+    "entities": [
+      "Timesheet (document): 6 fields, 2 calculated",
+      "Timesheet lines (lines): 7 fields, 2 calculated",
+      "Projects: 3 fields",
+      "Rates: 2 fields"
+    ],
+    "workflows": [
+      "timesheet: Draft → Submitted → Approved"
+    ],
+    "reports": [
+      "By Project"
+    ],
+    "unknowns": [
+      "minor: How are timesheets told apart? The form has no number; the one in this workbook is called \"mixed\" after its file.",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 12,
+    "expectations": 12,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "timesheet 1, timesheetLine 5, project 3, rate 3",
+    "verification": {
+      "ok": true,
+      "verified": 32,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "neg-notes-only",
+    "pattern": "Negative: prose only",
+    "expect": "Insufficient evidence: SI says so and refuses to build.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Not enough evidence: no records, form or table were found.",
+    "stats": {
+      "observed": 2,
+      "inferred": 1,
+      "proposed": 0,
+      "unknowns": 2
+    },
+    "entities": [],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "critical: SI could not find records, a form or a table in this workbook. What should the application keep track of?",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [
+      "SI could not find records, a form or a table in this workbook. What should the application keep track of?"
+    ],
+    "migrated": 0,
+    "expectations": 0,
+    "factory": "not built: SI refused (insufficient evidence or a blocking question)"
+  },
+  {
+    "name": "neg-numbers-only",
+    "pattern": "Negative: numbers without headers",
+    "expect": "Insufficient evidence: a block of numbers with no headers is not a table.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Not enough evidence: no records, form or table were found.",
+    "stats": {
+      "observed": 2,
+      "inferred": 1,
+      "proposed": 0,
+      "unknowns": 2
+    },
+    "entities": [],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "critical: SI could not find records, a form or a table in this workbook. What should the application keep track of?",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [
+      "SI could not find records, a form or a table in this workbook. What should the application keep track of?"
+    ],
+    "migrated": 0,
+    "expectations": 0,
+    "factory": "not built: SI refused (insufficient evidence or a blocking question)"
+  },
+  {
+    "name": "neg-one-note-and-table",
+    "pattern": "Negative: one note above a table",
+    "expect": "A single \"Note:\" line does not make a form: one stock list.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks stock.",
+    "stats": {
+      "observed": 2,
+      "inferred": 2,
+      "proposed": 1,
+      "unknowns": 1
+    },
+    "entities": [
+      "Stock: 4 fields"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 4,
+    "expectations": 0,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "stock 4",
+    "verification": {
+      "ok": true,
+      "verified": 8,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  },
+  {
+    "name": "amb-key-value-list",
+    "pattern": "Ambiguous: label/value pairs",
+    "expect": "Could be records or settings: SI asks instead of deciding, and says which reading it assumed.",
+    "reading": "as expected",
+    "failed": [],
+    "purpose": "Tracks info.",
+    "stats": {
+      "observed": 2,
+      "inferred": 3,
+      "proposed": 1,
+      "unknowns": 2
+    },
+    "entities": [
+      "Info: 2 fields"
+    ],
+    "workflows": [],
+    "reports": [],
+    "unknowns": [
+      "material: Is Info a list of records people add to, or one set of settings (Field → Value)?",
+      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+    ],
+    "blocking": [],
+    "migrated": 4,
+    "expectations": 0,
+    "build": true,
+    "tests": "5 passed, 0 failed",
+    "imported": "info 4",
+    "verification": {
+      "ok": true,
+      "verified": 8,
+      "partial": 0,
+      "unverified": 1,
+      "difference": 0,
+      "approved-change": 0,
+      "critical": []
+    }
+  }
+]

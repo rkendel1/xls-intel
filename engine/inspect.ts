@@ -559,6 +559,17 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
   // Labelled values: a text label immediately left of a value or formula, outside every region.
   if (form.size) s.form = [...form].filter(([r]) => !consumed.has(r)).sort((a, b) => a[0] - b[0]).flatMap(([, f]) => f);
   if (s.form && s.form.length < 2) delete s.form;
+  // The same form filled in more than once down one sheet: every copy starts with the first label and repeats the
+  // labels at the same offsets. Only then is it one form repeated; otherwise the labels stay one form.
+  if (s.form) {
+    const rowOf = (f: FormFieldInv) => parseCell(f.labelRef).row;
+    const starts = s.form.filter((f) => f.label === s.form![0].label && f.labelRef.replace(/\d+$/, "") === s.form![0].labelRef.replace(/\d+$/, "")).map(rowOf);
+    if (starts.length > 1) {
+      const blocks = starts.map((st, i) => ({ firstRow: st, lastRow: (starts[i + 1] ?? maxRow + 1) - 1 }));
+      const shape = (bl: { firstRow: number; lastRow: number }) => s.form!.filter((f) => rowOf(f) >= bl.firstRow && rowOf(f) <= bl.lastRow).map((f) => `${rowOf(f) - bl.firstRow}:${f.labelRef.replace(/\d+$/, "")}:${f.label}`).join("|");
+      if (blocks.every((bl) => shape(bl) === shape(blocks[0]))) s.formCopies = blocks;
+    }
+  }
   for (const [r, row] of byRow) {
     if (consumed.has(r) || (s.form && form.has(r))) continue;
     for (const c of row) {
@@ -571,6 +582,9 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
   void names;
 }
 
+function constantFormula(f: string): boolean {
+  try { const x = facts(parseFormula(f)); return !x.refs.length && !x.names.length && !x.volatile; } catch { return false; }
+}
 function profileColumn(s: SheetInv, h: CellInv, first: number, last: number, used: Set<string>): ColumnProfile {
   const cells: (CellInv | undefined)[] = [];
   const byKey = new Map(s.cells.filter((c) => c.col === h.col).map((c) => [c.row, c]));
@@ -583,7 +597,8 @@ function profileColumn(s: SheetInv, h: CellInv, first: number, last: number, use
   const formats = new Map<FormatKind, number>();
   for (const c of cells) {
     if (!c || c.value === null || c.value === "") { counts.blank++; if (!c?.formula) continue; }
-    if (c.formula) {
+    // A formula that reads no cell (=TRUE(), =12*4) is a typed constant, not a rule: profiled as its value.
+    if (c.formula && !constantFormula(c.formula)) {
       counts.formula++;
       try {
         const key = r1c1(parseFormula(c.formula), c);

@@ -19,7 +19,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FELTKIT = join(ROOT, "node_modules", "@feltdb", "feltkit", "bin", "feltkit.js");
 const TSC = join(ROOT, "node_modules", "typescript", "bin", "tsc");
 const APPBOUNDRY = join(ROOT, "node_modules", "@appport", "appboundry", "package.json");
-export const GENERATOR = `spreadsheet-intelligence-factory/3 (feltkit ${version("@feltdb/feltkit")}, appboundry ${version("@appport/appboundry")})`;
+export const GENERATOR = `spreadsheet-intelligence-factory/4 (feltkit ${version("@feltdb/feltkit")}, appboundry ${version("@appport/appboundry")})`;
 
 function version(pkg: string) { try { return JSON.parse(readFileSync(join(ROOT, "node_modules", pkg, "package.json"), "utf8")).version; } catch { return "missing"; } }
 function appboundryBin(): string {

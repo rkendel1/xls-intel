@@ -24,6 +24,8 @@ const env: Record<string, string | undefined> = (globalThis as { process?: { env
 const MAIL = Boolean(env.MAILPORT_URL) || env.NODE_ENV !== "production";
 const NOTIFY = ["notifications.read", "notifications.update"];
 const WORK = ["files.*", "jobs.create", "jobs.execute", "configuration.read", ...NOTIFY];
+/** Describing a change runs the environment's model; FeltKit records each generation on an agent task of the caller's. */
+const DESCRIBE = ["feltkit.agent.write"];
 
 export const app = feltkit({
   name: "spreadsheet-intelligence",
@@ -32,9 +34,9 @@ export const app = feltkit({
     person: [...NOTIFY],
     operator: ["configuration.*", "credential.*", "intelligence.*", "apikeys.*", "webhooks.*", "jobs.*", "schedules.*", "files.read", "notifications.read", "feltkit.operations.*"],
     // Organization roles. Approval and deployment are owner/admin decisions; members investigate and propose.
-    owner: ["si.*", "tenant.*", ...WORK],
-    admin: ["si.*", "tenant.members.manage", ...WORK],
-    member: ["si.read", "si.write", ...WORK],
+    owner: ["si.*", "tenant.*", ...WORK, ...DESCRIBE],
+    admin: ["si.*", "tenant.members.manage", ...WORK, ...DESCRIBE],
+    member: ["si.read", "si.write", ...WORK, ...DESCRIBE],
     viewer: ["si.read", "files.read", "configuration.read", ...NOTIFY],
   },
   auth: {
@@ -267,6 +269,40 @@ export const deployments = app.collection(
 export const changes = app.collection(
   "changes",
   { projectId: s.string(), ops: s.unknown(), note: s.string({ maxLength: 2000 }), specVersion: s.integer(), requestedBy: actor, requestedAt: s.number() },
+  { tenant: true, indexes: [{ fields: ["projectId"] }] },
+);
+
+/**
+ * A change described in plain words and interpreted by the environment's model: what it understood, its questions,
+ * and the operations SI checked against the specification version it was based on. A proposal changes nothing; only
+ * `changes:accept` turns its checked operations into a change request (a new draft version that needs approval).
+ */
+export const changeProposals = app.collection(
+  "change_proposals",
+  {
+    projectId: s.string(),
+    description: s.string({ maxLength: 4000 }),
+    answers: s.array(s.object({ ask: s.string({ maxLength: 500 }), answer: s.string({ maxLength: 1000 }) }), { maxItems: 10 }),
+    basedOn: s.object({ version: s.integer(), digest: s.string() }),
+    status: s.enum(["proposed", "accepted", "rejected", "failed"]),
+    interpretation: s.string({ maxLength: 1000 }),
+    impact: s.array(s.string({ maxLength: 500 }), { maxItems: 20 }),
+    questions: s.array(s.object({ ask: s.string({ maxLength: 500 }), options: s.optional(s.array(s.string({ maxLength: 500 }), { maxItems: 6 })), assumed: s.string({ maxLength: 500 }) }), { maxItems: 10 }),
+    ops: s.unknown(),
+    rejected: s.unknown(),
+    changeSet: s.array(s.string({ maxLength: 1000 }), { maxItems: 50 }),
+    touches: s.array(s.string(), { maxItems: 20 }),
+    cannot: s.array(s.string({ maxLength: 500 }), { maxItems: 10 }),
+    complete: s.boolean(),
+    /** Which model interpreted it (provider/model) and FeltKit's generation record, never a credential. */
+    model: s.object({ provider: s.string(), model: s.string(), generationId: s.optional(s.string()) }),
+    error: s.optional(s.string({ maxLength: 2000 })),
+    specVersion: s.optional(s.integer()),
+    decidedBy: s.optional(actor),
+    decidedAt: s.optional(s.number()),
+    createdBy: actor,
+    createdAt: s.number(),
+  },
   { tenant: true, indexes: [{ fields: ["projectId"] }] },
 );
 

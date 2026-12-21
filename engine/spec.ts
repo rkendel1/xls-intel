@@ -22,7 +22,7 @@ export interface SpecField {
   source?: FieldModel["source"];
   addedBy?: string;
 }
-export interface SpecEntity { name: string; collection: string; label: string; idField?: string; uniqueId: boolean; fields: SpecField[]; source: EntityModel["source"]; form?: true; partOf?: EntityModel["partOf"] }
+export interface SpecEntity { name: string; collection: string; label: string; idField?: string; uniqueId: boolean; fields: SpecField[]; source: EntityModel["source"]; copies?: EntityModel["copies"]; form?: true; partOf?: EntityModel["partOf"] }
 export interface ProcessSpec {
   format: "si.process-spec/1";
   app: { name: string; title: string; purpose: string };
@@ -48,7 +48,24 @@ export type ChangeOp =
   | { op: "addField"; entity: string; field: { name: string; label: string; type: SpecField["type"]; enum?: string[]; required?: boolean } }
   | { op: "setParameter"; name: string; value: Scalar }
   | { op: "addState"; entity: string; state: string; after?: string }
-  | { op: "renameApp"; title: string };
+  | { op: "renameApp"; title: string }
+  /** A new kind of record no sheet holds (nothing to migrate). With `partOf`, each one belongs to a document of that
+   *  entity, as a form's lines do: shown on the document, and filtered to it in the document's totals. */
+  | { op: "addEntity"; entity: { name: string; label: string; partOf?: string; fields: { name: string; label: string; type: SpecField["type"]; enum?: string[]; required?: boolean }[] } }
+  /** A calculated field on a document: the sum (or count) of a field over its own lines of `of.entity`, optionally only
+   *  the lines whose `where.field` equals `where.equals` (e.g. only Approved mileage). */
+  | { op: "addTotal"; entity: string; field: { name: string; label: string }; fn: "sum" | "count"; of: { entity: string; field?: string }; where?: { field: string; equals: string } }
+  /** A status that moves one step at a time through `states`, on an entity that has none. */
+  | { op: "addWorkflow"; entity: string; field: { name: string; label: string }; states: string[] };
+
+const NAME = /^[a-z][A-Za-z0-9]{0,40}$/;
+const TYPES = new Set(["string", "number", "integer", "currency", "percent", "date", "boolean", "enum"]);
+function checkField(f: { name: string; label: string; type: string; enum?: string[] }, where: string) {
+  if (!NAME.test(f.name)) throw new Error(`${where}: field names are camelCase letters and digits (${f.name})`);
+  if (!f.label?.trim() || f.label.length > 80) throw new Error(`${where}: ${f.name} needs a label`);
+  if (!TYPES.has(f.type)) throw new Error(`${where}: ${f.name} has an unknown type ${f.type}`);
+  if (f.type === "enum" && !(f.enum?.length && f.enum.length <= 30)) throw new Error(`${where}: ${f.name} lists no choices`);
+}
 
 export interface Decisions {
   proposals?: Record<string, boolean>;
@@ -70,7 +87,7 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
   const title = d.title ?? `${rec.inventory.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}`;
 
   const entities: SpecEntity[] = rec.model.entities.map((e) => ({
-    name: e.name, collection: e.collection, label: e.label, ...(e.idField ? { idField: e.idField } : {}), uniqueId: Boolean(e.idField) && isOn(`unique:${e.name}`), source: e.source, ...(e.form ? { form: true as const } : {}), ...(e.partOf ? { partOf: { ...e.partOf } } : {}),
+    name: e.name, collection: e.collection, label: e.label, ...(e.idField ? { idField: e.idField } : {}), uniqueId: Boolean(e.idField) && isOn(`unique:${e.name}`), source: e.source, ...(e.copies ? { copies: e.copies.map((c) => ({ ...c })) } : {}), ...(e.form ? { form: true as const } : {}), ...(e.partOf ? { partOf: { ...e.partOf } } : {}),
     fields: e.fields.map((f) => {
       const overrideKey = `override:${e.name}.${f.name}`;
       let expr = f.calc?.expr;
@@ -137,13 +154,15 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
       "Every record in the workbook, with its values",
     ],
     changes: proposals.filter((p) => p.accepted).map((p) => p.title),
-    added: ["Accounts, roles and per-record history", "Live updates for everyone using the application", "Settings changed in one place, with history"],
+    added: ["Accounts, roles and per-record history", "Everyone sees the same records; screens refresh on their own (every 10 seconds, and when you return to them)", "Settings changed in one place, with history"],
     migration: { entities: entities.map((e) => ({ entity: e.name, sheet: e.source.sheet, range: e.source.range, rows: rec.model.entities.find((x) => x.name === e.name)!.rowCount })), decisions },
     assumptions, unresolved, proposals, changeRequests: [],
     ...(d.lineage ? { lineage: d.lineage } : {}),
   };
   for (const c of d.changes ?? []) applyChange(spec, c);
   const blocking = unresolved.filter((u) => u.impact === "critical").map((u) => u.question);
+  // Nothing to build from: no answer turns an empty model into an application.
+  if (!entities.length && !blocking.length) blocking.push(rec.model.insufficient ?? "The workbook shows no records, form or table to build an application from.");
   return { spec, digest: specDigest(spec), blocking };
 }
 
@@ -154,7 +173,7 @@ export function applyChange(spec: ProcessSpec, c: ChangeOp) {
   if (c.op === "addField") {
     const e = spec.entities.find((x) => x.name === c.entity);
     if (!e) throw new Error(`No entity ${c.entity}`);
-    if (!/^[a-z][A-Za-z0-9]{0,40}$/.test(c.field.name)) throw new Error("Field names are camelCase letters and digits");
+    if (!NAME.test(c.field.name)) throw new Error("Field names are camelCase letters and digits");
     if (e.fields.some((f) => f.name === c.field.name)) throw new Error(`${c.entity} already has ${c.field.name}`);
     e.fields.push({ name: c.field.name, label: c.field.label, type: c.field.type, required: Boolean(c.field.required), ...(c.field.enum ? { enum: c.field.enum, enforceEnum: true } : {}), addedBy: "change-request" });
     spec.added.push(`${e.label}: new field ${c.field.label}`);
@@ -174,6 +193,56 @@ export function applyChange(spec: ProcessSpec, c: ChangeOp) {
     spec.changes.push(`${c.entity} gains the status ${c.state}`);
   } else if (c.op === "renameApp") {
     spec.app.title = c.title;
+  } else if (c.op === "addEntity") {
+    const d = c.entity;
+    if (!NAME.test(d.name)) throw new Error(`Entity names are camelCase letters and digits (${d.name})`);
+    if (spec.entities.some((e) => e.name === d.name || e.collection === `${d.name}s`)) throw new Error(`There is already an entity ${d.name}`);
+    if (!d.label?.trim()) throw new Error(`${d.name} needs a label`);
+    if (!d.fields.length || d.fields.length > 40) throw new Error(`${d.label} needs between 1 and 40 fields`);
+    const names = new Set<string>();
+    for (const f of d.fields) { checkField(f, d.label); if (names.has(f.name)) throw new Error(`${d.label} has ${f.name} twice`); names.add(f.name); }
+    const fields: SpecField[] = [];
+    let partOf: SpecEntity["partOf"];
+    if (d.partOf) {
+      const doc = spec.entities.find((e) => e.name === d.partOf);
+      if (!doc?.idField) throw new Error(`${d.partOf} is not an entity with an identifier to belong to`);
+      const link = doc.name;
+      if (names.has(link)) throw new Error(`${d.label} already has a field ${link}`);
+      fields.push({ name: link, label: doc.label.replace(/s$/, ""), type: "string", required: true, reference: { entity: doc.name, field: doc.idField, enforce: true }, source: { sheet: "", column: "", header: doc.label, range: "", fill: "partOf" }, addedBy: "change-request" });
+      partOf = { entity: doc.name, field: link };
+    }
+    for (const f of d.fields) fields.push({ name: f.name, label: f.label, type: f.type, required: Boolean(f.required), ...(f.enum ? { enum: [...f.enum], enforceEnum: true } : {}), addedBy: "change-request" });
+    spec.entities.push({ name: d.name, collection: `${d.name}s`, label: d.label, uniqueId: false, fields, source: { sheet: "", range: "", headerRow: 0, firstDataRow: 1, lastDataRow: 0 }, ...(partOf ? { partOf } : {}) });
+    spec.added.push(`${d.label}${partOf ? ` on each ${spec.entities.find((e) => e.name === partOf!.entity)!.label.toLowerCase()}` : ""}: ${d.fields.map((f) => f.label).join(", ")}`);
+  } else if (c.op === "addTotal") {
+    const doc = spec.entities.find((e) => e.name === c.entity);
+    const lines = spec.entities.find((e) => e.name === c.of.entity);
+    if (!doc || !lines) throw new Error(`No entity ${!doc ? c.entity : c.of.entity}`);
+    if (lines.partOf?.entity !== doc.name) throw new Error(`${lines.label} are not part of ${doc.label}`);
+    checkField({ ...c.field, type: "number" }, doc.label);
+    if (doc.fields.some((f) => f.name === c.field.name)) throw new Error(`${doc.label} already has ${c.field.name}`);
+    const of = c.of.field ? lines.fields.find((f) => f.name === c.of.field) : undefined;
+    if (c.fn === "sum" && !(of && ["number", "integer", "currency", "percent"].includes(of.type))) throw new Error(`A sum needs a number field of ${lines.label}`);
+    const where = [{ field: lines.partOf.field, entity: lines.name, test: { k: "field", field: doc.idField } }];
+    if (c.where) {
+      const wf = lines.fields.find((f) => f.name === c.where!.field);
+      if (!wf) throw new Error(`${lines.label} has no field ${c.where.field}`);
+      if (wf.enum && !wf.enum.includes(c.where.equals)) throw new Error(`${wf.label} is never ${c.where.equals}`);
+      where.push({ field: wf.name, entity: lines.name, test: { k: "str", v: c.where.equals } as never });
+    }
+    const expr: SpecExpr = { k: "agg", fn: c.fn, entity: lines.name, ...(c.fn === "sum" ? { field: of!.name } : {}), where };
+    doc.fields.push({ name: c.field.name, label: c.field.label, type: "number", required: false, calc: { expr, formula: "", explain: explain(expr, doc as never, spec.entities as never), volatile: false }, addedBy: "change-request" });
+    spec.added.push(`${doc.label}: ${c.field.label} = ${explain(expr, doc as never, spec.entities as never)}`);
+  } else if (c.op === "addWorkflow") {
+    const e = spec.entities.find((x) => x.name === c.entity);
+    if (!e) throw new Error(`No entity ${c.entity}`);
+    if (spec.workflows.some((w) => w.entity === e.name)) throw new Error(`${e.label} already has a lifecycle`);
+    if (c.states.length < 2 || c.states.length > 10 || new Set(c.states).size !== c.states.length) throw new Error("A lifecycle needs 2 to 10 different states");
+    checkField({ ...c.field, type: "enum", enum: c.states }, e.label);
+    if (e.fields.some((f) => f.name === c.field.name)) throw new Error(`${e.label} already has ${c.field.name}`);
+    e.fields.push({ name: c.field.name, label: c.field.label, type: "enum", enum: [...c.states], enforceEnum: true, required: true, addedBy: "change-request" });
+    spec.workflows.push({ entity: e.name, field: c.field.name, states: [...c.states], transitions: "forward-one", stamps: [] });
+    spec.added.push(`${e.label} moves through ${c.states.join(" → ")}`);
   }
 }
 

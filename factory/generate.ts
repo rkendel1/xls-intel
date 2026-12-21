@@ -91,7 +91,7 @@ export function generate(approved: ProcessSpec, plan: MigrationPlan, opts: { spe
     const fields = e.fields.filter((f) => !f.calc).map((f) => `    ${f.name}: ${schemaFor(f)},`);
     const overrides = e.fields.filter((f) => f.overridable).flatMap((f) => [`    ${f.name}Override: s.optional(s.number()),`, `    ${f.name}OverrideReason: s.optional(s.string({ maxLength: 500 })),`]);
     const opt = [e.uniqueId && e.idField ? `unique: [[${JSON.stringify(e.idField)}]]` : "", `indexes: [{ fields: ["sourceRow"] }${e.fields.filter((f) => f.reference || f.enum).map((f) => `, { fields: [${JSON.stringify(f.name)}] }`).join("")}]`].filter(Boolean).join(", ");
-    return `/** ${e.label}: from ${e.source.sheet}!${e.source.range}. */\nexport const ${e.collection} = app.collection(\n  ${JSON.stringify(e.collection)},\n  {\n${[...fields, ...overrides].join("\n")}\n    sourceRow: s.optional(s.string()),\n    flags: s.optional(s.array(s.string({ maxLength: 500 }), { maxItems: 50 })),\n    revision: s.integer(),\n    updatedAt: s.number(),\n  },\n  { ${opt} },\n);`;
+    return `/** ${e.label}: ${e.source.sheet ? `from ${e.source.sheet}!${e.source.range}` : "added by an approved change request; no sheet holds it"}. */\nexport const ${e.collection} = app.collection(\n  ${JSON.stringify(e.collection)},\n  {\n${[...fields, ...overrides].join("\n")}\n    sourceRow: s.optional(s.string()),\n    flags: s.optional(s.array(s.string({ maxLength: 500 }), { maxItems: 50 })),\n    revision: s.integer(),\n    updatedAt: s.number(),\n  },\n  { ${opt} },\n);`;
   });
   add("feltkit/app.ts", `/**
  * ${spec.app.title}

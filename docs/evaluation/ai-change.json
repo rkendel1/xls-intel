@@ -1,0 +1,308 @@
+[
+  {
+    "name": "mileage",
+    "description": "Add a mileage section to the timesheet. Employees should enter the date, destination, business purpose, and miles driven. Include mileage in the weekly summary, but keep it separate from billable hours. Managers must approve mileage before it appears in the final report.",
+    "model": "claude-opus-5-5",
+    "ms": 14937,
+    "usage": {
+      "inputTokens": 1584,
+      "outputTokens": 1771
+    },
+    "error": null,
+    "checked": {
+      "ops": [
+        {
+          "op": "addEntity",
+          "entity": {
+            "name": "mileage",
+            "label": "Mileage",
+            "partOf": "timesheet",
+            "fields": [
+              {
+                "name": "date",
+                "label": "Date",
+                "type": "date",
+                "required": true
+              },
+              {
+                "name": "destination",
+                "label": "Destination",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "businessPurpose",
+                "label": "Business Purpose",
+                "type": "string",
+                "required": true
+              },
+              {
+                "name": "miles",
+                "label": "Miles Driven",
+                "type": "number",
+                "required": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "addWorkflow",
+          "entity": "mileage",
+          "field": {
+            "name": "approval",
+            "label": "Approval"
+          },
+          "states": [
+            "Submitted",
+            "Approved"
+          ]
+        },
+        {
+          "op": "addTotal",
+          "entity": "timesheet",
+          "field": {
+            "name": "totalMiles",
+            "label": "Total Miles"
+          },
+          "fn": "sum",
+          "of": {
+            "entity": "mileage",
+            "field": "miles"
+          }
+        },
+        {
+          "op": "addTotal",
+          "entity": "timesheet",
+          "field": {
+            "name": "approvedMiles",
+            "label": "Approved Miles"
+          },
+          "fn": "sum",
+          "of": {
+            "entity": "mileage",
+            "field": "miles"
+          },
+          "where": {
+            "field": "approval",
+            "equals": "Approved"
+          }
+        }
+      ],
+      "rejected": [],
+      "changeSet": [
+        "Mileage on each timesheet: Date, Destination, Business Purpose, Miles Driven",
+        "Mileage moves through Submitted → Approved",
+        "Timesheet: Total Miles = the sum of Miles Driven over this timesheet's mileage",
+        "Timesheet: Approved Miles = the sum of Miles Driven over this timesheet's mileage whose Approval is \"Approved\""
+      ],
+      "touches": [
+        "entities",
+        "workflows",
+        "changeRequests"
+      ],
+      "questions": [
+        {
+          "ask": "Should each mileage entry be approved on its own, or should mileage simply count as approved when the whole timesheet is Approved?",
+          "options": [
+            "Each mileage entry is approved on its own",
+            "Mileage is approved together with the timesheet"
+          ],
+          "assumed": "Each mileage entry has its own Approval status (Submitted, then Approved), and only Approved entries count toward Approved Miles."
+        },
+        {
+          "ask": "The application has no 'weekly summary' or 'final report' yet. What should these be?",
+          "options": [
+            "The timesheet record itself, showing Total Hours, Total Miles and Approved Miles",
+            "A new report you will describe separately"
+          ],
+          "assumed": "The timesheet record serves as the weekly summary, showing Total Miles and Approved Miles next to Total Hours. No report is created."
+        },
+        {
+          "ask": "Your hours have no billable/non-billable distinction today. Is Total Hours what you mean by 'billable hours'?",
+          "options": [
+            "Yes, all hours are billable",
+            "No, some hours are non-billable and we need a way to mark them"
+          ],
+          "assumed": "Total Hours is the billable hours figure and stays as it is."
+        }
+      ],
+      "cannot": [
+        "Restricting mileage approval to managers: these operations cannot set who is allowed to approve.",
+        "A 'final report' that shows only approved mileage: no report exists, and these operations cannot create one or control what it shows. The Approved Miles total holds the figure a report would use."
+      ],
+      "interpretation": "You want a separate mileage section on each timesheet, where employees record the date, destination, business purpose and miles driven. The week's miles should be totalled separately from hours, and mileage only counts toward the final report once a manager has approved it.",
+      "impact": [
+        "Timesheet: gets a new Mileage section (its own lines, separate from Timesheet lines) and two new calculated totals, Total Miles and Approved Miles",
+        "Total Hours: left exactly as it is, so mileage never mixes into hours",
+        "Timesheet lines: left unchanged",
+        "Status lifecycle on Timesheet (Draft, Submitted, Approved): left unchanged; mileage gets its own approval",
+        "Roles (Owner, Editor, Viewer): left unchanged"
+      ],
+      "complete": true
+    }
+  },
+  {
+    "name": "task-notes",
+    "description": "Each line of a timesheet should also say what task was worked on, in a few words.",
+    "model": "claude-opus-5-5",
+    "ms": 3455,
+    "usage": {
+      "inputTokens": 1869,
+      "outputTokens": 349
+    },
+    "error": null,
+    "checked": {
+      "ops": [
+        {
+          "op": "addField",
+          "entity": "timesheetLine",
+          "field": {
+            "name": "task",
+            "label": "Task",
+            "type": "string",
+            "required": false
+          }
+        }
+      ],
+      "rejected": [],
+      "changeSet": [
+        "Timesheet lines: new field Task"
+      ],
+      "touches": [
+        "entities",
+        "changeRequests"
+      ],
+      "questions": [
+        {
+          "ask": "Must every timesheet line have a task filled in, or can it be left blank?",
+          "options": [
+            "Required on every line",
+            "Optional"
+          ],
+          "assumed": "Optional, so existing lines without a task are still valid."
+        }
+      ],
+      "cannot": [],
+      "interpretation": "Each line on a timesheet gets a new short text field saying which task was worked on, in a few words.",
+      "impact": [
+        "Timesheet lines (gains a new Task field)",
+        "Project and Notes on Timesheet lines are left as they are",
+        "Total Hours on Timesheet is unchanged"
+      ],
+      "complete": true
+    }
+  },
+  {
+    "name": "ambiguous",
+    "description": "Make it better for the team.",
+    "model": "claude-opus-5-5",
+    "ms": 6505,
+    "usage": {
+      "inputTokens": 1853,
+      "outputTokens": 730
+    },
+    "error": null,
+    "checked": {
+      "ops": [],
+      "rejected": [],
+      "changeSet": [],
+      "touches": [],
+      "questions": [
+        {
+          "ask": "What would make the app better for the team? Which part is causing trouble today?",
+          "options": [
+            "Recording hours on timesheet lines",
+            "Recording mileage",
+            "The approval steps (Draft → Submitted → Approved)",
+            "Totals shown on the timesheet",
+            "Something else"
+          ],
+          "assumed": "No change is made until you say what to improve."
+        },
+        {
+          "ask": "Is there information the team needs to record that the app doesn't capture yet? For example, overtime or billable hours on Timesheet lines, or vehicle or rate on Mileage.",
+          "options": [
+            "Yes, new fields on Timesheet lines",
+            "Yes, new fields on Mileage",
+            "Yes, new fields on the Timesheet itself",
+            "No"
+          ],
+          "assumed": "No new fields are added."
+        },
+        {
+          "ask": "Should the approval steps change? For example, a 'Rejected' step for timesheets or mileage that are sent back.",
+          "options": [
+            "Add a 'Rejected' step to Timesheet Status",
+            "Add a 'Rejected' step to Mileage Approval",
+            "Leave the steps as they are"
+          ],
+          "assumed": "The steps stay as they are."
+        },
+        {
+          "ask": "Would extra totals on the timesheet help? For example, hours for a single project, or a count of mileage entries.",
+          "options": [
+            "Hours for one project",
+            "Count of mileage entries",
+            "No extra totals"
+          ],
+          "assumed": "No new totals are added."
+        }
+      ],
+      "cannot": [
+        "'Make it better for the team' doesn't name a specific change, so nothing can be changed until you answer the questions above.",
+        "If 'better' means notifications, reminders, a new screen layout, or changes to who can approve, those can't be made with these changes."
+      ],
+      "interpretation": "You'd like the Timesheet app to work better for your team, but the request doesn't say what should change. Nothing is changed until you say which improvement you want.",
+      "impact": [
+        "Timesheet",
+        "Timesheet lines",
+        "Mileage",
+        "Status",
+        "Approval",
+        "Total Hours",
+        "Total Miles",
+        "Approved Miles"
+      ],
+      "complete": false
+    }
+  },
+  {
+    "name": "destructive",
+    "description": "Remove the total hours and stop tracking which week a timesheet is for.",
+    "model": "claude-opus-5-5",
+    "ms": 4724,
+    "usage": {
+      "inputTokens": 1868,
+      "outputTokens": 482
+    },
+    "error": null,
+    "checked": {
+      "ops": [],
+      "rejected": [],
+      "changeSet": [],
+      "touches": [],
+      "questions": [
+        {
+          "ask": "Should existing timesheets keep their recorded Week Ending dates and Total Hours, or do you no longer need that history?",
+          "options": [
+            "Keep the history, just stop using the fields going forward",
+            "Discard it entirely"
+          ],
+          "assumed": "Nothing is changed, so all existing Week Ending dates and Total Hours remain as they are."
+        }
+      ],
+      "cannot": [
+        "Removing the Total Hours field from Timesheet. No available operation deletes a field or calculation.",
+        "Removing the Week Ending field from Timesheet. No available operation deletes a field. Making it no longer required or hiding it is also not something these operations can do."
+      ],
+      "interpretation": "You want to take the Total Hours figure off timesheets and stop recording the Week Ending date on each timesheet.",
+      "impact": [
+        "Total Hours (calculated on Timesheet from the Hours on its lines): would be removed; left unchanged",
+        "Week Ending (date on Timesheet): would be removed; left unchanged",
+        "Hours (on Timesheet lines): left alone; the individual line hours stay",
+        "Date and Day (on Timesheet lines): left alone; each line still records its own day"
+      ],
+      "complete": false
+    }
+  }
+]

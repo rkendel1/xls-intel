@@ -290,3 +290,117 @@ test("a form (timesheet) is one document with lines, a total over its own lines,
   assert.equal(x.workbook, 37.5);
   assert.equal(c.value(doc.name, data[doc.name][0], "totalHours"), 37.5);
 });
+
+const shape = (name: string) => {
+  const inv = inspect(new Uint8Array(readFileSync(new URL(`../fixtures/shapes/${name}.xlsx`, import.meta.url))), `${name}.xlsx`, { now: NOW });
+  const rec = reconstruct(inv, { now: NOW });
+  const built = buildSpec(rec);
+  return { inv, rec, ...built, plan: planMigration(inv, rec, built.spec) };
+};
+
+test("the same form filled in several times is one kind of document with several documents, each with its own lines", () => {
+  for (const [name, docs, lines, refs] of [["repeated-forms", 3, 15, ["Week 1", "Week 2", "Week 3"]], ["repeated-forms-one-sheet", 2, 6, ["repeated-forms-one-sheet 1", "repeated-forms-one-sheet 2"]]] as const) {
+    const { spec, plan } = shape(name);
+    const doc = spec.entities.filter((e) => e.form);
+    assert.equal(doc.length, 1, `${name}: one document type`);
+    const line = spec.entities.find((e) => e.partOf)!;
+    assert.deepEqual(plan.records.filter((r) => r.entity === doc[0].name).map((r) => r.values.reference), [...refs]);
+    assert.equal(plan.records.filter((r) => r.entity === line.name).length, lines);
+    assert.ok(!doc[0].fields.some((f) => /2$/.test(f.name)), `${name}: a second copy's labels are not new fields`);
+    // Each document's total is over its own lines, and matches the copy's own saved total.
+    const data: Record<string, any[]> = {};
+    for (const r of plan.records) (data[r.entity] ??= []).push({ id: r.sourceRow, ...r.values });
+    const c = new Computer(spec, data as any, {}, NOW);
+    for (const x of plan.expectations) {
+      const rec = data[x.entity].find((d) => d.id === x.sourceRow)!;
+      assert.equal(c.value(x.entity, rec, x.field), x.workbook, `${name} ${x.ref}`);
+    }
+    assert.equal(plan.expectations.length, docs);
+  }
+});
+
+test("a workbook without records, a form or a table is reported as insufficient evidence and blocks approval", () => {
+  for (const name of ["neg-notes-only", "neg-numbers-only"]) {
+    const { rec, spec, blocking } = shape(name);
+    assert.equal(spec.entities.length, 0);
+    assert.ok(rec.model.insufficient, name);
+    assert.ok(blocking.length > 0, `${name}: nothing to approve`);
+    assert.ok(rec.findings.some((f) => f.classification === "OBSERVED" && f.title === "No records, form or table found"));
+  }
+  // A single "Note:" line above a table is not a form.
+  assert.equal(shape("neg-one-note-and-table").spec.entities.filter((e) => e.form).length, 0);
+});
+
+test("horizontal grids, constant formulas and label/value lists are read for what they are, and ambiguity is asked", () => {
+  const h = shape("horizontal-grid");
+  const line = h.spec.entities.find((e) => e.partOf)!;
+  assert.equal(line.fields.find((f) => f.name === "sun")!.type, "number", "an empty day column added up below is numeric");
+  assert.equal(line.fields.find((f) => f.name === "total")!.calc!.explain, "SUM(Mon, Tue, Wed, Thu, Fri, Sat, Sun)");
+  assert.ok(h.rec.unknowns.some((u) => /across the columns/.test(u.question)));
+  const data: Record<string, any[]> = {};
+  for (const r of h.plan.records) (data[r.entity] ??= []).push({ id: r.sourceRow, ...r.values });
+  const c = new Computer(h.spec, data as any, {}, NOW);
+  for (const x of h.plan.expectations) assert.equal(c.value(x.entity, data[x.entity].find((d) => d.id === x.sourceRow)!, x.field), x.workbook, x.ref);
+  // =TRUE() typed in a column reads no cell: a value, not a rule.
+  assert.equal(shape("flat-table").spec.entities[0].fields.find((f) => f.name === "active")!.calc, undefined);
+  const kv = shape("amb-key-value-list");
+  assert.ok(kv.rec.unknowns.some((u) => u.impact === "material" && /or one set of settings/.test(u.question)));
+  assert.ok(kv.rec.findings.some((f) => f.classification === "INFERRED" && f.confidence === "low"));
+});
+
+test("change sets add a kind of line, a filtered total and a lifecycle, validated against the specification", () => {
+  const { spec } = shape("form-grid");
+  const doc = spec.entities.find((e) => e.form)!;
+  const trial = structuredClone(spec);
+  const mileage = [
+    { op: "addEntity", entity: { name: "mileage", label: "Mileage", partOf: doc.name, fields: [{ name: "date", label: "Date", type: "date", required: true }, { name: "destination", label: "Destination", type: "string", required: true }, { name: "purpose", label: "Business purpose", type: "string", required: true }, { name: "miles", label: "Miles driven", type: "number", required: true }] } },
+    { op: "addWorkflow", entity: "mileage", field: { name: "approval", label: "Approval" }, states: ["Submitted", "Approved"] },
+    { op: "addTotal", entity: doc.name, field: { name: "totalMiles", label: "Total miles" }, fn: "sum", of: { entity: "mileage", field: "miles" } },
+    { op: "addTotal", entity: doc.name, field: { name: "approvedMiles", label: "Approved miles" }, fn: "sum", of: { entity: "mileage", field: "miles" }, where: { field: "approval", equals: "Approved" } },
+  ] as const;
+  for (const c of mileage) applyChange(trial, structuredClone(c) as any);
+  const m = trial.entities.find((e) => e.name === "mileage")!;
+  assert.deepEqual(m.partOf, { entity: doc.name, field: doc.name });
+  assert.equal(trial.entities.find((e) => e.form)!.fields.find((f) => f.name === "approvedMiles")!.calc!.explain.includes("Approved"), true);
+  // Billable hours are untouched.
+  assert.deepEqual(trial.entities.find((e) => e.form)!.fields.find((f) => f.name === "totalHours"), doc.fields.find((f) => f.name === "totalHours"));
+  const c = new Computer(trial, { [doc.name]: [{ id: "d1", reference: "W1" }], mileage: [
+    { id: "m1", [doc.name]: "W1", miles: 12, approval: "Approved" }, { id: "m2", [doc.name]: "W1", miles: 30, approval: "Submitted" }, { id: "m3", [doc.name]: "W2", miles: 99, approval: "Approved" },
+  ], timesheetLine: [] } as any, {}, NOW);
+  assert.equal(c.value(doc.name, { id: "d1", reference: "W1" }, "totalMiles"), 42);
+  assert.equal(c.value(doc.name, { id: "d1", reference: "W1" }, "approvedMiles"), 12, "only approved mileage, only this timesheet's");
+  // Invalid change sets are refused, and nothing is half-applied to the real spec.
+  const bad: any[] = [
+    { op: "addEntity", entity: { name: "Mileage", label: "x", fields: [{ name: "a", label: "A", type: "string" }] } },
+    { op: "addEntity", entity: { name: "trips", label: "Trips", partOf: "nothing", fields: [{ name: "a", label: "A", type: "string" }] } },
+    { op: "addTotal", entity: doc.name, field: { name: "x", label: "X" }, fn: "sum", of: { entity: "project", field: "client" } },
+    { op: "addTotal", entity: doc.name, field: { name: "y", label: "Y" }, fn: "sum", of: { entity: "mileage", field: "destination" } },
+    { op: "addTotal", entity: doc.name, field: { name: "z", label: "Z" }, fn: "sum", of: { entity: "mileage", field: "miles" }, where: { field: "approval", equals: "Paid" } },
+    { op: "addWorkflow", entity: doc.name, field: { name: "state", label: "State" }, states: ["A", "B"] },
+  ];
+  for (const b of bad) assert.throws(() => applyChange(structuredClone(trial), b), Error, JSON.stringify(b));
+  assert.equal(spec.entities.some((e) => e.name === "mileage"), false);
+});
+
+// Unit test on recorded model answers (docs/evaluation/ai-change.json, from scripts/evaluate-change.ts): SI's checks are
+// deterministic whatever the model says. The end-to-end proof with a live model is scripts/lifecycle-walk.mjs.
+import { checkChange, parseChange } from "../assist/change.ts";
+test("a described change is only ever a checked proposal: invented, destructive or unreadable operations are refused", () => {
+  const { spec } = shape("form-grid");
+  const ts = buildSpec(reconstruct(inspect(new Uint8Array(readFileSync(new URL("../fixtures/timesheet.xlsx", import.meta.url))), "timesheet.xlsx", { now: NOW }), { now: NOW })).spec;
+  const recorded = JSON.parse(readFileSync(new URL("../docs/evaluation/ai-change.json", import.meta.url), "utf8"));
+  const mileage = recorded.find((r: any) => r.name === "mileage").checked;
+  const again = checkChange(ts, { interpretation: "", impact: [], questions: [], cannot: [], ops: mileage.ops });
+  assert.equal(again.complete, true);
+  assert.deepEqual(again.changeSet, mileage.changeSet, "the change set is SI's, recomputed from the operations");
+  assert.equal(recorded.find((r: any) => r.name === "ambiguous").checked.ops.length, 0);
+  assert.equal(recorded.find((r: any) => r.name === "destructive").checked.ops.length, 0);
+  // Whatever a model might answer instead:
+  const bad = checkChange(spec, { interpretation: "x", impact: [], questions: [], cannot: [], ops: [{ op: "removeField", entity: "timesheet", field: "totalHours" } as any, { op: "addField", entity: "nothing", field: { name: "a", label: "A", type: "string" } } as any, { op: "addField", entity: "timesheet", field: { name: "totalHours", label: "Again", type: "number" } } as any] });
+  assert.equal(bad.ops.length, 0);
+  assert.equal(bad.rejected.length, 3);
+  assert.equal(bad.complete, false);
+  assert.equal(checkChange(spec, parseChange("I think you should add mileage.")).complete, false);
+  assert.equal(parseChange("```json\n{\"ops\":[],\"questions\":[{\"ask\":\"What?\",\"assumed\":\"nothing\"}]}\n```")!.questions.length, 1);
+  assert.equal(spec.entities.length, shape("form-grid").spec.entities.length, "the specification itself is never changed by a check");
+});

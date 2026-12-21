@@ -4,6 +4,16 @@ import { api } from "../../feltkit/_generated/api";
 import { Badge, Fact, Failure, Hero, Loading, More, Mono, useRun, when } from "../ui";
 import { go } from "../App";
 
+/** What this version adds or changes compared with the one before it, in the words SI wrote when it applied the change. */
+function SinceLast({ projectId, version, spec }: { projectId: string; version: number; spec: any }) {
+  const prev = useQueryState(api.specs.get, { projectId, version: version - 1 });
+  if (version < 2 || !prev.data) return null;
+  const p = (prev.data as any).spec;
+  const items = [...spec.added.filter((x: string) => !p.added.includes(x)), ...spec.changes.filter((x: string) => !p.changes.includes(x)), ...(spec.app.title !== p.app.title ? [`Renamed to ${spec.app.title}`] : [])];
+  if (!items.length) return null;
+  return <div className="stack"><strong>What changes in version {version}</strong><ul className="ticks">{items.map((x: string) => <li key={x}>{x}</li>)}</ul><div className="small muted">Everything else stays as approved in version {version - 1}, including your data.</div></div>;
+}
+
 export function Approval({ projectId }: { projectId: string; v: any }) {
   const auth = useAuth();
   const spec = useQueryState(api.specs.get, { projectId });
@@ -32,7 +42,7 @@ export function Approval({ projectId }: { projectId: string; v: any }) {
           <Hero eyebrow={record.version > 1 ? `Version ${record.version}` : "Your approval"} title={record.version > 1 ? `Approve the changes to ${s.app.title}` : `Approve ${s.app.title}`}
             action={<button className="btn primary" disabled={busy || !canApprove || blocked || (assumed.length > 0 && !accept)}>{busy ? "Approving…" : "Approve"}</button>}>
             <p>Once you approve, we build the app, check it against your spreadsheet, and launch it. Nothing is built that you haven't approved.</p>
-            {record.material.length ? <ul className="small">{record.material.map((m: string) => <li key={m}>{m}</li>)}</ul> : null}
+            <SinceLast projectId={projectId} version={record.version} spec={s} />
             {blocked ? <div className="error">First answer: {record.blocking[0]} <button type="button" className="btn small" onClick={() => go(projectId, "understanding")}>Answer</button></div> : null}
             {assumed.length ? (
               <label className="row" style={{ marginTop: 10 }}><input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />

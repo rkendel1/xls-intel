@@ -76,6 +76,8 @@ export interface SheetInv {
   /** A form's fields: "Label:" rows outside every table, with the cell beside them (or the text after the colon in
    *  the same cell). Only filled when a sheet has at least two such rows. `signoff` marks signature/approval lines. */
   form?: FormFieldInv[];
+  /** The form is filled in more than once down this sheet: the rows of each copy, the first being the model. */
+  formCopies?: { firstRow: number; lastRow: number }[];
   blankRows: number[];
 }
 export interface FormFieldInv { label: string; labelRef: string; ref: string; value: Scalar; formula?: string; inline?: boolean; signoff?: boolean }
