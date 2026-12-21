@@ -204,6 +204,11 @@ export const approvals = app.collection(
   { tenant: true, unique: [["projectId", "specVersion"]], indexes: [{ fields: ["projectId"] }] },
 );
 
+/** A generation with no progress for this long was interrupted (its longest step is bounded at 10 minutes). */
+export const STALE_GENERATION_MS = 30 * 60_000;
+export const isStaleGeneration = (g: { status: string; requestedAt: number; updatedAt?: number }, now: number) =>
+  !["live", "rejected", "failed"].includes(g.status) && now - (g.updatedAt ?? g.requestedAt) > STALE_GENERATION_MS;
+
 export const GENERATION_STATUS = ["queued", "generating", "building", "testing", "deploying", "verifying", "live", "rejected", "failed"] as const;
 
 /** One generation of an application from one approved specification, with the evidence of each step. */
@@ -226,6 +231,8 @@ export const generations = app.collection(
     requestedBy: actor,
     requestedAt: s.number(),
     finishedAt: s.optional(s.number()),
+    /** Last sign of life: a run that stops moving (the server restarted mid-run) is recognised as interrupted. */
+    updatedAt: s.optional(s.number()),
   },
   { tenant: true, indexes: [{ fields: ["projectId"] }] },
 );

@@ -210,3 +210,33 @@ test("fork copies the evidence into an independent project; delete removes every
     assert.deepEqual(await a.owner.query(api.projects.list, {}), []);
   } finally { await t.close(); }
 });
+
+test("a generation interrupted mid-run (no progress for 30 minutes) no longer blocks the project", async (ctx) => {
+  const t = await createTestApp();
+  try {
+    const a = await org(t, "Acme", "ada");
+    const projectId = await analysed(t, a);
+    for (const q of (await a.owner.query(api.analysis.questionsOf, { projectId })) as any[]) {
+      if (q.impact === "critical") await a.owner.mutation(api.analysis.answer, { projectId, questionId: q.id, choice: q.options?.[0] ?? undefined, text: q.options?.length ? undefined : "As in the workbook." });
+    }
+    const spec = ((await a.owner.query(api.projects.get, { id: projectId })) as any).spec;
+    await a.owner.mutation(api.approvals.approve, { projectId, specVersion: spec.version, specDigest: spec.digest, acceptAssumptions: true });
+    const first = (await a.owner.mutation(api.generations.request, { projectId, specVersion: spec.version })) as string;
+    // Its run never happens (as if the server restarted): a second request is refused while it could still be running…
+    await assert.rejects(a.owner.mutation(api.generations.request, { projectId, specVersion: spec.version }), { code: "CONFLICT" });
+    // …and accepted once it has been silent for longer than any step can take; the silent one is recorded as interrupted.
+    const realNow = Date.now;
+    ctx.after(() => { Date.now = realNow; });
+    Date.now = () => realNow() + 31 * 60_000;
+    const second = (await a.owner.mutation(api.generations.request, { projectId, specVersion: spec.version })) as string;
+    assert.notEqual(second, first);
+    const list = ((await a.owner.query(api.generations.list, { projectId })) as any).generations as any[];
+    const old = list.find((g) => g.id === first);
+    assert.equal(old.status, "failed");
+    assert.match(old.error, /Interrupted/);
+    const hist = (await a.owner.query(api.projects.history, { id: projectId })) as any[];
+    assert.ok(hist.some((h) => h.type === "generation.interrupted"), "the interruption is in the project's history");
+  } finally {
+    await t.close();
+  }
+});

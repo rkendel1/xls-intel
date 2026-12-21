@@ -17,7 +17,7 @@ import type { Reconstruction } from "../engine/model.ts";
 import type { ProcessSpec } from "../engine/spec.ts";
 import type { Inventory } from "../engine/types.ts";
 import { alive, build, call, deploy, generate, GENERATOR, issueSession, migrate, stage, stop, testArtifact, verify, writeProject, type StepEvidence } from "../factory/pipeline.ts";
-import { analyses, app, approvals, deployments, generations, projects, specs } from "./app.js";
+import { analyses, app, approvals, deployments, generations, isStaleGeneration, projects, specs } from "./app.js";
 import { actorOf, getBlob, hostRoot, must, remember, requireProject } from "./_si.js";
 
 const env: Record<string, string | undefined> = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
@@ -33,10 +33,15 @@ export const request = app.mutation({
     if (!spec) fail("NOT_FOUND", "No such specification version.");
     const [approval] = await ctx.db.find(approvals, { projectId, specVersion }, { limit: 1 });
     if (!approval || approval.specDigest !== spec.digest) fail("FAILED_PRECONDITION", `Version ${specVersion} is not approved. Approve it before generating.`);
-    const running = await ctx.db.find(generations, { projectId }, { limit: 50 });
-    if (running.some((g: any) => !["live", "rejected", "failed"].includes(g.status))) fail("CONFLICT", "A generation is already in progress for this project.");
+    const now = Date.now();
+    const earlier = await ctx.db.find(generations, { projectId }, { orderBy: [{ field: "requestedAt", direction: "desc" }], limit: 50 });
+    for (const g of earlier.filter((x: any) => isStaleGeneration(x, now))) {
+      await ctx.db.patch(generations, g.id, { status: "failed", error: "Interrupted: no progress for 30 minutes (the service restarted or the run was abandoned). Check the running app's health before trying again.", finishedAt: now, updatedAt: now });
+      await remember(ctx, projectId, "generation.interrupted", { generationId: g.id, lastStatus: g.status });
+    }
+    if (earlier.some((g: any) => !isStaleGeneration(g, now) && !["live", "rejected", "failed"].includes(g.status))) fail("CONFLICT", "A generation is already in progress for this project.");
     const full = await getBlob<ProcessSpec>(ctx, projectId, spec.blobDigest);
-    const id = await ctx.db.insert(generations, { projectId, approvalId: approval.id, specVersion, specDigest: spec.digest, appName: full.app.name, status: "queued", steps: [], requestedBy: actorOf(ctx), requestedAt: Date.now() });
+    const id = await ctx.db.insert(generations, { projectId, approvalId: approval.id, specVersion, specDigest: spec.digest, appName: full.app.name, status: "queued", steps: [], requestedBy: actorOf(ctx), requestedAt: Date.now(), updatedAt: Date.now() });
     await ctx.db.patch(projects, projectId, { status: "generating", statusDetail: `Generating version ${specVersion}`, updatedAt: Date.now() });
     await remember(ctx, projectId, "generation.requested", { generationId: id, specVersion });
     void p;
@@ -76,7 +81,7 @@ export const progress = app.mutation({
   handler: async (ctx, { generationId, status, steps, patch, error }) => {
     const g = must(await ctx.db.get(generations, generationId), "Generation");
     const done = ["live", "rejected", "failed"].includes(status);
-    await ctx.db.patch(generations, generationId, { status, steps: [...g.steps, ...((steps as any[]) ?? [])].slice(-60), ...((patch as object) ?? {}), ...(error ? { error } : {}), ...(done ? { finishedAt: Date.now() } : {}) });
+    await ctx.db.patch(generations, generationId, { status, steps: [...g.steps, ...((steps as any[]) ?? [])].slice(-60), ...((patch as object) ?? {}), ...(error ? { error } : {}), updatedAt: Date.now(), ...(done ? { finishedAt: Date.now() } : {}) });
     if (done) {
       await ctx.db.patch(projects, g.projectId, { status: status === "live" ? "live" : "failed", statusDetail: error ?? "", updatedAt: Date.now() });
       await remember(ctx, g.projectId, `generation.${status}`, { generationId, specVersion: g.specVersion, ...(error ? { error } : {}) });
