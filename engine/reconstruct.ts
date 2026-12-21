@@ -4,11 +4,12 @@
  * an interpretation with its basis and confidence; PROPOSED is a change the customer decides on.
  */
 import { evaluate, isErr, scalarOf, type Node, type Scalar } from "./calc.ts";
-import { parseFormula, refText, shift, type Expr } from "./formula.ts";
+import { parseFormula, refText, shift, walk, type Expr } from "./formula.ts";
 import { workbookResolver } from "./inspect.ts";
 import type { BusinessModel, Category, Classification, EntityModel, Evidence, FieldModel, Finding, ParameterModel, Reconstruction, ReportModel, SpecExpr, Unknown, WorkflowModel } from "./model.ts";
 import { cellRef, numToCol, parseCell, parseRange } from "./refs.ts";
 import { sha256 } from "./sha256.ts";
+import { numberFromText } from "./textvalues.ts";
 import type { CellInv, ColumnProfile, Inventory, RegionInv, SheetInv } from "./types.ts";
 
 const AGG_FUNCTIONS = new Set(["SUMIF", "SUMIFS", "COUNTIF", "COUNTIFS", "AVERAGEIF", "MAXIFS", "MINIFS", "SUM", "COUNT", "COUNTA", "AVERAGE", "MAX", "MIN"]);
@@ -51,6 +52,28 @@ class Builder {
     if (!this.unknowns.some((y) => y.id === id)) this.unknowns.push(x);
     return x;
   }
+}
+
+/**
+ * True when a column's formula reads nothing the row's people type in: only other sheets, defined names, fixed cells
+ * outside the grid, and same-row cells of the grid's other computed columns (a share of a total, a lookup keyed on a
+ * neighbouring computed cell). Such a column is worked out from elsewhere; the grid is a summary, not a list of records.
+ */
+function derivedOnly(col: ColumnProfile, computed: ColumnProfile[], region: RegionInv, sheet: string, label: ColumnProfile): boolean {
+  let e: Expr;
+  try { e = parseFormula(col.dominantFormula!.example); } catch { return false; }
+  const host = parseCell(col.dominantFormula!.exampleRef);
+  let ok = true;
+  walk(e, (x) => {
+    if (x.k !== "ref") return;
+    if (x.sheet && x.sheet !== sheet) return;
+    const r0 = x.start.row, r1 = x.end?.row ?? r0;
+    const touchesGrid = r1 >= region.firstDataRow && r0 <= region.lastDataRow;
+    if (!touchesGrid && x.start.rowAbs && x.start.colAbs) return;
+    if (!x.end && !x.start.rowAbs && x.start.row === host.row && (x.start.col === label.col || computed.some((c) => c.col === x.start.col))) return;
+    ok = false;
+  });
+  return ok;
 }
 
 interface RegionRole { region: RegionInv; sheet: SheetInv; role: "entity" | "parameters" | "report" }
@@ -102,7 +125,11 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     const hasParam = [...paramCells.values()].some((p) => p.source.sheet === s.name && inRegion(r, p.source.ref));
     const formulaCols = r.columns.filter((c) => c.dominantFormula);
     const aggCols = formulaCols.filter((c) => { try { return AGG_FUNCTIONS.has(topFn(parseFormula(c.dominantFormula!.example))); } catch { return false; } });
-    const role: RegionRole["role"] = hasParam && r.columns.length <= 3 ? "parameters" : aggCols.length && aggCols.length === formulaCols.length && formulaCols.length >= r.columns.length - 1 && r.rowCount <= 50 && !r.columns[0].dominantFormula ? "report" : "entity";
+    const label = r.columns[0];
+    const labelFromElsewhere = !label.dominantFormula || derivedOnly(label, [], r, s.name, label);
+    const valueCols = r.columns.slice(1);
+    const summary = r.rowCount <= 50 && labelFromElsewhere && valueCols.length > 0 && valueCols.every((c) => c.dominantFormula && c.dominantFormula.count >= r.rowCount && derivedOnly(c, formulaCols, r, s.name, label));
+    const role: RegionRole["role"] = hasParam && r.columns.length <= 3 ? "parameters" : summary || (aggCols.length && aggCols.length === formulaCols.length && formulaCols.length >= r.columns.length - 1 && r.rowCount <= 50 && !label.dominantFormula) ? "report" : "entity";
     roles.push({ region: r, sheet: s, role });
   }
   // Other key/value rows on a parameters sheet become parameters too (unnamed, so not referenced by name).
@@ -145,7 +172,10 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     const c0 = region.columns[0];
     const textual = c0.counts.string >= region.rowCount * 0.8 && !c0.dominantFormula;
     const named = /(^id$|id$|#$|code$|sku$|number$|no\.?$|key$)/i.test(c0.header.replace(/\s+/g, ""));
-    if ((textual || c0.counts.number === region.rowCount) && (named || c0.distinct >= region.rowCount - 1)) {
+    // A name like "ID" is not enough: a column whose values mostly repeat (one row per rep per quarter) points at records
+    // elsewhere rather than naming these ones. A few duplicates are mistakes to resolve; many are the shape of the data.
+    const filled = region.rowCount - c0.counts.blank;
+    if ((textual || c0.counts.number === region.rowCount) && ((named && c0.distinct >= filled * 0.9) || c0.distinct >= region.rowCount - 1)) {
       ent.idField = c0.field;
       const e = b.ev({ kind: "column-profile", sheet: sheet.name, range: `${c0.cells.first}:${c0.cells.last}`, detail: `"${c0.header}": ${c0.distinct} distinct of ${region.rowCount - c0.counts.blank} values`, values: c0.samples });
       b.find("INFERRED", "identifier", `${c0.header} identifies each ${singular(sheet.name).toLowerCase()}`, `"${c0.header}" is the first column, ${named ? "is named like an identifier, " : ""}and its values are ${c0.duplicates.length ? "almost all" : "all"} distinct.`, [e], { rule: "identifier", confidence: c0.duplicates.length ? "medium" : "high", basis: "first column, identifier-like header and distinct values" });
@@ -158,6 +188,25 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     } else {
       const e = b.ev({ kind: "column-profile", sheet: sheet.name, range: `${c0.cells.first}:${c0.cells.last}`, detail: `"${c0.header}": ${c0.distinct} distinct of ${region.rowCount} values` });
       b.unknown({ key: `noid:${ent.name}`, question: `What identifies a row of ${sheet.name}? No column holds a distinct value for every row.`, why: "Records need an identity for references, updates and migration.", impact: "minor", evidence: [e], assumption: "Each migrated row gets a generated id; its source row number is kept.", affects: `entity:${ent.name}` });
+    }
+  }
+
+  // Rows typed twice: every value a person entered is the same as an earlier row's (formulas aside).
+  for (const { region, sheet } of entityRegions) {
+    const ent = entityOf(region);
+    const typed = new Set(region.columns.filter((c) => !c.dominantFormula).map((c) => c.col));
+    if (typed.size < 2) continue;
+    const firstSeen = new Map<string, number>();
+    for (let r = region.firstDataRow; r <= region.lastDataRow; r++) {
+      const vals = sheet.cells.filter((c) => c.row === r && typed.has(c.col) && !c.formula && c.value !== null && c.value !== "");
+      if (vals.length < 2) continue;
+      const sig = JSON.stringify([...typed].sort((a, b2) => a - b2).map((col) => vals.find((c) => c.col === col)?.value ?? null));
+      const earlier = firstSeen.get(sig);
+      if (earlier === undefined) { firstSeen.set(sig, r); continue; }
+      const range = `${cellRef({ row: r, col: region.columns[0].col })}:${cellRef({ row: r, col: region.columns[region.columns.length - 1].col })}`;
+      const de = b.ev({ kind: "cell", sheet: sheet.name, range, detail: `Row ${r} repeats every typed value of row ${earlier}` });
+      b.find("OBSERVED", "anomaly", `${sheet.name} row ${r} repeats row ${earlier}`, `Every value typed in ${sheet.name} row ${r} is the same as row ${earlier}; anything that adds up ${sheet.name.toLowerCase()} counts it twice.`, [de], { rule: "duplicate-row" });
+      b.unknown({ key: `duprow:${sheet.name}:${r}`, question: `${sheet.name} rows ${earlier} and ${r} are identical. Was the same thing entered twice?`, why: "If it was, every total that includes it is overstated.", impact: "material", evidence: [de], assumption: "Both rows are migrated as they are, so totals still match the workbook.", affects: `migration:${ent.name}` });
     }
   }
 
@@ -223,9 +272,23 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
       // Numbers typed as text in a numeric column.
       for (const ref of col.numericText) {
         const c = sheet.cells.find((x) => x.ref === ref)!;
+        const n = numberFromText(String(c.value));
         const te = b.ev({ kind: "cell", sheet: sheet.name, range: ref, detail: `Text "${c.value}" in a numeric column`, values: [c.value] });
-        b.find("OBSERVED", "anomaly", `${col.header} in ${ref} is a number stored as text`, `${sheet.name}!${ref} holds the text "${c.value}"; the column's other values are numbers. Formulas still treat it as ${Number(c.value)}.`, [te], { rule: "numeric-text" });
-        b.unknown({ key: `numtext:${sheet.name}!${ref}`, question: `${sheet.name}!${ref} stores ${col.header} as text ("${c.value}"). Migrate it as the number ${Number(c.value)}?`, why: "The new application stores numbers as numbers.", impact: "minor", evidence: [te], assumption: `Migrated as ${Number(c.value)}, which is how the workbook's formulas already read it.`, affects: `migration:${ent.name}` });
+        b.find("OBSERVED", "anomaly", `${col.header} in ${ref} is a number stored as text`, `${sheet.name}!${ref} holds the text "${c.value}"; the column's other values are numbers. Functions that add up ranges (SUM, SUMIFS, AVERAGE…) skip text, so totals that include this cell may leave it out.`, [te], { rule: "numeric-text" });
+        b.unknown({ key: `numtext:${sheet.name}!${ref}`, question: `${sheet.name}!${ref} stores ${col.header} as text ("${c.value}"). Migrate it as the number ${n}?`, why: "The new application stores numbers as numbers, so its totals will include this value where the workbook's may not.", impact: "minor", evidence: [te], assumption: `Migrated as ${n}; anything the workbook computed from it is shown for review.`, affects: `migration:${ent.name}` });
+      }
+      // Dates typed as text in a date column: unreadable ones (31/04, month 13, "15th March") are blanked at migration.
+      for (const d of col.dateText) {
+        const de = b.ev({ kind: "cell", sheet: sheet.name, range: d.ref, detail: `Text "${d.text}" in a date column`, values: [d.text] });
+        b.find("OBSERVED", "anomaly", `${col.header} in ${d.ref} is a date stored as text`, `${sheet.name}!${d.ref} holds the text "${d.text}"${d.reads ? `, which can only mean ${d.reads}` : ", which is not a date that can be read without guessing (or is not a real date)"}. Date arithmetic and date conditions (MAXIFS, ">="&…) skip or fail on text.`, [de], { rule: "date-text" });
+        b.unknown({ key: `datetext:${sheet.name}!${d.ref}`, question: d.reads ? `${sheet.name}!${d.ref} stores ${col.header} as text ("${d.text}"). Migrate it as ${d.reads}?` : `${sheet.name}!${d.ref} holds "${d.text}" as ${col.header}. What date was meant?`, why: "The new application stores dates as dates.", impact: d.reads ? "minor" : "material", evidence: [de], assumption: d.reads ? `Migrated as ${d.reads}; anything the workbook computed from it is shown for review.` : "Left blank at migration and flagged for review.", affects: `migration:${ent.name}` });
+      }
+      // One category typed several ways ("Paid", "paid", "PAID", "Approved "): grouping and lookups may split them.
+      for (const sp of col.spellings) {
+        const refs = sp.variants.flatMap((v) => v.refs);
+        const se = b.ev({ kind: "cell", sheet: sheet.name, range: refs.join(","), detail: `${col.header} "${sp.value}" also typed as ${sp.variants.map((v) => `"${v.text}" (${v.refs.join(", ")})`).join(", ")}`, values: sp.variants.map((v) => v.text) });
+        b.find("OBSERVED", "anomaly", `${col.header} "${sp.value.trim()}" is typed ${sp.variants.length + 1} ways`, `${sp.variants.map((v) => `"${v.text}" in ${v.refs.join(", ")}`).join("; ")}. Excel's comparisons ignore case but not spaces or punctuation, so some of these may be left out of totals and lookups.`, [se], { rule: "spelling-variant" });
+        b.unknown({ key: `spelling:${sheet.name}:${col.field}:${sp.value.trim().toLowerCase()}`, question: `Are ${[sp.value, ...sp.variants.map((v) => v.text)].map((x) => `"${x}"`).join(", ")} in ${sheet.name} ${col.header} the same thing?`, why: "The application compares values exactly as the approved rules say; variants would be counted apart.", impact: "minor", evidence: [se], assumption: "Migrated as typed and flagged for review.", affects: `migration:${ent.name}` });
       }
       if (col.counts.blank && col.counts.blank < region.rowCount && (field.type === "enum" || field.identifier)) {
         const blanks: string[] = [];
@@ -326,9 +389,16 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
 
   // ---- Reports --------------------------------------------------------------------------------------------------------
   const reports: ReportModel[] = [];
-  for (const rr of roles.filter((x) => x.role === "report")) {
+  const reportRoles = roles.filter((x) => x.role === "report");
+  for (const rr of reportRoles) {
     const r = rr.region;
-    const rep: ReportModel = { name: camel(`${rr.sheet.name} report`), label: rr.sheet.name, source: { sheet: rr.sheet.name, range: r.range }, rows: [], outputs: [] };
+    // A sheet can hold several summary grids: each is its own report; the sheet's labelled figures belong to the first.
+    const onSheet = reportRoles.filter((x) => x.sheet === rr.sheet);
+    const nth = onSheet.indexOf(rr);
+    const heading = r.columns.find((c) => /[a-z]/i.test(c.header))?.header ?? `${nth + 1}`;
+    let name = camel(`${rr.sheet.name} ${nth ? `${heading} ` : ""}report`);
+    for (let k = 2; reports.some((x) => x.name === name); k++) name = camel(`${rr.sheet.name} report ${k}`);
+    const rep: ReportModel = { name, label: nth ? `${rr.sheet.name}: ${heading}` : rr.sheet.name, source: { sheet: rr.sheet.name, range: r.range }, rows: [], outputs: [] };
     for (let row = r.firstDataRow; row <= r.lastDataRow; row++) {
       const labelCell = rr.sheet.cells.find((c) => c.row === row && c.col === r.columns[0].col);
       const metrics = [];
@@ -339,12 +409,12 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
       }
       rep.rows.push({ label: String(labelCell?.value ?? row), metrics });
     }
-    for (const l of rr.sheet.labelled) {
+    for (const l of nth ? [] : rr.sheet.labelled) {
       if (!l.formula) continue;
       try { rep.outputs.push({ label: l.label, expr: translate(parseFormula(l.formula), { sheet: rr.sheet.name, region: r, row: parseCell(l.ref).row }), ref: l.ref, cached: l.value }); } catch { /* skipped */ }
     }
     const e = b.ev({ kind: "range", sheet: rr.sheet.name, range: r.range, detail: `Summary table: ${r.columns.map((c) => c.header).join(", ")} by ${r.columns[0].header}` });
-    b.find("OBSERVED", "report", `${rr.sheet.name} summarises other sheets`, `${rr.sheet.name}!${r.range} totals ${r.columns.slice(1).map((c) => c.header).join(" and ")} by ${r.columns[0].header} with ${[...new Set(r.columns.slice(1).map((c) => topFnSafe(c.dominantFormula?.example)))].join("/")} formulas${rep.outputs.length ? `, and reports ${rep.outputs.map((o) => `"${o.label}"`).join(", ")}` : ""}.`, [e], { rule: "report" });
+    b.find("OBSERVED", "report", `${rep.label} summarises other sheets`, `${rr.sheet.name}!${r.range} totals ${r.columns.slice(1).map((c) => c.header).join(" and ")} by ${r.columns[0].header} with ${[...new Set(r.columns.slice(1).map((c) => topFnSafe(c.dominantFormula?.example)))].join("/")} formulas${rep.outputs.length ? `, and reports ${rep.outputs.map((o) => `"${o.label}"`).join(", ")}` : ""}.`, [e], { rule: "report" });
     b.find("INFERRED", "output", `${rr.sheet.name} is the workbook's output`, `${rr.sheet.name} reads from the other sheets and nothing reads from it: it is what people look at.`, [e, rcEv], { rule: "report-output", confidence: "medium", basis: "only aggregate formulas; no formula elsewhere refers to it" });
     reports.push(rep);
   }
@@ -449,8 +519,15 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
         throw new Error(`${sheet}!${refText(e)} is not a column of a recognised table`);
       }
       case "fn": {
-        const args = e.args.map((a) => tr(a, ctx));
         const name = e.name;
+        const isZero = (x: Expr | undefined) => x?.k === "num" && x.v === 0;
+        // INDEX(result column, MATCH(key, key column, 0)): an exact lookup, written the long way.
+        if (name === "INDEX" && e.args.length === 2 && e.args[1].k === "fn" && e.args[1].name === "MATCH" && e.args[1].args.length === 3 && isZero(e.args[1].args[2])) {
+          const result = tr(e.args[0], ctx), keys = tr(e.args[1].args[1], ctx), key = tr(e.args[1].args[0], ctx);
+          if (result.k !== "column" || keys.k !== "column" || result.entity !== keys.entity) throw new Error("INDEX/MATCH does not look up within one table");
+          return { k: "lookup", entity: result.entity, keyField: keys.field, field: result.field, key };
+        }
+        const args = e.args.map((a) => tr(a, ctx));
         if (name === "VLOOKUP" && args[1]?.k === "table") {
           const t = args[1];
           const n = args[2]?.k === "num" ? args[2].v : NaN;
@@ -458,6 +535,14 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
           if (!exact) throw new Error("Approximate VLOOKUP is not translated");
           if (!(n >= 1 && n <= t.fields.length)) throw new Error("VLOOKUP column outside its table");
           return { k: "lookup", entity: t.entity, keyField: t.fields[0], field: t.fields[n - 1], key: args[0] };
+        }
+        // XLOOKUP(key, key column, result column, [if not found]): exact match only (the default match mode).
+        if (name === "XLOOKUP" && args.length >= 3 && args.length <= 5) {
+          const [key, keys, result, notFound, mode] = args;
+          if (keys.k !== "column" || result.k !== "column" || keys.entity !== result.entity) throw new Error("XLOOKUP does not look up within one table");
+          if (mode && !(mode.k === "num" && mode.v === 0)) throw new Error("Only exact-match XLOOKUP is translated");
+          const lookup: SpecExpr = { k: "lookup", entity: result.entity, keyField: keys.field, field: result.field, key };
+          return notFound && notFound.k !== "missing" ? { k: "fn", name: "IFNA", args: [lookup, notFound] } : lookup;
         }
         const crit = (pairs: SpecExpr[]) => {
           const where = [];

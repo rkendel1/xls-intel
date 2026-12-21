@@ -14,7 +14,82 @@ and recalculated by LibreOffice. It has five sheets, including a hidden settings
 - Seeded problems: a typed-over calculated cell, a duplicate order ID, an orphan customer reference, a number
   stored as text, a blank status, and a hard-coded threshold that duplicates a setting.
 
+**Second evidence base: the evaluation corpus** (`corpus/`, `docs/evaluation/`). Five synthetic business workbooks
+were built to look like real ones after years of use:
+- job costing;
+- inventory and purchasing;
+- recurring-service scheduling;
+- sales commission;
+- accounts receivable with payments.
+
+Each has an answer key written from its design. They contain tables and structured references, XLOOKUP,
+INDEX/MATCH, SUMPRODUCT, OFFSET and INDIRECT, array formulas, hidden content, and the usual mess. They are not
+customer workbooks: they measure these constructions, not a success rate on real files.
+
 All figures below come from runs in this session.
+
+## This round: the generated application, and validation on business workbooks
+
+- **Generated application** (`factory/templates/`).
+  - **What the user sees:**
+    - The home page shows what needs attention, the pipeline and figures at a glance.
+    - Lists have search and status filters.
+    - Records show "Move to the next step", and calculated values with "How is this worked out?" behind a toggle.
+    - Reports, settings, history, empty and error states, and a phone layout.
+  - **How it is built:** everything is driven by the specification, with no fixture terms.
+  - **Build gate:** the generated project is now type-checked before it is built.
+  - **Browser check:** `scripts/app-walk.mjs` ran 27 checks with 27 passing and no page errors. It also confirmed that
+    an upgrade keeps the data. Screenshots are in `docs/screenshots/app/`.
+- **Corpus results.** At the baseline, none of the five workbooks got past the generated application's build or
+  tests. Now all five run the whole path:
+  - generate, type-check, build;
+  - behaviour tests (5/5 each);
+  - deploy on a local AppBoundry host;
+  - migrate and verify.
+
+  All five pass verification. Every difference carries a stated reason: "difference requiring customer review" or
+  "change under the default decisions".
+- **Measured against the baseline:**
+
+  | Measure | Baseline | Now |
+  |---|---|---|
+  | Formulas proven equal to the saved value | 1,555 of 2,334 | 2,039 of 2,334 |
+  | Cells checked that agree | — | 2,039 of 2,101 checked. The other 62 are `XLOOKUP` cells that LibreOffice saved as `#NAME?` |
+  | Date-dependent cells that agree as of the file's save date | — | 233 of 233 |
+  | Calculations modelled and proven | 41 of 170 | 113 of 170 |
+  | Data issues surfaced | 27 of 62 | 44 of 62 |
+
+  Entities (16 of 22) and most other areas did not change. Relationships went from 10 to 12 of 20. See
+  `docs/evaluation/compatibility-matrix.md`.
+- **Engine and generator fixes found by the corpus.** All are general rules, each tested on a workbook built in the
+  tests:
+  - **New formula support:**
+    - structured table references;
+    - array semantics (SUMPRODUCT over conditions used to compute 0 silently);
+    - INDIRECT, OFFSET, ROW and COLUMN;
+    - 16 more functions;
+    - checking date-dependent cells as of the save date.
+  - **Reading the workbook's structure:**
+    - totals rows are not records;
+    - summary grids are reports;
+    - a repeated "ID" column is a reference, not an identifier;
+    - XLOOKUP and INDEX/MATCH translate into lookups.
+  - **Data issues:**
+    - duplicate rows;
+    - dates and numbers stored as text (including "7,001.50");
+    - one value typed several ways.
+  - **Generator:**
+    - platform-reserved collection names;
+    - numeric identifiers in tests;
+    - workflow defaults;
+    - all-numeric records type-checking.
+  - **Migration:**
+    - converts text numbers and unambiguous text dates;
+    - leaves unreadable ones blank, with a flag;
+    - marks every value computed from a converted input "difference requiring customer review", instead of blocking.
+- **AI and EVE:** see `docs/AI-ASSESSMENT.md`. No model was added, and none has been called on any workbook.
+- **Production readiness:** see `docs/PRODUCTION-READINESS.md`. A generation interrupted mid-run (no progress for 30
+  minutes) no longer blocks the project.
 
 ---
 
@@ -172,7 +247,18 @@ URL.
 
 ## Tested
 
-`npm test` passes **11 of 11**: 4 engine, 5 backend and 2 end-to-end tests, in about 35 s.
+`npm test` passes **18 of 18**: 10 engine, 6 backend and 2 end-to-end tests, in about 50 s. This round added:
+- **Engine tests:**
+  - array semantics;
+  - date and text functions;
+  - structured references;
+  - totals rows and summary grids;
+  - repeated IDs, lookups and duplicate rows;
+  - spelling variants and text numbers.
+- **Backend test:** interrupted-generation recovery.
+
+The corpus run (`node scripts/evaluate-corpus.ts`) is separate from `npm test`. It takes about 10 minutes, because it
+builds and deploys five applications.
 - **Engine:**
   - deterministic inspection and recompute;
   - classification and citations;
@@ -207,9 +293,9 @@ URL.
   - Through SI itself, change requests offer four operations. Calculations cannot be edited through SI.
 - **Roles in generated applications.** The behaviour tests check them against the artifact, but the workbook gives
   no evidence for them, so verification reports them as *unverified*.
-- **Intelligence.** The `intelligence` service is configured but unused. The planned optional `interpret` action
-  was not built. It would have added INFERRED or PROPOSED findings citing existing evidence. Reconstruction is
-  entirely deterministic.
+- **Intelligence.** The `intelligence` service is configured but unused, and reconstruction is entirely
+  deterministic. `docs/AI-ASSESSMENT.md` says where a model would help (the owner interview, business wording, and
+  proposals where the workbook is silent) and the conditions under which it would be built.
 
 ## Missing
 
@@ -223,24 +309,23 @@ URL.
   restarts, and SI's record says "running" until someone runs **Check**.
 - **Identity integration (AuthBoundry, SSO).** Users of a generated application are AppBoundry local users. Owners
   open it from SI with one click; anyone else needs an access key issued for them.
-- **Org EVE integration.** Not done.
+- **EVE integration.** FeltKit's EVE composition is "Phase 0 (investigation)… nothing here is implemented yet",
+  so SI does not build on it. Nothing named "Org EVE" exists in the installed packages. See `docs/AI-ASSESSMENT.md`.
 - **Time-based retention.** Deletion is explicit only.
 - **Automated tests of the SI frontend.** It is exercised by `scripts/ui-walk.mjs`, which is run manually and not
   part of `npm test`.
-- **A polished UI for the generated application.** It is functional (tables, forms, workflow, reports, settings,
-  history) but plain.
 
 ## Known limitations and risks
 
-- **One fixture.**
-  - Real workbooks will include things the fixture lacks: pivot tables, array and dynamic-array formulas, several
-    tables on one sheet, cross-workbook links, and functions outside the roughly 60 supported.
-  - The engine reports what it cannot evaluate rather than guessing, but how much it reconstructs on other
-    workbooks is unmeasured.
+- **No real customer workbooks yet.** The corpus is synthetic, and its cached values are LibreOffice's, not
+  Excel's.
+  - Not covered by the corpus: pivot tables, dynamic-array spills, cross-workbook links, and charts.
+  - Reconstruction is measured against answer keys a person wrote, and the per-workbook reports show every
+    disagreement.
 - **SI runs on the FeltKit server target, not as an AppBoundry artifact.** The factory needs `child_process` and
   the filesystem to build and run applications, which the artifact refuses.
-- **Generation runs inside one action**, taking about 25 s. If the SI process dies mid-run, the generation stays in
-  a non-terminal state and blocks new requests. There is no stale-run timeout yet.
+- **Generation runs inside one action**, taking about 25 s. If the SI process dies mid-run, the generation is marked
+  interrupted after 30 minutes without progress, and new requests are allowed again. It is not resumed.
 - **Generated applications are isolated only at the process and state level.** Each has its own state directory,
   process and port, but they run under the same OS user as SI, with no sandbox.
 - **Ambient Managed FeltDB environment variables.** This container sets `FELTDB_URL`, `FELTDB_NAMESPACE` and
@@ -248,15 +333,33 @@ URL.
   them, and nothing here touched that database. Deploying SI against it would need its token and a deliberate
   decision.
 
-## Remaining work, in order of value
+## Remaining work, by kind, in order of value
 
-1. Real deployment target: remote AppBoundry, or a supervised service with TLS on a host.
-2. A corpus of real customer workbooks, to measure reconstruction coverage; extend the function set from that.
-3. A stale-generation timeout and recovery; move generation to a durable job.
-4. A source download bundle, and editing calculations through change requests.
+**Correctness.** Each item is measured by the corpus harness: rerun it and compare.
+1. Read hidden rows and columns, so they appear in evidence (8 answer-key items missed).
+2. Recognise lookup tables that share a sheet with settings, or sit side by side (6 entities, and most of the 8
+   relationship misses follow from them).
+3. Model labelled figures and dashboard cells that read recognised tables (48 calculations recompute correctly but are
+   not part of the specification).
+4. Per-row formula comparison: one row with a different formula, or a constant typed in place of a named setting
+   (4 overrides and 3 data issues).
+5. Candidate near-duplicates by a shared email or address, raised as questions.
+6. Test with real customer workbooks saved by Excel, under the process in `docs/evaluation/README.md`.
+7. XLS (BIFF), if customers need it.
+
+**Customer experience.**
+1. **Fewer, better questions.** SI asks 15–57 per workbook, where a person would ask 8–9. Group them by rule and
+   sheet. A model-assisted interview is the one AI use the evidence supports (`docs/AI-ASSESSMENT.md`).
+2. **Show "difference requiring customer review" items as a short review list** in the Deployment screen, with
+   accept or correct.
+3. A source download bundle, and editing calculations through change requests.
+4. Identity for generated applications: AuthBoundry or SSO instead of issued access keys.
 5. Tested large-file upload through `uploadLink`.
-6. Identity: AuthBoundry or SSO for generated applications, replacing issued access keys.
-7. A more polished UI for generated applications.
-8. An optional model-assisted interpretation step, constrained to cite existing evidence and kept separate from
-   OBSERVED.
-9. XLS support, if customers need it.
+
+**Infrastructure** (detail in `docs/PRODUCTION-READINESS.md`).
+1. A real deployment target: remote AppBoundry once it executes organization code, or a supervised host with TLS.
+2. Process supervision and restart for generated applications.
+3. OS-level isolation between generated applications.
+4. Generation as a durable, resumable job.
+5. Rollback: keep the pre-upgrade export until the new version is confirmed.
+6. Time-based retention.

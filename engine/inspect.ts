@@ -5,8 +5,10 @@
 import { unzipSync } from "fflate";
 import { compare, evaluate, isErr, scalarOf, serialFromMs, SUPPORTED_FUNCTIONS, UnsupportedFunction, type Node, type Scalar, type Value } from "./calc.ts";
 import { facts, parseFormula, r1c1, shift, walk, type Expr } from "./formula.ts";
+import { rewriteStructured, type TableDef } from "./structured.ts";
 import { cellRef, colToNum, numToCol, parseCell, parseRange, parseSqref, rangeRef, type RangeAddr } from "./refs.ts";
 import { sha256 } from "./sha256.ts";
+import { dateFromText, numberFromText } from "./textvalues.ts";
 import type { CellInv, ColumnProfile, FormatKind, Inventory, RegionInv, SheetInv, ValidationInv } from "./types.ts";
 import { child, kids, local, parseXml, textOf, type XmlNode } from "./xml.ts";
 
@@ -70,7 +72,7 @@ function readZip(bytes: Uint8Array): Record<string, Uint8Array> {
         if (f.compression !== 0 && f.compression !== 8) throw new WorkbookRejected("UNSUPPORTED_FORMAT", "The workbook uses an unsupported compression method.");
         if (f.originalSize > 0 && f.size > 0 && f.originalSize / f.size > 1000) throw new WorkbookRejected("SUSPICIOUS", "A workbook part has an implausible compression ratio.");
         // Only parts we read; binary payloads (vbaProject.bin, embeddings) are noted, never inflated.
-        return /^(\[Content_Types\]\.xml|xl\/[^/]+\.xml|xl\/_rels\/.*|xl\/worksheets\/[^/]+\.xml|xl\/worksheets\/_rels\/.*|xl\/tables\/[^/]+\.xml)$/.test(f.name);
+        return /^(\[Content_Types\]\.xml|xl\/[^/]+\.xml|xl\/_rels\/.*|xl\/worksheets\/[^/]+\.xml|xl\/worksheets\/_rels\/.*|xl\/tables\/[^/]+\.xml|docProps\/core\.xml)$/.test(f.name);
       },
     });
   } catch (e) {
@@ -140,6 +142,20 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
     return { name: d.attrs.name, ref, ...(m ? { sheet: (m[1] ?? m[2]).replace(/''/g, "'"), range: m[3].replace(/\$/g, "") } : {}), hidden: d.attrs.hidden === "1" || d.attrs.hidden === "true", ...(scope ? { scope } : {}) };
   }).filter((d) => !d.name.startsWith("_xlnm."));
 
+  // Every table in the workbook first: a formula on one sheet may use a table on another.
+  const tableDefs: TableDef[] = sheetDefs.flatMap((def) => {
+    const rid = def.attrs["r:id"] ?? Object.entries(def.attrs).find(([k]) => local(k) === "id")?.[1];
+    const target = rid ? wbRels[rid]?.target : undefined;
+    const doc = target ? child(xmlOf(files, target), "worksheet") : undefined;
+    const sheetRels = target ? rels(files, target) : {};
+    return kids(child(doc, "tableParts"), "tablePart").flatMap((tp) => {
+      const id = Object.entries(tp.attrs).find(([k]) => local(k) === "id")?.[1];
+      const tdoc = id && sheetRels[id] ? child(xmlOf(files, sheetRels[id].target), "table") : undefined;
+      if (!tdoc) return [];
+      return [{ name: tdoc.attrs.displayName ?? tdoc.attrs.name ?? "Table", sheet: def.attrs.name, ref: tdoc.attrs.ref ?? "", columns: kids(child(tdoc, "tableColumns"), "tableColumn").map((c) => c.attrs.name), totalsRowCount: Number(tdoc.attrs.totalsRowCount ?? 0) }];
+    });
+  });
+
   let totalCells = 0;
   const sheets: SheetInv[] = sheetDefs.map((def, index) => {
     const rid = def.attrs["r:id"] ?? Object.entries(def.attrs).find(([k]) => local(k) === "id")?.[1];
@@ -157,8 +173,14 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
         const vNode = child(c, "v");
         const fNode = child(c, "f");
         let formula: string | undefined;
+        let written: string | undefined;
         if (fNode) {
           if (fNode.text.trim()) formula = fNode.text.trim();
+          if (formula && tableDefs.length) {
+            written = formula;
+            try { formula = rewriteStructured(formula, tableDefs, { sheet: def.attrs.name, row: r, col }); } catch { /* left as written: reported as a parse error */ }
+            if (formula === written) written = undefined;
+          }
           if (fNode.attrs.t === "shared" && fNode.attrs.si !== undefined) {
             const key = fNode.attrs.si;
             if (formula) {
@@ -183,7 +205,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
         const numFmt = xfFormats[Number(c.attrs.s ?? 0)];
         const format = formatKind(numFmt);
         if (date1904 && format === "date" && typeof value === "number") value = value + 1462;
-        cells.push({ ref, row: r, col, type, value: value ?? (formula ? "" : null), ...(formula ? { formula } : {}), format, ...(numFmt && numFmt !== "General" ? { numFmt } : {}) });
+        cells.push({ ref, row: r, col, type, value: value ?? (formula ? "" : null), ...(formula ? { formula } : {}), ...(written ? { asWritten: written } : {}), format, ...(numFmt && numFmt !== "General" ? { numFmt } : {}) });
       }
     }
     totalCells += cells.length;
@@ -213,7 +235,11 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
     };
   });
 
-  return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, macros, definedNames, externalLinks, warnings }, sheets, opts);
+  // When the workbook was last saved: its cached TODAY()/NOW() results were calculated about then.
+  const modifiedNode = child(child(xmlOf(files, "docProps/core.xml"), "coreProperties"), "modified");
+  const modified = modifiedNode ? textOf(modifiedNode).trim() : "";
+  const savedAt = /^\d{4}-\d{2}-\d{2}T/.test(modified) && Number.isFinite(Date.parse(modified)) ? Date.parse(modified) : undefined;
+  return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, macros, definedNames, externalLinks, warnings, ...(savedAt ? { savedAt } : {}) }, sheets, opts);
 }
 
 function printShared(master: Expr, dRow: number, dCol: number): string {
@@ -331,6 +357,11 @@ export function workbookResolver(grid: Grid, host: string, names: Inventory["wor
       }
       return { err: "#VALUE!" };
     },
+    reference(text: string, ev: (n: Node) => Value): Value {
+      let e: Expr;
+      try { e = parseFormula(text); } catch { return { err: "#REF!" }; }
+      return e.k === "ref" || e.k === "name" ? ev(e as Node) : { err: "#REF!" };
+    },
   };
 }
 
@@ -362,9 +393,22 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
       }
       const unsupported = f.functions.filter((fn) => !SUPPORTED_FUNCTIONS.has(fn) && !["IF", "IFS", "IFERROR", "IFNA"].includes(fn));
       for (const r of refs) if (r.sheet !== s.name) deps.set(`${s.name}\u0000${r.sheet}`, (deps.get(`${s.name}\u0000${r.sheet}`) ?? 0) + 1);
-      formulas.push({ sheet: s.name, ref: c.ref, formula: c.formula, ...(expr ? { r1c1: r1c1(expr, c) } : {}), refs, names: f.names, functions: f.functions, unsupported, volatile: f.volatile, constants: f.constants, cached: c.value, ...(parseError ? { parseError } : {}) });
+      formulas.push({ sheet: s.name, ref: c.ref, formula: c.formula, ...(c.asWritten ? { asWritten: c.asWritten } : {}), ...(expr ? { r1c1: r1c1(expr, c) } : {}), refs, names: f.names, functions: f.functions, unsupported, volatile: f.volatile, constants: f.constants, cached: c.value, ...(parseError ? { parseError } : {}) });
       if (!expr) continue;
-      if (f.volatile) { recompute.volatile.push({ sheet: s.name, ref: c.ref }); continue; }
+      if (f.volatile) {
+        recompute.volatile.push({ sheet: s.name, ref: c.ref });
+        // Checked separately, as of the save date, and never counted with the strict check: a match is evidence the
+        // rule is right, a difference may only mean the file was recalculated on another day.
+        if (workbook.savedAt !== undefined && !unsupported.length) {
+          const asOf = recompute.asOfSave ??= { savedAt: workbook.savedAt, checked: 0, matched: 0, differ: [] };
+          asOf.checked++;
+          try {
+            const v = scalarOf(evaluate(expr as Node, workbookResolver(grid, s.name, workbook.definedNames, workbook.savedAt)));
+            if (sameValue(v, c.value)) asOf.matched++; else asOf.differ.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: v });
+          } catch (e) { asOf.checked--; if (e instanceof UnsupportedFunction) recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: e.fn }); }
+        }
+        continue;
+      }
       if (unsupported.length) { recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: unsupported[0] }); continue; }
       recompute.checked++;
       try {
@@ -372,7 +416,7 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
         if (sameValue(v, c.value)) recompute.matched++;
         else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: v });
       } catch (e) {
-        if (e instanceof UnsupportedFunction) recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: e.fn });
+        if (e instanceof UnsupportedFunction) { recompute.checked--; recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: e.fn }); }
         else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: { err: (e as Error).message } });
       }
     }
@@ -394,6 +438,35 @@ export function fieldName(header: string, used: Set<string>): string {
   while (used.has(n)) n = `${base}${i++}`;
   used.add(n);
   return n;
+}
+
+const AGGREGATES = new Set(["SUM", "SUBTOTAL", "AVERAGE", "COUNT", "COUNTA", "MIN", "MAX"]);
+/**
+ * A totals row: every formula is one aggregate over its own column ending on the row above (at least one is) or combines
+ * only cells of the same row (a ratio of two totals), and
+ * every other cell is blank or text (the "Total" label). Such a row summarises the records; it is not one.
+ */
+function isTotalsRow(row: CellInv[], start: number, end: number, first: number, above: number): boolean {
+  const inSpan = row.filter((c) => c.col >= start && c.col <= end);
+  const formulas = inSpan.filter((c) => c.formula);
+  if (!formulas.length) return false;
+  if (inSpan.some((c) => !c.formula && c.value !== null && c.value !== "" && typeof c.value !== "string")) return false;
+  const sameRowOnly = (c: CellInv) => {
+    let e: Expr;
+    try { e = parseFormula(c.formula!); } catch { return false; }
+    let ok = true;
+    walk(e, (x) => { if (x.k === "ref" && (x.sheet || x.end || x.start.row !== c.row)) ok = false; if (x.k === "name") ok = false; });
+    return ok;
+  };
+  let aggregates = 0;
+  return formulas.every((c) => {
+    if (sameRowOnly(c)) return true; // a ratio or difference of the row's own totals
+    aggregates++;
+    const m = /^\s*(?:'[^']+'!|[A-Za-z0-9_.]+!)?([A-Z]+)\(\s*\$?([A-Z]+)\$?(\d+)\s*:\s*\$?([A-Z]+)\$?(\d+)\s*\)\s*$/i.exec((c.formula ?? "").replace(/^SUBTOTAL\(\s*\d+\s*,/i, "SUM("));
+    if (!m || !AGGREGATES.has(m[1].toUpperCase())) return false;
+    const col = colToNum(m[2].toUpperCase());
+    return col === c.col && colToNum(m[4].toUpperCase()) === c.col && Number(m[3]) <= first && Number(m[5]) === above;
+  }) && aggregates > 0;
 }
 
 function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]) {
@@ -419,9 +492,11 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
       last = rr;
     }
     for (let rr = r; rr <= last; rr++) consumed.add(rr);
+    const totalsRow = last - r >= 2 && isTotalsRow(byRow.get(last) ?? [], start, end, r + 1, last - 1) ? last : undefined;
+    if (totalsRow) last -= 1;
     const used = new Set<string>();
     const columns: ColumnProfile[] = heads.sort((a, b) => a.col - b.col).map((h) => profileColumn(s, h, r + 1, last, used));
-    s.regions.push({ id: `${s.name}!${cellRef({ row: r, col: start })}`, sheet: s.name, range: rangeRef({ start: { row: r, col: start }, end: { row: last, col: end } }), headerRow: r, firstDataRow: r + 1, lastDataRow: last, rowCount: last - r, columns });
+    s.regions.push({ id: `${s.name}!${cellRef({ row: r, col: start })}`, sheet: s.name, range: rangeRef({ start: { row: r, col: start }, end: { row: last, col: end } }), headerRow: r, firstDataRow: r + 1, lastDataRow: last, rowCount: last - r, columns, ...(totalsRow ? { totalsRow } : {}) });
   }
   // Labelled values: a text label immediately left of a value or formula, outside every region.
   for (const [r, row] of byRow) {
@@ -470,7 +545,25 @@ function profileColumn(s: SheetInv, h: CellInv, first: number, last: number, use
   const populated = cells.filter((c) => c && c.value !== null && c.value !== "");
   const constantsInFormulaColumn = dominant && dominant[1].count >= Math.max(2, populated.length * 0.6) ? populated.filter((c) => !c!.formula).map((c) => c!.ref) : [];
   const numericish = counts.number + counts.date;
-  const numericText = numericish > counts.string ? populated.filter((c) => typeof c!.value === "string" && Number.isFinite(Number(String(c!.value).trim())) && String(c!.value).trim() !== "").map((c) => c!.ref) : [];
+  const numericText = counts.number > counts.string ? populated.filter((c) => !c!.formula && typeof c!.value === "string" && Number.isFinite(numberFromText(c!.value))).map((c) => c!.ref) : [];
+  const dateText = counts.date > counts.string ? populated.filter((c) => typeof c!.value === "string" && !c!.formula).map((c) => ({ ref: c!.ref, text: String(c!.value), reads: dateFromText(String(c!.value)) })) : [];
+  // Spelling variants: only in a column of categories (few distinct values, mostly text), where they change grouping.
+  const texts = populated.filter((c) => typeof c!.value === "string" && !c!.formula);
+  const spellings: ColumnProfile["spellings"] = [];
+  if (texts.length >= 4 && texts.length >= populated.length * 0.8) {
+    const groups = new Map<string, Map<string, string[]>>();
+    for (const c of texts) {
+      const raw = String(c!.value);
+      const key = raw.trim().replace(/\s+/g, " ").replace(/\.$/, "").toLowerCase();
+      const g = groups.get(key) ?? new Map<string, string[]>();
+      g.set(raw, [...(g.get(raw) ?? []), c!.ref]);
+      groups.set(key, g);
+    }
+    if (groups.size <= Math.max(8, texts.length * 0.3)) for (const g of groups.values()) if (g.size > 1) {
+      const ranked = [...g.entries()].sort((a, b) => b[1].length - a[1].length);
+      spellings.push({ value: ranked[0][0], variants: ranked.slice(1).map(([text, refs]) => ({ text, refs })) });
+    }
+  }
   const typeName = (c: CellInv) => (isErr(c.value) ? "error" : typeof c.value === "number" ? (c.format === "date" ? "date" : "number") : typeof c.value);
   const typeCounts = new Map<string, number>();
   for (const c of populated) typeCounts.set(typeName(c!), (typeCounts.get(typeName(c!)) ?? 0) + 1);
@@ -484,7 +577,7 @@ function profileColumn(s: SheetInv, h: CellInv, first: number, last: number, use
     cells: { first: cellRef({ row: first, col: h.col }), last: cellRef({ row: last, col: h.col }) },
     counts, distinct: seen.size, duplicates,
     ...(dominant ? { dominantFormula: { r1c1: dominant[0], example: dominant[1].example, exampleRef: dominant[1].ref, count: dominant[1].count } } : {}),
-    constantsInFormulaColumn, numericText, typeOutliers, format: fmt, ...(validation ? { validation } : {}),
+    constantsInFormulaColumn, numericText, dateText, spellings, typeOutliers, format: fmt, ...(validation ? { validation } : {}),
     samples: populated.slice(0, 5).map((c) => c!.value),
     ...(nums.length ? { min: Math.min(...nums), max: Math.max(...nums) } : {}),
   };

@@ -37,9 +37,11 @@ Then:
 | `factory/` | Generates a FeltKit application from an approved specification (`generate.ts`). `pipeline.ts` builds the AppBoundry artifact, runs its behaviour tests, deploys it on the AppBoundry runtime, migrates the data, verifies it against the workbook and stages upgrades. |
 | `feltkit/` | SI's backend: tenant-scoped projects, workbooks, evidence, findings, questions, specifications, approvals, generations and deployments, with an audit trail. |
 | `src/` | SI's frontend, one screen per step in `src/screens/`. |
+| `corpus/` | Five synthetic business workbooks with answer keys, for evaluation (see `docs/evaluation/README.md`). |
 | `fixtures/` | `order-tracker.xlsx` and the script that builds it. The script writes the file with openpyxl, then recalculates it with LibreOffice so the cached values come from an independent spreadsheet engine. |
 | `tests/` | Engine unit tests, backend tests, an end-to-end test onto a real AppBoundry runtime, and the verification gate test. |
-| `scripts/` | `inspect.ts`, `reconstruct.ts` and `factory-smoke.ts` (command-line runs of each stage), and `ui-walk.mjs` (drives the real UI in Chromium). |
+| `scripts/` | `inspect.ts`, `reconstruct.ts` and `factory-smoke.ts` (command-line runs of each stage), `evaluate-corpus.ts` (the corpus evaluation), `ui-walk.mjs` (drives SI's UI in Chromium) and `app-walk.mjs` (drives a generated application in Chromium). |
+| `docs/` | `evaluation/` (corpus results and compatibility matrix), `AI-ASSESSMENT.md`, `PRODUCTION-READINESS.md`, screenshots. |
 
 ## Commands
 
@@ -47,7 +49,7 @@ Then:
 npm test
 ```
 
-Runs all tests; the end-to-end tests take about 35 s. `SI_E2E=0 npm test` skips them.
+Runs all tests; the end-to-end tests take about 45 s. `SI_E2E=0 npm test` skips them.
 
 ```bash
 node scripts/inspect.ts fixtures/order-tracker.xlsx
@@ -60,6 +62,13 @@ node scripts/factory-smoke.ts fixtures/order-tracker.xlsx /tmp/si-smoke
 ```
 
 Runs the factory without the SI server.
+
+```bash
+node scripts/evaluate-corpus.ts
+```
+
+Evaluates every corpus workbook end to end and rewrites `docs/evaluation/`. It takes about 10 minutes; add
+`--no-deploy` for analysis only.
 
 ```bash
 npx feltkit build

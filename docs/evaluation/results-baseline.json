@@ -1,0 +1,879 @@
+{
+  "generator": "spreadsheet-intelligence-factory/2 (feltkit 0.6.11, appboundry 1.18.0)",
+  "at": "2026-12-21T17:23:22.391Z",
+  "results": [
+    {
+      "slug": "job-costing",
+      "analysisMs": 115,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 31279,
+        "sheets": 6,
+        "hiddenSheets": [],
+        "formulas": 424,
+        "checked": 343,
+        "matched": 301,
+        "volatileNotCompared": 11,
+        "mismatches": {
+          "cachedError": 0,
+          "engineError": 40,
+          "differentValue": 2
+        },
+        "mismatchSamples": [
+          {
+            "sheet": "Dashboard",
+            "ref": "B9",
+            "cached": 49110.21,
+            "computed": 0,
+            "kind": "different-value"
+          },
+          {
+            "sheet": "Dashboard",
+            "ref": "B10",
+            "cached": 2283.84,
+            "computed": 0,
+            "kind": "different-value"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G2",
+            "cached": 52,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G3",
+            "cached": 63,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G4",
+            "cached": 49,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G5",
+            "cached": 52,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G6",
+            "cached": 28,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G7",
+            "cached": 52,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G8",
+            "cached": 38,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G9",
+            "cached": 61,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G10",
+            "cached": 63,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Timesheets",
+            "ref": "G11",
+            "cached": 52,
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          }
+        ],
+        "notEvaluated": 70,
+        "unsupportedFunctions": [
+          "EOMONTH",
+          "NETWORKDAYS",
+          "TEXT",
+          "WEEKDAY"
+        ],
+        "parseErrors": 0,
+        "volatile": 11,
+        "crossSheetFormulas": 159,
+        "namedRanges": 3,
+        "tables": 2,
+        "validations": 4,
+        "conditionalFormats": 4,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 3,
+        "warnings": [
+          "Dashboard!B10 holds an array formula; it is recorded but array semantics are not evaluated."
+        ]
+      },
+      "score": {
+        "entities": {
+          "expected": 5,
+          "found": 4,
+          "partial": 0
+        },
+        "entityFalsePositives": [
+          "dashboard (Dashboard A15:D21, 6 rows)"
+        ],
+        "relationships": {
+          "expected": 4,
+          "found": 3,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 33,
+          "found": 14,
+          "partial": 12
+        },
+        "parameters": {
+          "expected": 5,
+          "found": 3,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 2,
+          "found": 2,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 3,
+          "found": 3,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 13,
+          "found": 6,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 2,
+          "found": 0,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 3,
+          "found": 3,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 2,
+          "found": 2,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 9,
+          "found": 2,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 8,
+          "engineQuestions": 60,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [],
+        "entities": 5,
+        "steps": [],
+        "migrationPlan": {
+          "records": 96,
+          "flagged": 5,
+          "expectations": 336
+        }
+      },
+      "stats": {
+        "observed": 50,
+        "inferred": 32,
+        "proposed": 14,
+        "unknowns": 60
+      }
+    },
+    {
+      "slug": "inventory-purchasing",
+      "analysisMs": 64,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 32714,
+        "sheets": 6,
+        "hiddenSheets": [
+          "Lists"
+        ],
+        "formulas": 376,
+        "checked": 150,
+        "matched": 149,
+        "volatileNotCompared": 26,
+        "mismatches": {
+          "cachedError": 0,
+          "engineError": 0,
+          "differentValue": 1
+        },
+        "mismatchSamples": [
+          {
+            "sheet": "Stock Summary",
+            "ref": "B6",
+            "cached": 2825.2,
+            "computed": 0,
+            "kind": "different-value"
+          }
+        ],
+        "notEvaluated": 25,
+        "unsupportedFunctions": [
+          "WORKDAY"
+        ],
+        "parseErrors": 175,
+        "volatile": 26,
+        "crossSheetFormulas": 78,
+        "namedRanges": 4,
+        "tables": 1,
+        "validations": 7,
+        "conditionalFormats": 4,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 0,
+        "warnings": []
+      },
+      "score": {
+        "entities": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "entityFalsePositives": [
+          "stockSummary (Stock Summary A12:E20, 8 rows)",
+          "list (Lists A3:C8, 5 rows)"
+        ],
+        "relationships": {
+          "expected": 5,
+          "found": 2,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 27,
+          "found": 4,
+          "partial": 7
+        },
+        "parameters": {
+          "expected": 3,
+          "found": 1,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 2,
+          "found": 0,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 1,
+          "found": 0,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 12,
+          "found": 5,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 8,
+          "found": 0,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 8,
+          "engineQuestions": 13,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [],
+        "entities": 6,
+        "steps": [],
+        "migrationPlan": {
+          "records": 103,
+          "flagged": 28,
+          "expectations": 165
+        }
+      },
+      "stats": {
+        "observed": 39,
+        "inferred": 17,
+        "proposed": 12,
+        "unknowns": 13
+      }
+    },
+    {
+      "slug": "service-scheduling",
+      "analysisMs": 56,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 28790,
+        "sheets": 5,
+        "hiddenSheets": [],
+        "formulas": 432,
+        "checked": 256,
+        "matched": 252,
+        "volatileNotCompared": 112,
+        "mismatches": {
+          "cachedError": 0,
+          "engineError": 0,
+          "differentValue": 4
+        },
+        "mismatchSamples": [
+          {
+            "sheet": "Dashboard",
+            "ref": "C15",
+            "cached": 1,
+            "computed": 0,
+            "kind": "different-value"
+          },
+          {
+            "sheet": "Dashboard",
+            "ref": "C16",
+            "cached": 1,
+            "computed": 0,
+            "kind": "different-value"
+          },
+          {
+            "sheet": "Dashboard",
+            "ref": "C17",
+            "cached": 1,
+            "computed": 0,
+            "kind": "different-value"
+          },
+          {
+            "sheet": "Dashboard",
+            "ref": "C18",
+            "cached": 2,
+            "computed": 0,
+            "kind": "different-value"
+          }
+        ],
+        "notEvaluated": 64,
+        "unsupportedFunctions": [
+          "AVERAGEIFS",
+          "SMALL",
+          "TEXT",
+          "WORKDAY"
+        ],
+        "parseErrors": 0,
+        "volatile": 112,
+        "crossSheetFormulas": 372,
+        "namedRanges": 4,
+        "tables": 1,
+        "validations": 6,
+        "conditionalFormats": 3,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 0,
+        "warnings": [
+          "Dashboard!B12 holds an array formula; it is recorded but array semantics are not evaluated."
+        ]
+      },
+      "score": {
+        "entities": {
+          "expected": 4,
+          "found": 2,
+          "partial": 0
+        },
+        "entityFalsePositives": [
+          "dashboardTechnician (Dashboard A14:D18, 4 rows)",
+          "dashboard (Dashboard A20:C25, 5 rows)",
+          "schedule (Schedule A1:O21, 20 rows)"
+        ],
+        "relationships": {
+          "expected": 4,
+          "found": 1,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 33,
+          "found": 2,
+          "partial": 17
+        },
+        "parameters": {
+          "expected": 4,
+          "found": 2,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 3,
+          "found": 1,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 1,
+          "found": 0,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 12,
+          "found": 3,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 3,
+          "found": 0,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 11,
+          "found": 5,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 9,
+          "engineQuestions": 31,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [],
+        "entities": 5,
+        "steps": [],
+        "migrationPlan": {
+          "records": 88,
+          "flagged": 2,
+          "expectations": 186
+        }
+      },
+      "stats": {
+        "observed": 44,
+        "inferred": 16,
+        "proposed": 9,
+        "unknowns": 31
+      }
+    },
+    {
+      "slug": "sales-commission",
+      "analysisMs": 73,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 31889,
+        "sheets": 6,
+        "hiddenSheets": [
+          "2025 Plan"
+        ],
+        "formulas": 603,
+        "checked": 556,
+        "matched": 518,
+        "volatileNotCompared": 8,
+        "mismatches": {
+          "cachedError": 37,
+          "engineError": 1,
+          "differentValue": 0
+        },
+        "mismatchSamples": [
+          {
+            "sheet": "Summary",
+            "ref": "B15",
+            "cached": "Owen Gallagher",
+            "computed": {
+              "err": "#N/A"
+            },
+            "kind": "engine-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D2",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Tomas Reyes",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D3",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Hannah Brooks",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D4",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Leila Haddad",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D5",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Bianca Moretti",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D6",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Bianca Moretti",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D7",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Owen Gallagher",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D8",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Bianca Moretti",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D9",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Marcus Webb",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D10",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Leila Haddad",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D11",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Leila Haddad",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D12",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Bianca Moretti",
+            "kind": "cached-error"
+          }
+        ],
+        "notEvaluated": 31,
+        "unsupportedFunctions": [
+          "EOMONTH",
+          "FIND"
+        ],
+        "parseErrors": 8,
+        "volatile": 8,
+        "crossSheetFormulas": 412,
+        "namedRanges": 4,
+        "tables": 1,
+        "validations": 6,
+        "conditionalFormats": 3,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 0,
+        "warnings": [
+          "Summary!B15 holds an array formula; it is recorded but array semantics are not evaluated."
+        ]
+      },
+      "score": {
+        "entities": {
+          "expected": 4,
+          "found": 3,
+          "partial": 0
+        },
+        "entityFalsePositives": [
+          "summaryRepId (Summary A5:G13, 8 rows)",
+          "summaryTeam (Summary A22:B25, 3 rows)",
+          "commissionCalc (Commission Calc A1:Q25, 24 rows)",
+          "x2025Plan (2025 Plan A3:B8, 5 rows)"
+        ],
+        "relationships": {
+          "expected": 3,
+          "found": 1,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 40,
+          "found": 13,
+          "partial": 18
+        },
+        "parameters": {
+          "expected": 8,
+          "found": 3,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 2,
+          "found": 0,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 9,
+          "found": 7,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 2,
+          "found": 1,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 11,
+          "found": 0,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 9,
+          "engineQuestions": 64,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [],
+        "entities": 7,
+        "steps": [],
+        "migrationPlan": {
+          "records": 89,
+          "flagged": 54,
+          "expectations": 426
+        }
+      },
+      "stats": {
+        "observed": 60,
+        "inferred": 34,
+        "proposed": 17,
+        "unknowns": 64
+      }
+    },
+    {
+      "slug": "ar-payments",
+      "analysisMs": 60,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 32224,
+        "sheets": 5,
+        "hiddenSheets": [],
+        "formulas": 499,
+        "checked": 337,
+        "matched": 335,
+        "volatileNotCompared": 75,
+        "mismatches": {
+          "cachedError": 0,
+          "engineError": 0,
+          "differentValue": 2
+        },
+        "mismatchSamples": [
+          {
+            "sheet": "Aging Summary",
+            "ref": "B16",
+            "cached": 92.5,
+            "computed": 0,
+            "kind": "different-value"
+          },
+          {
+            "sheet": "Aging Summary",
+            "ref": "B22",
+            "cached": 1,
+            "computed": 0,
+            "kind": "different-value"
+          }
+        ],
+        "notEvaluated": 74,
+        "unsupportedFunctions": [
+          "EOMONTH",
+          "TEXT"
+        ],
+        "parseErrors": 13,
+        "volatile": 75,
+        "crossSheetFormulas": 317,
+        "namedRanges": 5,
+        "tables": 1,
+        "validations": 4,
+        "conditionalFormats": 4,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 1,
+        "warnings": [
+          "Aging Summary!B16 holds an array formula; it is recorded but array semantics are not evaluated."
+        ]
+      },
+      "score": {
+        "entities": {
+          "expected": 5,
+          "found": 3,
+          "partial": 0
+        },
+        "entityFalsePositives": [
+          "agingSummaryBucket (Aging Summary A4:D9, 5 rows)",
+          "agingSummaryCollectionsStage (Aging Summary A24:B30, 6 rows)"
+        ],
+        "relationships": {
+          "expected": 4,
+          "found": 3,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 37,
+          "found": 8,
+          "partial": 18
+        },
+        "parameters": {
+          "expected": 4,
+          "found": 3,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 2,
+          "found": 1,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 2,
+          "found": 1,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 16,
+          "found": 6,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 2,
+          "found": 0,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 5,
+          "found": 5,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 6,
+          "found": 1,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 9,
+          "engineQuestions": 23,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [],
+        "entities": 5,
+        "steps": [],
+        "migrationPlan": {
+          "records": 95,
+          "flagged": 4,
+          "expectations": 344
+        }
+      },
+      "stats": {
+        "observed": 46,
+        "inferred": 21,
+        "proposed": 13,
+        "unknowns": 23
+      }
+    }
+  ]
+}

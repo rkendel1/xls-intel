@@ -8,10 +8,21 @@ import type { Reconstruction } from "./model.ts";
 import { cellRef, parseCell } from "./refs.ts";
 import type { ProcessSpec } from "./spec.ts";
 import type { Inventory } from "./types.ts";
+import { dateFromText, numberFromText } from "./textvalues.ts";
 
 export interface MigrationRecord { entity: string; sourceRow: string; values: Record<string, unknown>; flags: string[] }
-export interface Expectation { entity: string; key: string; sourceRow: string; field: string; ref: string; workbook: Scalar; volatile: boolean; overridden: boolean; formula?: string }
-export interface MigrationPlan { records: MigrationRecord[]; expectations: Expectation[]; reportExpectations: { report: string; label: string; metric: string; ref: string; workbook: Scalar }[]; notes: string[] }
+export interface Expectation {
+  entity: string; key: string; sourceRow: string; field: string; ref: string; workbook: Scalar; volatile: boolean; overridden: boolean; formula?: string;
+  /** The rule reads (directly or through other rules) a value migration had to convert or blank: the workbook computed
+   *  with the original text, so the application may legitimately differ. A difference here needs the customer's review. */
+  inputConverted?: string[];
+  /** The file's saved value is an error (the program that last saved it could not compute the formula), while SI's own
+   *  recomputation of the workbook gives a value. That value is what the application should show; a person reviews it. */
+  savedError?: { recomputed: Scalar };
+}
+export interface MigrationPlan { records: MigrationRecord[]; expectations: Expectation[]; reportExpectations: { report: string; label: string; metric: string; ref: string; workbook: Scalar; inputConverted?: string[]; savedError?: { recomputed: Scalar } }[]; notes: string[] }
+
+const errorValue = (v: unknown) => typeof v === "object" && v !== null && "err" in v;
 
 export const isoDate = (serial: number) => new Date(msFromSerial(serial)).toISOString().slice(0, 10);
 
@@ -19,6 +30,8 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
   const records: MigrationRecord[] = [];
   const expectations: Expectation[] = [];
   const notes: string[] = [];
+  /** "entity.field" values migration converted from text or left blank (with a flag on the record). */
+  const converted = new Set<string>();
   const suffixDuplicates = !spec.assumptions.some((a) => /keep the first row only/i.test(a.resolution));
   for (const ent of spec.entities) {
     const sheet = inv.sheets.find((s) => s.name === ent.source.sheet)!;
@@ -49,10 +62,19 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
         if (v === "" ) v = null;
         if (isErr(v as Scalar)) { flags.push(`${f.label} held an error value at ${ref}`); v = null; }
         if (v !== null && f.type === "date" && typeof v === "number") v = isoDate(v);
-        if (v !== null && (f.type === "number" || f.type === "integer" || f.type === "currency" || f.type === "percent") && typeof v === "string") {
-          const n = Number(v.trim());
+        else if (v !== null && f.type === "date" && typeof v === "string") {
+          const d = dateFromText(v);
+          converted.add(`${ent.name}.${f.name}`);
+          if (d) { flags.push(`${f.label} "${v}" stored as text at ${ref}, migrated as ${d}`); v = d; }
+          else { flags.push(`${f.label} "${v}" at ${ref} is not a date that can be read without guessing; left blank for review`); v = null; }
+        } else if (v !== null && f.type === "date" && typeof v !== "string") { flags.push(`${f.label} at ${ref} is not a date; left blank for review`); v = null; converted.add(`${ent.name}.${f.name}`); }
+        if (v !== null && (f.type === "number" || f.type === "integer" || f.type === "currency" || f.type === "percent") && typeof v !== "number") {
+          const n = typeof v === "string" ? numberFromText(v) : NaN;
+          converted.add(`${ent.name}.${f.name}`);
           if (Number.isFinite(n)) { flags.push(`${f.label} "${v}" stored as text at ${ref}, migrated as ${n}`); v = n; }
+          else { flags.push(`${f.label} "${String(v)}" at ${ref} is not a number; left blank for review`); v = null; }
         }
+        if (v !== null && f.type === "integer" && typeof v === "number" && !Number.isInteger(v)) { flags.push(`${f.label} ${v} at ${ref} is not a whole number; kept as ${v}`); }
         if (v === null && f.required) flags.push(`${f.label} missing at ${ref}`);
         if (v === null && f.type === "enum") flags.push(`${f.label} blank at ${ref}: review`);
         if (v !== null) values[f.name] = v;
@@ -88,5 +110,47 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
     for (const row of r.rows) for (const m of row.metrics) reportExpectations.push({ report: r.name, label: row.label, metric: m.name, ref: `${r.source.sheet}!${m.ref}`, workbook: m.cached });
     for (const o of r.outputs) reportExpectations.push({ report: r.name, label: o.label, metric: "value", ref: `${r.source.sheet}!${o.ref}`, workbook: o.cached });
   }
+  if (converted.size) {
+    const reads = dependencies(spec);
+    for (const x of expectations) { const hit = [...reads(x.entity, x.field)].filter((k) => converted.has(k)); if (hit.length) x.inputConverted = hit; }
+    for (const r of rec.model.reports) for (const x of reportExpectations.filter((y) => y.report === r.name)) {
+      const expr = x.metric === "value" ? r.outputs.find((o) => o.label === x.label)?.expr : r.rows.find((row) => row.label === x.label)?.metrics.find((m) => m.name === x.metric)?.expr;
+      const hit = [...readsOf(expr, null, reads)].filter((k) => converted.has(k));
+      if (hit.length) x.inputConverted = hit;
+    }
+  }
+  const recomputed = new Map(inv.recompute.mismatched.filter((m) => errorValue(m.cached) && !errorValue(m.computed)).map((m) => [`${m.sheet}!${m.ref}`, m.computed]));
+  for (const x of [...expectations, ...reportExpectations]) if (recomputed.has(x.ref)) x.savedError = { recomputed: recomputed.get(x.ref)! };
   return { records, expectations, reportExpectations, notes };
 }
+
+/** Every "entity.field" an expression reads, following calculated fields to their inputs. */
+function dependencies(spec: ProcessSpec) {
+  const memo = new Map<string, Set<string>>();
+  const reads = (entity: string, field: string): Set<string> => {
+    const key = `${entity}.${field}`;
+    const known = memo.get(key);
+    if (known) return known;
+    const out = new Set<string>([key]);
+    memo.set(key, out); // cycles end here
+    const f = spec.entities.find((e) => e.name === entity)?.fields.find((x) => x.name === field);
+    if (f?.calc) for (const k of readsOf(f.calc.expr, entity, reads)) out.add(k);
+    return out;
+  };
+  return reads;
+}
+function readsOf(expr: unknown, entity: string | null, reads: (e: string, f: string) => Set<string>): Set<string> {
+  const out = new Set<string>();
+  const walk = (n: unknown, ctx: string | null) => {
+    if (!n || typeof n !== "object") return;
+    if (Array.isArray(n)) { for (const x of n) walk(x, ctx); return; }
+    const o = n as Record<string, unknown>;
+    const here = typeof o.entity === "string" ? o.entity : ctx;
+    for (const k of ["field", "keyField"]) if (typeof o[k] === "string" && here) for (const d of reads(here, o[k] as string)) out.add(d);
+    for (const [k, v] of Object.entries(o)) if (k !== "entity") walk(v, here);
+  };
+  walk(expr, entity);
+  return out;
+}
+
+export { dateFromText, numberFromText } from "./textvalues.ts";

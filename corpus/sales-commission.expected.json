@@ -1,0 +1,577 @@
+{
+  "slug": "sales-commission",
+  "purpose": "An office-equipment dealer calculates quarterly sales commission for each rep from won deals, using tiered rates by quota attainment, accelerators, product bonuses, clawbacks and manual adjustments.",
+  "entities": [
+    {
+      "name": "CommissionTier",
+      "sheet": "Plan Rates",
+      "headerRow": 3,
+      "idColumn": "Attainment From",
+      "records": 5,
+      "fields": [
+        "Attainment From",
+        "Rate",
+        "Tier"
+      ]
+    },
+    {
+      "name": "ProductSpiff",
+      "sheet": "Plan Rates",
+      "headerRow": 11,
+      "idColumn": "Product Line",
+      "records": 5,
+      "fields": [
+        "Product Line",
+        "SPIFF per deal"
+      ]
+    },
+    {
+      "name": "Rep",
+      "sheet": "Reps",
+      "headerRow": 1,
+      "idColumn": "Rep ID",
+      "records": 7,
+      "fields": [
+        "Rep ID",
+        "Rep Name",
+        "Team",
+        "Role",
+        "Annual Quota",
+        "Base Salary",
+        "Start Date",
+        "Tenure (yrs)",
+        "Manager",
+        "Email",
+        "Active"
+      ]
+    },
+    {
+      "name": "Deal",
+      "sheet": "Deals",
+      "headerRow": 1,
+      "idColumn": "Deal ID",
+      "records": 37,
+      "fields": [
+        "Deal ID",
+        "Close Date",
+        "Rep ID",
+        "Rep Name",
+        "Customer",
+        "Product Line",
+        "Deal Type",
+        "Deal Value",
+        "Status",
+        "Cancel Date",
+        "Quarter",
+        "Credited Value",
+        "SPIFF",
+        "Clawback",
+        "Team",
+        "Notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "Deal.Rep ID",
+      "to": "Rep.Rep ID"
+    },
+    {
+      "from": "Deal.Product Line",
+      "to": "ProductSpiff.Product Line"
+    },
+    {
+      "from": "Commission Calc.Rep ID",
+      "to": "Rep.Rep ID",
+      "note": "Commission Calc is a per rep-quarter calculation grid, not an entered entity"
+    }
+  ],
+  "calculations": [
+    {
+      "sheet": "Reps",
+      "column": "Tenure (yrs)",
+      "cell": "H2",
+      "formula": "=DATEDIF(G2,TODAY(),\"y\")",
+      "meaning": "whole years of service"
+    },
+    {
+      "sheet": "Reps",
+      "column": "Email",
+      "cell": "J2",
+      "formula": "=LOWER(LEFT(B2,FIND(\" \",B2)-1)&\".\"&MID(B2,FIND(\" \",B2)+1,50))&\"@northfield.example\"",
+      "meaning": "email address built from first and last name"
+    },
+    {
+      "sheet": "Deals",
+      "column": "Rep Name",
+      "cell": "D2",
+      "formula": "=_xlfn.XLOOKUP(C2,Reps!$A$2:$A$20,Reps!$B$2:$B$20,\"Unknown rep\")",
+      "meaning": "rep name looked up with XLOOKUP"
+    },
+    {
+      "sheet": "Deals",
+      "column": "Quarter",
+      "cell": "K2",
+      "formula": "=\"Q\"&ROUNDUP(MONTH(B2)/3,0)&\"-\"&YEAR(B2)",
+      "meaning": "calendar quarter label of the close date, e.g. Q3-2026"
+    },
+    {
+      "sheet": "Deals",
+      "column": "Credited Value",
+      "cell": "L2",
+      "formula": "=IF(I2=\"Closed Won\",IF(G2=\"Renewal\",H2*RenewalCredit,H2),0)",
+      "meaning": "value credited toward quota: won deals only, renewals at the renewal credit %"
+    },
+    {
+      "sheet": "Deals",
+      "column": "SPIFF",
+      "cell": "M2",
+      "formula": "=IF(I2=\"Closed Won\",IFERROR(VLOOKUP(F2,'Plan Rates'!$A$12:$B$16,2,FALSE),0),0)",
+      "meaning": "fixed bonus per won deal by product line"
+    },
+    {
+      "sheet": "Deals",
+      "column": "Clawback",
+      "cell": "N2",
+      "formula": "=IF(AND(I2=\"Cancelled\",J2<>\"\",J2-B2<=ClawbackDays),-ROUND(H2*0.06,2),0)",
+      "meaning": "negative clawback of 6% of deal value when a deal is cancelled within the clawback window"
+    },
+    {
+      "sheet": "Deals",
+      "column": "Team",
+      "cell": "O2",
+      "formula": "=IFERROR(INDEX(Reps!$C$2:$C$20,MATCH(C2,Reps!$A$2:$A$20,0)),\"?\")",
+      "meaning": "rep's team"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Rep Name",
+      "cell": "B2",
+      "formula": "=VLOOKUP(A2,Reps!$A$2:$B$20,2,FALSE)",
+      "meaning": "rep name"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Quarter Start",
+      "cell": "D2",
+      "formula": "=DATE(VALUE(RIGHT(C2,4)),(VALUE(MID(C2,2,1))-1)*3+1,1)",
+      "meaning": "first day of the quarter parsed from the quarter label"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Quarter End",
+      "cell": "E2",
+      "formula": "=EOMONTH(D2,2)",
+      "meaning": "last day of the quarter"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Quarter Quota",
+      "cell": "F2",
+      "formula": "=ROUND(VLOOKUP(A2,Reps!$A$2:$E$20,5,FALSE)/4,0)",
+      "meaning": "annual quota divided by 4 (hard-coded)"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Credited Bookings",
+      "cell": "G2",
+      "formula": "=SUMIFS(Deals!$L$2:$L$100,Deals!$C$2:$C$100,A2,Deals!$K$2:$K$100,C2)",
+      "meaning": "credited deal value for the rep in the quarter"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Attainment",
+      "cell": "H2",
+      "formula": "=IFERROR(G2/F2,0)",
+      "meaning": "bookings as a share of quarterly quota"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Tier Rate",
+      "cell": "I2",
+      "formula": "=VLOOKUP(H2,Tiers,2,TRUE)",
+      "meaning": "commission rate for the attainment bracket (approximate-match lookup)"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Base Commission",
+      "cell": "J2",
+      "formula": "=ROUND(G2*I2,2)",
+      "meaning": "all credited bookings at the tier rate (whole-amount, not marginal tiers)"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Accelerator",
+      "cell": "K2",
+      "formula": "=IF(H2>1,ROUND((G2-F2)*I2*(AccelMult-1),2),0)",
+      "meaning": "extra commission on bookings above quota: excess x rate x (multiplier - 1)"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "SPIFFs",
+      "cell": "L2",
+      "formula": "=SUMIFS(Deals!$M$2:$M$100,Deals!$C$2:$C$100,A2,Deals!$K$2:$K$100,C2)",
+      "meaning": "product bonuses on the rep's won deals in the quarter"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Clawbacks",
+      "cell": "M2",
+      "formula": "=SUMIFS(Deals!$N$2:$N$100,Deals!$C$2:$C$100,A2,Deals!$J$2:$J$100,\">=\"&D2,Deals!$J$2:$J$100,\"<=\"&E2)",
+      "meaning": "clawbacks for deals cancelled during the quarter"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Total Payable",
+      "cell": "P2",
+      "formula": "=MAX(0,SUM(J2:N2))",
+      "meaning": "base + accelerator + SPIFFs + clawbacks + manual adjustment, floored at zero"
+    },
+    {
+      "sheet": "Commission Calc",
+      "column": "Tier",
+      "cell": "Q2",
+      "formula": "=INDEX('Plan Rates'!$C$4:$C$8,MATCH(H2,'Plan Rates'!$A$4:$A$8,1))",
+      "meaning": "tier name (approximate MATCH)"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Rep (per rep)",
+      "cell": "B6",
+      "formula": "=VLOOKUP(A6,Reps!$A$2:$B$20,2,FALSE)",
+      "meaning": "rep name"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Quota (per rep)",
+      "cell": "C6",
+      "formula": "=SUMIFS('Commission Calc'!$F:$F,'Commission Calc'!$A:$A,$A6,'Commission Calc'!$C:$C,$B$3)",
+      "meaning": "rep's quota for the selected period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Bookings (per rep)",
+      "cell": "D6",
+      "formula": "=SUMIFS('Commission Calc'!$G:$G,'Commission Calc'!$A:$A,$A6,'Commission Calc'!$C:$C,$B$3)",
+      "meaning": "rep's credited bookings for the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Attainment (per rep)",
+      "cell": "E6",
+      "formula": "=IFERROR(D6/C6,0)",
+      "meaning": "attainment for the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Payable (period) (per rep)",
+      "cell": "F6",
+      "formula": "=SUMIFS('Commission Calc'!$P:$P,'Commission Calc'!$A:$A,$A6,'Commission Calc'!$C:$C,$B$3)",
+      "meaning": "commission payable for the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Payable YTD (per rep)",
+      "cell": "G6",
+      "formula": "=SUMIF('Commission Calc'!$A:$A,A6,'Commission Calc'!$P:$P)",
+      "meaning": "commission payable year to date"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Total quota",
+      "cell": "C13",
+      "formula": "=SUM(C6:C12)",
+      "meaning": "total quota for the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Total bookings",
+      "cell": "D13",
+      "formula": "=SUM(D6:D12)",
+      "meaning": "total credited bookings for the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Team attainment",
+      "cell": "E13",
+      "formula": "=IFERROR(D13/C13,0)",
+      "meaning": "overall attainment for the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Total payable (period)",
+      "cell": "F13",
+      "formula": "=SUM(F6:F12)",
+      "meaning": "total commission payable for the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Total payable YTD",
+      "cell": "G13",
+      "formula": "=SUM(G6:G12)",
+      "meaning": "total commission payable year to date"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Top rep (attainment)",
+      "cell": "B15",
+      "formula": "{=INDEX('Commission Calc'!B2:B30,MATCH(MAX(IF('Commission Calc'!C2:C30=B3,'Commission Calc'!H2:H30)),IF('Commission Calc'!C2:C30=B3,'Commission Calc'!H2:H30),0))}",
+      "meaning": "name of the rep with the highest attainment in the selected period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Deals won in period",
+      "cell": "B16",
+      "formula": "=COUNTIFS(tblDeals[Quarter],B3,tblDeals[Status],\"Closed Won\")",
+      "meaning": "number of won deals in the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Average won deal",
+      "cell": "B17",
+      "formula": "=IFERROR(AVERAGEIFS(tblDeals[Deal Value],tblDeals[Quarter],B3,tblDeals[Status],\"Closed Won\"),0)",
+      "meaning": "average value of won deals in the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Largest won deal",
+      "cell": "B18",
+      "formula": "=_xlfn.MAXIFS(tblDeals[Deal Value],tblDeals[Quarter],B3,tblDeals[Status],\"Closed Won\")",
+      "meaning": "largest won deal in the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Open pipeline (pending)",
+      "cell": "B19",
+      "formula": "=SUMIFS(tblDeals[Deal Value],tblDeals[Status],\"Pending\")",
+      "meaning": "value of pending deals (all periods)"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Clawbacks YTD",
+      "cell": "B20",
+      "formula": "=SUM(tblDeals[Clawback])",
+      "meaning": "total clawbacks"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Credited (team, period)",
+      "cell": "B23",
+      "formula": "=SUMPRODUCT((tblDeals[Team]=A23)*(tblDeals[Quarter]=$B$3)*tblDeals[Credited Value])",
+      "meaning": "credited bookings for the team in the period"
+    },
+    {
+      "sheet": "Summary",
+      "column": "Selected rep YTD payable",
+      "cell": "B28",
+      "formula": "=SUM(INDIRECT(\"'Commission Calc'!P\"&MATCH(B27,'Commission Calc'!A:A,0)&\":P\"&(MATCH(B27,'Commission Calc'!A:A,0)+COUNTIF('Commission Calc'!A:A,B27)-1)))",
+      "meaning": "year-to-date payable for the rep typed in B27, by building the address of that rep's contiguous block of rows"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Accelerator multiplier",
+      "location": "Plan Rates!F4",
+      "value": 1.5,
+      "namedRange": "AccelMult",
+      "note": "applied to bookings above quota"
+    },
+    {
+      "name": "Renewal credit %",
+      "location": "Plan Rates!F5",
+      "value": 0.5,
+      "namedRange": "RenewalCredit"
+    },
+    {
+      "name": "Clawback window (days)",
+      "location": "Plan Rates!F6",
+      "value": 120,
+      "namedRange": "ClawbackDays"
+    },
+    {
+      "name": "Clawback rate",
+      "location": "Plan Rates!F7",
+      "value": 0.06,
+      "note": "not referenced: Deals!N hard-codes 0.06"
+    },
+    {
+      "name": "Plan year",
+      "location": "Plan Rates!F8",
+      "value": 2026
+    },
+    {
+      "name": "Quarterly quota split",
+      "location": "Plan Rates!F9",
+      "value": 0.25,
+      "note": "not referenced: Commission Calc!F divides annual quota by 4"
+    },
+    {
+      "name": "Reporting period selector",
+      "location": "Summary!B3",
+      "value": "Q4-2026"
+    },
+    {
+      "name": "Rep lookup input",
+      "location": "Summary!B27",
+      "value": "R03"
+    }
+  ],
+  "workflows": [
+    {
+      "entity": "Deal",
+      "field": "Status",
+      "states": [
+        "Pending",
+        "Closed Won",
+        "Cancelled"
+      ],
+      "note": "variants 'closed won' and 'Closed-Won' occur"
+    }
+  ],
+  "overrides": [
+    {
+      "location": "Commission Calc!I16",
+      "note": "tier rate typed (manager-approved) instead of the tier lookup"
+    },
+    {
+      "location": "Commission Calc!P19",
+      "note": "total payable typed as an agreed exit payout instead of the formula"
+    }
+  ],
+  "dataIssues": [
+    {
+      "kind": "inconsistent",
+      "location": "Deals!L32",
+      "note": "hard-coded constant: renewal credit 0.5 typed into this row's formula instead of the RenewalCredit named range"
+    },
+    {
+      "kind": "text-number",
+      "location": "Deals!H11",
+      "note": "deal value stored as text: Credited Value returns the text, so Commission Calc SUMIFS ignores it and the rep's bookings are understated"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Deals!I13",
+      "note": "status 'closed won' in lower case; = comparison is case-insensitive so it is still credited"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Deals!I22",
+      "note": "status 'Closed-Won' (hyphenated) is not equal to 'Closed Won', so this won deal earns no credit or SPIFF"
+    },
+    {
+      "kind": "orphan",
+      "location": "Deals!C19",
+      "note": "rep R08 does not exist; Rep Name would show 'Unknown rep' in Excel (#NAME? cached by LibreOffice) and Team shows '?'; the deal is in no rep's commission"
+    },
+    {
+      "kind": "duplicate",
+      "location": "Deals!A25",
+      "note": "deal D-26023 entered twice (rows 24 and 25); credited twice"
+    },
+    {
+      "kind": "blank",
+      "location": "Deals!G29",
+      "note": "deal type blank; treated as non-renewal (full credit)"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Commission Calc!F2:F25",
+      "note": "hard-coded constant: quarterly quota divides by 4, duplicating Plan Rates!F9 (Quarterly quota split 25%)"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Deals!N2:N38",
+      "note": "hard-coded constant: clawback rate 0.06 typed into the formula, duplicating Plan Rates!F7"
+    }
+  ],
+  "hidden": [
+    {
+      "kind": "sheet",
+      "location": "2025 Plan",
+      "note": "previous year's tier table, kept for reference"
+    },
+    {
+      "kind": "column",
+      "location": "Reps!F:F",
+      "note": "base salary hidden"
+    }
+  ],
+  "namedRanges": [
+    "Tiers",
+    "AccelMult",
+    "RenewalCredit",
+    "ClawbackDays"
+  ],
+  "tables": [
+    "tblDeals"
+  ],
+  "advancedFeatures": [
+    {
+      "feature": "LEFT/MID/FIND/LOWER text building",
+      "location": "Reps!J2",
+      "note": ""
+    },
+    {
+      "feature": "DATEDIF",
+      "location": "Reps!H2",
+      "note": ""
+    },
+    {
+      "feature": "XLOOKUP",
+      "location": "Deals!D2:D38",
+      "note": "LibreOffice 24.2: #NAME? (XLOOKUP unsupported); cached values are #NAME?. Nothing else depends on this column"
+    },
+    {
+      "feature": "VLOOKUP approximate match (tiers)",
+      "location": "Commission Calc!I2",
+      "note": "VLOOKUP(H2,Tiers,2,TRUE)"
+    },
+    {
+      "feature": "MATCH type 1 (approximate)",
+      "location": "Commission Calc!Q2",
+      "note": ""
+    },
+    {
+      "feature": "text parsing of period labels",
+      "location": "Commission Calc!D2",
+      "note": "DATE/VALUE/RIGHT/MID on 'Q3-2026'"
+    },
+    {
+      "feature": "EOMONTH",
+      "location": "Commission Calc!E2",
+      "note": ""
+    },
+    {
+      "feature": "array formula (CSE)",
+      "location": "Summary!B15",
+      "note": "name of the rep with the highest attainment in the selected period"
+    },
+    {
+      "feature": "SUMPRODUCT",
+      "location": "Summary!B23",
+      "note": "boolean multiplication over structured table columns; unlike SUMIFS it coerces a text-number value"
+    },
+    {
+      "feature": "INDIRECT",
+      "location": "Summary!B28",
+      "note": "builds a range address as text; assumes each rep's rows are contiguous in Commission Calc"
+    },
+    {
+      "feature": "MAXIFS / AVERAGEIFS / COUNTIFS on structured references",
+      "location": "Summary!B16:B19",
+      "note": ""
+    }
+  ],
+  "ambiguities": [
+    "Tiers are applied to the whole quarter's bookings (not marginally per bracket). Is that the intended plan design?",
+    "When a won deal is later cancelled it stops being credited in its original quarter AND incurs a clawback in the cancel quarter. Was the original commission already paid, and is the double effect intended?",
+    "Is the clawback 6% of deal value, or should it reverse the commission actually paid on that deal?",
+    "How should quota be prorated for a rep who joins mid-quarter or leaves (R07 joined 1 Jul; R05 left 30 Jun)?",
+    "Are quotas and attainment measured quarterly (as calculated) or annually with quarterly advances?",
+    "How are split deals meant to be handled? Currently via offsetting manual adjustments.",
+    "Should Pending deals ever count, and is the close date or the payment date the commission trigger?",
+    "Do Upsell deals get full credit like New business? Only Renewal is discounted today.",
+    "Who is R08?"
+  ]
+}

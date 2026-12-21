@@ -11,14 +11,14 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { MigrationPlan } from "../engine/migrate.ts";
 import type { ProcessSpec } from "../engine/spec.ts";
-import { generate, runtimeSpec, type Generated } from "./generate.ts";
+import { forPlatform, generate, runtimeSpec, type Generated } from "./generate.ts";
 import { Computer, type Rec } from "../engine/runtime.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FELTKIT = join(ROOT, "node_modules", "@feltdb", "feltkit", "bin", "feltkit.js");
 const TSC = join(ROOT, "node_modules", "typescript", "bin", "tsc");
 const APPBOUNDRY = join(ROOT, "node_modules", "@appport", "appboundry", "package.json");
-export const GENERATOR = `spreadsheet-intelligence-factory/2 (feltkit ${version("@feltdb/feltkit")}, appboundry ${version("@appport/appboundry")})`;
+export const GENERATOR = `spreadsheet-intelligence-factory/3 (feltkit ${version("@feltdb/feltkit")}, appboundry ${version("@appport/appboundry")})`;
 
 function version(pkg: string) { try { return JSON.parse(readFileSync(join(ROOT, "node_modules", pkg, "package.json"), "utf8")).version; } catch { return "missing"; } }
 function appboundryBin(): string {
@@ -162,6 +162,7 @@ export async function call(url: string, token: string, kind: "query" | "mutation
 
 /** Load the workbook's records through the application's own import function, as its owner. Idempotent. */
 export async function migrate(dep: { url: string; ownerToken: string }, spec: ProcessSpec, plan: MigrationPlan) {
+  spec = forPlatform(spec);
   const out: { entity: string; added: number; skipped: number }[] = [];
   for (const e of spec.entities) {
     const rows = plan.records.filter((r) => r.entity === e.name).map((r) => ({ sourceRow: r.sourceRow, flags: r.flags, values: r.values }));
@@ -185,6 +186,7 @@ const near = (a: unknown, b: unknown) => (typeof a === "number" && typeof b === 
  * record's calculated fields and every report figure compared with the workbook's own values.
  */
 export async function verify(dep: { url: string; verifierToken: string; status?: Record<string, unknown> }, spec: ProcessSpec, plan: MigrationPlan, tests?: TestResult): Promise<VerificationReport> {
+  spec = forPlatform(spec);
   const items: VerificationItem[] = [];
   const critical: string[] = [];
   const about = await call(dep.url, dep.verifierToken, "query", "meta:about");
@@ -229,6 +231,8 @@ export async function verify(dep: { url: string; verifierToken: string; status?:
       const edited = row.revision > 1;
       const input = inputsOnly[e.name].find((i) => i.id === row.id)!;
       const matchesSpec = near(actual, engine.value(e.name, input, x.field));
+      if (x.savedError && !edited && near(actual, x.savedError.recomputed)) { items.push({ kind: "calculation", subject: label, ref: x.ref, status: "difference", expected: x.workbook, actual, note: savedErrorNote(x.workbook, x.savedError.recomputed) }); continue; }
+      if (matchesSpec && x.inputConverted && !edited) { items.push({ kind: "calculation", subject: label, ref: x.ref, status: "difference", expected: x.workbook, actual, note: `needs your review: migration converted ${x.inputConverted.join(", ")} from text, and the workbook computed with the text; the application applies the approved rule to the converted value` }); continue; }
       if (matchesSpec && (edited || changedRules)) { items.push({ kind: "calculation", subject: label, ref: x.ref, status: "approved-change", expected: x.workbook, actual, note: edited ? "the record was edited in the application since migration" : "an approved change request changes this rule or its inputs" }); continue; }
       items.push({ kind: "calculation", subject: label, ref: x.ref, status: "difference", expected: x.workbook, actual });
       critical.push(`${label} (${x.ref}): workbook ${JSON.stringify(x.workbook)}, application ${JSON.stringify(actual)}`);
@@ -242,8 +246,10 @@ export async function verify(dep: { url: string; verifierToken: string; status?:
       const metricExpr = x.metric === "value" ? r.outputs.find((o) => o.label === x.label)?.expr : r.rows.find((row) => row.label === x.label)?.metrics.find((m) => m.name === x.metric)?.expr;
       const specValue = metricExpr ? engine.evaluate(metricExpr as any) : undefined;
       const status = ok ? "verified" : near(got, specValue) && (changedRules || Object.values(rowsBy).some((rs) => rs.some((row) => row.revision > 1 || !row.sourceRow))) ? "approved-change" : "difference";
-      items.push({ kind: "report", subject: `${r.label}: ${x.label}${x.metric === "value" ? "" : ` ${x.metric}`}`, ref: x.ref, status, expected: x.workbook, actual: got, ...(status === "approved-change" ? { note: "matches the specification for the application's current records" } : {}) });
-      if (status === "difference") critical.push(`${r.label} ${x.label} (${x.ref}): workbook ${JSON.stringify(x.workbook)}, application ${JSON.stringify(got)}`);
+      const savedError = status === "difference" && x.savedError && near(got, x.savedError.recomputed);
+      const explained = savedError || (status === "difference" && x.inputConverted && near(got, specValue));
+      items.push({ kind: "report", subject: `${r.label}: ${x.label}${x.metric === "value" ? "" : ` ${x.metric}`}`, ref: x.ref, status, expected: x.workbook, actual: got, ...(status === "approved-change" ? { note: "matches the specification for the application's current records" } : savedError ? { note: savedErrorNote(x.workbook, x.savedError!.recomputed) } : explained ? { note: `needs your review: migration converted ${x.inputConverted!.join(", ")} from text, and the workbook computed with the text` } : {}) });
+      if (status === "difference" && !explained) critical.push(`${r.label} ${x.label} (${x.ref}): workbook ${JSON.stringify(x.workbook)}, application ${JSON.stringify(got)}`);
     }
   }
   if (tests) for (const t of tests.tests) items.push({ kind: "behaviour", subject: t.name, status: t.ok ? "verified" : "difference", note: "generated behaviour test, run against the artifact" });
@@ -253,6 +259,8 @@ export async function verify(dep: { url: string; verifierToken: string; status?:
   for (const i of items) summary[i.status]++;
   return { ok: critical.length === 0, critical, summary, items, at: Date.now(), url: dep.url };
 }
+
+const savedErrorNote = (saved: unknown, recomputed: unknown) => `needs your review: the file's saved value is ${JSON.stringify(saved)} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives ${JSON.stringify(recomputed)}, and so does the application`;
 
 /** AppBoundry's own backup of a running installation, restored into a staging state with a new artifact. */
 export function stage(stateDir: string, stagingDir: string, artifact: string): StepEvidence[] {

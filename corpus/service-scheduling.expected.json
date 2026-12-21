@@ -1,0 +1,556 @@
+{
+  "slug": "service-scheduling",
+  "purpose": "A pool and spa maintenance business schedules recurring service visits for clients on weekly to annual plans, logs each visit, and works out who is due or overdue.",
+  "entities": [
+    {
+      "name": "ServicePlan",
+      "sheet": "Setup",
+      "headerRow": 7,
+      "idColumn": "Plan Code",
+      "records": 5,
+      "fields": [
+        "Plan Code",
+        "Plan Name",
+        "Interval",
+        "Unit",
+        "Price per Visit",
+        "Visit Minutes"
+      ]
+    },
+    {
+      "name": "Technician",
+      "sheet": "Setup",
+      "headerRow": 7,
+      "idColumn": "Tech ID",
+      "records": 4,
+      "fields": [
+        "Tech ID",
+        "Tech Name",
+        "Zone",
+        "Max Visits/Day"
+      ]
+    },
+    {
+      "name": "Client",
+      "sheet": "Clients",
+      "headerRow": 1,
+      "idColumn": "Client ID",
+      "records": 20,
+      "fields": [
+        "Client ID",
+        "Client Name",
+        "Street Address",
+        "Suburb",
+        "Phone",
+        "Plan",
+        "Start Date",
+        "Tech",
+        "Status",
+        "Preferred Day",
+        "Access Notes"
+      ]
+    },
+    {
+      "name": "Visit",
+      "sheet": "Visits",
+      "headerRow": 1,
+      "idColumn": "Visit ID",
+      "records": 39,
+      "fields": [
+        "Visit ID",
+        "Visit Date",
+        "Client ID",
+        "Client Name",
+        "Tech",
+        "Outcome",
+        "Minutes",
+        "Chemicals $",
+        "Charge",
+        "Month",
+        "Notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "Client.Plan",
+      "to": "ServicePlan.Plan Code"
+    },
+    {
+      "from": "Client.Tech",
+      "to": "Technician.Tech ID"
+    },
+    {
+      "from": "Visit.Client ID",
+      "to": "Client.Client ID"
+    },
+    {
+      "from": "Visit.Tech",
+      "to": "Technician.Tech ID"
+    }
+  ],
+  "calculations": [
+    {
+      "sheet": "Visits",
+      "column": "Client Name",
+      "cell": "D2",
+      "formula": "=IFERROR(VLOOKUP(C2,Clients!$A$2:$B$60,2,FALSE),\"??\")",
+      "meaning": "client name looked up from Clients"
+    },
+    {
+      "sheet": "Visits",
+      "column": "Charge",
+      "cell": "I2",
+      "formula": "=IF(F2=\"Completed\",IFERROR(VLOOKUP(VLOOKUP(C2,Clients!$A$2:$F$60,6,FALSE),PlanTable,5,FALSE),0),0)",
+      "meaning": "price per visit of the client's plan, only for completed visits (nested VLOOKUP)"
+    },
+    {
+      "sheet": "Visits",
+      "column": "Month",
+      "cell": "J2",
+      "formula": "=TEXT(B2,\"yyyy-mm\")",
+      "meaning": "visit month as text yyyy-mm"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Client ID",
+      "cell": "A2",
+      "formula": "=Clients!A2",
+      "meaning": "client ID mirrored from Clients"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Client Name",
+      "cell": "B2",
+      "formula": "=Clients!B2",
+      "meaning": "client name mirrored from Clients"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Plan",
+      "cell": "C2",
+      "formula": "=Clients!F2",
+      "meaning": "plan code mirrored from Clients"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Interval",
+      "cell": "D2",
+      "formula": "=IFERROR(VLOOKUP(C2,PlanTable,3,FALSE),\"\")",
+      "meaning": "plan interval"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Unit",
+      "cell": "E2",
+      "formula": "=IFERROR(VLOOKUP(C2,PlanTable,4,FALSE),\"\")",
+      "meaning": "plan interval unit: W weeks or M months"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Last Completed",
+      "cell": "F2",
+      "formula": "=_xlfn.MAXIFS(Visits!$B$2:$B$80,Visits!$C$2:$C$80,A2,Visits!$F$2:$F$80,\"Completed\")",
+      "meaning": "date of the client's most recent completed visit (0 if none)"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Next Due",
+      "cell": "G2",
+      "formula": "=IF(D2=\"\",\"\",WORKDAY(IF(E2=\"M\",EDATE(IF(F2=0,Clients!G2,F2),D2),IF(F2=0,Clients!G2,F2)+7*D2)-1,1,Holidays))",
+      "meaning": "last completed visit (or start date if none) plus the plan interval in months (EDATE) or weeks, moved forward to the next working day that is not a public holiday"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Days Until Due",
+      "cell": "H2",
+      "formula": "=IF(G2=\"\",\"\",G2-TODAY())",
+      "meaning": "days from today to the next due date (negative = past due)"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Due Status",
+      "cell": "I2",
+      "formula": "=IF(Clients!I2<>\"Active\",\"Inactive\",IF(G2=\"\",\"No plan\",_xlfn.IFS(H2<-GraceDays,\"OVERDUE\",H2<0,\"Due now\",H2<=7,\"Due soon\",TRUE,\"Scheduled\")))",
+      "meaning": "Inactive / No plan / OVERDUE (past due by more than the grace days) / Due now / Due soon (within 7 days) / Scheduled"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Missed (90d)",
+      "cell": "J2",
+      "formula": "=COUNTIFS(Visits!$C$2:$C$80,A2,Visits!$F$2:$F$80,\"Missed*\",Visits!$B$2:$B$80,\">=\"&(TODAY()-90))",
+      "meaning": "missed visits in the last 90 days (wildcard match on 'Missed')"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Visits YTD",
+      "cell": "K2",
+      "formula": "=COUNTIFS(Visits!$C$2:$C$80,A2,Visits!$F$2:$F$80,\"Completed\",Visits!$B$2:$B$80,\">=\"&DATE(YEAR(TODAY()),1,1))",
+      "meaning": "completed visits this calendar year"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Revenue YTD",
+      "cell": "L2",
+      "formula": "=SUMIFS(Visits!$I$2:$I$80,Visits!$C$2:$C$80,A2,Visits!$B$2:$B$80,\">=\"&DATE(YEAR(TODAY()),1,1))",
+      "meaning": "visit charges this calendar year"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Tenure (months)",
+      "cell": "M2",
+      "formula": "=IFERROR(DATEDIF(Clients!G2,TODAY(),\"m\"),\"\")",
+      "meaning": "whole months since the client started"
+    },
+    {
+      "sheet": "Schedule",
+      "column": "Tech Name",
+      "cell": "N2",
+      "formula": "=IFERROR(INDEX(Setup!$I$8:$I$11,MATCH(Clients!H2,Setup!$H$8:$H$11,0)),\"Unassigned\")",
+      "meaning": "assigned technician's name, or Unassigned"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": null,
+      "cell": "B2",
+      "formula": "=TODAY()",
+      "meaning": "report date"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Overdue clients",
+      "cell": "B4",
+      "formula": "=COUNTIF(Schedule!I2:I40,\"OVERDUE\")",
+      "meaning": "clients more than the grace period past due"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Due in next 7 days",
+      "cell": "B5",
+      "formula": "=COUNTIFS(Schedule!G2:G40,\">=\"&TODAY(),Schedule!G2:G40,\"<=\"&TODAY()+ReminderDays)",
+      "meaning": "clients with a next-due date within the reminder window"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Missed visits (last 30 days)",
+      "cell": "B6",
+      "formula": "=COUNTIFS(Visits!F2:F80,\"Missed*\",Visits!B2:B80,\">=\"&TODAY()-30)",
+      "meaning": "missed visits in the last 30 days"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Visits completed this month",
+      "cell": "B7",
+      "formula": "=COUNTIFS(Visits!F2:F80,\"Completed\",Visits!B2:B80,\">=\"&EOMONTH(TODAY(),-1)+1,Visits!B2:B80,\"<=\"&EOMONTH(TODAY(),0))",
+      "meaning": "completed visits in the current month"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Completion rate this month",
+      "cell": "B8",
+      "formula": "=IFERROR(B7/COUNTIFS(Visits!B2:B80,\">=\"&EOMONTH(TODAY(),-1)+1,Visits!B2:B80,\"<=\"&EOMONTH(TODAY(),0)),0)",
+      "meaning": "completed visits as a share of all logged visits this month"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Revenue this month",
+      "cell": "B9",
+      "formula": "=SUMIFS(Visits!I2:I80,Visits!B2:B80,\">=\"&EOMONTH(TODAY(),-1)+1,Visits!B2:B80,\"<=\"&EOMONTH(TODAY(),0))",
+      "meaning": "visit charges this month"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Avg minutes per completed visit",
+      "cell": "B10",
+      "formula": "=ROUND(AVERAGEIFS(Visits!G2:G80,Visits!F2:F80,\"Completed\"),0)",
+      "meaning": "average duration of completed visits"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Working days left this month",
+      "cell": "B11",
+      "formula": "=NETWORKDAYS(TODAY(),EOMONTH(TODAY(),0),Holidays)",
+      "meaning": "working days remaining in the month excluding public holidays"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Distinct clients visited this month",
+      "cell": "B12",
+      "formula": "{=SUM(IF(FREQUENCY(IF((Visits!B2:B80>=EOMONTH(TODAY(),-1)+1)*(Visits!B2:B80<=EOMONTH(TODAY(),0)),MATCH(Visits!C2:C80,Visits!C2:C80,0)),ROW(Visits!C2:C80)-ROW(Visits!C2)+1)>0,1))}",
+      "meaning": "number of different clients with any logged visit this month"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Technician (row)",
+      "cell": "A15",
+      "formula": "=Setup!I8",
+      "meaning": "technician name from Setup"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Active clients (tech)",
+      "cell": "B15",
+      "formula": "=COUNTIFS(Schedule!$N$2:$N$40,A15,Schedule!$I$2:$I$40,\"<>Inactive\")",
+      "meaning": "non-inactive clients assigned to the technician"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Overdue (tech)",
+      "cell": "C15",
+      "formula": "=SUMPRODUCT((Schedule!$N$2:$N$40=A15)*(Schedule!$I$2:$I$40=\"OVERDUE\"))",
+      "meaning": "overdue clients for the technician"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Completed this month (tech)",
+      "cell": "D15",
+      "formula": "=COUNTIFS(Visits!$E$2:$E$80,Setup!H8,Visits!$F$2:$F$80,\"Completed\",Visits!$B$2:$B$80,\">=\"&EOMONTH(TODAY(),-1)+1)",
+      "meaning": "visits the technician completed this month"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Due date (k-th earliest)",
+      "cell": "C21",
+      "formula": "=SMALL(Schedule!$G$2:$G$40,A21)",
+      "meaning": "k-th earliest next-due date across all clients"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Next due client",
+      "cell": "B21",
+      "formula": "=INDEX(Schedule!$B$2:$B$40,MATCH(C21,Schedule!$G$2:$G$40,0))",
+      "meaning": "client whose next-due date matches"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Reminder window (days)",
+      "location": "Setup!B3",
+      "value": 7,
+      "namedRange": "ReminderDays"
+    },
+    {
+      "name": "Overdue grace (days)",
+      "location": "Setup!B4",
+      "value": 3,
+      "namedRange": "GraceDays"
+    },
+    {
+      "name": "Standard visit minutes",
+      "location": "Setup!B5",
+      "value": 45,
+      "note": "not referenced by any formula"
+    },
+    {
+      "name": "Public holidays",
+      "location": "Setup!M8:M14",
+      "value": [
+        "2026-10-05",
+        "2026-12-25",
+        "2026-12-28",
+        "2027-01-01",
+        "2027-01-26",
+        "2027-03-08",
+        "2027-04-02"
+      ],
+      "namedRange": "Holidays"
+    }
+  ],
+  "workflows": [
+    {
+      "entity": "Client",
+      "field": "Status",
+      "states": [
+        "Active",
+        "Paused",
+        "Cancelled"
+      ]
+    },
+    {
+      "entity": "Visit",
+      "field": "Outcome",
+      "states": [
+        "Completed",
+        "Missed - No Access",
+        "Rescheduled",
+        "Cancelled by Client"
+      ],
+      "note": "'No-show' and case variants also occur"
+    },
+    {
+      "entity": "Client (derived)",
+      "field": "Due Status",
+      "states": [
+        "Scheduled",
+        "Due soon",
+        "Due now",
+        "OVERDUE",
+        "Inactive",
+        "No plan"
+      ],
+      "note": "computed on Schedule, not entered"
+    }
+  ],
+  "overrides": [
+    {
+      "location": "Schedule!G21",
+      "note": "next due date typed over the formula (client closed for renovation)"
+    }
+  ],
+  "dataIssues": [
+    {
+      "kind": "orphan",
+      "location": "Clients!F18",
+      "note": "plan code 'PREM' is not in the plan table; Schedule shows 'No plan' for this client"
+    },
+    {
+      "kind": "duplicate",
+      "location": "Clients!A20",
+      "note": "C119 'Harrow, J & P' is the same household as C104 'J & P Harrow' (same address) entered again"
+    },
+    {
+      "kind": "blank",
+      "location": "Clients!H17",
+      "note": "no technician assigned to C116"
+    },
+    {
+      "kind": "malformed-date",
+      "location": "Clients!G13",
+      "note": "start date typed as text '15th March 2026'; Tenure shows blank via IFERROR"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Visits!F21",
+      "note": "outcome 'No-show' is not in the validation list and does not match the 'Missed*' wildcard, so it is not counted as missed"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Visits!F17",
+      "note": "outcome typed 'completed' (lower case); comparisons are case-insensitive so it still counts"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Visits!F40",
+      "note": "outcome typed 'MISSED - NO ACCESS' (upper case)"
+    },
+    {
+      "kind": "malformed-date",
+      "location": "Visits!B38",
+      "note": "visit date '18/12/2026' stored as text: MAXIFS ignores it, so C101's last completed visit and next due date are a week early; Month formula returns the text unchanged"
+    },
+    {
+      "kind": "duplicate",
+      "location": "Visits!A28",
+      "note": "C108 visit on 8 Dec entered twice (rows 27 and 28, different Visit IDs); revenue double-counted"
+    },
+    {
+      "kind": "orphan",
+      "location": "Visits!C23:C24",
+      "note": "test entries for non-existent client C999 (rows hidden); Client Name shows '??'; they are still counted by the Dashboard visit counts, completion rate and missed-visit count"
+    },
+    {
+      "kind": "blank",
+      "location": "Visits!H",
+      "note": "Chemicals $ blank on missed/rescheduled visits"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Schedule!I2:I21",
+      "note": "hard-coded constant: 'Due soon' window of 7 days typed into the formula, duplicating Setup!B3 (ReminderDays)"
+    }
+  ],
+  "hidden": [
+    {
+      "kind": "column",
+      "location": "Clients!E:E",
+      "note": "phone numbers hidden"
+    },
+    {
+      "kind": "row",
+      "location": "Visits!23:23",
+      "note": "test entries hidden"
+    },
+    {
+      "kind": "row",
+      "location": "Visits!24:24",
+      "note": "test entries hidden"
+    }
+  ],
+  "namedRanges": [
+    "ReminderDays",
+    "GraceDays",
+    "PlanTable",
+    "Holidays"
+  ],
+  "tables": [
+    "tblTechs"
+  ],
+  "advancedFeatures": [
+    {
+      "feature": "EDATE + WORKDAY with holiday list",
+      "location": "Schedule!G2",
+      "note": "nested IF/EDATE/WORKDAY(...,Holidays)"
+    },
+    {
+      "feature": "IFS",
+      "location": "Schedule!I2",
+      "note": ""
+    },
+    {
+      "feature": "MAXIFS",
+      "location": "Schedule!F2",
+      "note": ""
+    },
+    {
+      "feature": "COUNTIFS with wildcard criterion",
+      "location": "Schedule!J2",
+      "note": "\"Missed*\""
+    },
+    {
+      "feature": "DATEDIF",
+      "location": "Schedule!M2",
+      "note": ""
+    },
+    {
+      "feature": "nested VLOOKUP",
+      "location": "Visits!I2",
+      "note": ""
+    },
+    {
+      "feature": "positional mirror of another sheet",
+      "location": "Schedule!A2:C21",
+      "note": "Schedule rows reference Clients by row number (=Clients!A2), so sorting Clients would silently misalign Schedule"
+    },
+    {
+      "feature": "array formula (CSE)",
+      "location": "Dashboard!B12",
+      "note": "number of different clients with any logged visit this month"
+    },
+    {
+      "feature": "FREQUENCY/MATCH distinct count",
+      "location": "Dashboard!B12",
+      "note": ""
+    },
+    {
+      "feature": "SUMPRODUCT",
+      "location": "Dashboard!C15",
+      "note": "boolean multiplication over tech name and status"
+    },
+    {
+      "feature": "SMALL + INDEX/MATCH ranking",
+      "location": "Dashboard!B21:C25",
+      "note": "includes inactive clients; ties on the same date return the same client twice"
+    }
+  ],
+  "ambiguities": [
+    "Should the next visit be scheduled from the last completed visit (as now) or from the planned date, so a late visit does not drift the schedule?",
+    "Should a visit be booked on the client's Preferred Day? The formula ignores Preferred Day.",
+    "Are 'Rescheduled' visits supposed to carry a new date somewhere? There is no rescheduled-to column.",
+    "Is a 'No-show' (technician did not attend) a missed visit for reporting? It is not counted as Missed.",
+    "What does plan 'PREM' cost and how often is it serviced?",
+    "Are missed visits (no access) charged? Charge is only applied to Completed.",
+    "Are C104 and C119 the same client to be merged, or a second pool at the same address?",
+    "Should the 'due soon' window always equal the reminder window in Setup (both 7 today)?",
+    "Is Max Visits/Day meant to cap daily scheduling? Nothing uses it."
+  ]
+}

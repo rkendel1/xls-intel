@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { MigrationPlan } from "../engine/migrate.ts";
+import { RESERVED_COLLECTIONS } from "@feltdb/feltkit";
 import { sha256 } from "../engine/sha256.ts";
 import type { ProcessSpec, SpecEntity, SpecField } from "../engine/spec.ts";
 
@@ -42,7 +43,27 @@ export function runtimeSpec(spec: ProcessSpec) {
   };
 }
 
-export function generate(spec: ProcessSpec, plan: MigrationPlan, opts: { specVersion: number; specDigest: string; generator: string }): Generated {
+/** Collection and module names the generated application itself uses, beside FeltKit's reserved ones. */
+const GENERATOR_NAMES = new Set(["app", "settings", "history", "reports", "activity", "meta", "auth", "tenants", "api"]);
+/**
+ * The specification with collection names the platform accepts: an entity whose name FeltKit reserves (its exported
+ * RESERVED_COLLECTIONS, e.g. "jobs") or this generator uses gets a "Records" suffix. Its name, label and data are
+ * unchanged. Generation, migration and verification all go through this, so they agree.
+ */
+export function forPlatform(spec: ProcessSpec): ProcessSpec {
+  const taken = new Set<string>();
+  const entities = spec.entities.map((e) => {
+    let c = e.collection;
+    const blocked = (x: string) => RESERVED_COLLECTIONS.has(x) || GENERATOR_NAMES.has(x) || x.startsWith("_") || taken.has(x);
+    if (blocked(c)) { c = `${e.collection}Records`; for (let i = 2; blocked(c); i++) c = `${e.collection}Records${i}`; }
+    taken.add(c);
+    return c === e.collection ? e : { ...e, collection: c };
+  });
+  return entities.every((e, i) => e === spec.entities[i]) ? spec : { ...spec, entities };
+}
+
+export function generate(approved: ProcessSpec, plan: MigrationPlan, opts: { specVersion: number; specDigest: string; generator: string }): Generated {
+  const spec = forPlatform(approved);
   const files: { path: string; content: string }[] = [];
   const add = (path: string, content: string) => files.push({ path, content });
   const name = spec.app.name;
@@ -303,7 +324,7 @@ export const create = app.mutation({
   access: "data.write",
   args: { values },
   handler: async (ctx, { values: v }) => {
-    ${wf ? `if (v.${wf.field} !== undefined && v.${wf.field} !== null && !ctx.auth.has("status.any") && v.${wf.field} !== ${JSON.stringify(wf.states[0])}) fail("FAILED_PRECONDITION", "New records start at ${wf.states[0]}");\n    ` : ""}const clean = Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined && x !== null && x !== ""));
+    ${wf ? `if (v.${wf.field} !== undefined && v.${wf.field} !== null && !ctx.auth.has("status.any") && v.${wf.field} !== ${JSON.stringify(wf.states[0])}) fail("FAILED_PRECONDITION", "New records start at ${wf.states[0]}");\n    ` : ""}const clean = Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined && x !== null && (x as unknown) !== ""));
     ${wf ? `if (clean.${wf.field} === undefined) clean.${wf.field} = ${JSON.stringify(wf.states[0])};\n    ` : ""}await validate(ctx, ENTITY, clean, null);
     const id = await ctx.db.insert(${e.collection}, { ...clean, revision: 1, updatedAt: Date.now() });
     await record(ctx, ENTITY, id, "created", clean);
@@ -431,7 +452,9 @@ test("migrated records compute what the workbook computed", async () => {
     for (const e of SPEC.entities as unknown as any[]) {
       const rows = (await t.as(viewer).query(q(\`\${e.collection}:list\`), {})) as any[];
       assert.equal(rows.length, M.records.filter((r: any) => r.entity === e.name).length, \`\${e.label}: every row migrated\`);
-      for (const x of M.expectations.filter((x: any) => x.entity === e.name && !x.volatile)) {
+      // Values whose inputs migration converted from text, or whose saved value is an error the workbook itself does not
+      // compute, are reported for review by verification, not asserted here.
+      for (const x of M.expectations.filter((x: any) => x.entity === e.name && !x.volatile && !x.inputConverted && !x.savedError)) {
         const r = rows.find((row) => String(row[e.idField ?? "sourceRow"]) === x.key);
         assert.ok(r, \`\${x.key} present\`);
         assert.ok(same(r[x.field], x.workbook), \`\${x.ref}: workbook \${JSON.stringify(x.workbook)}, application \${JSON.stringify(r[x.field])}\`);
@@ -439,7 +462,7 @@ test("migrated records compute what the workbook computed", async () => {
     }
     for (const r of SPEC.reports as unknown as any[]) {
       const out = (await t.as(viewer).query(q("reports:run"), { name: r.name })) as any;
-      for (const x of M.reportExpectations.filter((x: any) => x.report === r.name)) {
+      for (const x of M.reportExpectations.filter((x: any) => x.report === r.name && !x.inputConverted && !x.savedError)) {
         const got = x.metric === "value" ? out.outputs.find((o: any) => o.label === x.label)?.value : out.rows.find((row: any) => row.label === x.label)?.metrics[x.metric];
         assert.ok(same(got, x.workbook), \`\${x.ref}: workbook \${JSON.stringify(x.workbook)}, application \${JSON.stringify(got)}\`);
       }
@@ -470,11 +493,12 @@ test("rules hold for new records: required, lists, references and unique identif
       if (wf) { inputs[wf.field] = wf.states[0]; for (const st of wf.stamps) delete inputs[st.field]; }
       if (e.idField) {
         if (e.uniqueId) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: inputs }), { code: "CONFLICT" }, \`\${e.label}: duplicate \${e.idField} refused\`);
-        inputs[e.idField] = \`\${inputs[e.idField]}-NEW\`;
+        const ids = rows.map((r) => r[e.idField]);
+        inputs[e.idField] = typeof inputs[e.idField] === "number" ? Math.max(...ids.filter((x) => typeof x === "number")) + 1 : \`\${inputs[e.idField]}-NEW\`;
       }
       for (const f of e.fields.filter((f: any) => f.enum && f.enforceEnum && !(wf && wf.field === f.name))) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: { ...inputs, [f.name]: "Not-A-Listed-Value" } }), { code: "INVALID_ARGUMENT" }, \`\${f.label}: list enforced\`);
       for (const f of e.fields.filter((f: any) => f.reference?.enforce)) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: { ...inputs, [f.name]: "NO-SUCH-RECORD" } }), { code: "FAILED_PRECONDITION" }, \`\${f.label}: reference enforced\`);
-      for (const f of e.fields.filter((f: any) => f.required && !f.calc)) { const v = { ...inputs }; delete v[f.name]; await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: v }), { code: "INVALID_ARGUMENT" }, \`\${f.label}: required\`); }
+      for (const f of e.fields.filter((f: any) => f.required && !f.calc && !(wf && wf.field === f.name))) { const v = { ...inputs }; delete v[f.name]; await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: v }), { code: "INVALID_ARGUMENT" }, \`\${f.label}: required\`); }
       const id = await t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: inputs });
       const created = (await t.as(viewer).query(q(\`\${e.collection}:get\`), { id })) as any;
       for (const f of e.fields.filter((f: any) => f.calc && !f.calc.volatile)) assert.notEqual(created[f.name], undefined, \`\${f.label} computed for a new record\`);

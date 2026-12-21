@@ -1,0 +1,41 @@
+Corpus build check - generated 2026-12-21 (TODAY()-dependent cached values reflect this date)
+Recalculated by: LibreOffice 24.2.7.2 420(Build:2)
+Formula cells are counted from the saved XML; 'no cached value' = <f> without <v>; 'error' = cached error value.
+
+== job-costing.xlsx
+sheets: 6  Dashboard: 29 formulas; Jobs: 130 formulas; Timesheets: 200 formulas; Materials: 55 formulas; Change Orders: 10 formulas; Settings: 0 formulas
+formula cells: 424
+formula cells with no cached value: 0
+formula cells with an error value: 1
+  Timesheets!K41 = #VALUE!   e.g. =A41+7-WEEKDAY(A41,2)
+answer-key cells failing verification: 0
+
+== inventory-purchasing.xlsx
+sheets: 6  Stock Summary: 36 formulas; Items: 126 formulas; Purchase Orders: 174 formulas; Movements: 40 formulas; Suppliers: 0 formulas; Lists [hidden]: 0 formulas
+formula cells: 376
+formula cells with no cached value: 0
+formula cells with an error value: 25
+  Purchase Orders!E2..E26 (25 cells) = #NAME?   e.g. =_xlfn.xlookup(D2,tblItems[SKU],tblItems[Description],"** check SKU **")
+answer-key cells failing verification: 0
+
+== service-scheduling.xlsx
+sheets: 5  Dashboard: 36 formulas; Schedule: 279 formulas; Clients: 0 formulas; Visits: 117 formulas; Setup: 0 formulas
+formula cells: 432
+formula cells with no cached value: 0
+formula cells with an error value: 0
+answer-key cells failing verification: 0
+
+== sales-commission.xlsx
+sheets: 6  Summary: 57 formulas; Deals: 222 formulas; Reps: 14 formulas; Commission Calc: 310 formulas; Plan Rates: 0 formulas; 2025 Plan [hidden]: 0 formulas
+formula cells: 603
+formula cells with no cached value: 0
+formula cells with an error value: 37
+  Deals!D2..D38 (37 cells) = #NAME?   e.g. =_xlfn.xlookup(C2,Reps!$A$2:$A$20,Reps!$B$2:$B$20,"Unknown rep")
+answer-key cells failing verification: 0
+
+== ar-payments.xlsx
+sheets: 5  Aging Summary: 41 formulas; Customers: 56 formulas; Invoices: 368 formulas; Payments: 33 formulas; Settings: 1 formulas
+formula cells: 499
+formula cells with no cached value: 0
+formula cells with an error value: 0
+answer-key cells failing verification: 0

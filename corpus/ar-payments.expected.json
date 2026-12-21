@@ -1,0 +1,588 @@
+{
+  "slug": "ar-payments",
+  "purpose": "A print and signage business tracks customer invoices, applies payments, and ages unpaid balances to decide who to chase and how hard.",
+  "entities": [
+    {
+      "name": "PaymentTerms",
+      "sheet": "Settings",
+      "headerRow": 8,
+      "idColumn": "Terms",
+      "records": 5,
+      "fields": [
+        "Terms",
+        "Days",
+        "Basis"
+      ]
+    },
+    {
+      "name": "DunningStage",
+      "sheet": "Settings",
+      "headerRow": 8,
+      "idColumn": "Days Overdue From",
+      "records": 6,
+      "fields": [
+        "Days Overdue From",
+        "Action"
+      ]
+    },
+    {
+      "name": "Customer",
+      "sheet": "Customers",
+      "headerRow": 1,
+      "idColumn": "Cust ID",
+      "records": 14,
+      "fields": [
+        "Cust ID",
+        "Customer Name",
+        "Terms",
+        "Credit Limit",
+        "Contact",
+        "Email",
+        "Open Balance",
+        "Oldest Invoice (days)",
+        "Over Limit",
+        "Collections Stage",
+        "On Hold",
+        "Notes"
+      ]
+    },
+    {
+      "name": "Invoice",
+      "sheet": "Invoices",
+      "headerRow": 1,
+      "idColumn": "Invoice No",
+      "records": 37,
+      "fields": [
+        "Invoice No",
+        "Invoice Date",
+        "Cust ID",
+        "Customer",
+        "Description",
+        "Net Amount",
+        "GST",
+        "Total",
+        "Due Date",
+        "Paid",
+        "Credits",
+        "Balance",
+        "Status",
+        "Days Outstanding",
+        "Days Overdue",
+        "Aging Bucket",
+        "Month",
+        "Notes"
+      ]
+    },
+    {
+      "name": "Payment",
+      "sheet": "Payments",
+      "headerRow": 1,
+      "idColumn": "Payment ID",
+      "records": 33,
+      "fields": [
+        "Payment ID",
+        "Date",
+        "Cust ID",
+        "Invoice No",
+        "Amount",
+        "Method",
+        "Bank Ref",
+        "Days to Pay",
+        "Notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "Invoice.Cust ID",
+      "to": "Customer.Cust ID"
+    },
+    {
+      "from": "Payment.Invoice No",
+      "to": "Invoice.Invoice No"
+    },
+    {
+      "from": "Payment.Cust ID",
+      "to": "Customer.Cust ID"
+    },
+    {
+      "from": "Customer.Terms",
+      "to": "PaymentTerms.Terms"
+    }
+  ],
+  "calculations": [
+    {
+      "sheet": "Customers",
+      "column": "Open Balance",
+      "cell": "G2",
+      "formula": "=SUMIFS(Invoices!$L$2:$L$200,Invoices!$C$2:$C$200,A2)",
+      "meaning": "sum of invoice balances for the customer"
+    },
+    {
+      "sheet": "Customers",
+      "column": "Oldest Invoice (days)",
+      "cell": "H2",
+      "formula": "=_xlfn.MAXIFS(Invoices!$N$2:$N$200,Invoices!$C$2:$C$200,A2)",
+      "meaning": "days outstanding of the customer's oldest open invoice"
+    },
+    {
+      "sheet": "Customers",
+      "column": "Over Limit",
+      "cell": "I2",
+      "formula": "=IF(G2>D2,\"OVER\",\"\")",
+      "meaning": "OVER when open balance exceeds the credit limit"
+    },
+    {
+      "sheet": "Customers",
+      "column": "Collections Stage",
+      "cell": "J2",
+      "formula": "=IF(G2<=SmallBalance,\"Clear\",VLOOKUP(_xlfn.MAXIFS(Invoices!$O$2:$O$200,Invoices!$C$2:$C$200,A2),Dunning,2,TRUE))",
+      "meaning": "dunning action for the customer's most overdue invoice (approximate-match on days overdue)"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "Customer",
+      "cell": "D2",
+      "formula": "=IFERROR(INDEX(Customers!$B$2:$B$50,MATCH(C2,Customers!$A$2:$A$50,0)),\"UNKNOWN\")",
+      "meaning": "customer name from Customers"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "GST",
+      "cell": "G2",
+      "formula": "=ROUND(F2*0.1,2)",
+      "meaning": "GST at 10% (hard-coded)"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "Total",
+      "cell": "H2",
+      "formula": "=F2+G2",
+      "meaning": "net plus GST"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "Due Date",
+      "cell": "I2",
+      "formula": "=IFERROR(IF(VLOOKUP(INDEX(Customers!$C$2:$C$50,MATCH(C2,Customers!$A$2:$A$50,0)),TermsTable,3,FALSE)=\"EOM\",EOMONTH(B2,0)+30,B2+VLOOKUP(INDEX(Customers!$C$2:$C$50,MATCH(C2,Customers!$A$2:$A$50,0)),TermsTable,2,FALSE)),B2+30)",
+      "meaning": "invoice date plus the customer's terms days, or end of month + 30 for EOM terms; 30 days if terms are missing"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "Paid",
+      "cell": "J2",
+      "formula": "=SUMIFS(Payments!$E$2:$E$200,Payments!$D$2:$D$200,A2)",
+      "meaning": "payments applied to the invoice"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "Balance",
+      "cell": "L2",
+      "formula": "=ROUND(H2-J2-K2,2)",
+      "meaning": "total less payments and credits"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "Days Outstanding",
+      "cell": "N2",
+      "formula": "=IF(L2<=SmallBalance,0,TODAY()-B2)",
+      "meaning": "days since invoice date for unpaid invoices"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "Days Overdue",
+      "cell": "O2",
+      "formula": "=IF(L2<=SmallBalance,0,MAX(0,TODAY()-I2))",
+      "meaning": "days past due date for unpaid invoices"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "Aging Bucket",
+      "cell": "P2",
+      "formula": "=IF(L2<=SmallBalance,\"Paid\",IF(N2<=30,\"0-30\",IF(N2<=60,\"31-60\",IF(N2<=90,\"61-90\",\"90+\"))))",
+      "meaning": "aging bucket by days since invoice date"
+    },
+    {
+      "sheet": "Invoices",
+      "column": "Month",
+      "cell": "Q2",
+      "formula": "=TEXT(B2,\"mmm yyyy\")",
+      "meaning": "invoice month label"
+    },
+    {
+      "sheet": "Payments",
+      "column": "Days to Pay",
+      "cell": "H2",
+      "formula": "=IFERROR(B2-INDEX(Invoices!$B$2:$B$200,MATCH(D2,Invoices!$A$2:$A$200,0)),\"\")",
+      "meaning": "days from invoice date to payment"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": null,
+      "cell": "B2",
+      "formula": "=AsAt",
+      "meaning": "as-at date (today)"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Invoices in bucket",
+      "cell": "B5",
+      "formula": "=COUNTIFS(tblInvoices[Aging Bucket],A5)",
+      "meaning": "number of invoices in the aging bucket"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Amount in bucket",
+      "cell": "C5",
+      "formula": "=SUMIFS(tblInvoices[Balance],tblInvoices[Aging Bucket],A5)",
+      "meaning": "balance in the aging bucket"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "% of AR in bucket",
+      "cell": "D5",
+      "formula": "=IFERROR(C5/$C$9,0)",
+      "meaning": "bucket share of aged total"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Total invoices aged",
+      "cell": "B9",
+      "formula": "=SUM(B5:B8)",
+      "meaning": "invoices with an open balance"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Total aged balance",
+      "cell": "C9",
+      "formula": "=SUM(C5:C8)",
+      "meaning": "total of the four aging buckets"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Total %",
+      "cell": "D9",
+      "formula": "=SUM(D5:D8)",
+      "meaning": "should be 100%"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Total receivables (all balances)",
+      "cell": "B11",
+      "formula": "=SUM(tblInvoices[Balance])",
+      "meaning": "all invoice balances including overpayments and sub-threshold balances (may differ from C9)"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Overdue amount",
+      "cell": "B12",
+      "formula": "=SUMIFS(tblInvoices[Balance],tblInvoices[Days Overdue],\">0\")",
+      "meaning": "balance on invoices past their due date"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "DSO (90-day)",
+      "cell": "B13",
+      "formula": "=IFERROR(ROUND(B11/SUMIFS(tblInvoices[Total],tblInvoices[Invoice Date],\">=\"&(AsAt-90))*90,1),0)",
+      "meaning": "days sales outstanding: receivables / last 90 days' invoicing x 90"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Average days to pay",
+      "cell": "B14",
+      "formula": "=ROUND(AVERAGE(Payments!H2:H100),1)",
+      "meaning": "average days from invoice to payment across recorded payments"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Average age of open invoices",
+      "cell": "B15",
+      "formula": "=ROUND(AVERAGEIFS(tblInvoices[Days Outstanding],tblInvoices[Balance],\">\"&SmallBalance),1)",
+      "meaning": "mean days outstanding of open invoices"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Balance-weighted age (days)",
+      "cell": "B16",
+      "formula": "{=ROUND(SUM(IF(Invoices!L2:L60>SmallBalance,Invoices!L2:L60*Invoices!N2:N60))/SUMIF(Invoices!L2:L60,\">\"&SmallBalance),1)}",
+      "meaning": "open-invoice age weighted by balance"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Largest debtor",
+      "cell": "B17",
+      "formula": "=INDEX(Customers!$B$2:$B$50,MATCH(MAX(Customers!$G$2:$G$50),Customers!$G$2:$G$50,0))",
+      "meaning": "customer with the largest open balance"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Largest debtor balance",
+      "cell": "C17",
+      "formula": "=MAX(Customers!G2:G50)",
+      "meaning": "largest customer open balance"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Customers over credit limit",
+      "cell": "B18",
+      "formula": "=COUNTIF(Customers!I2:I50,\"OVER\")",
+      "meaning": "count of customers over their limit"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Unapplied cash",
+      "cell": "B19",
+      "formula": "=SUMIFS(Payments!E2:E100,Payments!D2:D100,\"\")",
+      "meaning": "payments not applied to any invoice"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Collected this month",
+      "cell": "B20",
+      "formula": "=SUMIFS(Payments!E2:E100,Payments!B2:B100,\">\"&EOMONTH(AsAt,-1))",
+      "meaning": "payments received since the start of the current month"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Invoices in dispute",
+      "cell": "B21",
+      "formula": "=COUNTIF(tblInvoices[Status],\"Disputed\")",
+      "meaning": "count of disputed invoices"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Marked Paid but balance open",
+      "cell": "B22",
+      "formula": "=SUMPRODUCT((UPPER(Invoices!M2:M60)=\"PAID\")*(Invoices!L2:L60>SmallBalance))",
+      "meaning": "check: invoices whose status says paid but still show a balance"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Collections stage (row)",
+      "cell": "A25",
+      "formula": "=Settings!F9",
+      "meaning": "dunning stage name from Settings"
+    },
+    {
+      "sheet": "Aging Summary",
+      "column": "Customers at stage",
+      "cell": "B25",
+      "formula": "=COUNTIF(Customers!$J$2:$J$50,A25)",
+      "meaning": "customers whose collections stage is this action"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "GST rate",
+      "location": "Settings!B3",
+      "value": 0.1,
+      "namedRange": "GSTRate",
+      "note": "not referenced: Invoices!G hard-codes 0.1"
+    },
+    {
+      "name": "As at date",
+      "location": "Settings!B4",
+      "value": "=TODAY()",
+      "namedRange": "AsAt",
+      "note": "formula =TODAY(); Invoices use TODAY() directly rather than AsAt"
+    },
+    {
+      "name": "Small balance threshold",
+      "location": "Settings!B5",
+      "value": 5,
+      "namedRange": "SmallBalance",
+      "note": "balances at or below this are treated as paid"
+    },
+    {
+      "name": "Default terms (days)",
+      "location": "Settings!B6",
+      "value": 30,
+      "note": "not referenced: Invoices!I hard-codes 30 as the fallback"
+    }
+  ],
+  "workflows": [
+    {
+      "entity": "Invoice",
+      "field": "Status",
+      "states": [
+        "Open",
+        "Part Paid",
+        "Paid",
+        "Disputed",
+        "Written Off"
+      ],
+      "note": "typed manually and not derived from Balance; casing variants 'paid'/'PAID'"
+    },
+    {
+      "entity": "Customer (derived)",
+      "field": "Collections Stage",
+      "states": [
+        "Current",
+        "Reminder email",
+        "Phone call",
+        "Final notice",
+        "Stop supply",
+        "Refer to agency",
+        "Clear"
+      ],
+      "note": "computed from the most overdue invoice via the dunning ladder"
+    }
+  ],
+  "overrides": [
+    {
+      "location": "Invoices!I27",
+      "note": "due date typed (extended terms agreed) instead of the terms formula"
+    },
+    {
+      "location": "Invoices!L37",
+      "note": "balance typed as 0 (cash received but no payment recorded) instead of the formula"
+    }
+  ],
+  "dataIssues": [
+    {
+      "kind": "blank",
+      "location": "Customers!C11",
+      "note": "C010 has no payment terms; invoice due dates fall back to a hard-coded 30 days"
+    },
+    {
+      "kind": "duplicate",
+      "location": "Customers!A15",
+      "note": "C014 'Riverside Dental Group' is the same customer as C006 'Riverside Dental' (same email); balances split across two IDs"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Invoices!G2:G38",
+      "note": "hard-coded constant: GST computed with 0.1 typed into the formula, duplicating Settings!B3 (GSTRate)"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Invoices!I2:I38",
+      "note": "hard-coded constant: fallback terms of 30 days (and EOM + 30) typed into the formula, duplicating Settings!B6"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Invoices!M4",
+      "note": "status 'paid' in lower case"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Invoices!M16",
+      "note": "status 'PAID' in upper case"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Invoices!M6",
+      "note": "status says Paid but Balance shows the full amount outstanding because the payment amount was stored as text"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Invoices!L37",
+      "note": "balance typed 0 and status Paid, but no payment exists (cash not yet banked)"
+    },
+    {
+      "kind": "orphan",
+      "location": "Invoices!C35",
+      "note": "customer C015 does not exist; Customer shows UNKNOWN, due date falls back to 30 days, and the balance is in no customer's total"
+    },
+    {
+      "kind": "duplicate",
+      "location": "Invoices!A33",
+      "note": "invoice number INV-2431 appears twice: the voided original (hidden row 32) still carries a balance and is counted in aging; any payment would be counted against both"
+    },
+    {
+      "kind": "blank",
+      "location": "Invoices!K",
+      "note": "Credits blank on most rows (treated as zero)"
+    },
+    {
+      "kind": "text-number",
+      "location": "Payments!E3",
+      "note": "amount stored as text '7,001.50' (with thousands separator); Invoices Paid SUMIFS ignores it so INV-2405 looks unpaid"
+    },
+    {
+      "kind": "duplicate",
+      "location": "Payments!A15",
+      "note": "payment for INV-2413 entered twice with the same bank reference; invoice shows a negative balance (overpaid)"
+    },
+    {
+      "kind": "blank",
+      "location": "Payments!D28",
+      "note": "unapplied payment (no invoice number); counted as unapplied cash, not against any invoice"
+    },
+    {
+      "kind": "orphan",
+      "location": "Payments!D19",
+      "note": "payment against INV-2399, which is not in Invoices (pre-system invoice)"
+    },
+    {
+      "kind": "malformed-date",
+      "location": "Payments!B32",
+      "note": "'15/13/2026' is text and not a valid date (month 13); Days to Pay is blank"
+    }
+  ],
+  "hidden": [
+    {
+      "kind": "column",
+      "location": "Customers!F:F",
+      "note": "email column hidden"
+    },
+    {
+      "kind": "row",
+      "location": "Invoices!32:32",
+      "note": "voided original of a re-issued invoice hidden instead of deleted"
+    }
+  ],
+  "namedRanges": [
+    "GSTRate",
+    "AsAt",
+    "SmallBalance",
+    "TermsTable",
+    "Dunning"
+  ],
+  "tables": [
+    "tblInvoices"
+  ],
+  "advancedFeatures": [
+    {
+      "feature": "MAXIFS inside VLOOKUP approximate match",
+      "location": "Customers!J2",
+      "note": ""
+    },
+    {
+      "feature": "EOMONTH + nested INDEX/MATCH inside VLOOKUP",
+      "location": "Invoices!I2",
+      "note": ""
+    },
+    {
+      "feature": "TODAY() in row formulas",
+      "location": "Invoices!N2:O2",
+      "note": "values change every day; Settings!B4 AsAt is not used here"
+    },
+    {
+      "feature": "array formula (CSE)",
+      "location": "Aging Summary!B16",
+      "note": "open-invoice age weighted by balance"
+    },
+    {
+      "feature": "SUMPRODUCT",
+      "location": "Aging Summary!B22",
+      "note": "boolean multiplication with UPPER() to defeat status casing"
+    },
+    {
+      "feature": "INDEX/MATCH on MAX",
+      "location": "Aging Summary!B17",
+      "note": ""
+    }
+  ],
+  "ambiguities": [
+    "Aging buckets are measured from invoice date, while collections stages use days past due date. Which basis does the business want for aging?",
+    "Should Disputed invoices be excluded from aging, collections stages and credit-limit checks?",
+    "Is the Status column authoritative or should it be derived from the balance? They disagree on some rows.",
+    "How should overpayments (negative balances) be handled - refunded, held as credit, or applied to the next invoice?",
+    "Which invoice does the unapplied C007 payment belong to?",
+    "Should C006 and C014 be merged into one customer account?",
+    "Does '30 EOM' mean 30 days after end of month (as computed) or due at the end of the following month?",
+    "Is On Hold set manually only, or should it follow the 'Stop supply' collections stage automatically?",
+    "What terms apply to C010 (blank) and to the unknown customer C015?"
+  ]
+}

@@ -1,0 +1,577 @@
+{
+  "slug": "job-costing",
+  "purpose": "A building contractor tracks each job's contract value, approved change orders, labour, materials and overhead costs against budget to see margin and which jobs are over budget.",
+  "entities": [
+    {
+      "name": "LabourRate",
+      "sheet": "Settings",
+      "headerRow": 3,
+      "idColumn": "Role",
+      "records": 7,
+      "fields": [
+        "Role",
+        "Cost Rate",
+        "Charge Rate",
+        "Award Level"
+      ]
+    },
+    {
+      "name": "TimesheetEntry",
+      "sheet": "Timesheets",
+      "headerRow": 1,
+      "idColumn": null,
+      "records": 40,
+      "fields": [
+        "Date",
+        "Job",
+        "Employee",
+        "Role",
+        "Hours",
+        "OT Hours",
+        "Cost Rate",
+        "Charge Rate",
+        "Labour Cost",
+        "Charge Value",
+        "Week Ending",
+        "Notes"
+      ]
+    },
+    {
+      "name": "MaterialPurchase",
+      "sheet": "Materials",
+      "headerRow": 1,
+      "idColumn": "Docket No",
+      "records": 28,
+      "fields": [
+        "Docket No",
+        "Date",
+        "Job",
+        "Supplier",
+        "Description",
+        "Qty",
+        "Unit Cost",
+        "Cost",
+        "Charge Out",
+        "Category"
+      ]
+    },
+    {
+      "name": "ChangeOrder",
+      "sheet": "Change Orders",
+      "headerRow": 1,
+      "idColumn": "CO No",
+      "records": 10,
+      "fields": [
+        "CO No",
+        "Job",
+        "Date Raised",
+        "Description",
+        "Amount",
+        "Status",
+        "Approved By",
+        "Approved Date",
+        "Days Open"
+      ]
+    },
+    {
+      "name": "Job",
+      "sheet": "Jobs",
+      "headerRow": 1,
+      "idColumn": "Job ID",
+      "records": 12,
+      "fields": [
+        "Job ID",
+        "Job Name",
+        "Client",
+        "Status",
+        "Start Date",
+        "Finish Date",
+        "Contract Value",
+        "Approved COs",
+        "Revised Contract",
+        "Labour Cost",
+        "Materials Cost",
+        "Overhead",
+        "Total Cost",
+        "Budget Cost",
+        "Cost Variance",
+        "Margin $",
+        "Margin %",
+        "Health",
+        "Working Days",
+        "Notes",
+        "Est Ref"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "TimesheetEntry.Job",
+      "to": "Job.Job ID"
+    },
+    {
+      "from": "TimesheetEntry.Role",
+      "to": "LabourRate.Role"
+    },
+    {
+      "from": "MaterialPurchase.Job",
+      "to": "Job.Job ID"
+    },
+    {
+      "from": "ChangeOrder.Job",
+      "to": "Job.Job ID"
+    }
+  ],
+  "calculations": [
+    {
+      "sheet": "Timesheets",
+      "column": "Cost Rate",
+      "cell": "G2",
+      "formula": "=VLOOKUP(D2,tblRates,2,FALSE)",
+      "meaning": "hourly cost rate for the role, looked up in the rate table"
+    },
+    {
+      "sheet": "Timesheets",
+      "column": "Charge Rate",
+      "cell": "H2",
+      "formula": "=INDEX(Settings!$F$4:$F$10,MATCH(D2,Settings!$D$4:$D$10,0))",
+      "meaning": "hourly charge-out rate for the role"
+    },
+    {
+      "sheet": "Timesheets",
+      "column": "Labour Cost",
+      "cell": "I2",
+      "formula": "=ROUND(E2*G2+F2*G2*OTMultiplier,2)",
+      "meaning": "ordinary hours at cost rate plus overtime hours at cost rate times the overtime multiplier"
+    },
+    {
+      "sheet": "Timesheets",
+      "column": "Charge Value",
+      "cell": "J2",
+      "formula": "=ROUND((E2+F2)*H2,2)",
+      "meaning": "all hours (ordinary + overtime) at the charge-out rate"
+    },
+    {
+      "sheet": "Timesheets",
+      "column": "Week Ending",
+      "cell": "K2",
+      "formula": "=A2+7-WEEKDAY(A2,2)",
+      "meaning": "the Sunday ending the week of the entry"
+    },
+    {
+      "sheet": "Materials",
+      "column": "Cost",
+      "cell": "H2",
+      "formula": "=ROUND(F2*G2,2)",
+      "meaning": "quantity times unit cost"
+    },
+    {
+      "sheet": "Materials",
+      "column": "Charge Out",
+      "cell": "I2",
+      "formula": "=ROUND(H2*1.1,2)",
+      "meaning": "cost plus 10% materials markup (hard-coded 1.1)"
+    },
+    {
+      "sheet": "Change Orders",
+      "column": "Days Open",
+      "cell": "I2",
+      "formula": "=IF(F2=\"Pending\",TODAY()-C2,IF(H2=\"\",\"\",H2-C2))",
+      "meaning": "days a pending change order has been waiting (to today), otherwise days it took to approve"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Approved COs",
+      "cell": "H2",
+      "formula": "=SUMIFS('Change Orders'!$E:$E,'Change Orders'!$B:$B,A2,'Change Orders'!$F:$F,\"Approved\")",
+      "meaning": "sum of approved change orders for the job"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Revised Contract",
+      "cell": "I2",
+      "formula": "=G2+H2",
+      "meaning": "original contract value plus approved change orders"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Labour Cost",
+      "cell": "J2",
+      "formula": "=SUMIFS(Timesheets!$I$2:$I$200,Timesheets!$B$2:$B$200,A2)",
+      "meaning": "labour cost booked to the job from timesheets"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Materials Cost",
+      "cell": "K2",
+      "formula": "=SUMIFS(Materials!$H:$H,Materials!$C:$C,A2)",
+      "meaning": "materials cost booked to the job"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Overhead",
+      "cell": "L2",
+      "formula": "=ROUND((J2+K2)*OverheadRate,2)",
+      "meaning": "overhead allocated as a percentage of labour + materials"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Total Cost",
+      "cell": "M2",
+      "formula": "=J2+K2+L2",
+      "meaning": "labour + materials + overhead to date"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Cost Variance",
+      "cell": "O2",
+      "formula": "=N2-M2",
+      "meaning": "budget minus cost to date (negative = over budget)"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Margin $",
+      "cell": "P2",
+      "formula": "=I2-M2",
+      "meaning": "revised contract value minus cost to date"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Margin %",
+      "cell": "Q2",
+      "formula": "=IFERROR(P2/I2,0)",
+      "meaning": "margin as a share of revised contract value"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Health",
+      "cell": "R2",
+      "formula": "=IF(D2=\"Bid\",\"-\",IF(M2>N2,\"Over budget\",IF(Q2<TargetMargin,\"Below target\",\"On track\")))",
+      "meaning": "job health flag: over budget, below target margin, or on track (bids excluded)"
+    },
+    {
+      "sheet": "Jobs",
+      "column": "Working Days",
+      "cell": "S2",
+      "formula": "=IF(OR(E2=\"\",F2=\"\"),\"\",NETWORKDAYS(E2,F2))",
+      "meaning": "working days between start and finish for finished jobs"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": null,
+      "cell": "B2",
+      "formula": "=TODAY()",
+      "meaning": "report date"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Active jobs",
+      "cell": "B4",
+      "formula": "=COUNTIF(Jobs!D2:D40,\"Active\")",
+      "meaning": "number of active jobs"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Contract value incl. approved COs",
+      "cell": "B5",
+      "formula": "=SUM(Jobs!I2:I40)",
+      "meaning": "total revised contract value of all jobs (includes bids and the hidden cancelled job)"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Total cost to date",
+      "cell": "B6",
+      "formula": "=SUM(Jobs!M2:M40)",
+      "meaning": "total cost to date across all jobs"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Overall margin %",
+      "cell": "B7",
+      "formula": "=IFERROR((B5-B6)/B5,0)",
+      "meaning": "overall margin across the portfolio"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Jobs over budget",
+      "cell": "B8",
+      "formula": "=COUNTIF(Jobs!R2:R40,\"Over budget\")",
+      "meaning": "count of jobs flagged over budget"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Cost on active jobs",
+      "cell": "B9",
+      "formula": "=SUMPRODUCT((Jobs!D2:D40=\"Active\")*Jobs!M2:M40)",
+      "meaning": "cost to date on active jobs only"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Largest overrun (active job)",
+      "cell": "B10",
+      "formula": "{=MAX(IF(Jobs!D2:D40=\"Active\",Jobs!M2:M40-Jobs!N2:N40))}",
+      "meaning": "largest amount by which an active job's cost exceeds its budget (negative if none is over)"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Best margin job",
+      "cell": "B11",
+      "formula": "=INDEX(Jobs!B2:B40,MATCH(MAX(Jobs!Q2:Q40),Jobs!Q2:Q40,0))",
+      "meaning": "name of the job with the highest margin %"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Pending change orders",
+      "cell": "B12",
+      "formula": "=SUMIFS('Change Orders'!E:E,'Change Orders'!F:F,\"Pending\")",
+      "meaning": "value of change orders awaiting client approval"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Labour hours this FY",
+      "cell": "B13",
+      "formula": "=SUMIFS(Timesheets!E:E,Timesheets!A:A,\">=\"&Settings!B7)",
+      "meaning": "ordinary labour hours since the financial-year start (text hours are ignored)"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Month label",
+      "cell": "B16",
+      "formula": "=TEXT(A16,\"mmm yyyy\")",
+      "meaning": "month name for the row"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Labour hours (month)",
+      "cell": "C16",
+      "formula": "=SUMIFS(Timesheets!$E:$E,Timesheets!$A:$A,\">=\"&A16,Timesheets!$A:$A,\"<=\"&EOMONTH(A16,0))",
+      "meaning": "ordinary hours on timesheets dated within the month"
+    },
+    {
+      "sheet": "Dashboard",
+      "column": "Labour cost (month)",
+      "cell": "D16",
+      "formula": "=SUMIFS(Timesheets!$I:$I,Timesheets!$A:$A,\">=\"&A16,Timesheets!$A:$A,\"<=\"&EOMONTH(A16,0))",
+      "meaning": "labour cost on timesheets dated within the month"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Overhead allocation %",
+      "location": "Settings!B3",
+      "value": 0.12,
+      "namedRange": "OverheadRate",
+      "note": "applied to labour + materials cost"
+    },
+    {
+      "name": "Target margin %",
+      "location": "Settings!B4",
+      "value": 0.18,
+      "namedRange": "TargetMargin"
+    },
+    {
+      "name": "Overtime multiplier",
+      "location": "Settings!B5",
+      "value": 1.5,
+      "namedRange": "OTMultiplier"
+    },
+    {
+      "name": "Materials markup %",
+      "location": "Settings!B6",
+      "value": 0.1,
+      "note": "not referenced by any formula: Materials!I hard-codes 1.1 instead"
+    },
+    {
+      "name": "Financial year start",
+      "location": "Settings!B7",
+      "value": "2026-07-01"
+    }
+  ],
+  "workflows": [
+    {
+      "entity": "Job",
+      "field": "Status",
+      "states": [
+        "Bid",
+        "Active",
+        "On Hold",
+        "Complete",
+        "Invoiced"
+      ],
+      "note": "'Cancelled' also appears (hidden row) though not in the validation list"
+    },
+    {
+      "entity": "ChangeOrder",
+      "field": "Status",
+      "states": [
+        "Pending",
+        "Approved",
+        "Rejected"
+      ]
+    }
+  ],
+  "overrides": [
+    {
+      "location": "Materials!H23",
+      "note": "typed total including an $85 delivery fee instead of Qty x Unit Cost"
+    },
+    {
+      "location": "Jobs!L3",
+      "note": "overhead typed as a fixed amount (agreed with accountant) instead of the allocation formula"
+    },
+    {
+      "location": "Jobs!Q11",
+      "note": "Margin % typed as 22% (figure from the final invoice) over the formula"
+    }
+  ],
+  "dataIssues": [
+    {
+      "kind": "text-number",
+      "location": "Timesheets!E19",
+      "note": "Hours stored as text; Labour Cost coerces it, but the Dashboard SUMIFS of hours ignores it"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Timesheets!D32",
+      "note": "role typed in lower case ('carpenter'); lookups are case-insensitive so it still resolves"
+    },
+    {
+      "kind": "duplicate",
+      "location": "Timesheets!A21:L21",
+      "note": "exact duplicate of row 20; labour cost for J-1008 is double-counted"
+    },
+    {
+      "kind": "orphan",
+      "location": "Timesheets!B40",
+      "note": "job J-1021 does not exist in Jobs (probably a typo for J-1012); its cost is not attributed to any job"
+    },
+    {
+      "kind": "malformed-date",
+      "location": "Timesheets!A41",
+      "note": "'31/04/2026' is text and not a real date (April has 30 days); Week Ending shows #VALUE!"
+    },
+    {
+      "kind": "blank",
+      "location": "Timesheets!F",
+      "note": "OT Hours is blank on most rows; blank is treated as zero"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Materials!I2:I29",
+      "note": "hard-coded constant: Charge Out multiplies by 1.1, duplicating Settings!B6 (Materials markup %) which no formula uses"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Change Orders!F6",
+      "note": "status 'Approved ' has a trailing space, so the Approved COs SUMIFS on Jobs does not count this $3,450 for J-1006"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Change Orders!F8",
+      "note": "status typed in lower case ('approved'); SUMIFS is case-insensitive so it is still counted"
+    },
+    {
+      "kind": "blank",
+      "location": "Change Orders!G4",
+      "note": "Approved By / Approved Date blank on pending and rejected change orders"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Jobs!L9",
+      "note": "hard-coded constant: overhead uses 0.12 typed into the formula instead of the OverheadRate named range"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Jobs!D12",
+      "note": "status 'Cancelled' is not in the Status validation list (Bid, Active, On Hold, Complete, Invoiced); row is hidden"
+    },
+    {
+      "kind": "blank",
+      "location": "Jobs!E8:F8",
+      "note": "bid job has no start/finish dates; active jobs have no finish date"
+    }
+  ],
+  "hidden": [
+    {
+      "kind": "row",
+      "location": "Jobs!12:12",
+      "note": "cancelled job hidden rather than deleted"
+    },
+    {
+      "kind": "column",
+      "location": "Jobs!U:U",
+      "note": "estimating reference column hidden"
+    }
+  ],
+  "namedRanges": [
+    "OverheadRate",
+    "TargetMargin",
+    "OTMultiplier"
+  ],
+  "tables": [
+    "tblRates",
+    "tblTime"
+  ],
+  "advancedFeatures": [
+    {
+      "feature": "SUMPRODUCT",
+      "location": "Dashboard!B9",
+      "note": "boolean multiplication: (status = Active) * total cost"
+    },
+    {
+      "feature": "array formula (CSE)",
+      "location": "Dashboard!B10",
+      "note": "largest amount by which an active job's cost exceeds its budget (negative if none is over)"
+    },
+    {
+      "feature": "INDEX/MATCH",
+      "location": "Dashboard!B11",
+      "note": "INDEX/MATCH on MAX"
+    },
+    {
+      "feature": "VLOOKUP against an Excel table name",
+      "location": "Timesheets!G2",
+      "note": "=VLOOKUP(D2,tblRates,2,FALSE)"
+    },
+    {
+      "feature": "INDEX/MATCH",
+      "location": "Timesheets!H2",
+      "note": ""
+    },
+    {
+      "feature": "WEEKDAY date arithmetic",
+      "location": "Timesheets!K2",
+      "note": ""
+    },
+    {
+      "feature": "NETWORKDAYS",
+      "location": "Jobs!S2",
+      "note": ""
+    },
+    {
+      "feature": "EOMONTH / TEXT date bucketing",
+      "location": "Dashboard!B16:D21",
+      "note": ""
+    },
+    {
+      "feature": "named ranges used in formulas",
+      "location": "Jobs!L2, Jobs!R2, Timesheets!I2",
+      "note": "OverheadRate, TargetMargin, OTMultiplier"
+    },
+    {
+      "feature": "conditional formatting",
+      "location": "Jobs!O:R, Dashboard!B8",
+      "note": ""
+    }
+  ],
+  "ambiguities": [
+    "Budget Cost is a whole-of-job budget but Total Cost is cost to date; with no % complete, 'over budget' and margin for active jobs compare unlike quantities. Is there a percent-complete or forecast-to-complete figure?",
+    "Should Margin % for active jobs use cost to date (as the sheet does) or forecast final cost?",
+    "Should the 12% overhead apply to subcontract trades (Electrician, Plumber, Tiler) as well as employees?",
+    "Is the hard-coded 10% materials markup the intended charge-out rate, and is Charge Out ever invoiced (it is not used anywhere)?",
+    "Do Bid and Cancelled jobs belong in the dashboard contract-value and margin totals? (They are currently included.)",
+    "Timesheet Date appears to be week-commencing; is each row a weekly total or a single day's hours?",
+    "Is Charge Value / Charge Rate used for cost-plus billing on some jobs, or informational only?",
+    "Should change orders with a trailing-space or lower-case status be treated as approved?"
+  ]
+}

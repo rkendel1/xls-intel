@@ -1,0 +1,493 @@
+{
+  "slug": "inventory-purchasing",
+  "purpose": "A cafe-supplies wholesaler tracks stock on hand from stock movements, raises purchase orders to suppliers, receives them, and flags items that have fallen to their reorder point.",
+  "entities": [
+    {
+      "name": "Supplier",
+      "sheet": "Suppliers",
+      "headerRow": 1,
+      "idColumn": "Supplier ID",
+      "records": 7,
+      "fields": [
+        "Supplier ID",
+        "Supplier Name",
+        "Lead Time (days)",
+        "Payment Terms",
+        "Min Order $",
+        "Contact",
+        "Phone",
+        "Rating"
+      ]
+    },
+    {
+      "name": "Item",
+      "sheet": "Items",
+      "headerRow": 1,
+      "idColumn": "SKU",
+      "records": 18,
+      "fields": [
+        "SKU",
+        "Description",
+        "Category",
+        "Supplier",
+        "UOM",
+        "Unit Cost",
+        "Reorder Point",
+        "Reorder Qty",
+        "On Hand",
+        "On Order",
+        "Available",
+        "Reorder Flag",
+        "Suggested Order",
+        "Stock Value",
+        "Last Received",
+        "Active",
+        "Notes"
+      ]
+    },
+    {
+      "name": "PurchaseOrderLine",
+      "sheet": "Purchase Orders",
+      "headerRow": 1,
+      "idColumn": null,
+      "records": 25,
+      "fields": [
+        "PO No",
+        "Order Date",
+        "Supplier",
+        "SKU",
+        "Description",
+        "Qty Ordered",
+        "Unit Cost",
+        "Line Total",
+        "Qty Received",
+        "Outstanding",
+        "Status",
+        "Expected",
+        "Late?",
+        "Notes"
+      ]
+    },
+    {
+      "name": "StockMovement",
+      "sheet": "Movements",
+      "headerRow": 1,
+      "idColumn": null,
+      "records": 40,
+      "fields": [
+        "Date",
+        "Type",
+        "SKU",
+        "Qty",
+        "Reference",
+        "Signed Qty",
+        "Entered By",
+        "Notes"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "Item.Supplier",
+      "to": "Supplier.Supplier Name",
+      "note": "by name, not ID; one spelling mismatch and one blank"
+    },
+    {
+      "from": "PurchaseOrderLine.SKU",
+      "to": "Item.SKU"
+    },
+    {
+      "from": "PurchaseOrderLine.Supplier",
+      "to": "Supplier.Supplier Name"
+    },
+    {
+      "from": "StockMovement.SKU",
+      "to": "Item.SKU"
+    },
+    {
+      "from": "StockMovement.Reference",
+      "to": "PurchaseOrderLine.PO No",
+      "note": "only for Receipt / Return to Supplier rows; other references are free text"
+    }
+  ],
+  "calculations": [
+    {
+      "sheet": "Items",
+      "column": "On Hand",
+      "cell": "I2",
+      "formula": "=SUMIFS(Movements!$F:$F,Movements!$C:$C,tblItems[[#This Row],[SKU]])",
+      "meaning": "net signed quantity of all stock movements for the SKU"
+    },
+    {
+      "sheet": "Items",
+      "column": "On Order",
+      "cell": "J2",
+      "formula": "=SUMIFS('Purchase Orders'!$J:$J,'Purchase Orders'!$D:$D,tblItems[[#This Row],[SKU]])",
+      "meaning": "outstanding quantity on purchase-order lines for the SKU"
+    },
+    {
+      "sheet": "Items",
+      "column": "Available",
+      "cell": "K2",
+      "formula": "=tblItems[[#This Row],[On Hand]]+tblItems[[#This Row],[On Order]]",
+      "meaning": "on hand plus on order"
+    },
+    {
+      "sheet": "Items",
+      "column": "Reorder Flag",
+      "cell": "L2",
+      "formula": "=IF(tblItems[[#This Row],[Active]]=\"N\",\"\",IF(tblItems[[#This Row],[Available]]<=tblItems[[#This Row],[Reorder Point]],\"REORDER\",\"\"))",
+      "meaning": "REORDER when an active item's available quantity is at or below its reorder point"
+    },
+    {
+      "sheet": "Items",
+      "column": "Suggested Order",
+      "cell": "M2",
+      "formula": "=IF(tblItems[[#This Row],[Reorder Flag]]=\"REORDER\",CEILING(tblItems[[#This Row],[Reorder Point]]-tblItems[[#This Row],[Available]]+1,tblItems[[#This Row],[Reorder Qty]]),0)",
+      "meaning": "quantity to order, in multiples of the reorder quantity, to lift availability above the reorder point"
+    },
+    {
+      "sheet": "Items",
+      "column": "Stock Value",
+      "cell": "N2",
+      "formula": "=ROUND(tblItems[[#This Row],[On Hand]]*tblItems[[#This Row],[Unit Cost]],2)",
+      "meaning": "on hand valued at unit cost"
+    },
+    {
+      "sheet": "Items",
+      "column": "Last Received",
+      "cell": "O2",
+      "formula": "=_xlfn.MAXIFS(Movements!$A:$A,Movements!$C:$C,tblItems[[#This Row],[SKU]],Movements!$B:$B,\"Receipt\")",
+      "meaning": "date of the most recent receipt movement (0 if never received)"
+    },
+    {
+      "sheet": "Purchase Orders",
+      "column": "Description",
+      "cell": "E2",
+      "formula": "=_xlfn.XLOOKUP(D2,tblItems[SKU],tblItems[Description],\"** check SKU **\")",
+      "meaning": "item description looked up from Items (XLOOKUP with not-found text)"
+    },
+    {
+      "sheet": "Purchase Orders",
+      "column": "Unit Cost",
+      "cell": "G2",
+      "formula": "=IFERROR(INDEX(Items!$F:$F,MATCH(D2,Items!$A:$A,0)),0)",
+      "meaning": "current unit cost from Items"
+    },
+    {
+      "sheet": "Purchase Orders",
+      "column": "Line Total",
+      "cell": "H2",
+      "formula": "=F2*G2",
+      "meaning": "quantity ordered times unit cost"
+    },
+    {
+      "sheet": "Purchase Orders",
+      "column": "Qty Received",
+      "cell": "I2",
+      "formula": "=SUMIFS(Movements!$D:$D,Movements!$E:$E,A2,Movements!$C:$C,D2,Movements!$B:$B,\"Receipt\")",
+      "meaning": "receipt movements recorded against this PO and SKU"
+    },
+    {
+      "sheet": "Purchase Orders",
+      "column": "Outstanding",
+      "cell": "J2",
+      "formula": "=IF(OR(K2=\"Cancelled\",K2=\"Closed\"),0,MAX(0,F2-I2))",
+      "meaning": "quantity still to arrive, zero for cancelled or closed POs"
+    },
+    {
+      "sheet": "Purchase Orders",
+      "column": "Expected",
+      "cell": "L2",
+      "formula": "=WORKDAY(B2,IFERROR(VLOOKUP(C2,Suppliers!$B$2:$C$20,2,FALSE),DefaultLeadTime))",
+      "meaning": "order date plus the supplier's lead time in working days (default lead time if supplier not found)"
+    },
+    {
+      "sheet": "Purchase Orders",
+      "column": "Late?",
+      "cell": "M2",
+      "formula": "=IF(AND(J2>0,L2<TODAY()),\"LATE\",\"\")",
+      "meaning": "LATE when quantity is outstanding past the expected date"
+    },
+    {
+      "sheet": "Movements",
+      "column": "Signed Qty",
+      "cell": "F2",
+      "formula": "=IF(OR(B2=\"Issue\",B2=\"Write-off\",B2=\"Return to Supplier\"),-ABS(D2),IF(B2=\"Adjustment\",D2,ABS(D2)))",
+      "meaning": "quantity with sign: issues, write-offs and supplier returns reduce stock; adjustments keep their typed sign; everything else adds"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Total stock value",
+      "cell": "B4",
+      "formula": "=SUM(tblItems[Stock Value])",
+      "meaning": "total value of stock on hand"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Items at or below reorder point",
+      "cell": "B5",
+      "formula": "=COUNTIF(tblItems[Reorder Flag],\"REORDER\")",
+      "meaning": "number of items flagged REORDER"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Open purchase order value",
+      "cell": "B6",
+      "formula": "=SUMPRODUCT(('Purchase Orders'!$K$2:$K$60<>\"Cancelled\")*('Purchase Orders'!$K$2:$K$60<>\"Closed\")*'Purchase Orders'!$J$2:$J$60*'Purchase Orders'!$G$2:$G$60)",
+      "meaning": "value of quantities still outstanding on open purchase orders"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Late PO lines",
+      "cell": "B7",
+      "formula": "=COUNTIF('Purchase Orders'!$M$2:$M$60,\"LATE\")",
+      "meaning": "PO lines past their expected date with quantity outstanding"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Slow movers (no issue in 90 days)",
+      "cell": "B8",
+      "formula": "=SUMPRODUCT(--(COUNTIFS(Movements!$C$2:$C$100,tblItems[SKU],Movements!$B$2:$B$100,\"Issue\",Movements!$A$2:$A$100,\">=\"&(TODAY()-90))=0))",
+      "meaning": "number of item rows with no Issue movement in the last 90 days"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Last stock movement",
+      "cell": "B9",
+      "formula": "=INDEX(Movements!$A:$A,COUNTA(Movements!$A:$A))",
+      "meaning": "date on the last row of the movements log"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Net units in last 10 movements",
+      "cell": "B10",
+      "formula": "=SUM(OFFSET(Movements!$F$1,COUNTA(Movements!$A:$A)-10,0,10,1))",
+      "meaning": "net signed quantity of the 10 most recently entered movements"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Active SKUs (category)",
+      "cell": "B13",
+      "formula": "=COUNTIFS(tblItems[Category],A13,tblItems[Active],\"Y\")",
+      "meaning": "active item rows in the category"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Stock Value (category)",
+      "cell": "C13",
+      "formula": "=SUMIFS(tblItems[Stock Value],tblItems[Category],A13)",
+      "meaning": "stock value in the category"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Units On Order (category)",
+      "cell": "D13",
+      "formula": "=SUMIFS(tblItems[On Order],tblItems[Category],A13)",
+      "meaning": "units on order in the category"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "% of Value (category)",
+      "cell": "E13",
+      "formula": "=IFERROR(C13/$B$4,0)",
+      "meaning": "category share of total stock value"
+    },
+    {
+      "sheet": "Stock Summary",
+      "column": "Stock Value (all categories)",
+      "cell": "C20",
+      "formula": "=SUM(C13:C19)",
+      "meaning": "sum of category values (reconciles to B4)"
+    }
+  ],
+  "parameters": [
+    {
+      "name": "Default lead time (days)",
+      "location": "Lists!E2",
+      "value": 7,
+      "namedRange": "DefaultLeadTime"
+    },
+    {
+      "name": "Slow mover days",
+      "location": "Lists!E5",
+      "value": 90,
+      "note": "not referenced: Stock Summary!B8 hard-codes 90"
+    },
+    {
+      "name": "Valuation method",
+      "location": "Lists!E8",
+      "value": "Latest cost",
+      "note": "descriptive only; stock is valued at the Items unit cost"
+    }
+  ],
+  "workflows": [
+    {
+      "entity": "PurchaseOrderLine",
+      "field": "Status",
+      "states": [
+        "Draft",
+        "Sent",
+        "Part Received",
+        "Received",
+        "Closed",
+        "Cancelled"
+      ],
+      "note": "status is stored per line but is really a PO-level status repeated on every line; 'received' lower-case variant exists"
+    },
+    {
+      "entity": "StockMovement",
+      "field": "Type",
+      "states": [
+        "Opening",
+        "Receipt",
+        "Issue",
+        "Adjustment",
+        "Return to Supplier",
+        "Write-off"
+      ],
+      "note": "movement type, not a lifecycle; listed because it drives the stock sign"
+    }
+  ],
+  "overrides": [
+    {
+      "location": "Purchase Orders!G21",
+      "note": "unit cost typed (promotional price) instead of the Items lookup"
+    }
+  ],
+  "dataIssues": [
+    {
+      "kind": "duplicate",
+      "location": "Items!A19",
+      "note": "SKU CUP-12OZ-DW appears twice (second row is an inactive old-price line); both rows SUMIFS the same movements so its stock value is counted twice"
+    },
+    {
+      "kind": "blank",
+      "location": "Items!D16",
+      "note": "no supplier for PRT-GSKT-58"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Items!D10",
+      "note": "supplier spelled 'Pacific Paper Co.' (trailing full stop) - does not match Suppliers!B4 'Pacific Paper Co'"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Purchase Orders!K13:K14",
+      "note": "status 'received' in lower case"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Purchase Orders!K21:K22",
+      "note": "PO-0433 still 'Sent' although both lines were received on 3 Dec (status not maintained)"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Purchase Orders!J19",
+      "note": "PO-0430 line shows 12 outstanding although received: the receipt quantity was stored as text so Qty Received SUMIFS ignores it; the item's On Order is overstated"
+    },
+    {
+      "kind": "text-number",
+      "location": "Movements!D24",
+      "note": "receipt quantity stored as text '12': Signed Qty (ABS) coerces it so On Hand is right, but Purchase Orders Qty Received (SUMIFS) ignores it"
+    },
+    {
+      "kind": "orphan",
+      "location": "Movements!C35",
+      "note": "SKU 'MLK-OAT-1L' does not exist (typo for MILK-OAT-1L); the 12 units issued are not deducted from any item"
+    },
+    {
+      "kind": "duplicate",
+      "location": "Movements!A37:H37",
+      "note": "duplicate of row 36 (CUP-12OZ-DW Nov sales entered twice)"
+    },
+    {
+      "kind": "malformed-date",
+      "location": "Movements!A39",
+      "note": "'2026-11-31' is text (November has 30 days); quantity still counts in On Hand because SUMIFS keys on SKU only"
+    },
+    {
+      "kind": "blank",
+      "location": "Movements!H",
+      "note": "Notes mostly blank"
+    },
+    {
+      "kind": "inconsistent",
+      "location": "Stock Summary!B8",
+      "note": "hard-coded constant: 90 days typed into the formula, duplicating Lists!E5 (Slow mover days)"
+    }
+  ],
+  "hidden": [
+    {
+      "kind": "sheet",
+      "location": "Lists",
+      "note": "drop-down lists and parameters"
+    }
+  ],
+  "namedRanges": [
+    "DefaultLeadTime",
+    "POStatusList",
+    "MoveTypeList",
+    "SKUList"
+  ],
+  "tables": [
+    "tblItems"
+  ],
+  "advancedFeatures": [
+    {
+      "feature": "OFFSET (dynamic named range)",
+      "location": "SKUList",
+      "note": "OFFSET(Items!$A$2,0,0,COUNTA(Items!$A:$A)-1,1), used as a validation list"
+    },
+    {
+      "feature": "structured references (this-row)",
+      "location": "Items!I2:O19",
+      "note": "tblItems[[#This Row],[SKU]] style formulas inside the Excel table"
+    },
+    {
+      "feature": "MAXIFS",
+      "location": "Items!O2",
+      "note": ""
+    },
+    {
+      "feature": "CEILING",
+      "location": "Items!M2",
+      "note": ""
+    },
+    {
+      "feature": "XLOOKUP",
+      "location": "Purchase Orders!E2:E26",
+      "note": "LibreOffice 24.2: #NAME? (XLOOKUP unsupported); cached values are #NAME?. Nothing else depends on this column"
+    },
+    {
+      "feature": "WORKDAY",
+      "location": "Purchase Orders!L2",
+      "note": ""
+    },
+    {
+      "feature": "SUMPRODUCT",
+      "location": "Stock Summary!B6",
+      "note": "boolean multiplication over status, outstanding qty and unit cost"
+    },
+    {
+      "feature": "SUMPRODUCT over COUNTIFS with an array criterion",
+      "location": "Stock Summary!B8",
+      "note": "COUNTIFS evaluated once per SKU in tblItems[SKU]"
+    },
+    {
+      "feature": "OFFSET",
+      "location": "Stock Summary!B10",
+      "note": "SUM over an OFFSET window sized from COUNTA"
+    }
+  ],
+  "ambiguities": [
+    "Is status per purchase order or per line? It is repeated on each line and could diverge.",
+    "Supplier lead time is labelled 'days' but Expected uses WORKDAY (working days). Calendar or working days?",
+    "Should Draft purchase orders count as 'On Order'? They currently do (only Cancelled/Closed are excluded).",
+    "Which row of the duplicated CUP-12OZ-DW SKU is authoritative, and should the inactive old-price line be deleted?",
+    "Valuation is 'latest cost' (Items unit cost) - is FIFO or weighted average required for the accounts?",
+    "Adjustments use the typed sign while other movements force a sign: is a negative Receipt or a positive Write-off ever legitimate?",
+    "What should happen to the unmatched issue of 'MLK-OAT-1L' - correct it to MILK-OAT-1L?",
+    "Should the supplier minimum order value block or warn on purchase orders below it? Nothing checks it."
+  ]
+}

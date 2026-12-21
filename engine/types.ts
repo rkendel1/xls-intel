@@ -10,6 +10,8 @@ export interface CellInv {
   type: CellType;
   value: Scalar;
   formula?: string;
+  /** The formula as the workbook holds it, when it was rewritten for evaluation (structured table references). */
+  asWritten?: string;
   format: FormatKind;
   numFmt?: string;
 }
@@ -27,8 +29,12 @@ export interface ColumnProfile {
   dominantFormula?: { r1c1: string; example: string; exampleRef: string; count: number };
   /** Cells holding a constant in a column whose other cells hold the dominant formula. */
   constantsInFormulaColumn: string[];
-  /** Text that reads as a number in a mostly numeric column. */
+  /** Text that reads as a number in a mostly numeric column ("42", "7,001.50", "$1,200"). */
   numericText: string[];
+  /** Text in a mostly date column, with the date it reads as when that is certain (null: invalid or ambiguous). */
+  dateText: { ref: string; text: string; reads: string | null }[];
+  /** One value typed in more than one way (case, surrounding spaces, a trailing full stop) in a column of categories. */
+  spellings: { value: string; variants: { text: string; refs: string[] }[] }[];
   /** Cells of a type that differs from the column's dominant type. */
   typeOutliers: string[];
   format: FormatKind;
@@ -46,6 +52,8 @@ export interface RegionInv {
   lastDataRow: number;
   rowCount: number;
   columns: ColumnProfile[];
+  /** A trailing row whose formulas only aggregate their own column above it: a totals row, not a record. */
+  totalsRow?: number;
 }
 export interface SheetInv {
   name: string;
@@ -59,7 +67,7 @@ export interface SheetInv {
   merged: string[];
   validations: ValidationInv[];
   conditionalFormats: ConditionalInv[];
-  tables: { name: string; ref: string; columns: string[] }[];
+  tables: { name: string; ref: string; columns: string[]; totalsRowCount?: number }[];
   regions: RegionInv[];
   /** Cells outside every region: a label to the left of a formula reads as a labelled output. */
   labelled: { label: string; labelRef: string; ref: string; formula?: string; value: Scalar }[];
@@ -69,6 +77,8 @@ export interface FormulaInv {
   sheet: string;
   ref: string;
   formula: string;
+  /** As written in the workbook, when `formula` is its rewrite (structured table references → ranges). */
+  asWritten?: string;
   r1c1?: string;
   refs: { sheet: string; range: string }[];
   names: string[];
@@ -88,6 +98,8 @@ export interface Inventory {
     definedNames: { name: string; ref: string; sheet?: string; range?: string; hidden: boolean; scope?: string }[];
     externalLinks: number;
     warnings: string[];
+    /** docProps/core.xml modified time (ms), when present. */
+    savedAt?: number;
   };
   sheets: SheetInv[];
   formulas: FormulaInv[];
@@ -97,6 +109,8 @@ export interface Inventory {
     matched: number;
     mismatched: { sheet: string; ref: string; cached: Scalar; computed: Scalar }[];
     volatile: { sheet: string; ref: string }[];
+    /** Volatile cells (TODAY/NOW) checked as of the workbook's last save, kept apart from the strict check. */
+    asOfSave?: { savedAt: number; checked: number; matched: number; differ: { sheet: string; ref: string; cached: Scalar; computed: Scalar }[] };
     unsupported: { sheet: string; ref: string; fn: string }[];
   };
 }

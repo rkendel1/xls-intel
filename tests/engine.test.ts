@@ -81,3 +81,152 @@ test("hostile and unsupported input is refused, never executed", () => {
   assert.ok(inv.workbook.warnings.some((w) => /formula|inject/i.test(w)), inv.workbook.warnings.join(" | "));
 });
 function LIMIT_PLUS() { return 210 * 1024 * 1024; }
+
+// ---- Formula semantics, against Excel's documented behaviour (independent of any workbook) ---------------------------
+import { evaluate, scalarOf, type Node, type Value } from "../engine/calc.ts";
+import { parseFormula } from "../engine/formula.ts";
+import { rewriteStructured } from "../engine/structured.ts";
+
+/** A tiny grid: A1:C4 with a header row, for evaluating formulas the way a workbook check does. */
+const GRID: Record<string, unknown[][]> = { S: [["Name", "Status", "Amount"], ["a", "Paid", 10], ["b", "Open", 20], ["c", "paid", 5]] };
+const day = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) / 86_400_000 + 25569;
+function calc(formula: string, now = Date.UTC(2026, 0, 15)): Value {
+  const resolver = {
+    now: () => now,
+    resolve(n: Node, ev: (n: Node) => Value): Value {
+      if (n.k !== "ref") return { err: "#NAME?" };
+      const cell = (r: number, c: number) => (GRID.S[r - 1]?.[c - 1] ?? null) as any;
+      if (!n.end) return cell(n.start.row, n.start.col);
+      const out = [];
+      for (let r = n.start.row; r <= n.end.row; r++) { const row = []; for (let c = n.start.col; c <= n.end.col; c++) row.push(cell(r, c)); out.push(row); }
+      void ev; return out;
+    },
+    reference(text: string, ev: (n: Node) => Value) { return ev(parseFormula(text) as Node); },
+  };
+  return evaluate(parseFormula(formula) as Node, resolver);
+}
+
+test("array semantics: operators and one-value functions apply element by element, as in SUMPRODUCT and array formulas", () => {
+  assert.equal(scalarOf(calc('SUMPRODUCT((B2:B4="Paid")*C2:C4)')), 15, "comparison is case-insensitive; booleans multiply as 1/0");
+  assert.equal(scalarOf(calc('SUMPRODUCT((UPPER(B2:B4)="PAID")*(C2:C4>6))')), 1, "UPPER over a range");
+  assert.equal(scalarOf(calc("MAX(IF(B2:B4=\"Open\",C2:C4))")), 20, "an array IF");
+  assert.equal(scalarOf(calc("SUMPRODUCT(COUNTIF(B2:B4,B2:B3))")), 3, "COUNTIF with several criteria: Paid (2, any case) + Open (1)");
+  assert.equal(scalarOf(calc("SUM(OFFSET(C1,1,0,2,1))")), 30, "OFFSET of a reference");
+  assert.equal(scalarOf(calc('SUM(INDIRECT("C"&2&":C"&4))')), 35, "INDIRECT of a text reference");
+  assert.deepEqual(calc("ROW(C2:C4)-ROW(C2)+1"), [[1], [2], [3]]);
+});
+
+test("date and text functions follow Excel", () => {
+  assert.equal(scalarOf(calc("EOMONTH(DATE(2026,1,31),1)")), day(2026, 2, 28));
+  assert.equal(scalarOf(calc("EDATE(DATE(2026,1,31),1)")), day(2026, 2, 28), "EDATE clamps to the month's last day");
+  assert.equal(scalarOf(calc("WEEKDAY(DATE(2026,1,4))")), 1, "4 Jan 2026 is a Sunday: 1 in the default system");
+  assert.equal(scalarOf(calc("WEEKDAY(DATE(2026,1,4),2)")), 7);
+  assert.equal(scalarOf(calc("WORKDAY(DATE(2026,1,2),3)")), day(2026, 1, 7), "Friday + 3 working days is Wednesday");
+  assert.equal(scalarOf(calc("NETWORKDAYS(DATE(2026,1,1),DATE(2026,1,31))")), 22);
+  assert.equal(scalarOf(calc('DATEDIF(DATE(2020,5,15),DATE(2026,1,14),"y")')), 5);
+  assert.equal(scalarOf(calc('DATEDIF(DATE(2026,1,31),DATE(2026,3,1),"m")')), 1);
+  assert.equal(scalarOf(calc('TEXT(DATE(2026,3,9),"yyyy-mm")')), "2026-03");
+  assert.equal(scalarOf(calc('TEXT(DATE(2026,3,9),"mmm yy")')), "Mar 26");
+  assert.equal(scalarOf(calc('TEXT(1234.5,"#,##0.00")')), "1,234.50");
+  assert.equal(scalarOf(calc('TEXT(0.256,"0.0%")')), "25.6%");
+  assert.equal(scalarOf(calc('TEXT("18/12/2026","yyyy-mm")')), "18/12/2026", "text that is not a number is returned as it is");
+  assert.equal(scalarOf(calc('FIND("b","abcb",3)')), 4);
+  assert.deepEqual(scalarOf(calc('FIND("B","abc")')), { err: "#VALUE!" }, "FIND is case-sensitive");
+  assert.equal(scalarOf(calc('SEARCH("B*","aBcd")')), 2);
+  assert.equal(scalarOf(calc("CEILING(7.1,0.5)")), 7.5);
+  assert.equal(scalarOf(calc("FLOOR(7.9,2)")), 6);
+  assert.equal(scalarOf(calc("SMALL(C2:C4,2)")), 10);
+  assert.equal(scalarOf(calc("LARGE(C2:C4,1)")), 20);
+  assert.deepEqual(calc("FREQUENCY(C2:C4,C2)"), [[2], [1]], "values at or below 10 (C2), then above");
+});
+
+test("structured table references become the ranges they denote", () => {
+  const tables = [{ name: "tblItems", sheet: "Items", ref: "A1:D19", columns: ["SKU", "Description", "Unit Cost", "On Hand"] }, { name: "tblTot", sheet: "T", ref: "A1:B6", columns: ["K", "V"], totalsRowCount: 1 }];
+  const at = { sheet: "Items", row: 5, col: 4 };
+  assert.equal(rewriteStructured("SUM(tblItems[Unit Cost])", tables, at), "SUM('Items'!$C$2:$C$19)");
+  assert.equal(rewriteStructured("tblItems[[#This Row],[SKU]]&\"x\"", tables, at), "'Items'!$A5&\"x\"");
+  assert.equal(rewriteStructured("[@[Unit Cost]]*[@SKU]", tables, at), "'Items'!$C5*'Items'!$A5", "bare references use the table the formula is in");
+  assert.equal(rewriteStructured("VLOOKUP(X1,tblItems,3,FALSE)", tables, { sheet: "Other", row: 1, col: 1 }), "VLOOKUP(X1,'Items'!$A$2:$D$19,3,FALSE)");
+  assert.equal(rewriteStructured("COUNTA(tblItems[#All])", tables, at), "COUNTA('Items'!$A$1:$D$19)");
+  assert.equal(rewriteStructured("tblItems[[#Headers],[SKU]:[Unit Cost]]", tables, at), "'Items'!$A$1:$C$1");
+  assert.equal(rewriteStructured("SUM(tblTot[V])", tables, at), "SUM('T'!$B$2:$B$5)", "a totals row is not data");
+  assert.equal(rewriteStructured('"tblItems[SKU]"&A1', tables, at), '"tblItems[SKU]"&A1', "text inside quotes is left alone");
+  assert.throws(() => rewriteStructured("tblItems[Nope]", tables, at), /no column Nope/);
+});
+
+// ---- Reconstruction rules found by the corpus evaluation (docs/evaluation), each on a workbook built here ------------
+import { numToCol } from "../engine/refs.ts";
+
+/** A minimal .xlsx: each sheet is rows of cells; a string starting with "=" is a formula, given with its cached value. */
+type Cell = string | number | null | { f: string; v: string | number };
+function xlsx(sheets: Record<string, Cell[][]>): Uint8Array {
+  const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const names = Object.keys(sheets);
+  const sheetXml = (rows: Cell[][]) => `<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((row, r) => `<row r="${r + 1}">${row.map((c, i) => {
+    const ref = `${numToCol(i + 1)}${r + 1}`;
+    if (c === null) return "";
+    if (typeof c === "number") return `<c r="${ref}"><v>${c}</v></c>`;
+    if (typeof c === "string") return `<c r="${ref}" t="inlineStr"><is><t>${esc(c)}</t></is></c>`;
+    return typeof c.v === "number" ? `<c r="${ref}"><f>${esc(c.f)}</f><v>${c.v}</v></c>` : `<c r="${ref}" t="str"><f>${esc(c.f)}</f><v>${esc(c.v)}</v></c>`;
+  }).join("")}</row>`).join("")}</sheetData></worksheet>`;
+  const files: Record<string, Uint8Array> = {
+    "[Content_Types].xml": strToU8(`<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"/>`),
+    "xl/workbook.xml": strToU8(`<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${esc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`),
+    "xl/_rels/workbook.xml.rels": strToU8(`<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}</Relationships>`),
+  };
+  names.forEach((n, i) => { files[`xl/worksheets/sheet${i + 1}.xml`] = strToU8(sheetXml(sheets[n])); });
+  return zipSync(files);
+}
+
+const PEOPLE: Cell[][] = [["Person ID", "Name", "Team"], ["P1", "Ada", "East"], ["P2", "Ben", "West"], ["P3", "Cy", "East"]];
+const WORK: Cell[][] = [
+  ["Person ID", "Quarter", "Hours", "Name", "Name again"],
+  ["P1", "Q1", 10, { f: "_xlfn.XLOOKUP(A2,People!$A$2:$A$4,People!$B$2:$B$4,\"?\")", v: "Ada" }, { f: "INDEX(People!$B$2:$B$4,MATCH(A2,People!$A$2:$A$4,0))", v: "Ada" }],
+  ["P1", "Q2", 12, { f: "_xlfn.XLOOKUP(A3,People!$A$2:$A$4,People!$B$2:$B$4,\"?\")", v: "Ada" }, { f: "INDEX(People!$B$2:$B$4,MATCH(A3,People!$A$2:$A$4,0))", v: "Ada" }],
+  ["P2", "Q1", 7, { f: "_xlfn.XLOOKUP(A4,People!$A$2:$A$4,People!$B$2:$B$4,\"?\")", v: "Ben" }, { f: "INDEX(People!$B$2:$B$4,MATCH(A4,People!$A$2:$A$4,0))", v: "Ben" }],
+  ["P2", "Q2", 9, { f: "_xlfn.XLOOKUP(A5,People!$A$2:$A$4,People!$B$2:$B$4,\"?\")", v: "Ben" }, { f: "INDEX(People!$B$2:$B$4,MATCH(A5,People!$A$2:$A$4,0))", v: "Ben" }],
+  ["P2", "Q2", 9, { f: "_xlfn.XLOOKUP(A6,People!$A$2:$A$4,People!$B$2:$B$4,\"?\")", v: "Ben" }, { f: "INDEX(People!$B$2:$B$4,MATCH(A6,People!$A$2:$A$4,0))", v: "Ben" }],
+];
+const SUMMARY: Cell[][] = [
+  ["Quarter", "Hours", "Share"],
+  ["Q1", { f: "SUMIFS(Work!$C$2:$C$6,Work!$B$2:$B$6,A2)", v: 17 }, { f: "IFERROR(B2/$B$4,0)", v: 17 / 47 }],
+  ["Q2", { f: "SUMIFS(Work!$C$2:$C$6,Work!$B$2:$B$6,A3)", v: 30 }, { f: "IFERROR(B3/$B$4,0)", v: 30 / 47 }],
+  ["Total", { f: "SUM(B2:B3)", v: 47 }, { f: "IFERROR(B4/B4,0)", v: 1 }],
+];
+
+test("a trailing totals row is not a record; a grid computed from other sheets is a report", () => {
+  const inv = inspect(xlsx({ People: PEOPLE, Work: WORK, Summary: SUMMARY }), "t.xlsx", { now: NOW });
+  const region = inv.sheets.find((s) => s.name === "Summary")!.regions[0];
+  assert.equal(region.totalsRow, 4, "SUM of the column above plus a ratio of the row's own totals: a totals row");
+  assert.equal(region.lastDataRow, 3);
+  const rec = reconstruct(inv, { now: NOW });
+  assert.ok(!rec.model.entities.some((e) => e.source.sheet === "Summary"), "the summary grid is not a record type");
+  const rep = rec.model.reports.find((r) => r.source.sheet === "Summary")!;
+  assert.deepEqual(rep.rows.map((r) => r.label), ["Q1", "Q2"], "a share of the grand total keeps the grid a report");
+});
+
+test("a repeated ID column is not an identifier; XLOOKUP and INDEX/MATCH become lookups; identical rows are questioned", () => {
+  const inv = inspect(xlsx({ People: PEOPLE, Work: WORK }), "t.xlsx", { now: NOW });
+  const rec = reconstruct(inv, { now: NOW });
+  const work = rec.model.entities.find((e) => e.source.sheet === "Work")!;
+  assert.equal(work.idField, undefined, "Person ID repeats once per quarter: it refers to a person, it does not name the row");
+  assert.equal(work.fields.find((f) => f.name === "personId")?.reference?.entity, rec.model.entities.find((e) => e.source.sheet === "People")!.name);
+  const name = work.fields.find((f) => f.label === "Name")!, again = work.fields.find((f) => f.label === "Name again")!;
+  assert.equal((name.calc?.expr as any)?.k, "fn", "XLOOKUP with an if-not-found value: IFNA around a lookup");
+  assert.equal((name.calc?.expr as any)?.args?.[0]?.k, "lookup");
+  assert.equal((again.calc?.expr as any)?.k, "lookup", "INDEX/MATCH exact: a lookup");
+  assert.ok(rec.findings.some((f) => f.title === "Work row 6 repeats row 5"), rec.findings.map((f) => f.title).join(" | "));
+  assert.ok(rec.unknowns.some((u) => /rows 5 and 6 are identical/.test(u.question)));
+});
+
+test("one category typed several ways and numbers typed with separators are reported, with honest consequences", () => {
+  const rows: Cell[][] = [["Invoice", "Status", "Amount"], ["I1", "Paid", 100], ["I2", "paid", 200], ["I3", "Open", "7,001.50"], ["I4", "Paid ", 50], ["I5", "Open", 75]];
+  const inv = inspect(xlsx({ Invoices: rows }), "t.xlsx", { now: NOW });
+  const cols = inv.sheets[0].regions[0].columns;
+  assert.deepEqual(cols.find((c) => c.header === "Amount")!.numericText, ["C4"], "thousands separators are read as a number");
+  assert.deepEqual(cols.find((c) => c.header === "Status")!.spellings, [{ value: "Paid", variants: [{ text: "paid", refs: ["B3"] }, { text: "Paid ", refs: ["B5"] }] }]);
+  const rec = reconstruct(inv, { now: NOW });
+  const text = rec.findings.find((f) => f.title === "Amount in C4 is a number stored as text")!;
+  assert.match(text.statement, /skip text/, "SUMIFS ignores text: the finding must not claim formulas still use it");
+  assert.ok(rec.findings.some((f) => f.title === 'Status "Paid" is typed 3 ways'));
+});

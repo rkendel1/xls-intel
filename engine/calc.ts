@@ -14,6 +14,8 @@ export interface Resolver {
   resolve(node: Node, ev: (n: Node) => Value): Value;
   /** Milliseconds since the epoch for TODAY()/NOW(). */
   now(): number;
+  /** INDIRECT: a reference given as text. Only a workbook check provides it; elsewhere INDIRECT is unsupported. */
+  reference?(text: string, ev: (n: Node) => Value): Value;
 }
 
 export const isErr = (v: unknown): v is { err: string } => typeof v === "object" && v !== null && !Array.isArray(v) && "err" in (v as object);
@@ -234,12 +236,153 @@ const FUNCTIONS: Record<string, Fn> = {
     const v = rows[(r || 1) - 1]?.[(c || 1) - 1];
     return v === undefined ? err("#REF!") : v;
   },
+  DATEDIF: (a) => {
+    const s0 = toNum(first(a[0])), e0 = toNum(first(a[1])), u = toStr(first(a[2]));
+    if (isErr(s0)) return s0; if (isErr(e0)) return e0; if (isErr(u)) return u;
+    if (s0 > e0) return err("#NUM!");
+    const s = new Date(msFromSerial(Math.floor(s0))), e = new Date(msFromSerial(Math.floor(e0)));
+    let months = (e.getUTCFullYear() - s.getUTCFullYear()) * 12 + e.getUTCMonth() - s.getUTCMonth();
+    if (e.getUTCDate() < s.getUTCDate()) months--;
+    switch (u.toUpperCase()) {
+      case "Y": return Math.floor(months / 12);
+      case "M": return months;
+      case "D": return Math.floor(e0) - Math.floor(s0);
+      case "YM": return months % 12;
+      case "MD": { const back = new Date(Date.UTC(e.getUTCFullYear(), e.getUTCMonth() - (e.getUTCDate() < s.getUTCDate() ? 1 : 0), s.getUTCDate())); return Math.round((e.getTime() - back.getTime()) / 86_400_000); }
+      case "YD": { let ann = Date.UTC(e.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate()); if (ann > e.getTime()) ann = Date.UTC(e.getUTCFullYear() - 1, s.getUTCMonth(), s.getUTCDate()); return Math.round((e.getTime() - ann) / 86_400_000); }
+    }
+    return err("#NUM!");
+  },
+  CEILING: (a) => multiple(a, Math.ceil),
+  FLOOR: (a) => multiple(a, Math.floor),
+  EOMONTH: (a) => { const d = toNum(first(a[0])), m = toNum(first(a[1])); if (isErr(d)) return d; if (isErr(m)) return m; const t = new Date(msFromSerial(Math.floor(d))); return serialFromMs(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + Math.trunc(m) + 1, 0)); },
+  EDATE: (a) => { const d = toNum(first(a[0])), m = toNum(first(a[1])); if (isErr(d)) return d; if (isErr(m)) return m; const t = new Date(msFromSerial(Math.floor(d))); const y = t.getUTCFullYear(), mo = t.getUTCMonth() + Math.trunc(m); const last = new Date(Date.UTC(y, mo + 1, 0)).getUTCDate(); return serialFromMs(Date.UTC(y, mo, Math.min(t.getUTCDate(), last))); },
+  WEEKDAY: (a) => {
+    const d = toNum(first(a[0])), type = a.length > 1 ? toNum(first(a[1])) : 1; if (isErr(d)) return d; if (isErr(type)) return type;
+    const dow = new Date(msFromSerial(Math.floor(d))).getUTCDay(); // 0 = Sunday
+    if (type === 1 || type === 17) return dow + 1;
+    if (type === 2 || type === 11) return ((dow + 6) % 7) + 1;
+    if (type === 3) return (dow + 6) % 7;
+    if (type >= 12 && type <= 16) return ((dow - (type - 10) + 7) % 7) + 1;
+    return err("#NUM!");
+  },
+  WORKDAY: (a) => {
+    const start = toNum(first(a[0])), days = toNum(first(a[1])); if (isErr(start)) return start; if (isErr(days)) return days;
+    const hol = holidays(a[2]); if (isErr(hol)) return hol;
+    let d = Math.floor(start), left = Math.trunc(days); const step = left < 0 ? -1 : 1;
+    while (left !== 0) { d += step; if (isWorkday(d, hol)) left -= step; }
+    return d;
+  },
+  NETWORKDAYS: (a) => {
+    const s0 = toNum(first(a[0])), e0 = toNum(first(a[1])); if (isErr(s0)) return s0; if (isErr(e0)) return e0;
+    const hol = holidays(a[2]); if (isErr(hol)) return hol;
+    const [lo, hi, sign] = s0 <= e0 ? [Math.floor(s0), Math.floor(e0), 1] : [Math.floor(e0), Math.floor(s0), -1];
+    let n = 0; for (let d = lo; d <= hi; d++) if (isWorkday(d, hol)) n++;
+    return sign * n;
+  },
+  AVERAGEIFS: (a) => { const v = flat(a[0]); const p = ifsPairs(a, 1); const n = v.filter((x, i) => typeof x === "number" && p.every((q) => q.test(q.range[i] ?? null))) as number[]; return n.length ? n.reduce((x, y) => x + y, 0) / n.length : DIV0(); },
+  SMALL: (a) => kth(a, (x, y) => x - y),
+  LARGE: (a) => kth(a, (x, y) => y - x),
+  FIND: (a) => findText(a, true),
+  SEARCH: (a) => findText(a, false),
+  SUBSTITUTE: (a) => {
+    const t = toStr(first(a[0])), o = toStr(first(a[1])), n = toStr(first(a[2])); if (isErr(t)) return t; if (isErr(o)) return o; if (isErr(n)) return n;
+    if (a.length > 3) { const k = toNum(first(a[3])); if (isErr(k)) return k; let i = -1; for (let c = 0; c < k; c++) { i = t.indexOf(o, i + 1); if (i < 0) return t; } return t.slice(0, i) + n + t.slice(i + o.length); }
+    return o === "" ? t : t.split(o).join(n);
+  },
+  TEXT: (a) => { const v = first(a[0]), f = toStr(first(a[1])); if (isErr(v)) return v; if (isErr(f)) return f; return formatText(v, f); },
+  FREQUENCY: (a) => {
+    // Each value counts in the smallest bin at or above it; values above every bin count in one extra element.
+    const data = numbersOf([a[0]]), bins = numbersOf([a[1]]); if (isErr(data)) return data; if (isErr(bins)) return bins;
+    const order = bins.map((b, i) => ({ b, i })).sort((x, y) => x.b - y.b);
+    const out = new Array(bins.length + 1).fill(0);
+    for (const x of data) { const hit = order.find((o) => x <= o.b); out[hit ? hit.i : bins.length]++; }
+    return out.map((n) => [n]);
+  },
   XLOOKUP: (a) => {
     const key = first(a[0]); const look = flat(a[1]); const ret = flat(a[2]);
     const idx = lookupIndex(key, look, false);
     return idx < 0 ? (a.length > 3 ? first(a[3]) : NA()) : ret[idx] ?? null;
   },
 };
+
+/** CEILING/FLOOR(number, significance): to a multiple of significance (Excel: a negative significance with a positive number is #NUM!). */
+function multiple(a: Value[], f: (x: number) => number): Value {
+  const n = toNum(first(a[0])), sig = a.length > 1 ? toNum(first(a[1])) : 1;
+  if (isErr(n)) return n; if (isErr(sig)) return sig;
+  if (sig === 0) return 0;
+  if (n > 0 && sig < 0) return err("#NUM!");
+  const q = Number((n / sig).toPrecision(15));
+  return f(q) * sig;
+}
+function holidays(v: Value | undefined): Set<number> | { err: string } {
+  const out = new Set<number>();
+  if (v === undefined) return out;
+  for (const x of flat(v)) { if (x === null || x === "") continue; const n = toNum(x); if (isErr(n)) return n; out.add(Math.floor(n)); }
+  return out;
+}
+const isWorkday = (d: number, hol: Set<number>) => { const dow = new Date(msFromSerial(d)).getUTCDay(); return dow !== 0 && dow !== 6 && !hol.has(d); };
+function kth(a: Value[], order: (x: number, y: number) => number): Value {
+  const k = toNum(first(a[1])); if (isErr(k)) return k;
+  const n = flat(a[0]).filter((x): x is number => typeof x === "number").sort(order);
+  return k >= 1 && k <= n.length ? n[Math.trunc(k) - 1] : err("#NUM!");
+}
+function findText(a: Value[], exact: boolean): Value {
+  const needle = toStr(first(a[0])), hay = toStr(first(a[1])), start = a.length > 2 ? toNum(first(a[2])) : 1;
+  if (isErr(needle)) return needle; if (isErr(hay)) return hay; if (isErr(start)) return start;
+  if (start < 1 || start > hay.length + 1) return VAL();
+  let i: number;
+  if (exact) i = hay.indexOf(needle, start - 1);
+  else {
+    const re = new RegExp(needle.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/~\*/g, "\u0001").replace(/~\?/g, "\u0002").replace(/\*/g, ".*").replace(/\?/g, ".").replace(/\u0001/g, "\\*").replace(/\u0002/g, "\\?"), "is");
+    const m = re.exec(hay.slice(start - 1)); i = m ? m.index + start - 1 : -1;
+  }
+  return i < 0 ? VAL() : i + 1;
+}
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+/**
+ * TEXT for the formats business workbooks use: dates (d dd ddd dddd m mm mmm mmmm yy yyyy, with literals),
+ * numbers (0, 0.00, #,##0, #,##0.00, 0%, 0.0%) and "@". Anything else is refused as unsupported rather than guessed.
+ */
+export function formatText(v: Scalar, f: string): Scalar {
+  const fmt = f.replace(/\\(.)/g, "\u0000$1");
+  if (fmt === "@") { const t = toStr(v); return t; }
+  // Text that is not a number is returned as it is (Excel and LibreOffice agree).
+  if (typeof v === "string" && isErr(toNum(v))) return v;
+  if (/[dmy]/i.test(fmt.replace(/"[^"]*"/g, "")) && !/[0#]/.test(fmt)) {
+    const n = toNum(v); if (isErr(n)) return n;
+    const d = new Date(msFromSerial(Math.floor(n)));
+    const parts = { d: d.getUTCDate(), m: d.getUTCMonth(), y: d.getUTCFullYear(), w: d.getUTCDay() };
+    return fmt.replace(/"([^"]*)"|\u0000(.)|yyyy|yy|mmmm|mmm|mm|m|dddd|ddd|dd|d/gi, (tok, lit, esc) => {
+      if (lit !== undefined) return lit;
+      if (esc !== undefined) return esc;
+      switch (tok.toLowerCase()) {
+        case "yyyy": return String(parts.y);
+        case "yy": return String(parts.y % 100).padStart(2, "0");
+        case "mmmm": return MONTH_NAMES[parts.m];
+        case "mmm": return MONTH_NAMES[parts.m].slice(0, 3);
+        case "mm": return String(parts.m + 1).padStart(2, "0");
+        case "m": return String(parts.m + 1);
+        case "dddd": return DAY_NAMES[parts.w];
+        case "ddd": return DAY_NAMES[parts.w].slice(0, 3);
+        case "dd": return String(parts.d).padStart(2, "0");
+        default: return String(parts.d);
+      }
+    });
+  }
+  const m = /^(#,##)?0(?:\.(0+))?(%)?$/.exec(fmt);
+  if (m) {
+    let n = toNum(v); if (isErr(n)) return n;
+    if (m[3]) n *= 100;
+    const dp = m[2]?.length ?? 0;
+    const r = round(n, dp);
+    let [int, frac] = Math.abs(r).toFixed(dp).split(".");
+    if (m[1]) int = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return `${r < 0 ? "-" : ""}${int}${frac ? `.${frac}` : ""}${m[3] ? "%" : ""}`;
+  }
+  throw new UnsupportedFunction(`TEXT format "${f}"`);
+}
 
 function rnd(a: Value[], mode: "half" | "up" | "down"): Value {
   const x = toNum(first(a[0])); const d = a.length > 1 ? toNum(first(a[1])) : 0;
@@ -265,7 +408,72 @@ function lookupIndex(key: Scalar, arr: Scalar[], approx: boolean): number {
   return found;
 }
 
-export const SUPPORTED_FUNCTIONS = new Set(Object.keys(FUNCTIONS));
+/** Functions of values (FUNCTIONS) and of references (evaluated from the reference itself). INDIRECT needs a resolver that reads references from text. */
+export const SUPPORTED_FUNCTIONS = new Set([...Object.keys(FUNCTIONS), "ROW", "COLUMN", "ROWS", "COLUMNS", "OFFSET", "INDIRECT"]);
+
+const isArray = (v: Value): v is Scalar[][] => Array.isArray(v);
+function binary(op: string, l: Scalar, rr: Scalar): Scalar {
+  if (isErr(l)) return l; if (isErr(rr)) return rr;
+  switch (op) {
+    case "&": { const a = toStr(l), b = toStr(rr); if (isErr(a)) return a; if (isErr(b)) return b; return `${a}${b}`; }
+    case "=": return compare(l, rr) === 0;
+    case "<>": return compare(l, rr) !== 0;
+    case "<": return compare(l, rr) < 0;
+    case ">": return compare(l, rr) > 0;
+    case "<=": return compare(l, rr) <= 0;
+    case ">=": return compare(l, rr) >= 0;
+  }
+  const a = toNum(l), b = toNum(rr);
+  if (isErr(a)) return a; if (isErr(b)) return b;
+  switch (op) {
+    case "+": return a + b;
+    case "-": return a - b;
+    case "*": return a * b;
+    case "/": return b === 0 ? DIV0() : a / b;
+    case "^": return Math.pow(a, b);
+  }
+  return VAL();
+}
+/** Functions of single values: applied element by element when an argument is a range. */
+const ELEMENTWISE = new Set(["ABS", "INT", "MOD", "ROUND", "ROUNDUP", "ROUNDDOWN", "CEILING", "FLOOR", "NOT", "ISBLANK", "ISNUMBER", "ISTEXT", "ISERROR", "ISNA", "LEN", "UPPER", "LOWER", "TRIM", "LEFT", "RIGHT", "MID", "VALUE", "YEAR", "MONTH", "DAY", "WEEKDAY", "EOMONTH", "EDATE", "TEXT", "FIND", "SEARCH", "SUBSTITUTE", "DATE"]);
+/** Which arguments are single lookup values or criteria (lifted when given an array). */
+const LIFT_ARGS: Record<string, (n: number) => number[]> = {
+  MATCH: () => [0],
+  VLOOKUP: () => [0],
+  COUNTIF: () => [1],
+  SUMIF: () => [1],
+  AVERAGEIF: () => [1],
+  COUNTIFS: (n) => Array.from({ length: Math.floor(n / 2) }, (_, k) => 2 * k + 1),
+  SUMIFS: (n) => Array.from({ length: Math.floor((n - 1) / 2) }, (_, k) => 2 * k + 2),
+};
+function liftN(vals: Value[], f: (xs: Scalar[]) => Scalar): Value {
+  const ms = vals.map((v) => (isArray(v) ? v : [[v]]));
+  const rows = Math.max(...ms.map((m) => m.length)), cols = Math.max(...ms.map((m) => m[0]?.length ?? 0));
+  const at = (M: Scalar[][], i: number, j: number): Scalar => { const r = M.length === 1 ? 0 : i, c = (M[0]?.length ?? 0) === 1 ? 0 : j; return r < M.length && c < (M[r]?.length ?? 0) ? M[r][c] : NA(); };
+  const out: Scalar[][] = [];
+  for (let i = 0; i < rows; i++) { const row: Scalar[] = []; for (let j = 0; j < cols; j++) row.push(f(ms.map((m) => at(m, i, j)))); out.push(row); }
+  return out;
+}
+function lift1(v: Value, f: (x: Scalar) => Scalar): Value {
+  return isArray(v) ? v.map((row) => row.map(f)) : f(v);
+}
+/** Element-wise over arrays of matching shape; a single value, row or column is repeated; outside both: #N/A. */
+function lift2(a: Value, b: Value, f: (x: Scalar, y: Scalar) => Scalar, otherwise?: Value): Value {
+  if (!isArray(a) && !isArray(b) && otherwise === undefined) return f(a, b);
+  const A = isArray(a) ? a : [[a]], B = isArray(b) ? b : [[b]], C = otherwise === undefined ? null : isArray(otherwise) ? otherwise : [[otherwise]];
+  const rows = Math.max(A.length, B.length, C?.length ?? 0), cols = Math.max(A[0]?.length ?? 0, B[0]?.length ?? 0, C?.[0]?.length ?? 0);
+  const at = (M: Scalar[][], i: number, j: number): Scalar => {
+    const r = M.length === 1 ? 0 : i, c = (M[0]?.length ?? 0) === 1 ? 0 : j;
+    return r < M.length && c < (M[r]?.length ?? 0) ? M[r][c] : NA();
+  };
+  const out: Scalar[][] = [];
+  for (let i = 0; i < rows; i++) {
+    const row: Scalar[] = [];
+    for (let j = 0; j < cols; j++) { const x = f(at(A, i, j), at(B, i, j)); row.push(C && x === null ? at(C, i, j) : x); }
+    out.push(row);
+  }
+  return out;
+}
 
 export function evaluate(node: Node, r: Resolver): Value {
   const ev = (n: Node): Value => evaluate(n, r);
@@ -275,36 +483,22 @@ export function evaluate(node: Node, r: Resolver): Value {
     case "bool": return node.v;
     case "err": return err(node.v);
     case "missing": return null;
-    case "pct": { const v = toNum(first(ev(node.e))); return isErr(v) ? v : v / 100; }
-    case "un": { const v = toNum(first(ev(node.e))); return isErr(v) ? v : node.op === "-" ? -v : v; }
-    case "bin": {
-      const l = first(ev(node.l)), rr = first(ev(node.r));
-      if (isErr(l)) return l; if (isErr(rr)) return rr;
-      switch (node.op) {
-        case "&": return `${toStr(l)}${toStr(rr)}`;
-        case "=": return compare(l, rr) === 0;
-        case "<>": return compare(l, rr) !== 0;
-        case "<": return compare(l, rr) < 0;
-        case ">": return compare(l, rr) > 0;
-        case "<=": return compare(l, rr) <= 0;
-        case ">=": return compare(l, rr) >= 0;
-      }
-      const a = toNum(l), b = toNum(rr);
-      if (isErr(a)) return a; if (isErr(b)) return b;
-      switch (node.op) {
-        case "+": return a + b;
-        case "-": return a - b;
-        case "*": return a * b;
-        case "/": return b === 0 ? DIV0() : a / b;
-        case "^": return Math.pow(a, b);
-      }
-      return VAL();
-    }
+    case "pct": return lift1(ev(node.e), (x) => { const v = toNum(x); return isErr(v) ? v : v / 100; });
+    case "un": return lift1(ev(node.e), (x) => { const v = toNum(x); return isErr(v) ? v : node.op === "-" ? -v : v; });
+    // Operators work element by element over ranges and arrays (SUMPRODUCT((A2:A9="x")*B2:B9), array formulas),
+    // broadcasting a single value, row or column as Excel does; elsewhere they read one value.
+    case "bin": return lift2(ev(node.l), ev(node.r), (l, rr) => binary(node.op, l, rr));
     case "fn": {
       const name: string = node.name;
       const args: Node[] = node.args;
       if (name === "IF") {
-        const c = toBool(first(ev(args[0])));
+        const cv = ev(args[0]);
+        if (isArray(cv) && cv.flat().length > 1) {
+          // An array condition (in an array formula): IF chooses element by element.
+          const yes = args.length > 1 ? ev(args[1]) : true, no = args.length > 2 ? ev(args[2]) : false;
+          return lift2(cv, yes, (c, y) => { const b = toBool(c); return isErr(b) ? b : b ? (y === null ? 0 : y) : (null as Scalar); }, no);
+        }
+        const c = toBool(first(cv));
         if (isErr(c)) return c;
         if (c) return args.length > 1 ? scalarOrEmpty(ev(args[1])) : true;
         return args.length > 2 ? scalarOrEmpty(ev(args[2])) : false;
@@ -315,9 +509,50 @@ export function evaluate(node: Node, r: Resolver): Value {
       }
       if (name === "IFERROR") { const v = ev(args[0]); return isErr(first(v)) ? ev(args[1]) : v; }
       if (name === "IFNA") { const v = ev(args[0]); const f = first(v); return isErr(f) && f.err === "#N/A" ? ev(args[1]) : v; }
+      // Functions of references rather than values.
+      if (name === "ROW" || name === "COLUMN") {
+        const a = args[0];
+        if (!a || a.k !== "ref") throw new UnsupportedFunction(name);
+        const lo = name === "ROW" ? a.start.row : a.start.col, hi = a.end ? (name === "ROW" ? a.end.row : a.end.col) : lo;
+        if (lo === hi) return lo;
+        const seq = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
+        return name === "ROW" ? seq.map((n) => [n]) : [seq];
+      }
+      if (name === "ROWS" || name === "COLUMNS") {
+        const a = args[0];
+        if (a?.k === "ref") return a.end ? (name === "ROWS" ? a.end.row - a.start.row + 1 : a.end.col - a.start.col + 1) : 1;
+        const v = ev(a); return isArray(v) ? (name === "ROWS" ? v.length : v[0]?.length ?? 0) : 1;
+      }
+      if (name === "OFFSET") {
+        const a = args[0];
+        if (!a || a.k !== "ref") throw new UnsupportedFunction(name);
+        const [dr, dc] = [toNum(first(ev(args[1]))), toNum(first(ev(args[2])))];
+        if (isErr(dr)) return dr; if (isErr(dc)) return dc;
+        const h0 = a.end ? a.end.row - a.start.row + 1 : 1, w0 = a.end ? a.end.col - a.start.col + 1 : 1;
+        const h = args[3] && args[3].k !== "missing" ? toNum(first(ev(args[3]))) : h0, w = args[4] && args[4].k !== "missing" ? toNum(first(ev(args[4]))) : w0;
+        if (isErr(h)) return h; if (isErr(w)) return w;
+        const row = a.start.row + dr, col = a.start.col + dc;
+        if (row < 1 || col < 1 || h < 1 || w < 1) return err("#REF!");
+        const part = (rr: number, cc: number) => ({ row: rr, col: cc, rowAbs: true, colAbs: true });
+        return r.resolve({ k: "ref", ...(a.sheet ? { sheet: a.sheet } : {}), start: part(row, col), ...(h > 1 || w > 1 ? { end: part(row + h - 1, col + w - 1) } : {}) }, ev);
+      }
+      if (name === "INDIRECT") {
+        if (!r.reference) throw new UnsupportedFunction(name);
+        const t = toStr(first(ev(args[0]))); if (isErr(t)) return t;
+        return r.reference(t, ev);
+      }
       const f = FUNCTIONS[name];
       if (!f) throw new UnsupportedFunction(name);
-      return f(args.map(ev), r);
+      const vals = args.map(ev);
+      // A one-value function given a range (inside SUMPRODUCT or an array formula) applies to each element.
+      if (ELEMENTWISE.has(name) && vals.some((v) => isArray(v) && v.flat().length > 1)) return liftN(vals, (xs) => first(f(xs, r)));
+      // Lookups and conditional counts given several lookup values or criteria at once return one result for each.
+      const lifted = LIFT_ARGS[name]?.(vals.length).filter((i) => isArray(vals[i]) && (vals[i] as Scalar[][]).flat().length > 1) ?? [];
+      if (lifted.length) {
+        const sub = lifted.map((i) => vals[i]);
+        return liftN(sub, (xs) => { const call = vals.slice(); lifted.forEach((i, k) => { call[i] = xs[k]; }); return first(f(call, r)); });
+      }
+      return f(vals, r);
     }
     default:
       return r.resolve(node, ev);
