@@ -195,7 +195,7 @@ Where each category comes from (in this evaluation SI's default decisions were a
 | Verified | behaviour | generated behaviour test, run against the artifact | 5 | migrated records compute what the workbook computed; roles: viewers read only; editors write but do not remove or import; rules hold for new records: required, lists, references and unique identifiers |
 | Verified | migration | matches the workbook | 4 | Jobs: 12 of 12 workbook rows present; Timesheets: 40 of 40 workbook rows present; Materials: 28 of 28 workbook rows present |
 | Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 4 | Jobs: application computes what the approved specification computes (132 values, 12 records); Timesheets: application computes what the approved specification computes (120 values, 40 records); Materials: application computes what the approved specification computes (56 values, 28 records) |
-| Verified | runtime | module sha256 d3e133e0c7db3c6f…, environment production | 1 | Application answers on AppBoundry |
+| Verified | runtime | module sha256 154fe376c0f681df…, environment production | 1 | Application answers on AppBoundry |
 
 Differences requiring customer review (first 4):
 

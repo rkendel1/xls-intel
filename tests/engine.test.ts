@@ -166,7 +166,7 @@ import { numToCol } from "../engine/refs.ts";
 
 /** A minimal .xlsx: each sheet is rows of cells; a string starting with "=" is a formula, given with its cached value. */
 type Cell = string | number | null | { f: string; v: string | number };
-function xlsx(sheets: Record<string, Cell[][]>): Uint8Array {
+function xlsx(sheets: Record<string, Cell[][]>, after: Record<string, string> = {}): Uint8Array {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   const names = Object.keys(sheets);
   const sheetXml = (rows: Cell[][]) => `<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.map((row, r) => `<row r="${r + 1}">${row.map((c, i) => {
@@ -181,7 +181,7 @@ function xlsx(sheets: Record<string, Cell[][]>): Uint8Array {
     "xl/workbook.xml": strToU8(`<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${names.map((n, i) => `<sheet name="${esc(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`),
     "xl/_rels/workbook.xml.rels": strToU8(`<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}</Relationships>`),
   };
-  names.forEach((n, i) => { files[`xl/worksheets/sheet${i + 1}.xml`] = strToU8(sheetXml(sheets[n])); });
+  names.forEach((n, i) => { files[`xl/worksheets/sheet${i + 1}.xml`] = strToU8(sheetXml(sheets[n]).replace("</worksheet>", `${after[n] ?? ""}</worksheet>`)); });
   return zipSync(files);
 }
 
@@ -410,4 +410,43 @@ test("a described change is only ever a checked proposal: invented, destructive 
   assert.equal(checkChange(spec, parseChange("I think you should add mileage.")).complete, false);
   assert.equal(parseChange("```json\n{\"ops\":[],\"questions\":[{\"ask\":\"What?\",\"assumed\":\"nothing\"}]}\n```")!.questions.length, 1);
   assert.equal(spec.entities.length, shape("form-grid").spec.entities.length, "the specification itself is never changed by a check");
+});
+
+test("a calculator: an input table beside its results, lists kept in another sheet, blanks passed through IF", () => {
+  // Invented data. The input table (B:E) and the results (G:H) share row 1, separated by an empty column.
+  const CALC: Cell[][] = [
+    [null, "Item", "Score", "Kind", "Skip?", null, "Best", "Count"],
+    [null, "Alpha", 40, "Left", null, null, { f: "MAX(C2:C20)", v: 40 }, { f: "COUNT(C2:C20)", v: 4 }],
+    [null, "Beta", 20, "Right", null],
+    [null, "Gamma", 20, "Left", null],
+    [null, "Delta", 10, "No", "x"],
+    [null, null, null, null, null, null, { f: 'IF(C2>0,J9,"")', v: "" }, { f: "IF(C2>0,J9)", v: 0 }],
+  ];
+  const LISTS: Cell[][] = [[10, "Left"], [20, "Right"], [30, "No"], [40], [50]];
+  const dv = `<dataValidations count="2"><dataValidation type="list" sqref="C2:C20"><formula1>Lists!$A$1:$A$5</formula1></dataValidation><dataValidation type="list" sqref="D2:D20"><formula1>Lists!$B$1:$B$3</formula1></dataValidation></dataValidations>`;
+  const inv = inspect(xlsx({ Calc: CALC, Lists: LISTS }, { Calc: dv }), "calc.xlsx", { now: NOW });
+  const regions = inv.sheets[0].regions.map((r) => r.range);
+  assert.deepEqual(regions, ["B1:E5"], "the input table is found; the one-row results beside it are not a table");
+  assert.equal(inv.recompute.mismatched.length, 0, "IF returns a blank as blank: Google saves it as \"\", Excel as 0, both match");
+  assert.deepEqual(inv.sheets[0].validations.map((v) => [v.list, v.listFrom]), [[["10", "20", "30", "40", "50"], "Lists!A1:A5"], [["Left", "Right", "No"], "Lists!B1:B3"]]);
+  const rec = reconstruct(inv, { now: NOW });
+  const ent = rec.model.entities[0];
+  assert.equal(ent.fields.find((f) => f.label === "Score")!.type !== "enum", true, "a list of numbers keeps the number a number");
+  assert.deepEqual(ent.fields.find((f) => f.label === "Kind")!.enum, ["Left", "Right", "No"]);
+  assert.ok(rec.findings.some((f) => f.title === "Score is chosen from a list" && /10, 20, 30, 40, 50 \(listed in Lists!A1:A5\)/.test(f.statement)));
+});
+
+test("recompute differences are asked once per cause, not once per cell", () => {
+  // A1 uses a function SI does not evaluate and the workbook saved an error there; C1:C3 read it and differ;
+  // E1 is an unrelated stale value.
+  const S: Cell[][] = [
+    [{ f: "_xlfn._xlws.SORT(B1:B3)", v: "#REF!" }, 3, { f: "A1*2", v: "#REF!" }, null, { f: "1+1", v: 3 }],
+    [null, 1, { f: "C1+1", v: "#REF!" }],
+    [null, 2, { f: "C2+1", v: "#REF!" }],
+  ];
+  const rec = reconstruct(inspect(xlsx({ S }), "d.xlsx", { now: NOW }), { now: NOW });
+  const qs = rec.unknowns.filter((u) => /saved|SI does not evaluate/.test(u.question));
+  assert.equal(qs.length, 2, qs.map((q) => q.question).join("\n"));
+  assert.ok(qs.some((q) => /^S!A1 uses SORT/.test(q.question) && /3 other cell\(s\)/.test(q.question) && /could not compute it/.test(q.question)));
+  assert.ok(qs.some((q) => /^S!E1 saved 3 but its formula gives 2/.test(q.question)));
 });

@@ -1,10 +1,10 @@
 {
-  "generator": "spreadsheet-intelligence-factory/4 (feltkit 0.6.11, appboundry 1.18.0)",
-  "at": "2026-12-21T19:48:55.862Z",
+  "generator": "spreadsheet-intelligence-factory/5 (feltkit 0.6.11, appboundry 1.18.0)",
+  "at": "2026-12-21T20:55:09.563Z",
   "results": [
     {
       "slug": "job-costing",
-      "analysisMs": 97,
+      "analysisMs": 124,
       "compatibility": {
         "format": "xlsx",
         "bytes": 31279,
@@ -124,7 +124,7 @@
             "✔ migrated records compute what the workbook computed",
             "✔ roles: viewers read only; editors write but do not remove or import",
             "✔ rules hold for new records: required, lists, references and unique identifiers",
-            "✔ workflow: one step at a time, dates recorded, owners may set any status",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
             "✔ settings drive the rules; overrides are explicit and owners-only"
           ]
         },
@@ -323,7 +323,7 @@
             {
               "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 d3e133e0c7db3c6f…, environment production",
+              "reason": "module sha256 154fe376c0f681df…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"
@@ -335,13 +335,13 @@
       "stats": {
         "observed": 52,
         "inferred": 30,
-        "proposed": 15,
+        "proposed": 18,
         "unknowns": 18
       }
     },
     {
       "slug": "inventory-purchasing",
-      "analysisMs": 88,
+      "analysisMs": 102,
       "compatibility": {
         "format": "xlsx",
         "bytes": 32714,
@@ -495,7 +495,7 @@
           "partial": 0
         },
         "entityFalsePositives": [
-          "list (Lists A3:C8, 5 rows)"
+          "list (Lists A1:C8, 7 rows)"
         ],
         "relationships": {
           "expected": 5,
@@ -514,7 +514,7 @@
         },
         "workflows": {
           "expected": 2,
-          "found": 0,
+          "found": 1,
           "partial": 0
         },
         "overrides": {
@@ -549,7 +549,7 @@
         },
         "ambiguities": {
           "expected": 8,
-          "engineQuestions": 39,
+          "engineQuestions": 14,
           "note": "not matched automatically: free text"
         }
       },
@@ -561,8 +561,8 @@
           "build=0"
         ],
         "migrationPlan": {
-          "records": 95,
-          "flagged": 12,
+          "records": 97,
+          "flagged": 5,
           "expectations": 341
         },
         "tests": {
@@ -572,7 +572,7 @@
             "✔ migrated records compute what the workbook computed",
             "✔ roles: viewers read only; editors write but do not remove or import",
             "✔ rules hold for new records: required, lists, references and unique identifiers",
-            "✔ workflow: one step at a time, dates recorded, owners may set any status",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
             "✔ settings drive the rules; overrides are explicit and owners-only"
           ]
         },
@@ -599,7 +599,7 @@
           },
           {
             "entity": "list",
-            "added": 5,
+            "added": 7,
             "skipped": 0
           }
         ],
@@ -610,7 +610,7 @@
             "partial": 25,
             "unverified": 1,
             "difference": 41,
-            "approved-change": 13
+            "approved-change": 6
           },
           "critical": [],
           "differences": [
@@ -714,11 +714,11 @@
               "status": "approved-change",
               "kind": "migration",
               "reason": "migrated as the approved assumptions say",
-              "count": 12,
+              "count": 5,
               "examples": [
                 "Items Items!19: Duplicate CUP-12OZ-DW at Items row 19: migrated as CUP-12OZ-DW-2",
-                "Purchase Orders Purchase Orders!15: Status Sent is not a known lists (unlinked)",
-                "Purchase Orders Purchase Orders!16: Status Sent is not a known lists (unlinked)"
+                "Purchase Orders Purchase Orders!21: Unit Cost override kept from Purchase Orders!G21",
+                "Movements Movements!24: Qty \"12\" stored as text at Movements!D24, migrated as 12"
               ]
             },
             {
@@ -841,7 +841,7 @@
             {
               "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 3cd413ec50564dae…, environment production",
+              "reason": "module sha256 22598338e6870254…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"
@@ -851,15 +851,15 @@
         }
       },
       "stats": {
-        "observed": 48,
-        "inferred": 23,
-        "proposed": 10,
-        "unknowns": 39
+        "observed": 47,
+        "inferred": 24,
+        "proposed": 14,
+        "unknowns": 14
       }
     },
     {
       "slug": "service-scheduling",
-      "analysisMs": 87,
+      "analysisMs": 60,
       "compatibility": {
         "format": "xlsx",
         "bytes": 28790,
@@ -900,7 +900,7 @@
       "score": {
         "entities": {
           "expected": 4,
-          "found": 2,
+          "found": 4,
           "partial": 0
         },
         "entityFalsePositives": [
@@ -908,7 +908,7 @@
         ],
         "relationships": {
           "expected": 4,
-          "found": 1,
+          "found": 4,
           "partial": 0
         },
         "calculations": {
@@ -933,7 +933,7 @@
         },
         "dataIssues": {
           "expected": 12,
-          "found": 7,
+          "found": 8,
           "partial": 0
         },
         "hidden": {
@@ -958,20 +958,20 @@
         },
         "ambiguities": {
           "expected": 9,
-          "engineQuestions": 22,
+          "engineQuestions": 24,
           "note": "not matched automatically: free text"
         }
       },
       "factory": {
         "blocking": [],
-        "entities": 3,
+        "entities": 5,
         "steps": [
           "typecheck=0",
           "build=0"
         ],
         "migrationPlan": {
-          "records": 79,
-          "flagged": 4,
+          "records": 88,
+          "flagged": 6,
           "expectations": 178
         },
         "tests": {
@@ -981,7 +981,7 @@
             "✔ migrated records compute what the workbook computed",
             "✔ roles: viewers read only; editors write but do not remove or import",
             "✔ rules hold for new records: required, lists, references and unique identifiers",
-            "✔ workflow: one step at a time, dates recorded, owners may set any status",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
             "✔ settings drive the rules; overrides are explicit and owners-only"
           ]
         },
@@ -1000,16 +1000,26 @@
             "entity": "visit",
             "added": 39,
             "skipped": 0
+          },
+          {
+            "entity": "setupPlanCode",
+            "added": 5,
+            "skipped": 0
+          },
+          {
+            "entity": "setupTechId",
+            "added": 4,
+            "skipped": 0
           }
         ],
         "verification": {
           "ok": true,
           "summary": {
-            "verified": 113,
+            "verified": 117,
             "partial": 80,
             "unverified": 1,
             "difference": 4,
-            "approved-change": 4
+            "approved-change": 6
           },
           "critical": [],
           "differences": [
@@ -1047,11 +1057,11 @@
               "status": "approved-change",
               "kind": "migration",
               "reason": "migrated as the approved assumptions say",
-              "count": 4,
+              "count": 6,
               "examples": [
+                "Schedule Schedule!18: Plan PREM is not a known setup (unlinked)",
                 "Clients Clients!13: Start Date \"15th March 2026\" at Clients!G13 is not a date that can be read without guessing; left blank for review; Start Date missing at Clients!G13",
-                "Visits Visits!23: Client ID C999 is not a known clients (unlinked)",
-                "Visits Visits!24: Client ID C999 is not a known clients (unlinked)"
+                "Clients Clients!18: Plan PREM is not a known setup (unlinked)"
               ]
             },
             {
@@ -1107,6 +1117,28 @@
             },
             {
               "status": "verified",
+              "kind": "migration",
+              "reason": "matches the workbook",
+              "count": 5,
+              "examples": [
+                "Schedule: 20 of 20 workbook rows present",
+                "Clients: 20 of 20 workbook rows present",
+                "Visits: 39 of 39 workbook rows present"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
+              "count": 5,
+              "examples": [
+                "Schedule: application computes what the approved specification computes (100 values, 20 records)",
+                "Clients: application computes what the approved specification computes (0 values, 20 records)",
+                "Visits: application computes what the approved specification computes (78 values, 39 records)"
+              ]
+            },
+            {
+              "status": "verified",
               "kind": "report",
               "reason": "matches the workbook",
               "count": 5,
@@ -1129,30 +1161,8 @@
             },
             {
               "status": "verified",
-              "kind": "migration",
-              "reason": "matches the workbook",
-              "count": 3,
-              "examples": [
-                "Schedule: 20 of 20 workbook rows present",
-                "Clients: 20 of 20 workbook rows present",
-                "Visits: 39 of 39 workbook rows present"
-              ]
-            },
-            {
-              "status": "verified",
-              "kind": "calculation",
-              "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
-              "count": 3,
-              "examples": [
-                "Schedule: application computes what the approved specification computes (100 values, 20 records)",
-                "Clients: application computes what the approved specification computes (0 values, 20 records)",
-                "Visits: application computes what the approved specification computes (78 values, 39 records)"
-              ]
-            },
-            {
-              "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 a2668092260ed0eb…, environment production",
+              "reason": "module sha256 0054002965091a8c…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"
@@ -1162,15 +1172,15 @@
         }
       },
       "stats": {
-        "observed": 42,
-        "inferred": 15,
-        "proposed": 10,
-        "unknowns": 22
+        "observed": 52,
+        "inferred": 21,
+        "proposed": 19,
+        "unknowns": 24
       }
     },
     {
       "slug": "sales-commission",
-      "analysisMs": 100,
+      "analysisMs": 120,
       "compatibility": {
         "format": "xlsx",
         "bytes": 31889,
@@ -1322,7 +1332,7 @@
       "score": {
         "entities": {
           "expected": 4,
-          "found": 3,
+          "found": 4,
           "partial": 0
         },
         "entityFalsePositives": [
@@ -1341,7 +1351,7 @@
         },
         "parameters": {
           "expected": 8,
-          "found": 3,
+          "found": 6,
           "partial": 0
         },
         "workflows": {
@@ -1381,19 +1391,19 @@
         },
         "ambiguities": {
           "expected": 9,
-          "engineQuestions": 57,
+          "engineQuestions": 20,
           "note": "not matched automatically: free text"
         }
       },
       "factory": {
         "blocking": [],
-        "entities": 5,
+        "entities": 6,
         "steps": [
           "typecheck=0",
           "build=0"
         ],
         "migrationPlan": {
-          "records": 78,
+          "records": 83,
           "flagged": 5,
           "expectations": 500
         },
@@ -1404,7 +1414,7 @@
             "✔ migrated records compute what the workbook computed",
             "✔ roles: viewers read only; editors write but do not remove or import",
             "✔ rules hold for new records: required, lists, references and unique identifiers",
-            "✔ workflow: one step at a time, dates recorded, owners may set any status",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
             "✔ settings drive the rules; overrides are explicit and owners-only"
           ]
         },
@@ -1425,7 +1435,12 @@
             "skipped": 0
           },
           {
-            "entity": "planRate",
+            "entity": "planRatesAttainmentFrom",
+            "added": 5,
+            "skipped": 0
+          },
+          {
+            "entity": "planRatesProductLine",
             "added": 5,
             "skipped": 0
           },
@@ -1438,7 +1453,7 @@
         "verification": {
           "ok": true,
           "summary": {
-            "verified": 484,
+            "verified": 486,
             "partial": 7,
             "unverified": 1,
             "difference": 40,
@@ -1642,7 +1657,7 @@
               "status": "verified",
               "kind": "migration",
               "reason": "matches the workbook",
-              "count": 5,
+              "count": 6,
               "examples": [
                 "Deals: 37 of 37 workbook rows present",
                 "Reps: 7 of 7 workbook rows present",
@@ -1653,7 +1668,7 @@
               "status": "verified",
               "kind": "calculation",
               "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
-              "count": 5,
+              "count": 6,
               "examples": [
                 "Deals: application computes what the approved specification computes (222 values, 37 records)",
                 "Reps: application computes what the approved specification computes (14 values, 7 records)",
@@ -1674,7 +1689,7 @@
             {
               "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 ad76b3cc3e19a78c…, environment production",
+              "reason": "module sha256 89bf02d46beab17a…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"
@@ -1684,15 +1699,15 @@
         }
       },
       "stats": {
-        "observed": 54,
-        "inferred": 32,
-        "proposed": 16,
-        "unknowns": 57
+        "observed": 59,
+        "inferred": 33,
+        "proposed": 19,
+        "unknowns": 20
       }
     },
     {
       "slug": "ar-payments",
-      "analysisMs": 102,
+      "analysisMs": 92,
       "compatibility": {
         "format": "xlsx",
         "bytes": 32224,
@@ -1733,13 +1748,13 @@
       "score": {
         "entities": {
           "expected": 5,
-          "found": 3,
+          "found": 5,
           "partial": 0
         },
         "entityFalsePositives": [],
         "relationships": {
           "expected": 4,
-          "found": 3,
+          "found": 4,
           "partial": 0
         },
         "calculations": {
@@ -1764,7 +1779,7 @@
         },
         "dataIssues": {
           "expected": 16,
-          "found": 10,
+          "found": 11,
           "partial": 0
         },
         "hidden": {
@@ -1789,20 +1804,20 @@
         },
         "ambiguities": {
           "expected": 9,
-          "engineQuestions": 15,
+          "engineQuestions": 16,
           "note": "not matched automatically: free text"
         }
       },
       "factory": {
         "blocking": [],
-        "entities": 3,
+        "entities": 5,
         "steps": [
           "typecheck=0",
           "build=0"
         ],
         "migrationPlan": {
-          "records": 84,
-          "flagged": 6,
+          "records": 95,
+          "flagged": 7,
           "expectations": 408
         },
         "tests": {
@@ -1812,7 +1827,7 @@
             "✔ migrated records compute what the workbook computed",
             "✔ roles: viewers read only; editors write but do not remove or import",
             "✔ rules hold for new records: required, lists, references and unique identifiers",
-            "✔ workflow: one step at a time, dates recorded, owners may set any status",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
             "✔ settings drive the rules; overrides are explicit and owners-only"
           ]
         },
@@ -1831,16 +1846,26 @@
             "entity": "payment",
             "added": 33,
             "skipped": 0
+          },
+          {
+            "entity": "settingsTerm",
+            "added": 5,
+            "skipped": 0
+          },
+          {
+            "entity": "settingsDaysOverdueFrom",
+            "added": 6,
+            "skipped": 0
           }
         ],
         "verification": {
           "ok": true,
           "summary": {
-            "verified": 348,
+            "verified": 352,
             "partial": 74,
             "unverified": 1,
             "difference": 16,
-            "approved-change": 7
+            "approved-change": 8
           },
           "critical": [],
           "differences": [
@@ -1934,11 +1959,11 @@
               "status": "approved-change",
               "kind": "migration",
               "reason": "migrated as the approved assumptions say",
-              "count": 6,
+              "count": 7,
               "examples": [
+                "Customers Customers!11: Terms blank at Customers!C11: review",
                 "Invoices Invoices!33: Duplicate INV-2431 at Invoices row 33: migrated as INV-2431-2",
-                "Invoices Invoices!35: Cust ID C015 is not a known customers (unlinked)",
-                "Invoices Invoices!37: Balance override kept from Invoices!L37"
+                "Invoices Invoices!35: Cust ID C015 is not a known customers (unlinked)"
               ]
             },
             {
@@ -2016,6 +2041,28 @@
             },
             {
               "status": "verified",
+              "kind": "migration",
+              "reason": "matches the workbook",
+              "count": 5,
+              "examples": [
+                "Customers: 14 of 14 workbook rows present",
+                "Invoices: 37 of 37 workbook rows present",
+                "Payments: 33 of 33 workbook rows present"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
+              "count": 5,
+              "examples": [
+                "Customers: application computes what the approved specification computes (42 values, 14 records)",
+                "Invoices: application computes what the approved specification computes (333 values, 37 records)",
+                "Payments: application computes what the approved specification computes (33 values, 33 records)"
+              ]
+            },
+            {
+              "status": "verified",
               "kind": "behaviour",
               "reason": "generated behaviour test, run against the artifact",
               "count": 5,
@@ -2027,30 +2074,8 @@
             },
             {
               "status": "verified",
-              "kind": "migration",
-              "reason": "matches the workbook",
-              "count": 3,
-              "examples": [
-                "Customers: 14 of 14 workbook rows present",
-                "Invoices: 37 of 37 workbook rows present",
-                "Payments: 33 of 33 workbook rows present"
-              ]
-            },
-            {
-              "status": "verified",
-              "kind": "calculation",
-              "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
-              "count": 3,
-              "examples": [
-                "Customers: application computes what the approved specification computes (42 values, 14 records)",
-                "Invoices: application computes what the approved specification computes (333 values, 37 records)",
-                "Payments: application computes what the approved specification computes (33 values, 33 records)"
-              ]
-            },
-            {
-              "status": "verified",
               "kind": "runtime",
-              "reason": "module sha256 65b57c241846ebfe…, environment production",
+              "reason": "module sha256 419611a7475af2b3…, environment production",
               "count": 1,
               "examples": [
                 "Application answers on AppBoundry"
@@ -2060,10 +2085,10 @@
         }
       },
       "stats": {
-        "observed": 44,
-        "inferred": 23,
-        "proposed": 14,
-        "unknowns": 15
+        "observed": 48,
+        "inferred": 26,
+        "proposed": 18,
+        "unknowns": 16
       }
     }
   ]

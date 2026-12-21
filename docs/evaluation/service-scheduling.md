@@ -2,7 +2,7 @@
 
 **What it is (answer key):** A pool and spa maintenance business schedules recurring service visits for clients on weekly to annual plans, logs each visit, and works out who is due or overdue.
 
-**What SI said it is:** Tracks schedule for clients, calculating last completed, days until due, missed (90d), visits ytd, revenue ytd, and summarises them in Dashboard, Dashboard: Next due client.
+**What SI said it is:** Tracks schedule for clients and for setup, calculating last completed, days until due, missed (90d), visits ytd, revenue ytd, and summarises them in Dashboard, Dashboard: Next due client.
 
 ## Compatibility
 
@@ -30,25 +30,25 @@ matches too. A calculation scores fully when its cell recomputes to the cached v
 record type or a report output). A data issue is surfaced when a finding or open question cites evidence on that cell
 or a narrow range overlapping it.
 
-### Entities — 2/4 fully, 0 partly
+### Entities — 4/4 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
-| ✖ | ServicePlan (Setup, header row 7, 5 records) | not found |
-| ✖ | Technician (Setup, header row 7, 4 records) | not found |
+| ✔ | ServicePlan (Setup, header row 7, 5 records) | found as "setupPlanCode", 5 rows |
+| ✔ | Technician (Setup, header row 7, 4 records) | found as "setupTechId", 4 rows |
 | ✔ | Client (Clients, header row 1, 20 records) | found as "client", 20 rows |
 | ✔ | Visit (Visits, header row 1, 39 records) | found as "visit", 39 rows |
 
 Record types SI found that the key does not have (false positives or summaries): schedule (Schedule A1:O21, 20 rows).
 
-### Relationships — 1/4 fully, 0 partly
+### Relationships — 4/4 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
-| ✖ | Client.Plan → ServicePlan.Plan Code | client.plan not recognised as a reference |
-| ✖ | Client.Tech → Technician.Tech ID | client.tech not recognised as a reference |
+| ✔ | Client.Plan → ServicePlan.Plan Code | client.plan → setupPlanCode.planCode |
+| ✔ | Client.Tech → Technician.Tech ID | client.tech → setupTechId.techId |
 | ✔ | Visit.Client ID → Client.Client ID | visit.clientId → client.clientId |
-| ✖ | Visit.Tech → Technician.Tech ID | visit.tech not recognised as a reference |
+| ✔ | Visit.Tech → Technician.Tech ID | visit.tech → setupTechId.techId |
 
 ### Calculations — 15/33 fully, 18 partly
 
@@ -111,11 +111,11 @@ Record types SI found that the key does not have (false positives or summaries):
 |---|---|---|
 | ✖ | Schedule!G21: next due date typed over the formula (client closed for renovation) | not found |
 
-### Data issues — 7/12 fully, 0 partly
+### Data issues — 8/12 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
-| ✖ | [orphan] Clients!F18: plan code 'PREM' is not in the plan table; Schedule shows 'No plan' for this client | not surfaced |
+| ✔ | [orphan] Clients!F18: plan code 'PREM' is not in the plan table; Schedule shows 'No plan' for this client | cited by: Plan has values outside its list \| Plan PREM is not in Setup |
 | ✖ | [duplicate] Clients!A20: C119 'Harrow, J & P' is the same household as C104 'J & P Harrow' (same address) entered again | not surfaced |
 | ✖ | [blank] Clients!H17: no technician assigned to C116 | not surfaced |
 | ✔ | [malformed-date] Clients!G13: start date typed as text '15th March 2026'; Tenure shows blank via IFERROR | cited by: Start Date in G13 is a date stored as text \| Clients!G13 holds "15th March 2026" as Start Date. What date was meant? |
@@ -169,30 +169,30 @@ Record types SI found that the key does not have (false positives or summaries):
 
 ### Ambiguities
 
-The key lists 9 questions a person would need to answer; SI raised 22 open questions. These are free text and are not matched automatically.
+The key lists 9 questions a person would need to answer; SI raised 24 open questions. These are free text and are not matched automatically.
 
 ## Generated application
 
 - Steps: typecheck=0, build=0; behaviour tests 5 passed, 0 failed.
-- Migration: schedule 20, client 20, visit 39 records (4 flagged for a person to check).
-- Verification: **passed** — verified 113, partial 80, unverified 1, difference 4, approved-change 4.
+- Migration: schedule 20, client 20, visit 39, setupPlanCode 5, setupTechId 4 records (6 flagged for a person to check).
+- Verification: **passed** — verified 117, partial 80, unverified 1, difference 4, approved-change 6.
 
 Where each category comes from (in this evaluation SI's default decisions were accepted on the customer's behalf, so
 "approved-change" means *a change the default decisions make*, not one a customer approved):
 
 | Category | Kind | Reason | Count | Examples |
 |---|---|---|---|---|
-| Change under the default decisions | migration | migrated as the approved assumptions say | 4 | Clients Clients!13: Start Date "15th March 2026" at Clients!G13 is not a date that can be read without guessing; left blank for review; Start Date missing at Clients!G13; Visits Visits!23: Client ID C999 is not a known clients (unlinked); Visits Visits!24: Client ID C999 is not a known clients (unlinked) |
+| Change under the default decisions | migration | migrated as the approved assumptions say | 6 | Schedule Schedule!18: Plan PREM is not a known setup (unlinked); Clients Clients!13: Start Date "15th March 2026" at Clients!G13 is not a date that can be read without guessing; left blank for review; Start Date missing at Clients!G13; Clients Clients!18: Plan PREM is not a known setup (unlinked) |
 | Difference requiring customer review | calculation | needs your review: migration converted a value from text, and the workbook computed with the text; the application applies the approved rule to the converted value | 2 | Schedule Schedule!2 lastCompleted; Visits V2637 month |
 | Difference requiring customer review | report | needs your review: migration converted a value from text, and the workbook computed with the text | 2 | Dashboard: Visits completed this month; Dashboard: Revenue this month |
 | Partially verified | calculation | depends on today's date: the workbook's value was true on the day it was saved; the formula is the same | 80 | Schedule Schedule!2 daysUntilDue; Schedule Schedule!2 missed90d; Schedule Schedule!2 visitsYtd |
 | Unverified | behaviour | the workbook holds no users; owner/editor/viewer were approved as an assumption | 1 | Who may do what in your business (roles were assumed, not observed) |
 | Verified | calculation | matches the workbook | 96 | Schedule Schedule!3 lastCompleted; Schedule Schedule!4 lastCompleted; Schedule Schedule!5 lastCompleted |
+| Verified | migration | matches the workbook | 5 | Schedule: 20 of 20 workbook rows present; Clients: 20 of 20 workbook rows present; Visits: 39 of 39 workbook rows present |
+| Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 5 | Schedule: application computes what the approved specification computes (100 values, 20 records); Clients: application computes what the approved specification computes (0 values, 20 records); Visits: application computes what the approved specification computes (78 values, 39 records) |
 | Verified | report | matches the workbook | 5 | Dashboard: As of; Dashboard: Overdue clients; Dashboard: Due in next 7 days |
 | Verified | behaviour | generated behaviour test, run against the artifact | 5 | migrated records compute what the workbook computed; roles: viewers read only; editors write but do not remove or import; rules hold for new records: required, lists, references and unique identifiers |
-| Verified | migration | matches the workbook | 3 | Schedule: 20 of 20 workbook rows present; Clients: 20 of 20 workbook rows present; Visits: 39 of 39 workbook rows present |
-| Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 3 | Schedule: application computes what the approved specification computes (100 values, 20 records); Clients: application computes what the approved specification computes (0 values, 20 records); Visits: application computes what the approved specification computes (78 values, 39 records) |
-| Verified | runtime | module sha256 a2668092260ed0eb…, environment production | 1 | Application answers on AppBoundry |
+| Verified | runtime | module sha256 0054002965091a8c…, environment production | 1 | Application answers on AppBoundry |
 
 Differences requiring customer review (first 4):
 

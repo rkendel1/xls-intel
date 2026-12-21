@@ -259,6 +259,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
     const fns = [...new Set(anchors.map((c) => /^\s*([A-Za-z_][\w.]*)\s*\(/.exec(c.formula ?? "")?.[1]?.toUpperCase()).filter(Boolean))];
     warnings.push(`Exported from Google Sheets: ${anchors.length} formula(s) use Google Sheets functions Excel lacks${fns.length ? ` (${fns.join(", ")})` : ""}, and ${spills} cell(s) hold their spilled results. These cells' values are what Google showed when the file was exported.`);
   }
+  resolveListRanges(sheets, definedNames);
   return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, ...(anchors.length || spills ? { producer: "google-sheets" as const } : {}), macros, definedNames, externalLinks, warnings, ...(savedAt ? { savedAt } : {}) }, sheets, opts);
 }
 
@@ -541,29 +542,38 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
   for (let r = 1; r <= maxRow; r++) {
     if (form.has(r)) continue;
     const row = (byRow.get(r) ?? []).filter((c) => !consumed.has(c.row));
-    const heads = row.filter(isHeaderCell);
-    if (heads.length < 2 || heads.length < row.length) continue;
-    // Contiguous header span.
-    const cols = heads.map((h) => h.col).sort((a, b) => a - b);
-    const start = cols[0], end = cols[cols.length - 1];
-    if (end - start + 1 !== cols.length) continue;
-    // Data below: the first rows may be sparse (a timesheet's Sunday has a day and a date, no hours), so the fullest
-    // of the next three rows decides, as long as the row right below is not empty.
-    const below = [1, 2, 3].map((k) => (byRow.get(r + k) ?? []).filter((c) => c.col >= start && c.col <= end).length);
-    if (!below[0]) continue;
-    if (Math.max(...below.slice(0, below.findIndex((n) => !n) < 0 ? 3 : below.findIndex((n) => !n))) < Math.ceil(cols.length / 2)) continue;
-    let last = r;
-    for (let rr = r + 1; rr <= maxRow; rr++) {
-      const inSpan = (byRow.get(rr) ?? []).filter((c) => c.col >= start && c.col <= end);
-      if (!inSpan.length || form.get(rr)?.some((f) => f.signoff)) break;
-      last = rr;
+    const allHeads = row.filter(isHeaderCell);
+    if (allHeads.length < 2 || allHeads.length < row.length) continue;
+    // Each contiguous run of headers is a candidate: a calculator puts its input table and its results side by side
+    // on one row, separated by an empty column. A run beside another must have at least two rows of data.
+    const sorted = [...allHeads].sort((a, b) => a.col - b.col);
+    const runs: CellInv[][] = [];
+    for (const h of sorted) { const last = runs[runs.length - 1]; if (last && h.col === last[last.length - 1].col + 1) last.push(h); else runs.push([h]); }
+    let regionLast = r;
+    for (const heads of runs) {
+      if (heads.length < 2) continue;
+      const cols = heads.map((h) => h.col);
+      const start = cols[0], end = cols[cols.length - 1];
+      // Data below: the first rows may be sparse (a timesheet's Sunday has a day and a date, no hours), so the fullest
+      // of the next three rows decides, as long as the row right below is not empty.
+      const below = [1, 2, 3].map((k) => (byRow.get(r + k) ?? []).filter((c) => c.col >= start && c.col <= end).length);
+      if (!below[0]) continue;
+      if (Math.max(...below.slice(0, below.findIndex((n) => !n) < 0 ? 3 : below.findIndex((n) => !n))) < Math.ceil(cols.length / 2)) continue;
+      let last = r;
+      for (let rr = r + 1; rr <= maxRow; rr++) {
+        const inSpan = (byRow.get(rr) ?? []).filter((c) => c.col >= start && c.col <= end);
+        if (!inSpan.length || form.get(rr)?.some((f) => f.signoff)) break;
+        last = rr;
+      }
+      if (runs.length > 1 && last - r < 2) continue;
+      regionLast = Math.max(regionLast, last);
+      const totalsRow = last - r >= 2 && isTotalsRow(byRow.get(last) ?? [], start, end, r + 1, last - 1) ? last : undefined;
+      if (totalsRow) last -= 1;
+      const used = new Set<string>();
+      const columns: ColumnProfile[] = heads.sort((a, b) => a.col - b.col).map((h) => profileColumn(s, h, r + 1, last, used));
+      s.regions.push({ id: `${s.name}!${cellRef({ row: r, col: start })}`, sheet: s.name, range: rangeRef({ start: { row: r, col: start }, end: { row: last, col: end } }), headerRow: r, firstDataRow: r + 1, lastDataRow: last, rowCount: last - r, columns, ...(totalsRow ? { totalsRow } : {}) });
     }
-    for (let rr = r; rr <= last; rr++) consumed.add(rr);
-    const totalsRow = last - r >= 2 && isTotalsRow(byRow.get(last) ?? [], start, end, r + 1, last - 1) ? last : undefined;
-    if (totalsRow) last -= 1;
-    const used = new Set<string>();
-    const columns: ColumnProfile[] = heads.sort((a, b) => a.col - b.col).map((h) => profileColumn(s, h, r + 1, last, used));
-    s.regions.push({ id: `${s.name}!${cellRef({ row: r, col: start })}`, sheet: s.name, range: rangeRef({ start: { row: r, col: start }, end: { row: last, col: end } }), headerRow: r, firstDataRow: r + 1, lastDataRow: last, rowCount: last - r, columns, ...(totalsRow ? { totalsRow } : {}) });
+    for (let rr = r; rr <= regionLast && regionLast > r; rr++) consumed.add(rr);
   }
   // Labelled values: a text label immediately left of a value or formula, outside every region.
   if (form.size) s.form = [...form].filter(([r]) => !consumed.has(r)).sort((a, b) => a[0] - b[0]).flatMap(([, f]) => f);
@@ -589,6 +599,31 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
   }
   for (let r = 1; r < maxRow; r++) if (!byRow.has(r)) s.blankRows.push(r);
   void names;
+}
+
+/**
+ * A list validation whose choices are a range ('Lists'!$A$2:$A$9, or a defined name for one) offers the values in that
+ * range, as the workbook saved them. They are read here, once every sheet is loaded; nothing is evaluated.
+ */
+function resolveListRanges(sheets: SheetInv[], names: Inventory["workbook"]["definedNames"]) {
+  for (const s of sheets) for (const v of s.validations) {
+    if (v.type !== "list" || v.list || !v.formula1) continue;
+    let text = v.formula1.trim().replace(/^=/, "");
+    const named = names.find((n) => n.name.toLowerCase() === text.toLowerCase() && (!n.scope || n.scope === s.name));
+    if (named) text = named.ref.replace(/^=/, "");
+    const m = /^(?:'((?:[^']|'')+)'|([^'!]+))?!?(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?)$/.exec(text.includes("!") ? text : `!${text}`);
+    if (!m) continue;
+    const sheetName = (m[1]?.replace(/''/g, "'") ?? m[2] ?? s.name) || s.name;
+    const target = sheets.find((x) => x.name === sheetName);
+    if (!target) continue;
+    let rg; try { rg = parseRange(m[3].replace(/\$/g, "")); } catch { continue; }
+    if ((rg.end.row - rg.start.row + 1) * (rg.end.col - rg.start.col + 1) > 1000) continue;
+    const values: string[] = [];
+    for (const c of target.cells) if (c.row >= rg.start.row && c.row <= rg.end.row && c.col >= rg.start.col && c.col <= rg.end.col && c.value !== null && c.value !== "" && !isErr(c.value)) values.push(String(c.value));
+    if (!values.length) continue;
+    v.list = [...new Set(values)];
+    v.listFrom = `${sheetName}!${rangeRef(rg)}`;
+  }
 }
 
 function constantFormula(f: string): boolean {

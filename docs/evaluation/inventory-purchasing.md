@@ -2,7 +2,7 @@
 
 **What it is (answer key):** A cafe-supplies wholesaler tracks stock on hand from stock movements, raises purchase orders to suppliers, receives them, and flags items that have fallen to their reorder point.
 
-**What SI said it is:** Tracks purchase orders for items and for lists, calculating description, unit cost, line total, qty received, outstanding, expected, late?, and summarises them in Stock Summary.
+**What SI said it is:** Tracks purchase orders from Draft to Cancelled for items and for lists, calculating description, unit cost, line total, qty received, outstanding, expected, late?, and summarises them in Stock Summary.
 
 ## Compatibility
 
@@ -55,7 +55,7 @@ or a narrow range overlapping it.
 | ✔ | PurchaseOrderLine (Purchase Orders, header row 1, 25 records) | found as "purchaseOrder", 25 rows |
 | ✔ | StockMovement (Movements, header row 1, 40 records) | found as "movement", 40 rows |
 
-Record types SI found that the key does not have (false positives or summaries): list (Lists A3:C8, 5 rows).
+Record types SI found that the key does not have (false positives or summaries): list (Lists A1:C8, 7 rows).
 
 ### Relationships — 2/5 fully, 0 partly
 
@@ -107,11 +107,11 @@ Record types SI found that the key does not have (false positives or summaries):
 | ✖ | Slow mover days (Lists!E5) | not found |
 | ✖ | Valuation method (Lists!E8) | not found |
 
-### Workflows — 0/2 fully, 0 partly
+### Workflows — 1/2 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
-| ✖ | PurchaseOrderLine.Status: Draft / Sent / Part Received / Received / Closed / Cancelled | not found |
+| ✔ | PurchaseOrderLine.Status: Draft / Sent / Part Received / Received / Closed / Cancelled | found: Draft / Sent / Part Received / Received / Closed / Cancelled |
 | ✖ | StockMovement.Type: Opening / Receipt / Issue / Adjustment / Return to Supplier / Write-off | not found |
 
 ### Hand-typed overrides — 1/1 fully, 0 partly
@@ -127,8 +127,8 @@ Record types SI found that the key does not have (false positives or summaries):
 | ✔ | [duplicate] Items!A19: SKU CUP-12OZ-DW appears twice (second row is an inactive old-price line); both rows SUMIFS the same movements so its stock value is counted twice | cited by: Duplicate SKU CUP-12OZ-DW \| 2 rows share SKU "CUP-12OZ-DW" (Items rows 9, 19). Are they different items, or one entered twice? |
 | ✖ | [blank] Items!D16: no supplier for PRT-GSKT-58 | not surfaced |
 | ✔ | [inconsistent] Items!D10: supplier spelled 'Pacific Paper Co.' (trailing full stop) - does not match Suppliers!B4 'Pacific Paper Co' | cited by: Supplier "Pacific Paper Co" is typed 2 ways \| Are "Pacific Paper Co", "Pacific Paper Co." in Items Supplier the same thing? |
-| ✔ | [inconsistent] Purchase Orders!K13:K14: status 'received' in lower case | cited by: Status is validated \| Status "Received" is typed 2 ways |
-| ✔ | [inconsistent] Purchase Orders!K21:K22: PO-0433 still 'Sent' although both lines were received on 3 Dec (status not maintained) | cited by: Status is validated \| Purchase Orders.Status matches Lists.Sent |
+| ✔ | [inconsistent] Purchase Orders!K13:K14: status 'received' in lower case | cited by: Status is chosen from a list \| Status "Received" is typed 2 ways |
+| ✔ | [inconsistent] Purchase Orders!K21:K22: PO-0433 still 'Sent' although both lines were received on 3 Dec (status not maintained) | cited by: Status is chosen from a list \| Purchase Orders.Status matches Lists.PO Status |
 | ✖ | [inconsistent] Purchase Orders!J19: PO-0430 line shows 12 outstanding although received: the receipt quantity was stored as text so Qty Received SUMIFS ignores it; the item's On Order is overstated | not surfaced |
 | ✔ | [text-number] Movements!D24: receipt quantity stored as text '12': Signed Qty (ABS) coerces it so On Hand is right, but Purchase Orders Qty Received (SUMIFS) ignores it | cited by: Qty in D24 is a number stored as text \| Movements!D24 stores Qty as text ("12"). Migrate it as the number 12? |
 | ✔ | [orphan] Movements!C35: SKU 'MLK-OAT-1L' does not exist (typo for MILK-OAT-1L); the 12 units issued are not deducted from any item | cited by: SKU MLK-OAT-1L is not in Items \| MLK-OAT-1L (C35) is not a known item. Is it a new item that should be added, or a mistake? |
@@ -173,20 +173,20 @@ Record types SI found that the key does not have (false positives or summaries):
 
 ### Ambiguities
 
-The key lists 8 questions a person would need to answer; SI raised 39 open questions. These are free text and are not matched automatically.
+The key lists 8 questions a person would need to answer; SI raised 14 open questions. These are free text and are not matched automatically.
 
 ## Generated application
 
 - Steps: typecheck=0, build=0; behaviour tests 5 passed, 0 failed.
-- Migration: item 18, purchaseOrder 25, movement 40, supplier 7, list 5 records (12 flagged for a person to check).
-- Verification: **passed** — verified 316, partial 25, unverified 1, difference 41, approved-change 13.
+- Migration: item 18, purchaseOrder 25, movement 40, supplier 7, list 7 records (5 flagged for a person to check).
+- Verification: **passed** — verified 316, partial 25, unverified 1, difference 41, approved-change 6.
 
 Where each category comes from (in this evaluation SI's default decisions were accepted on the customer's behalf, so
 "approved-change" means *a change the default decisions make*, not one a customer approved):
 
 | Category | Kind | Reason | Count | Examples |
 |---|---|---|---|---|
-| Change under the default decisions | migration | migrated as the approved assumptions say | 12 | Items Items!19: Duplicate CUP-12OZ-DW at Items row 19: migrated as CUP-12OZ-DW-2; Purchase Orders Purchase Orders!15: Status Sent is not a known lists (unlinked); Purchase Orders Purchase Orders!16: Status Sent is not a known lists (unlinked) |
+| Change under the default decisions | migration | migrated as the approved assumptions say | 5 | Items Items!19: Duplicate CUP-12OZ-DW at Items row 19: migrated as CUP-12OZ-DW-2; Purchase Orders Purchase Orders!21: Unit Cost override kept from Purchase Orders!G21; Movements Movements!24: Qty "12" stored as text at Movements!D24, migrated as 12 |
 | Change under the default decisions | calculation | kept as a recorded override | 1 | Purchase Orders Purchase Orders!21 unitCost |
 | Difference requiring customer review | calculation | needs your review: the file's saved value is an error (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives a value, and so does the application | 25 | Purchase Orders Purchase Orders!2 description; Purchase Orders Purchase Orders!3 description; Purchase Orders Purchase Orders!4 description |
 | Difference requiring customer review | calculation | needs your review: migration converted a value from text, and the workbook computed with the text; the application applies the approved rule to the converted value | 9 | Items CLN-TAB-100 onOrder; Items CLN-TAB-100 available; Items CUP-12OZ-DW-2 onHand |
@@ -198,7 +198,7 @@ Where each category comes from (in this evaluation SI's default decisions were a
 | Verified | migration | matches the workbook | 5 | Items: 18 of 18 workbook rows present; Purchase Orders: 25 of 25 workbook rows present; Movements: 40 of 40 workbook rows present |
 | Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 5 | Items: application computes what the approved specification computes (126 values, 18 records); Purchase Orders: application computes what the approved specification computes (175 values, 25 records); Movements: application computes what the approved specification computes (40 values, 40 records) |
 | Verified | behaviour | generated behaviour test, run against the artifact | 5 | migrated records compute what the workbook computed; roles: viewers read only; editors write but do not remove or import; rules hold for new records: required, lists, references and unique identifiers |
-| Verified | runtime | module sha256 3cd413ec50564dae…, environment production | 1 | Application answers on AppBoundry |
+| Verified | runtime | module sha256 22598338e6870254…, environment production | 1 | Application answers on AppBoundry |
 
 Differences requiring customer review (first 12):
 

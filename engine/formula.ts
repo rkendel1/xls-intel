@@ -83,7 +83,7 @@ function tokenize(src: string): Tok[] {
         if (!r) throw new FormulaSyntaxError(`Expected a reference after ${word}!`);
         out.push({ t: "ref", sheet: word, v: r[1] }); i += r[1].length; continue;
       }
-      if (after === "(") { out.push({ t: "fn", v: word.toUpperCase().replace(/^_XLFN\.|^_XLWS\./, "") }); i += word.length; continue; }
+      if (after === "(") { out.push({ t: "fn", v: word.toUpperCase().replace(/^(?:_XLFN\.|_XLWS\.)+/, "") }); i += word.length; continue; }
       const rm = refRe.exec(s.slice(i));
       if (rm && rm[1].length >= word.length) {
         // A cell ("B12"), or a column range ("A:A"); but not a defined name that merely starts like one.

@@ -46,12 +46,12 @@ matches too. A calculation scores fully when its cell recomputes to the cached v
 record type or a report output). A data issue is surfaced when a finding or open question cites evidence on that cell
 or a narrow range overlapping it.
 
-### Entities — 3/4 fully, 0 partly
+### Entities — 4/4 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
-| ✖ | CommissionTier (Plan Rates, header row 3, 5 records) | not found |
-| ✔ | ProductSpiff (Plan Rates, header row 11, 5 records) | found as "planRate", 5 rows |
+| ✔ | CommissionTier (Plan Rates, header row 3, 5 records) | found as "planRatesAttainmentFrom", 5 rows |
+| ✔ | ProductSpiff (Plan Rates, header row 11, 5 records) | found as "planRatesProductLine", 5 rows |
 | ✔ | Rep (Reps, header row 1, 7 records) | found as "rep", 7 rows |
 | ✔ | Deal (Deals, header row 1, 37 records) | found as "deal", 37 rows |
 
@@ -62,7 +62,7 @@ Record types SI found that the key does not have (false positives or summaries):
 | | Expected | Engine |
 |---|---|---|
 | ✔ | Deal.Rep ID → Rep.Rep ID | deal.repId → rep.repId |
-| ✔ | Deal.Product Line → ProductSpiff.Product Line | deal.productLine → planRate.productLine |
+| ✔ | Deal.Product Line → ProductSpiff.Product Line | deal.productLine → planRatesProductLine.productLine |
 | ✔ | Commission Calc.Rep ID → Rep.Rep ID | commissionCalc.repId → rep.repId |
 
 ### Calculations — 22/40 fully, 18 partly
@@ -110,16 +110,16 @@ Record types SI found that the key does not have (false positives or summaries):
 | ◐ | Summary!B23 Credited (team, period) | recomputes to the cached value; not modelled |
 | ◐ | Summary!B28 Selected rep YTD payable | date-dependent; recomputes to the cached value as of the file's save date; not modelled |
 
-### Parameters — 3/8 fully, 0 partly
+### Parameters — 6/8 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
 | ✔ | Accelerator multiplier (Plan Rates!F4, AccelMult) | found as accelMult = 1.5 |
 | ✔ | Renewal credit % (Plan Rates!F5, RenewalCredit) | found as renewalCredit = 0.5 |
 | ✔ | Clawback window (days) (Plan Rates!F6, ClawbackDays) | found as clawbackDays = 120 |
-| ✖ | Clawback rate (Plan Rates!F7) | not found |
-| ✖ | Plan year (Plan Rates!F8) | not found |
-| ✖ | Quarterly quota split (Plan Rates!F9) | not found |
+| ✔ | Clawback rate (Plan Rates!F7) | found as clawbackRate = 0.06 |
+| ✔ | Plan year (Plan Rates!F8) | found as planYear = 2026 |
+| ✔ | Quarterly quota split (Plan Rates!F9) | found as quarterlyQuotaSplit = 0.25 |
 | ✖ | Reporting period selector (Summary!B3) | not found |
 | ✖ | Rep lookup input (Summary!B27) | not found |
 
@@ -190,13 +190,13 @@ Record types SI found that the key does not have (false positives or summaries):
 
 ### Ambiguities
 
-The key lists 9 questions a person would need to answer; SI raised 57 open questions. These are free text and are not matched automatically.
+The key lists 9 questions a person would need to answer; SI raised 20 open questions. These are free text and are not matched automatically.
 
 ## Generated application
 
 - Steps: typecheck=0, build=0; behaviour tests 5 passed, 0 failed.
-- Migration: deal 37, rep 7, commissionCalc 24, planRate 5, x2025Plan 5 records (5 flagged for a person to check).
-- Verification: **passed** — verified 484, partial 7, unverified 1, difference 40, approved-change 6.
+- Migration: deal 37, rep 7, commissionCalc 24, planRatesAttainmentFrom 5, planRatesProductLine 5, x2025Plan 5 records (5 flagged for a person to check).
+- Verification: **passed** — verified 486, partial 7, unverified 1, difference 40, approved-change 6.
 
 Where each category comes from (in this evaluation SI's default decisions were accepted on the customer's behalf, so
 "approved-change" means *a change the default decisions make*, not one a customer approved):
@@ -211,10 +211,10 @@ Where each category comes from (in this evaluation SI's default decisions were a
 | Unverified | behaviour | the workbook holds no users; owner/editor/viewer were approved as an assumption | 1 | Who may do what in your business (roles were assumed, not observed) |
 | Verified | calculation | matches the workbook | 452 | Deals D-26001 quarter; Deals D-26001 creditedValue; Deals D-26001 spiff |
 | Verified | report | matches the workbook | 16 | Summary: R01 rep; Summary: R01 payableYtd; Summary: R02 rep |
-| Verified | migration | matches the workbook | 5 | Deals: 37 of 37 workbook rows present; Reps: 7 of 7 workbook rows present; Commission Calc: 24 of 24 workbook rows present |
-| Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 5 | Deals: application computes what the approved specification computes (222 values, 37 records); Reps: application computes what the approved specification computes (14 values, 7 records); Commission Calc: application computes what the approved specification computes (264 values, 24 records) |
+| Verified | migration | matches the workbook | 6 | Deals: 37 of 37 workbook rows present; Reps: 7 of 7 workbook rows present; Commission Calc: 24 of 24 workbook rows present |
+| Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 6 | Deals: application computes what the approved specification computes (222 values, 37 records); Reps: application computes what the approved specification computes (14 values, 7 records); Commission Calc: application computes what the approved specification computes (264 values, 24 records) |
 | Verified | behaviour | generated behaviour test, run against the artifact | 5 | migrated records compute what the workbook computed; roles: viewers read only; editors write but do not remove or import; rules hold for new records: required, lists, references and unique identifiers |
-| Verified | runtime | module sha256 ad76b3cc3e19a78c…, environment production | 1 | Application answers on AppBoundry |
+| Verified | runtime | module sha256 89bf02d46beab17a…, environment production | 1 | Application answers on AppBoundry |
 
 Differences requiring customer review (first 12):
 

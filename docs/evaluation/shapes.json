@@ -18,7 +18,7 @@
     "workflows": [],
     "reports": [],
     "unknowns": [
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 5,
@@ -46,7 +46,7 @@
     "stats": {
       "observed": 2,
       "inferred": 4,
-      "proposed": 3,
+      "proposed": 7,
       "unknowns": 2
     },
     "entities": [
@@ -58,7 +58,7 @@
     "reports": [],
     "unknowns": [
       "minor: How are expense claims told apart? The form has no number; the one in this workbook is called \"form\" after its file.",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 1,
@@ -86,7 +86,7 @@
     "stats": {
       "observed": 5,
       "inferred": 9,
-      "proposed": 6,
+      "proposed": 10,
       "unknowns": 2
     },
     "entities": [
@@ -100,7 +100,7 @@
     "reports": [],
     "unknowns": [
       "minor: How are timesheets told apart? The form has no number; the one in this workbook is called \"form-grid\" after its file.",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 9,
@@ -138,7 +138,7 @@
     "reports": [],
     "unknowns": [
       "minor: What identifies a row of Payments? No column holds a distinct value for every row.",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 6,
@@ -178,7 +178,7 @@
     "unknowns": [
       "minor: How are invoices told apart? The form has no number; the one in this workbook is called \"header-detail\" after its file.",
       "minor: Why 0.2 in Tax (=D12*0.2)? Is it a fixed business rule or a setting someone should be able to change?",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 4,
@@ -216,7 +216,7 @@
     "workflows": [],
     "reports": [],
     "unknowns": [
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 8,
@@ -256,7 +256,7 @@
     ],
     "unknowns": [
       "minor: What identifies a row of Sales? No column holds a distinct value for every row.",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 6,
@@ -295,7 +295,7 @@
     "reports": [],
     "unknowns": [
       "minor: How are weeks told apart? The form has no number; the ones in this workbook are called \"Week 1\", \"Week 2\", \"Week 3\" after their sheet names.",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 18,
@@ -334,7 +334,7 @@
     "reports": [],
     "unknowns": [
       "minor: How are timesheets told apart? The form has no number; the ones in this workbook are called \"repeated-forms-one-sheet 1\", \"repeated-forms-one-sheet 2\" after the file name, numbered down the sheet.",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 8,
@@ -374,7 +374,7 @@
     "unknowns": [
       "minor: Timesheet puts Mon, Tue, Wed, Thu, Fri, Sat, Sun across the columns. Keep one line per project with a value for each, as laid out?",
       "minor: How are timesheets told apart? The form has no number; the one in this workbook is called \"horizontal-grid\" after its file.",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 4,
@@ -412,7 +412,7 @@
     "reports": [],
     "unknowns": [
       "minor: What identifies a row of Log? No column holds a distinct value for every row.",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 6,
@@ -440,7 +440,7 @@
     "stats": {
       "observed": 9,
       "inferred": 14,
-      "proposed": 8,
+      "proposed": 12,
       "unknowns": 2
     },
     "entities": [
@@ -457,7 +457,7 @@
     ],
     "unknowns": [
       "minor: How are timesheets told apart? The form has no number; the one in this workbook is called \"mixed\" after its file.",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 12,
@@ -493,7 +493,7 @@
     "reports": [],
     "unknowns": [
       "critical: SI could not find records, a form or a table in this workbook. What should the application keep track of?",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [
       "SI could not find records, a form or a table in this workbook. What should the application keep track of?"
@@ -520,7 +520,7 @@
     "reports": [],
     "unknowns": [
       "critical: SI could not find records, a form or a table in this workbook. What should the application keep track of?",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [
       "SI could not find records, a form or a table in this workbook. What should the application keep track of?"
@@ -548,7 +548,7 @@
     "workflows": [],
     "reports": [],
     "unknowns": [
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 4,
@@ -586,7 +586,7 @@
     "reports": [],
     "unknowns": [
       "material: Is Info a list of records people add to, or one set of settings (Field → Value)?",
-      "material: Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?"
+      "material: Who works with this workbook, and who may change what?"
     ],
     "blocking": [],
     "migrated": 4,

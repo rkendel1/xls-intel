@@ -534,7 +534,7 @@ test("rules hold for new records: required, lists, references and unique identif
         inputs[e.idField] = typeof inputs[e.idField] === "number" ? Math.max(...ids.filter((x) => typeof x === "number")) + 1 : \`\${inputs[e.idField]}-NEW\`;
       }
       for (const f of e.fields.filter((f: any) => f.enum && f.enforceEnum && !(wf && wf.field === f.name))) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: { ...inputs, [f.name]: "Not-A-Listed-Value" } }), { code: "INVALID_ARGUMENT" }, \`\${f.label}: list enforced\`);
-      for (const f of e.fields.filter((f: any) => f.reference?.enforce)) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: { ...inputs, [f.name]: "NO-SUCH-RECORD" } }), { code: "FAILED_PRECONDITION" }, \`\${f.label}: reference enforced\`);
+      for (const f of e.fields.filter((f: any) => f.reference?.enforce)) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: { ...inputs, [f.name]: "NO-SUCH-RECORD" } }), (e: any) => ["FAILED_PRECONDITION", "INVALID_ARGUMENT"].includes(e?.code), \`\${f.label}: reference enforced (a value that is no record is refused, by whichever rule checks it first: its list, its lifecycle or the reference)\`);
       for (const f of e.fields.filter((f: any) => f.required && !f.calc && !(wf && wf.field === f.name))) { const v = { ...inputs }; delete v[f.name]; await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: v }), { code: "INVALID_ARGUMENT" }, \`\${f.label}: required\`); }
       const id = await t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: inputs });
       const created = (await t.as(viewer).query(q(\`\${e.collection}:get\`), { id })) as any;

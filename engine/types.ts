@@ -18,7 +18,7 @@ export interface CellInv {
   format: FormatKind;
   numFmt?: string;
 }
-export interface ValidationInv { sqref: string; type: string; operator?: string; formula1?: string; formula2?: string; list?: string[]; allowBlank: boolean }
+export interface ValidationInv { sqref: string; type: string; operator?: string; formula1?: string; formula2?: string; list?: string[]; /** The range a list's choices were read from, when they are not typed into the rule. */ listFrom?: string; allowBlank: boolean }
 export interface ConditionalInv { sqref: string; rules: { type: string; operator?: string; formulas: string[] }[] }
 export interface ColumnProfile {
   col: number;

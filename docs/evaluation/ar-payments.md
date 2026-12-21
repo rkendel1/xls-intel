@@ -30,26 +30,26 @@ matches too. A calculation scores fully when its cell recomputes to the cached v
 record type or a report output). A data issue is surfaced when a finding or open question cites evidence on that cell
 or a narrow range overlapping it.
 
-### Entities — 3/5 fully, 0 partly
+### Entities — 5/5 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
-| ✖ | PaymentTerms (Settings, header row 8, 5 records) | not found |
-| ✖ | DunningStage (Settings, header row 8, 6 records) | not found |
+| ✔ | PaymentTerms (Settings, header row 8, 5 records) | found as "settingsTerm", 5 rows |
+| ✔ | DunningStage (Settings, header row 8, 6 records) | found as "settingsDaysOverdueFrom", 6 rows |
 | ✔ | Customer (Customers, header row 1, 14 records) | found as "customer", 14 rows |
 | ✔ | Invoice (Invoices, header row 1, 37 records) | found as "invoice", 37 rows |
 | ✔ | Payment (Payments, header row 1, 33 records) | found as "payment", 33 rows |
 
 No extra record types.
 
-### Relationships — 3/4 fully, 0 partly
+### Relationships — 4/4 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
 | ✔ | Invoice.Cust ID → Customer.Cust ID | invoice.custId → customer.custId |
 | ✔ | Payment.Invoice No → Invoice.Invoice No | payment.invoiceNo → invoice.invoiceNo |
 | ✔ | Payment.Cust ID → Customer.Cust ID | payment.custId → customer.custId |
-| ✖ | Customer.Terms → PaymentTerms.Terms | customer.terms not recognised as a reference |
+| ✔ | Customer.Terms → PaymentTerms.Terms | customer.terms → settingsTerm.terms |
 
 ### Calculations — 26/37 fully, 11 partly
 
@@ -116,11 +116,11 @@ No extra record types.
 | ✖ | Invoices!I27: due date typed (extended terms agreed) instead of the terms formula | not found |
 | ✔ | Invoices!L37: balance typed as 0 (cash received but no payment recorded) instead of the formula | found on invoice.balance |
 
-### Data issues — 10/16 fully, 0 partly
+### Data issues — 11/16 fully, 0 partly
 
 | | Expected | Engine |
 |---|---|---|
-| ✖ | [blank] Customers!C11: C010 has no payment terms; invoice due dates fall back to a hard-coded 30 days | not surfaced |
+| ✔ | [blank] Customers!C11: C010 has no payment terms; invoice due dates fall back to a hard-coded 30 days | cited by: Terms is blank in 1 row(s) \| Customers!C11 has no Terms. What should it be? |
 | ✖ | [duplicate] Customers!A15: C014 'Riverside Dental Group' is the same customer as C006 'Riverside Dental' (same email); balances split across two IDs | not surfaced |
 | ✔ | [inconsistent] Invoices!G2:G38: hard-coded constant: GST computed with 0.1 typed into the formula, duplicating Settings!B3 (GSTRate) | cited by: GST is calculated \| Rule: GST |
 | ✔ | [inconsistent] Invoices!I2:I38: hard-coded constant: fallback terms of 30 days (and EOM + 30) typed into the formula, duplicating Settings!B6 | cited by: Due Date is calculated \| What does Due Date (=IFERROR(IF(VLOOKUP(INDEX(Customers!$C$2:$C$50,MATCH(C2,Customers!$A$2:$A$50,0)),TermsTable,3,FALSE())="EOM",EOMONTH(B2,0)+30,B2+VLOOKUP(INDEX(Customers!$C$2:$C$50,MATCH(C2,Customers!$A$2:$A$50,0)),TermsTable,2,FALSE())),B2+30)) mean in business terms? It could not be mapped to the table's fields. |
@@ -173,20 +173,20 @@ No extra record types.
 
 ### Ambiguities
 
-The key lists 9 questions a person would need to answer; SI raised 15 open questions. These are free text and are not matched automatically.
+The key lists 9 questions a person would need to answer; SI raised 16 open questions. These are free text and are not matched automatically.
 
 ## Generated application
 
 - Steps: typecheck=0, build=0; behaviour tests 5 passed, 0 failed.
-- Migration: customer 14, invoice 37, payment 33 records (6 flagged for a person to check).
-- Verification: **passed** — verified 348, partial 74, unverified 1, difference 16, approved-change 7.
+- Migration: customer 14, invoice 37, payment 33, settingsTerm 5, settingsDaysOverdueFrom 6 records (7 flagged for a person to check).
+- Verification: **passed** — verified 352, partial 74, unverified 1, difference 16, approved-change 8.
 
 Where each category comes from (in this evaluation SI's default decisions were accepted on the customer's behalf, so
 "approved-change" means *a change the default decisions make*, not one a customer approved):
 
 | Category | Kind | Reason | Count | Examples |
 |---|---|---|---|---|
-| Change under the default decisions | migration | migrated as the approved assumptions say | 6 | Invoices Invoices!33: Duplicate INV-2431 at Invoices row 33: migrated as INV-2431-2; Invoices Invoices!35: Cust ID C015 is not a known customers (unlinked); Invoices Invoices!37: Balance override kept from Invoices!L37 |
+| Change under the default decisions | migration | migrated as the approved assumptions say | 7 | Customers Customers!11: Terms blank at Customers!C11: review; Invoices Invoices!33: Duplicate INV-2431 at Invoices row 33: migrated as INV-2431-2; Invoices Invoices!35: Cust ID C015 is not a known customers (unlinked) |
 | Change under the default decisions | calculation | kept as a recorded override | 1 | Invoices INV-2435 balance |
 | Difference requiring customer review | report | needs your review: migration converted a value from text, and the workbook computed with the text | 9 | Aging Summary: 90+ invoices; Aging Summary: 90+ amount; Aging Summary: Total receivables (all balances) |
 | Difference requiring customer review | calculation | needs your review: migration converted a value from text, and the workbook computed with the text; the application applies the approved rule to the converted value | 7 | Customers C001 openBalance; Customers C001 oldestInvoiceDays; Customers C001 overLimit |
@@ -194,10 +194,10 @@ Where each category comes from (in this evaluation SI's default decisions were a
 | Unverified | behaviour | the workbook holds no users; owner/editor/viewer were approved as an assumption | 1 | Who may do what in your business (roles were assumed, not observed) |
 | Verified | calculation | matches the workbook | 326 | Customers C002 openBalance; Customers C002 oldestInvoiceDays; Customers C002 overLimit |
 | Verified | report | matches the workbook | 10 | Aging Summary: 0-30 invoices; Aging Summary: 0-30 amount; Aging Summary: 31-60 invoices |
+| Verified | migration | matches the workbook | 5 | Customers: 14 of 14 workbook rows present; Invoices: 37 of 37 workbook rows present; Payments: 33 of 33 workbook rows present |
+| Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 5 | Customers: application computes what the approved specification computes (42 values, 14 records); Invoices: application computes what the approved specification computes (333 values, 37 records); Payments: application computes what the approved specification computes (33 values, 33 records) |
 | Verified | behaviour | generated behaviour test, run against the artifact | 5 | migrated records compute what the workbook computed; roles: viewers read only; editors write but do not remove or import; rules hold for new records: required, lists, references and unique identifiers |
-| Verified | migration | matches the workbook | 3 | Customers: 14 of 14 workbook rows present; Invoices: 37 of 37 workbook rows present; Payments: 33 of 33 workbook rows present |
-| Verified | calculation | independent evaluation by Spreadsheet Intelligence's engine over the application's current records | 3 | Customers: application computes what the approved specification computes (42 values, 14 records); Invoices: application computes what the approved specification computes (333 values, 37 records); Payments: application computes what the approved specification computes (33 values, 33 records) |
-| Verified | runtime | module sha256 65b57c241846ebfe…, environment production | 1 | Application answers on AppBoundry |
+| Verified | runtime | module sha256 419611a7475af2b3…, environment production | 1 | Application answers on AppBoundry |
 
 Differences requiring customer review (first 12):
 

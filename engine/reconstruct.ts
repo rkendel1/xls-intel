@@ -95,9 +95,25 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   const rcEv = b.ev({ kind: "recompute", detail: `Recomputed ${rc.checked} formulas from their inputs: ${rc.matched} match the workbook's saved values, ${rc.mismatched.length} differ; ${rc.volatile.length} are time-dependent; ${rc.unsupported.length} use unsupported functions` });
   if (!inv.formulas.length) b.find("OBSERVED", "calculation", "No formulas", "The workbook has no formulas: every value in it was typed or pasted in. There is no calculation to reconstruct; only its data and structure.", [rcEv], { rule: "recompute" });
   else b.find("OBSERVED", "calculation", "Formulas recomputed", `${rc.matched} of ${rc.checked} formulas reproduce the values saved in the workbook when recalculated from their inputs.`, [rcEv], { rule: "recompute" });
-  for (const m of rc.mismatched) {
-    const e = b.ev({ kind: "cell", sheet: m.sheet, range: m.ref, detail: `Saved value ${fmt(m.cached)}, recomputed ${fmt(m.computed)}`, values: [m.cached, m.computed] });
-    b.unknown({ key: `mismatch:${m.sheet}!${m.ref}`, question: `${m.sheet}!${m.ref} saved ${fmt(m.cached)} but its formula gives ${fmt(m.computed)}. Which is right?`, why: "The workbook's saved value does not follow from its own formula (stale calculation, manual calculation mode, or a function we evaluate differently).", impact: "material", evidence: [e], affects: `${m.sheet}!${m.ref}` });
+  // Differences are asked per cause, not per cell: a cell whose difference comes from another differing (or
+  // uncomputed) cell it reads is part of that cell's question, and the same formula filled across cells is one rule.
+  const anchors = new Set(inv.sheets.flatMap((sh) => sh.cells.filter((c) => c.google === "anchor").map((c) => `${sh.name}!${c.ref}`)));
+  const covered = new Set<string>();
+  for (const g of differenceGroups(inv)) {
+    // Google Sheets formulas Excel lacks are asked about below, per column.
+    if (g.roots.every((r) => anchors.has(`${r.sheet}!${r.ref}`)) && !g.downstream.length) continue;
+    for (const x of [...g.roots, ...g.downstream]) covered.add(`${x.sheet}!${x.ref}`);
+    const head = g.roots[0];
+    const rootRefs = g.roots.map((r) => r.ref);
+    const span = rootRefs.length > 1 ? `${rootRefs[0]}…${rootRefs[rootRefs.length - 1]} (${rootRefs.length} cells, one formula)` : rootRefs[0];
+    const rest = g.downstream.length;
+    const restText = rest ? ` ${rest} other cell(s) that read ${rootRefs.length > 1 ? "them" : "it"}, directly or through others, differ as a result.` : "";
+    const e = b.ev({ kind: "cell", sheet: head.sheet, range: rootRefs.slice(0, 50).join(","), detail: `Saved value ${fmt(head.cached)}${"fn" in head ? `; uses ${head.fn}, which SI does not evaluate` : `, recomputed ${fmt(head.computed)}`}.${rest ? ` Dependent cells that differ: ${g.downstream.slice(0, 40).map((d) => `${d.sheet}!${d.ref}`).join(", ")}${rest > 40 ? ", …" : ""}.` : ""}`, values: [head.cached, "fn" in head ? null : head.computed] });
+    const savedError = isErr(head.cached) || (typeof head.cached === "string" && /^#[A-Z/0!?]+[!?]?$/.test(head.cached));
+    const question = "fn" in head
+      ? `${head.sheet}!${span} uses ${head.fn}, which SI does not evaluate, and the workbook saved ${fmt(head.cached)} there${savedError ? " — the spreadsheet itself could not compute it" : ""}.${restText} ${savedError ? "Should the spreadsheet be fixed first, or should the application work out what these cells were meant to show?" : "Should the application reproduce it?"}`
+      : `${head.sheet}!${span} saved ${fmt(head.cached)} but its formula gives ${fmt(head.computed)}.${restText} Which is right?`;
+    b.unknown({ key: `mismatch:${head.sheet}!${head.ref}`, question, why: savedError ? "The saved workbook shows an error here, so neither it nor the cells that depend on it can be used to check the application." : "The workbook's saved value does not follow from its own formula (stale calculation, manual calculation mode, or a function we evaluate differently).", impact: "material", evidence: [e], affects: `${head.sheet}!${head.ref}` });
   }
   // Google Sheets formulas Excel lacks: one question per column (a formula filled down is one rule), never per cell.
   const googleAnchor = new Set<string>();
@@ -118,6 +134,7 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   }
   for (const u of rc.unsupported) {
     if (googleAnchor.has(`${u.sheet}!${u.ref}`)) continue;
+    if (covered.has(`${u.sheet}!${u.ref}`)) continue;
     const e = b.ev({ kind: "formula", sheet: u.sheet, range: u.ref, detail: `Uses ${u.fn}, which is not evaluated` });
     b.unknown({ key: `unsupported:${u.fn}`, question: `Formulas use ${u.fn}, which this system cannot evaluate yet. Should the new application reproduce it?`, why: "Without evaluating it, the generated application cannot be verified against the workbook for these cells.", impact: "material", evidence: [e], affects: `${u.sheet}!${u.ref}` });
   }
@@ -327,11 +344,16 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
       const range = `${col.cells.first}:${col.cells.last}`;
       const pe = b.ev({ kind: "column-profile", sheet: sheet.name, range, detail: profileText(col), values: col.samples });
       const field: FieldModel = { name: col.field, label: col.header, type: fieldType(col), required: col.counts.blank === 0, ...(ent.idField === col.field ? { identifier: true } : {}), source: { sheet: sheet.name, column: col.letter, header: col.header, range } };
-      if (col.validation?.list) {
+      // A list of numbers on a number column (ratings 0, 10, … 100) constrains the number; it stays a number.
+      const numericList = !!col.validation?.list && ["number", "integer", "currency", "percent"].includes(field.type) && col.validation.list.every((x) => Number.isFinite(Number(x)));
+      if (col.validation?.list && numericList) {
+        const ve = b.ev({ kind: "validation", sheet: sheet.name, range: col.validation.sqref, detail: `List validation${col.validation.listFrom ? ` from ${col.validation.listFrom}` : ""}: ${col.validation.list.join(", ")}`, values: col.validation.list });
+        b.find("OBSERVED", "rule", `${col.header} is chosen from a list`, `${sheet.name}!${col.validation.sqref} only offers ${col.validation.list.join(", ")}${col.validation.listFrom ? ` (listed in ${col.validation.listFrom})` : ""}.`, [ve], { rule: "validation-list" });
+      } else if (col.validation?.list) {
         field.type = "enum";
         field.enum = col.validation.list;
-        const ve = b.ev({ kind: "validation", sheet: sheet.name, range: col.validation.sqref, detail: `List validation: ${col.validation.list.join(", ")}`, values: col.validation.list });
-        b.find("OBSERVED", "rule", `${col.header} is chosen from a list`, `${sheet.name}!${col.validation.sqref} only offers ${col.validation.list.map((x) => `"${x}"`).join(", ")}.`, [ve], { rule: "validation-list" });
+        const ve = b.ev({ kind: "validation", sheet: sheet.name, range: col.validation.sqref, detail: `List validation${col.validation.listFrom ? ` from ${col.validation.listFrom}` : ""}: ${col.validation.list.join(", ")}`, values: col.validation.list });
+        b.find("OBSERVED", "rule", `${col.header} is chosen from a list`, `${sheet.name}!${col.validation.sqref} only offers ${col.validation.list.map((x) => `"${x}"`).join(", ")}${col.validation.listFrom ? ` (listed in ${col.validation.listFrom})` : ""}.`, [ve], { rule: "validation-list" });
         const outside = sheet.cells.filter((c) => c.col === col.col && c.row >= region.firstDataRow && c.row <= region.lastDataRow && typeof c.value === "string" && c.value !== "" && !col.validation!.list!.some((x) => x.toLowerCase() === String(c.value).toLowerCase()));
         if (outside.length) {
           const oe = b.ev({ kind: "cell", sheet: sheet.name, range: outside.map((c) => c.ref).join(","), detail: `Values outside the list: ${outside.map((c) => `${c.ref}=${c.value}`).join(", ")}` });
@@ -723,6 +745,85 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     model: { purpose, entities, parameters, workflows, reports, ...(entities.length ? {} : { insufficient: "No records, form or table were found in the workbook." }) },
     stats: { observed: findings.filter((f) => f.classification === "OBSERVED").length, inferred: findings.filter((f) => f.classification === "INFERRED").length, proposed: findings.filter((f) => f.classification === "PROPOSED").length, unknowns: b.unknowns.length },
   };
+}
+
+type Problem = { sheet: string; ref: string; cached: Scalar; computed: Scalar | { err: string } } | { sheet: string; ref: string; cached: Scalar; fn: string };
+/**
+ * Groups recompute problems (cells that differ from their saved value, and cells SI cannot compute) by cause. A problem
+ * cell that reads another problem cell belongs to that cell's group; root cells with the same formula (filled across or
+ * down) share a group. Deterministic; bounded by the number of problem cells.
+ */
+export function differenceGroups(inv: Inventory): { roots: Problem[]; downstream: Problem[] }[] {
+  const rc = inv.recompute;
+  const formulaOf = new Map(inv.formulas.map((f) => [`${f.sheet}!${f.ref}`, f]));
+  const cachedOf = (sheet: string, ref: string) => formulaOf.get(`${sheet}!${ref}`)?.cached ?? null;
+  const problems: Problem[] = [...rc.mismatched, ...rc.unsupported.map((u) => ({ sheet: u.sheet, ref: u.ref, fn: u.fn, cached: cachedOf(u.sheet, u.ref) }))];
+  if (!problems.length) return [];
+  const key = (p: { sheet: string; ref: string }) => `${p.sheet}!${p.ref}`;
+  const bounds = (r: string) => {
+    const [x, y = x] = r.replace(/\$/g, "").split(":");
+    const one = (t: string) => { const m = /^([A-Za-z]{0,3})(\d*)$/.exec(t); return m ? { col: m[1] ? parseCell(`${m[1]}1`).col : null, row: m[2] ? Number(m[2]) : null } : null; };
+    const p = one(x), q = one(y);
+    if (!p || !q) return null;
+    const open = (t: "col" | "row") => p[t] === null || q[t] === null;
+    return { c1: Math.min(p.col ?? 1, q.col ?? 1), c2: open("col") ? 1e9 : Math.max(p.col!, q.col!), r1: Math.min(p.row ?? 1, q.row ?? 1), r2: open("row") ? 1e9 : Math.max(p.row!, q.row!) };
+  };
+  const isProblem = new Set(problems.map(key));
+  // The formula cells each formula reads, per sheet; a chain may pass through cells that reproduce their saved value
+  // (a cell that only copies an error matches it), so problem ancestors are found through any formula cell.
+  const formulaCells = new Map<string, { k: string; row: number; col: number }[]>();
+  for (const f of inv.formulas) { const a = parseCell(f.ref); (formulaCells.get(f.sheet) ?? formulaCells.set(f.sheet, []).get(f.sheet)!).push({ k: `${f.sheet}!${f.ref}`, row: a.row, col: a.col }); }
+  const reads = (k: string): string[] => {
+    const f = formulaOf.get(k); if (!f) return [];
+    const out: string[] = [];
+    for (const ref of f.refs) { const b = bounds(ref.range); if (!b) continue; for (const c of formulaCells.get(ref.sheet ?? f.sheet) ?? []) if (c.col >= b.c1 && c.col <= b.c2 && c.row >= b.r1 && c.row <= b.r2 && c.k !== k) out.push(c.k); }
+    return out;
+  };
+  const deep = inv.formulas.length <= 20_000;
+  const memo = new Map<string, Set<string>>();
+  // The problem cells a cell depends on, stopping at the first problem on each path.
+  const ancestors = (k: string, stack = new Set<string>()): Set<string> => {
+    const m = memo.get(k); if (m) return m;
+    const out = new Set<string>();
+    if (stack.has(k)) return out;
+    stack.add(k);
+    for (const r of reads(k)) { if (isProblem.has(r)) out.add(r); else if (deep) for (const x of ancestors(r, stack)) out.add(x); }
+    stack.delete(k);
+    memo.set(k, out); return out;
+  };
+  // Each problem cell's causes. A cell SI cannot compute is a cause of its own. Another problem cell is a cause of
+  // the cells that read it when it differs, or when the workbook saved an error there; a cell SI cannot compute but
+  // whose saved value is sound causes nothing downstream (its saved value is used). A difference with no cause
+  // upstream is its own cause.
+  const errText = (v: Scalar) => isErr(v) || (typeof v === "string" && /^#[A-Z/0!?]+[!?]?$/.test(v));
+  const byKey = new Map(problems.map((p) => [key(p), p]));
+  const causes = (q: Problem) => !("fn" in q) || errText(q.cached);
+  const rootMemo = new Map<string, Set<string>>();
+  const rootsOf = (k: string, stack = new Set<string>()): Set<string> => {
+    const m = rootMemo.get(k); if (m) return m;
+    const p = byKey.get(k)!;
+    const out = new Set<string>();
+    if ("fn" in p) out.add(k);
+    else if (!stack.has(k)) {
+      stack.add(k);
+      for (const q of ancestors(k)) { const qp = byKey.get(q)!; if (!causes(qp)) continue; for (const r of "fn" in qp ? [q] : rootsOf(q, stack)) out.add(r); }
+      stack.delete(k);
+    }
+    if (!out.size) out.add(k);
+    rootMemo.set(k, out); return out;
+  };
+  const isRoot = (p: Problem) => rootsOf(key(p)).has(key(p));
+  // Roots with the same formula (R1C1) and the same kind of difference are one rule, asked once.
+  const ruleOf = (p: Problem) => { const f = formulaOf.get(key(p)); return `${p.sheet}\u0000${f?.r1c1 ?? f?.formula ?? p.ref}\u0000${"fn" in p ? p.fn : typeof p.computed}\u0000${errText(p.cached) ? "error" : typeof p.cached}`; };
+  const groups = new Map<string, { roots: Problem[]; downstream: Problem[] }>();
+  const groupOfRoot = new Map<string, string>();
+  for (const p of problems) if (isRoot(p)) { const r = ruleOf(p); groupOfRoot.set(key(p), r); (groups.get(r) ?? groups.set(r, { roots: [], downstream: [] }).get(r)!).roots.push(p); }
+  for (const p of problems) {
+    if (isRoot(p)) continue;
+    for (const r of new Set([...rootsOf(key(p))].map((k) => groupOfRoot.get(k)).filter((x): x is string => !!x))) groups.get(r)!.downstream.push(p);
+  }
+  const order = (x: Problem, y: Problem) => (x.sheet < y.sheet ? -1 : x.sheet > y.sheet ? 1 : parseCell(x.ref).row - parseCell(y.ref).row || parseCell(x.ref).col - parseCell(y.ref).col);
+  return [...groups.values()].map((g) => ({ roots: g.roots.sort(order), downstream: g.downstream.sort(order) })).sort((x, y) => order(x.roots[0], y.roots[0]));
 }
 
 function findEv(b: Builder, titlePart: string): string[] {

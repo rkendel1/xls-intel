@@ -500,8 +500,10 @@ export function evaluate(node: Node, r: Resolver): Value {
         }
         const c = toBool(first(cv));
         if (isErr(c)) return c;
-        if (c) return args.length > 1 ? scalarOrEmpty(ev(args[1])) : true;
-        return args.length > 2 ? scalarOrEmpty(ev(args[2])) : false;
+        // The chosen branch is returned as it is: a blank stays blank (Excel stores it as 0, Google Sheets as "";
+        // both read it as blank), as =IF(TRUE,A1)&"" and ISBLANK(IF(TRUE,A1)) show.
+        if (c) return args.length > 1 ? ev(args[1]) : true;
+        return args.length > 2 ? ev(args[2]) : false;
       }
       if (name === "IFS") {
         for (let i = 0; i + 1 < args.length; i += 2) { const c = toBool(first(ev(args[i]))); if (isErr(c)) return c; if (c) return ev(args[i + 1]); }
@@ -558,7 +560,6 @@ export function evaluate(node: Node, r: Resolver): Value {
       return r.resolve(node, ev);
   }
 }
-const scalarOrEmpty = (v: Value): Value => (v === null ? 0 : v);
 
 /** A scalar result as it would be stored: blank results of a formula read as 0 or "". */
 export const scalarOf = (v: Value): Scalar => first(v);
