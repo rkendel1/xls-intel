@@ -11,7 +11,7 @@ them can be run again, unchanged, on any workbook that has an answer key.
 - `cost.md`, `cost.json`, `pricing.json`: what the model call costs, by provider (`scripts/benchmark-cost.ts`). See
   [../INFERENCE-COST.md](../INFERENCE-COST.md).
 - `followup/`: the same comparison with the corrected wording checker, scored both ways (`scores.json`), with every owner
-  decision reviewed for meaning (`review.json`). See [../INFERENCE-COST-FOLLOWUP.md](../INFERENCE-COST-FOLLOWUP.md).
+  decision reviewed for meaning (`review.json`). It is the current evaluation: see [../INFERENCE-COST-FOLLOWUP.md](../INFERENCE-COST-FOLLOWUP.md).
 - `results-baseline.json`: the first run, before any change made because of the corpus. It is kept so that every later
   figure can be compared with it.
 

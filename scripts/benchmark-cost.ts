@@ -5,7 +5,7 @@
  *   SI_ASSIST_LABEL=… SI_ASSIST_PROTOCOL=… SI_ASSIST_ENDPOINT=… SI_ASSIST_MODEL=… SI_ASSIST_KEY=… \
  *   node scripts/benchmark-cost.ts run <dir> [repeats, default 3]      one file per call in <dir>; none is overwritten
  *   node scripts/benchmark-cost.ts report <dir> [out dir]              cost.json and cost.md; no network
- *   node scripts/benchmark-cost.ts rescore <dir> <new dir> [git ref]   the same replies judged by today's checker, or by
+ *   node scripts/benchmark-cost.ts rescore <dir | .jsonl> <new dir> [git ref]   the same replies judged by today's checker, or by
  *                                                                      the one at a commit; no network, <dir> is only read
  *
  * Prices come from docs/evaluation/pricing.json, with their source and date. Calls keep the provider's raw usage.
@@ -77,8 +77,10 @@ if (mode === "rescore") {
   mkdirSync(extra, { recursive: true }); writeFileSync(old, source[0]);
   try {
     const { checkWording: check, wordingRequest: request }: typeof import("../assist/wording.ts") = await import(old);
-    for (const f of readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "cost.json")) {
-      const c: Call = JSON.parse(readFileSync(join(dir, f), "utf8"));
+    // A folder of calls, or one file with a call on each line, as committed with a report.
+    const saved: Call[] = (dir.endsWith(".jsonl") ? readFileSync(dir, "utf8").trim().split("\n") : readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "cost.json").map((f) => readFileSync(join(dir, f), "utf8"))).map((x) => JSON.parse(x));
+    for (const c of saved) {
+      const f = `${c.label}.${c.workbook}.${c.repeat}.json`;
       const rec = reconstruct(inspect(new Uint8Array(readFileSync(join(ROOT, "corpus", `${c.workbook}.xlsx`))), `${c.workbook}.xlsx`)), ds = decisions(rec), need = new Set(ds.filter((d) => d.level !== "confirm").map((d) => d.id));
       if (sha(JSON.stringify(request(wordingInput(rec, ds)))) !== c.promptDigest) throw new Error(`${f} answered another prompt`);
       const out = c.error ? null : parseWording(c.reply), k = out ? check(rec, ds, out) : { accepted: [], rejected: [], missing: ds.map((d) => d.id) };

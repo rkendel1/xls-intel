@@ -153,6 +153,7 @@ gpt-oss-120b and Qwen3-30B remain unsuitable: 54.5% and 17.3% on the owner's dec
 - **The reviewer was the AI coding assistant that wrote the checker**, not a person, and it comes from the same company
   as the existing model. Hiding the names reduces that bias but does not remove it. The eight changed meanings are
   judgement calls. A person should read them, and the 22 refusals, in `review.json`.
+- **Five synthetic workbooks, not customers' own.** This does not establish quality on real ones.
 - **No owner took part.** Nothing here shows which wording an owner understands better.
 - **The checker is a filter, not proof.** Eight of 209 accepted rewordings got past it.
 - **The meaning review covers the second run only**, plus the first run's 22 refusals.
@@ -161,11 +162,16 @@ gpt-oss-120b and Qwen3-30B remain unsuitable: 54.5% and 17.3% on the owner's dec
 
 ## Repeating it
 
-Run the four models as described in [INFERENCE-COST.md](INFERENCE-COST.md). To judge saved replies by another checker,
-without calling a model:
+Every reply is committed, in `evaluation/followup/replies-run1.jsonl` and `replies-run2.jsonl`. This reproduces the scores
+above without calling a model. Leave out the commit to use today's checker:
 
 ```bash
-node scripts/benchmark-cost.ts rescore <dir> <new dir> b5bb324
+node scripts/benchmark-cost.ts rescore docs/evaluation/followup/replies-run2.jsonl <new dir> b5bb324
 ```
 
-Leave out the commit to use today's checker. Rescoring the first run with its own checker reproduces the original report exactly.
+```bash
+node scripts/benchmark-cost.ts report <new dir>
+```
+
+The first run's replies, scored by their own checker, reproduce the first report's `cost.md` exactly. To make new calls,
+see [INFERENCE-COST.md](INFERENCE-COST.md).
