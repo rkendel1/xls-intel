@@ -10,7 +10,7 @@ import { rewriteStructured, type TableDef } from "./structured.ts";
 import { cellRef, colToNum, numToCol, parseCell, parseRange, parseSqref, rangeRef, type RangeAddr } from "./refs.ts";
 import { sha256 } from "./sha256.ts";
 import { dateFromText, numberFromText } from "./textvalues.ts";
-import type { CellInv, ColumnProfile, FormatKind, Inventory, RegionInv, SheetInv, ValidationInv } from "./types.ts";
+import type { CellInv, ColumnProfile, FormFieldInv, FormatKind, Inventory, RegionInv, SheetInv, ValidationInv } from "./types.ts";
 import { child, kids, local, parseXml, textOf, type XmlNode } from "./xml.ts";
 
 export const LIMITS = { bytes: 25 * 1024 * 1024, uncompressed: 200 * 1024 * 1024, entries: 5000, cells: 2_000_000, sheets: 200 };
@@ -480,13 +480,57 @@ function isTotalsRow(row: CellInv[], start: number, end: number, first: number, 
   }) && aggregates > 0;
 }
 
+/** "Resource Name:" or "Resource Name: (Please Type)": a form label with its value elsewhere. */
+const FORM_LABEL = /^\s*([A-Za-z][^:]{0,79}?)\s*:\s*(?:\([^)]*\)\s*)?$/;
+/** "Manager: Sam Sample": a label with its value typed into the same cell. */
+const FORM_INLINE = /^\s*([A-Za-z][^:]{0,59}?)\s*:\s*(?!\/\/)(\S.*?)\s*$/;
+const SIGNOFF = /signature|signed|sign[- ]?off|approv/i;
+export const formLabelText = (label: string) => label.replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * A form's label rows: the row's first cell is a "Label:" (value beside it, or typed after the colon), and the row holds
+ * at most four cells, alternating label and value. Two such rows are needed before a sheet is read as a form: one
+ * "Note: …" line is not a form. Such rows are never a table's header row.
+ */
+function formRows(byRow: Map<number, CellInv[]>): Map<number, FormFieldInv[]> {
+  const out = new Map<number, FormFieldInv[]>();
+  for (const [r, cells] of byRow) {
+    const row = cells.filter((c) => c.value !== null && c.value !== "" || c.formula).sort((a, b) => a.col - b.col);
+    if (!row.length || row.length > 4) continue;
+    const fields: FormFieldInv[] = [];
+    let ok = true;
+    for (let i = 0; i < row.length; i++) {
+      const c = row[i];
+      const text = typeof c.value === "string" && !c.formula ? c.value : null;
+      const label = text !== null ? FORM_LABEL.exec(text) : null;
+      const inline = text !== null && !label && words(text) ? FORM_INLINE.exec(text) : null;
+      if (label) {
+        const next = row[i + 1];
+        const isLabel = next && typeof next.value === "string" && !next.formula && (FORM_LABEL.test(next.value) || (FORM_INLINE.test(next.value) && words(next.value)));
+        const value = next && next.col <= c.col + 3 && !isLabel ? next : undefined;
+        if (value) i++;
+        fields.push({ label: formLabelText(label[1]), labelRef: c.ref, ref: value?.ref ?? cellRef({ row: c.row, col: c.col + 1 }), value: value?.value ?? null, ...(value?.formula ? { formula: value.formula } : {}), ...(SIGNOFF.test(label[1]) ? { signoff: true } : {}) });
+      } else if (inline) {
+        fields.push({ label: formLabelText(inline[1]), labelRef: c.ref, ref: c.ref, value: inline[2], inline: true, ...(SIGNOFF.test(inline[1]) ? { signoff: true } : {}) });
+      } else { ok = false; break; }
+    }
+    if (ok && fields.length && (fields[0].labelRef === row[0].ref)) out.set(r, fields);
+  }
+  return out;
+}
+/** A label is a few words, not a sentence. */
+const words = (t: string) => (t.split(":")[0].trim().split(/\s+/).length <= 8);
+
 function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]) {
   const byRow = new Map<number, CellInv[]>();
   for (const c of s.cells) { if (!byRow.has(c.row)) byRow.set(c.row, []); byRow.get(c.row)!.push(c); }
   const maxRow = Math.max(0, ...byRow.keys());
   const consumed = new Set<number>();
   const isHeaderCell = (c: CellInv) => c.type === "s" && !c.formula && typeof c.value === "string" && c.value.trim() !== "";
+  const formed = formRows(byRow);
+  const form = formed.size >= 2 ? formed : new Map<number, FormFieldInv[]>();
   for (let r = 1; r <= maxRow; r++) {
+    if (form.has(r)) continue;
     const row = (byRow.get(r) ?? []).filter((c) => !consumed.has(c.row));
     const heads = row.filter(isHeaderCell);
     if (heads.length < 2 || heads.length < row.length) continue;
@@ -494,12 +538,15 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
     const cols = heads.map((h) => h.col).sort((a, b) => a - b);
     const start = cols[0], end = cols[cols.length - 1];
     if (end - start + 1 !== cols.length) continue;
-    const next = (byRow.get(r + 1) ?? []).filter((c) => c.col >= start && c.col <= end);
-    if (next.length < Math.ceil(cols.length / 2)) continue;
+    // Data below: the first rows may be sparse (a timesheet's Sunday has a day and a date, no hours), so the fullest
+    // of the next three rows decides, as long as the row right below is not empty.
+    const below = [1, 2, 3].map((k) => (byRow.get(r + k) ?? []).filter((c) => c.col >= start && c.col <= end).length);
+    if (!below[0]) continue;
+    if (Math.max(...below.slice(0, below.findIndex((n) => !n) < 0 ? 3 : below.findIndex((n) => !n))) < Math.ceil(cols.length / 2)) continue;
     let last = r;
     for (let rr = r + 1; rr <= maxRow; rr++) {
       const inSpan = (byRow.get(rr) ?? []).filter((c) => c.col >= start && c.col <= end);
-      if (!inSpan.length) break;
+      if (!inSpan.length || form.get(rr)?.some((f) => f.signoff)) break;
       last = rr;
     }
     for (let rr = r; rr <= last; rr++) consumed.add(rr);
@@ -510,8 +557,10 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
     s.regions.push({ id: `${s.name}!${cellRef({ row: r, col: start })}`, sheet: s.name, range: rangeRef({ start: { row: r, col: start }, end: { row: last, col: end } }), headerRow: r, firstDataRow: r + 1, lastDataRow: last, rowCount: last - r, columns, ...(totalsRow ? { totalsRow } : {}) });
   }
   // Labelled values: a text label immediately left of a value or formula, outside every region.
+  if (form.size) s.form = [...form].filter(([r]) => !consumed.has(r)).sort((a, b) => a[0] - b[0]).flatMap(([, f]) => f);
+  if (s.form && s.form.length < 2) delete s.form;
   for (const [r, row] of byRow) {
-    if (consumed.has(r)) continue;
+    if (consumed.has(r) || (s.form && form.has(r))) continue;
     for (const c of row) {
       if (!isHeaderCell(c)) continue;
       const right = row.filter((x) => x.col > c.col && x.col <= c.col + 3 && !isHeaderCell(x)).sort((a, b) => a.col - b.col)[0];

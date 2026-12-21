@@ -263,3 +263,30 @@ test("Google Sheets exports: the wrapper is removed, Google's own formula is kep
   // An ordinary workbook is not marked as Google's.
   assert.equal(inspect(xlsx({ Orders: [["A", "B"], [1, { f: "A2*2", v: 2 }]] }), "x.xlsx").workbook.producer, undefined);
 });
+
+test("a form (timesheet) is one document with lines, a total over its own lines, and a sign-off lifecycle", () => {
+  const bytes = new Uint8Array(readFileSync(new URL("../fixtures/timesheet.xlsx", import.meta.url)));
+  const inv = inspect(bytes, "timesheet.xlsx", { now: NOW });
+  const sheet = inv.sheets[0];
+  assert.deepEqual(sheet.regions.map((r) => r.range), ["A8:E15"], "the label rows are not a table; the sparse first line does not hide the grid");
+  assert.deepEqual(sheet.form!.map((f) => [f.label, f.inline ?? false, f.signoff ?? false]), [["Resource Name", false, false], ["Resource ID", false, false], ["Hiring Manager Name", true, false], ["Week Ending", false, false], ["Employee Signature", false, true], ["Manager Approval", false, true]]);
+  const rec = reconstruct(inv, { now: NOW });
+  const [doc, lines] = rec.model.entities;
+  assert.equal(doc.form, true);
+  assert.deepEqual(doc.fields.map((f) => f.name), ["reference", "resourceName", "resourceId", "hiringManagerName", "weekEnding", "totalHours", "status"]);
+  assert.deepEqual(lines.partOf, { entity: doc.name, field: "timesheet" });
+  assert.equal(lines.idField, undefined, "a weekday is not an identifier across timesheets");
+  assert.deepEqual(rec.model.workflows[0].states, ["Draft", "Submitted", "Approved"]);
+  const { spec } = buildSpec(rec);
+  const plan = planMigration(inv, rec, spec);
+  assert.deepEqual(plan.records.filter((r) => r.entity === doc.name).map((r) => r.values), [{ reference: "timesheet", resourceName: "Alex Example", hiringManagerName: "Sam Sample", weekEnding: "2026-01-17", status: "Draft" }]);
+  assert.equal(plan.records.filter((r) => r.entity === lines.name && r.values.timesheet === "timesheet").length, 7);
+  const data: Record<string, any[]> = {};
+  for (const r of plan.records) (data[r.entity] ??= []).push({ id: `${r.entity}:${r.sourceRow}`, ...r.values });
+  // A second timesheet's lines must not count towards the first one's total.
+  data[lines.name].push({ id: "other", timesheet: "another week", day: "Monday", hours: 99 });
+  const c = new Computer(spec, data as any, {}, NOW);
+  const [x] = plan.expectations;
+  assert.equal(x.workbook, 37.5);
+  assert.equal(c.value(doc.name, data[doc.name][0], "totalHours"), 37.5);
+});

@@ -94,7 +94,7 @@ function Organization() {
           <button aria-current={!at.project ? "page" : undefined} onClick={() => go(null)}><span aria-hidden>＋</span>New project</button>
           {list.map((p) => (
             <button key={p.id} aria-current={at.project === p.id ? "page" : undefined} onClick={() => go(p.id, at.screen)}>
-              <span aria-hidden>▤</span><span className="clip grow">{p.name}</span><Badge value={p.status} />
+              <span aria-hidden>▤</span><span className="clip grow" title={p.name}>{p.name}</span><Badge value={p.status} />
             </button>
           ))}
         </nav>

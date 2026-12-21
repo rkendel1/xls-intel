@@ -89,13 +89,21 @@ function plain(e: any): string {
 }
 
 // ---- Routing (the address bar is the state, so links and Back work) -----------------------------------------------
-type Route = { page: "home" } | { page: "list"; entity: Entity; filter?: string } | { page: "new"; entity: Entity } | { page: "edit"; entity: Entity; id: string } | { page: "record"; entity: Entity; id: string } | { page: "reports" } | { page: "settings" };
+type Route = { page: "home" } | { page: "list"; entity: Entity; filter?: string } | { page: "new"; entity: Entity; prefill?: Record<string, string>; back?: string } | { page: "edit"; entity: Entity; id: string } | { page: "record"; entity: Entity; id: string } | { page: "reports" } | { page: "settings" };
 function parse(): Route {
   const [path, query = ""] = location.hash.replace(/^#\/?/, "").split("?");
   const [a, b, c, d] = path.split("/").map(decodeURIComponent);
-  const filter = new URLSearchParams(query).get("f") ?? undefined;
+  const params = new URLSearchParams(query);
+  const filter = params.get("f") ?? undefined;
   const e = a === "r" ? ENTITIES.find((x) => x.name === b) : undefined;
-  if (e && c === "new") return { page: "new", entity: e };
+  // A new line of a record: "#/r/line/new?set=parentField:value&back=#/r/parent/id" opens the form already filled in.
+  if (e && c === "new") {
+    const set = params.get("set");
+    const at = set ? set.indexOf(":") : -1;
+    const field = at > 0 ? e.fields.find((x) => x.name === set!.slice(0, at)) : undefined;
+    const back = params.get("back");
+    return { page: "new", entity: e, ...(field ? { prefill: { [field.name]: set!.slice(at + 1) } } : {}), ...(back?.startsWith("#/") ? { back } : {}) };
+  }
   if (e && c && d === "edit") return { page: "edit", entity: e, id: c };
   if (e && c) return { page: "record", entity: e, id: c };
   if (e) return { page: "list", entity: e, filter };
@@ -103,7 +111,7 @@ function parse(): Route {
   if (a === "settings") return { page: "settings" };
   return { page: "home" };
 }
-const href = { home: "#/", list: (e: Entity, f?: string) => `#/r/${e.name}${f ? `?f=${encodeURIComponent(f)}` : ""}`, record: (e: Entity, id: string) => `#/r/${e.name}/${id}`, create: (e: Entity) => `#/r/${e.name}/new`, edit: (e: Entity, id: string) => `#/r/${e.name}/${id}/edit` };
+const href = { home: "#/", list: (e: Entity, f?: string) => `#/r/${e.name}${f ? `?f=${encodeURIComponent(f)}` : ""}`, record: (e: Entity, id: string) => `#/r/${e.name}/${id}`, create: (e: Entity, set?: { field: string; value: unknown }, back?: string) => `#/r/${e.name}/new${set || back ? `?${new URLSearchParams({ ...(set ? { set: `${set.field}:${String(set.value)}` } : {}), ...(back ? { back } : {}) })}` : ""}`, edit: (e: Entity, id: string) => `#/r/${e.name}/${id}/edit` };
 const go = (h: string) => { location.hash = h.slice(1); scrollTo({ top: 0 }); };
 
 // ---- What needs attention: worked out from the specification and the records, never from one spreadsheet's words ---
@@ -369,14 +377,24 @@ function Record({ ctx, e, id }: { ctx: Ctx; e: Entity; id: string }) {
         </section>
       ) : null}
 
-      {related.filter((x) => x.rows.length).map(({ o, f, rows }) => (
-        <section className="panel" key={o.name + f.name}>
-          <div className="spread"><h2>{many(o)} for this {one(e).toLowerCase()}</h2><a className="small" href={href.list(o, `ref:${f.name}:${r[f.reference!.field]}`)}>All {rows.length} →</a></div>
-          <div className="table-wrap"><table><tbody>{rows.slice(0, 8).map((x) => (
-            <tr key={x.id} onClick={() => go(href.record(o, x.id))}>{defaultColumns(o).filter((c) => c.name !== f.name).slice(0, 4).map((c, i) => <td key={c.name} className={`${NUMERIC.has(c.type) ? "num" : ""} ${i > 1 ? "wide-only" : ""}`}><Value r={x} f={c} /></td>)}</tr>
-          ))}</tbody></table></div>
-        </section>
-      ))}
+      {related.filter((x) => x.rows.length || (ctx.can("data.write") && r[x.f.reference!.field] !== undefined)).map(({ o, f, rows }) => {
+        const add = ctx.can("data.write") && r[f.reference!.field] !== undefined ? href.create(o, { field: f.name, value: r[f.reference!.field] }, href.record(e, r.id)) : null;
+        const cols = defaultColumns(o).filter((c) => c.name !== f.name).slice(0, 5);
+        return (
+          <section className="panel" key={o.name + f.name}>
+            <div className="spread"><h2>{many(o)} for this {one(e).toLowerCase()}</h2>
+              <div className="row">{rows.length > 8 ? <a className="small" href={href.list(o, `ref:${f.name}:${r[f.reference!.field]}`)}>All {rows.length} →</a> : null}{add ? <a className="btn small" href={add}>Add {one(o).toLowerCase()}</a> : null}</div></div>
+            {rows.length ? (
+              <div className="table-wrap"><table>
+                <thead><tr>{cols.map((c, i) => <th key={c.name} className={`${NUMERIC.has(c.type) ? "num" : ""} ${i > 2 ? "wide-only" : ""}`}>{human(c.label)}</th>)}</tr></thead>
+                <tbody>{rows.slice(0, rows.length > 8 ? 8 : rows.length).map((x) => (
+                  <tr key={x.id} onClick={() => go(href.record(o, x.id))}>{cols.map((c, i) => <td key={c.name} className={`${NUMERIC.has(c.type) ? "num" : ""} ${i > 2 ? "wide-only" : ""}`}><Value r={x} f={c} /></td>)}</tr>
+                ))}</tbody>
+              </table></div>
+            ) : <p className="muted">No {many(o).toLowerCase()} yet.{add ? <> <a href={add}>Add the first one</a>.</> : null}</p>}
+          </section>
+        );
+      })}
 
       <details className="more" onToggle={(x) => (x.target as HTMLDetailsElement).open && !hist && q("activity:of", { entity: e.name, id: r.id }).then((h) => setHist(h.events ?? h), () => setHist([]))}>
         <summary>History</summary>
@@ -402,12 +420,12 @@ function describeEvent(e: Entity, h: any): string {
 }
 
 // ---- Forms --------------------------------------------------------------------------------------------------------------
-function Form({ ctx, e, id }: { ctx: Ctx; e: Entity; id?: string }) {
+function Form({ ctx, e, id, prefill, back }: { ctx: Ctx; e: Entity; id?: string; prefill?: Record<string, string>; back?: string }) {
   const existing = id ? findRecord(ctx, e, id) : undefined;
   const wf = workflowOf(e);
   const skip = stamped(e);
   const fields = e.fields.filter((f) => !f.calc && !skip.has(f.name) && f.name !== wf?.field);
-  const [draft, setDraft] = useState<Record<string, any>>(() => Object.fromEntries(fields.map((f) => [f.name, existing?.[f.name] ?? ""])));
+  const [draft, setDraft] = useState<Record<string, any>>(() => Object.fromEntries(fields.map((f) => [f.name, existing?.[f.name] ?? prefill?.[f.name] ?? ""])));
   const [missing, setMissing] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -423,12 +441,12 @@ function Form({ ctx, e, id }: { ctx: Ctx; e: Entity; id?: string }) {
     setBusy(true); setError("");
     try {
       if (existing) { await m(`${e.collection}:update`, { id: existing.id, revision: existing.revision, values }); await ctx.reload(); ctx.toast.ok("Saved"); go(href.record(e, existing.id)); }
-      else { const newId = await m(`${e.collection}:create`, { values }); await ctx.reload(); ctx.toast.ok(`${one(e)} added`); go(href.record(e, newId)); }
+      else { const newId = await m(`${e.collection}:create`, { values }); await ctx.reload(); ctx.toast.ok(`${one(e)} added`); go(back ?? href.record(e, newId)); }
     } catch (x) { setError(plain(x)); if ((x as any)?.code === "CONFLICT") await ctx.reload(); } finally { setBusy(false); }
   };
   return (
     <form className="stack narrow-form" onSubmit={(x) => { x.preventDefault(); void submit(); }}>
-      <a className="back" href={existing ? href.record(e, existing.id) : href.list(e)}>← {existing ? titleOf(e, existing) : many(e)}</a>
+      <a className="back" href={existing ? href.record(e, existing.id) : back ?? href.list(e)}>← {existing ? titleOf(e, existing) : back ? "Back" : many(e)}</a>
       <h1>{existing ? `Edit ${titleOf(e, existing)}` : `New ${one(e).toLowerCase()}`}</h1>
       {!existing && wf ? <p className="muted">It starts at <Badge tone="status">{wf.states[0]}</Badge>.</p> : null}
       {error ? <div className="callout error" role="alert">{error}</div> : null}
@@ -451,7 +469,7 @@ function Form({ ctx, e, id }: { ctx: Ctx; e: Entity; id?: string }) {
           );
         })}
       </div>
-      <div className="row"><button className="btn primary" disabled={busy}>{busy ? "Saving…" : existing ? "Save changes" : `Add ${one(e).toLowerCase()}`}</button><a className="btn" href={existing ? href.record(e, existing.id) : href.list(e)}>Cancel</a></div>
+      <div className="row"><button className="btn primary" disabled={busy}>{busy ? "Saving…" : existing ? "Save changes" : `Add ${one(e).toLowerCase()}`}</button><a className="btn" href={existing ? href.record(e, existing.id) : back ?? href.list(e)}>Cancel</a></div>
     </form>
   );
 }
@@ -587,7 +605,7 @@ function App() {
           route.page === "home" ? <Home ctx={ctx} about={about} /> :
           route.page === "list" ? <List key={route.entity.name + (route.filter ?? "")} ctx={ctx} e={route.entity} filter={route.filter} /> :
           route.page === "record" ? <Record key={route.id} ctx={ctx} e={route.entity} id={route.id} /> :
-          route.page === "new" ? <Form key="new" ctx={ctx} e={route.entity} /> :
+          route.page === "new" ? <Form key={`new${location.hash}`} ctx={ctx} e={route.entity} prefill={route.prefill} back={route.back} /> :
           route.page === "edit" ? <Form key={route.id} ctx={ctx} e={route.entity} id={route.id} /> :
           route.page === "reports" ? <Reports ctx={ctx} /> : <Settings ctx={ctx} about={about} />}
       </main>

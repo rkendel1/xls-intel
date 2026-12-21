@@ -22,7 +22,7 @@ export interface SpecField {
   source?: FieldModel["source"];
   addedBy?: string;
 }
-export interface SpecEntity { name: string; collection: string; label: string; idField?: string; uniqueId: boolean; fields: SpecField[]; source: EntityModel["source"] }
+export interface SpecEntity { name: string; collection: string; label: string; idField?: string; uniqueId: boolean; fields: SpecField[]; source: EntityModel["source"]; form?: true; partOf?: EntityModel["partOf"] }
 export interface ProcessSpec {
   format: "si.process-spec/1";
   app: { name: string; title: string; purpose: string };
@@ -70,7 +70,7 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
   const title = d.title ?? `${rec.inventory.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}`;
 
   const entities: SpecEntity[] = rec.model.entities.map((e) => ({
-    name: e.name, collection: e.collection, label: e.label, ...(e.idField ? { idField: e.idField } : {}), uniqueId: Boolean(e.idField) && isOn(`unique:${e.name}`), source: e.source,
+    name: e.name, collection: e.collection, label: e.label, ...(e.idField ? { idField: e.idField } : {}), uniqueId: Boolean(e.idField) && isOn(`unique:${e.name}`), source: e.source, ...(e.form ? { form: true as const } : {}), ...(e.partOf ? { partOf: { ...e.partOf } } : {}),
     fields: e.fields.map((f) => {
       const overrideKey = `override:${e.name}.${f.name}`;
       let expr = f.calc?.expr;

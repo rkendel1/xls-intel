@@ -33,9 +33,12 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
   /** "entity.field" values migration converted from text or left blank (with a flag on the record). */
   const converted = new Set<string>();
   const suffixDuplicates = !spec.assumptions.some((a) => /keep the first row only/i.test(a.resolution));
+  // A form is one document; the workbook's own copy is named after the file (the reconstruction's stated assumption).
+  const documentRef = inv.source.name.replace(/\.[^.]+$/, "");
   for (const ent of spec.entities) {
     const sheet = inv.sheets.find((s) => s.name === ent.source.sheet)!;
     const model = rec.model.entities.find((e) => e.name === ent.name)!;
+    const formField = (ref: string) => sheet.form?.find((x) => x.ref === ref);
     const seen = new Map<string, number>();
     for (let row = ent.source.firstDataRow; row <= ent.source.lastDataRow; row++) {
       const cell = (col: string) => sheet.cells.find((c) => c.row === row && c.col === parseCell(`${col}1`).col);
@@ -43,8 +46,16 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
       const values: Record<string, unknown> = {};
       for (const f of ent.fields) {
         if (!f.source) continue;
-        const c = cell(f.source.column);
-        const ref = `${sheet.name}!${f.source.column}${row}`;
+        if (f.source.fill === "document" || f.source.fill === "partOf") { values[f.name] = documentRef; continue; }
+        if (f.source.fill === "signoff") {
+          // The furthest step whose signature or approval line is filled in; none filled: the first step.
+          const reached = (f.source.signoff ?? []).filter((x) => { const v = formField(x.ref)?.value; return v !== null && v !== undefined && v !== ""; }).map((x) => x.state);
+          values[f.name] = [...(f.enum ?? [])].reverse().find((st) => reached.includes(st)) ?? f.enum?.[0] ?? null;
+          continue;
+        }
+        const fixed = f.source.cell;
+        const c = fixed ? (f.source.inline ? { value: formField(fixed)?.value ?? null, formula: undefined } : sheet.cells.find((x) => x.ref === fixed)) : cell(f.source.column);
+        const ref = fixed ? `${sheet.name}!${fixed}` : `${sheet.name}!${f.source.column}${row}`;
         const mf = model.fields.find((x) => x.name === f.name);
         const overridden = Boolean(mf?.overrides?.includes(`${f.source.column}${row}`));
         if (f.calc) {
@@ -91,7 +102,7 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
         }
       }
       for (const f of ent.fields) {
-        if (f.reference && values[f.name] !== undefined) {
+        if (f.reference && values[f.name] !== undefined && !f.source?.fill) {
           const target = spec.entities.find((e) => e.name === f.reference!.entity)!;
           const tSheet = inv.sheets.find((s) => s.name === target.source.sheet)!;
           const tField = target.fields.find((x) => x.name === f.reference!.field)!;

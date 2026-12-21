@@ -6,12 +6,12 @@
 import { GOOGLE_KEPT } from "./google.ts";
 import { evaluate, isErr, scalarOf, SUPPORTED_FUNCTIONS, type Node, type Scalar } from "./calc.ts";
 import { parseFormula, refText, shift, walk, type Expr } from "./formula.ts";
-import { workbookResolver } from "./inspect.ts";
+import { fieldName, workbookResolver } from "./inspect.ts";
 import type { BusinessModel, Category, Classification, EntityModel, Evidence, FieldModel, Finding, ParameterModel, Reconstruction, ReportModel, SpecExpr, Unknown, WorkflowModel } from "./model.ts";
 import { cellRef, numToCol, parseCell, parseRange } from "./refs.ts";
 import { sha256 } from "./sha256.ts";
 import { numberFromText } from "./textvalues.ts";
-import type { CellInv, ColumnProfile, Inventory, RegionInv, SheetInv } from "./types.ts";
+import type { CellInv, ColumnProfile, FormFieldInv, Inventory, RegionInv, SheetInv } from "./types.ts";
 
 const AGG_FUNCTIONS = new Set(["SUMIF", "SUMIFS", "COUNTIF", "COUNTIFS", "AVERAGEIF", "MAXIFS", "MINIFS", "SUM", "COUNT", "COUNTA", "AVERAGE", "MAX", "MIN"]);
 
@@ -185,9 +185,31 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   }
   const entityOf = (r: RegionInv) => entities.find((e) => e.source.sheet === r.sheet && e.source.range === r.range)!;
 
+  // Forms: a sheet of "Label:" rows (with or without a grid of lines) is one document, filled in again for each week or
+  // case, not a list. Its tables are the document's lines. A summary or settings sheet with labels is not a form.
+  const formSheets = inv.sheets.filter((s) => s.form && !roles.some((r) => r.sheet === s && r.role !== "entity"));
+  const formLines = new Set<EntityModel>();
+  const formDocName = new Map<string, string>();
+  for (const s of formSheets) {
+    const base = camel(singular(s.name));
+    for (const l of entities.filter((e) => e.source.sheet === s.name)) {
+      formLines.add(l);
+      if (l.name !== base) continue;
+      let n = `${base}Line`, k = 2;
+      while (usedNames.has(n)) n = `${base}Line${k++}`;
+      usedNames.delete(base); usedNames.add(n);
+      l.name = n; l.collection = `${n}s`; l.label = `${singular(s.name)} lines`;
+    }
+    let name = base, k = 2;
+    while (usedNames.has(name)) name = `${base}${k++}`;
+    usedNames.add(name);
+    formDocName.set(s.name, name);
+  }
+
   // Identifiers first (references need them).
   for (const { region, sheet } of entityRegions) {
     const ent = entityOf(region);
+    if (formLines.has(ent)) continue; // a form's lines are told apart by their document and position, not by a column
     const c0 = region.columns[0];
     const textual = c0.counts.string >= region.rowCount * 0.8 && !c0.dominantFormula;
     const named = /(^id$|id$|#$|code$|sku$|number$|no\.?$|key$)/i.test(c0.header.replace(/\s+/g, ""));
@@ -229,7 +251,8 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     }
   }
 
-  const translate = makeTranslator(inv, roles, entities, paramCells);
+  const formCells = new Map<string, string>();
+  const translate = makeTranslator(inv, roles, entities, paramCells, formCells);
 
   for (const { region, sheet } of entityRegions) {
     const ent = entityOf(region);
@@ -323,17 +346,115 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     }
   }
 
+  // ---- Forms: the document, its fields, its totals, its sign-off ------------------------------------------------------
+  const formWorkflows: WorkflowModel[] = [];
+  for (const s of formSheets) {
+    const name = formDocName.get(s.name)!;
+    const one = singular(s.name);
+    const lines = entities.filter((e) => formLines.has(e) && e.source.sheet === s.name);
+    const form = s.form!;
+    const fileName = inv.source.name.replace(/\.[^.]+$/, "");
+    const at = form.flatMap((f) => [parseCell(f.labelRef), parseCell(f.ref)]);
+    const docRange = `${cellRef({ row: Math.min(...at.map((a) => a.row)), col: Math.min(...at.map((a) => a.col)) })}:${cellRef({ row: Math.max(...at.map((a) => a.row)), col: Math.max(...at.map((a) => a.col)) })}`;
+    const firstRow = Math.min(...at.map((a) => a.row));
+    const doc: EntityModel = { name, collection: `${name}s`, label: s.name, form: true, idField: "reference", rowCount: 1, fields: [], source: { sheet: s.name, range: docRange, headerRow: firstRow, firstDataRow: firstRow, lastDataRow: firstRow } };
+    const signoffs = form.filter((f) => f.signoff);
+    const filled = form.filter((f) => !f.signoff);
+    const fe = b.ev({ kind: "structure", sheet: s.name, range: docRange, detail: `Labels: ${form.map((f) => `${f.labelRef} "${f.label}"${f.inline ? " (value typed after the colon)" : ` → ${f.ref} ${fmt(f.value)}`}`).join("; ")}${lines.length ? `; lines in ${lines.map((l) => l.source.range).join(", ")}` : ""}` });
+    b.find("OBSERVED", "structure", `${s.name} is a form`, `${s.name} is laid out as a form: ${filled.map((f) => `"${f.label}"`).join(", ")} ${filled.length === 1 ? "is" : "are"} filled in beside ${filled.length === 1 ? "its label" : "their labels"}${lines.length ? `, above ${lines.map((l) => `a grid of ${l.rowCount} lines (${l.fields.map((f) => f.label).join(", ")})`).join(" and ")}` : ""}${signoffs.length ? `, and it ends with ${signoffs.map((f) => `"${f.label}"`).join(" and ")}` : ""}.`, [fe], { rule: "form" });
+    b.find("INFERRED", "entity", `Each copy of ${s.name} is one ${one.toLowerCase()}`, `The workbook holds one ${one.toLowerCase()}. The application keeps many, each with its own ${lines.length ? "lines" : "values"}: a person starts a new ${one.toLowerCase()} instead of copying the sheet.`, [fe], { rule: "form-document", confidence: "medium", basis: "label/value rows filled in once, rather than a list of records" });
+    // Identity: the form has no number, so each document gets a reference; the workbook's own one is named after the file.
+    doc.fields.push({ name: "reference", label: "Reference", type: "string", required: true, identifier: true, source: { sheet: s.name, column: "", header: "(workbook name)", range: "", fill: "document" } });
+    b.find("INFERRED", "identifier", `Reference identifies each ${one.toLowerCase()}`, `The form has no number of its own, so each ${one.toLowerCase()} gets a reference. The one in this workbook is "${fileName}", its file name.`, [fe], { rule: "form-reference", confidence: "medium", basis: "no label on the form identifies it" });
+    b.unknown({ key: `formref:${name}`, question: `How are ${one.toLowerCase()}s told apart? The form has no number; the one in this workbook is called "${fileName}" after its file.`, why: `Each ${one.toLowerCase()} needs a reference so its lines can belong to it.`, impact: "minor", evidence: [fe], assumption: `The workbook's ${one.toLowerCase()} is "${fileName}"; whoever starts a new one names it.`, affects: `entity:${name}` });
+    // Lines belong to their document.
+    for (const l of lines) {
+      let fname = camel(one), k = 2;
+      while (l.fields.some((f) => f.name === fname)) fname = `${camel(one)}${k++}`;
+      l.fields.unshift({ name: fname, label: one, type: "string", required: true, reference: { entity: name, field: "reference" }, source: { sheet: s.name, column: "", header: one, range: "", fill: "partOf" } });
+      l.partOf = { entity: name, field: fname };
+      const le = b.ev({ kind: "range", sheet: s.name, range: l.source.range, detail: `${l.rowCount} lines on the same sheet as the form's labels` });
+      b.find("INFERRED", "relationship", `${l.label}.${one} matches ${s.name}.Reference`, `The grid at ${s.name}!${l.source.range} sits on the form, so its lines belong to that ${one.toLowerCase()}: each line records which ${one.toLowerCase()} it is part of.`, [le, fe], { rule: "form-lines", confidence: "high", basis: "the grid and the labels share one sheet" });
+      b.find("INFERRED", "relationship", `Each ${singular(l.label).toLowerCase()} belongs to a ${one.toLowerCase()}`, `A ${one.toLowerCase()} has many ${l.label.toLowerCase()}; adding one means adding a line to a ${one.toLowerCase()}.`, [le, fe], { rule: "form-lines", confidence: "high", basis: "the grid and the labels share one sheet" });
+    }
+    const used = new Set<string>(["reference"]);
+    const typeOf = (f: FormFieldInv): FieldModel["type"] => {
+      if (f.inline) return "string";
+      const c = s.cells.find((x) => x.ref === f.ref);
+      if (!c || c.value === null || c.value === "") return c?.format === "date" ? "date" : "string";
+      if (typeof c.value === "number") return c.format === "date" ? "date" : c.format === "currency" ? "currency" : c.format === "percent" ? "percent" : "number";
+      if (typeof c.value === "boolean") return "boolean";
+      return "string";
+    };
+    const pending: { field: FieldModel; formula: string; ref: string; region?: RegionInv }[] = [];
+    for (const f of filled) {
+      const field: FieldModel = { name: fieldName(f.label, used), label: f.label, type: typeOf(f), required: false, source: { sheet: s.name, column: f.ref.replace(/\d+$/, ""), header: f.label, range: f.ref, cell: f.ref, ...(f.inline ? { inline: true } : {}) } };
+      formCells.set(`${s.name}!${f.ref}`, field.name);
+      doc.fields.push(field);
+      if (f.formula) pending.push({ field, formula: f.formula, ref: f.ref });
+    }
+    // A totals row under the lines adds them up: one total per document.
+    for (const l of lines) {
+      const region = entityRegions.find((r) => entityOf(r.region) === l)!.region;
+      if (!region.totalsRow) continue;
+      const row = s.cells.filter((c) => c.row === region.totalsRow);
+      const label = row.find((c) => typeof c.value === "string" && !c.formula)?.value as string | undefined;
+      const sums = row.filter((c) => c.formula);
+      for (const c of sums) {
+        const header = region.columns.find((x) => x.col === c.col)?.header;
+        const flabel = label && sums.length === 1 ? label.replace(/:\s*$/, "") : `Total ${header ?? c.ref}`;
+        const field: FieldModel = { name: fieldName(flabel, used), label: flabel, type: header ? (l.fields.find((x) => x.label === header)?.type ?? "number") : "number", required: false, source: { sheet: s.name, column: c.ref.replace(/\d+$/, ""), header: flabel, range: c.ref, cell: c.ref } };
+        formCells.set(`${s.name}!${c.ref}`, field.name);
+        doc.fields.push(field);
+        pending.push({ field, formula: c.formula!, ref: c.ref, region });
+      }
+    }
+    const none: RegionInv = { id: "", sheet: s.name, range: "A1:A1", headerRow: 0, firstDataRow: 0, lastDataRow: 0, rowCount: 0, columns: [] };
+    const own = (e: SpecExpr): SpecExpr => {
+      if (!e || typeof e !== "object") return e;
+      if (Array.isArray(e)) return e.map(own) as never;
+      const out: SpecExpr = Object.fromEntries(Object.entries(e).map(([k, v]) => [k, v && typeof v === "object" ? own(v as SpecExpr) : v])) as SpecExpr;
+      const line = out.k === "agg" ? lines.find((l) => l.name === out.entity) : undefined;
+      if (line) out.where = [...out.where, { field: line.partOf!.field, entity: line.name, test: { k: "field", field: "reference" } }];
+      if (out.k === "column" || out.k === "table") throw new Error("reads the lines one by one");
+      return out;
+    };
+    for (const p of pending) {
+      const pe = b.ev({ kind: "formula", sheet: s.name, range: p.ref, formula: p.formula, detail: `${s.name}!${p.ref} = ${p.formula}` });
+      let expr: SpecExpr | null = null, problem = "";
+      try { expr = own(translate(parseFormula(p.formula), { sheet: s.name, region: none, row: parseCell(p.ref).row })); } catch (e) { problem = (e as Error).message; }
+      if (expr) {
+        const volatile = /\b(TODAY|NOW|RAND|RANDBETWEEN|OFFSET|INDIRECT)\(/i.test(p.formula);
+        p.field.calc = { expr, formula: p.formula, exampleRef: p.ref, volatile, explain: explain(expr, doc, [doc, ...entities]) };
+        b.find("INFERRED", "rule", `Rule: ${p.field.label}`, `${p.field.label} = ${p.field.calc.explain}${p.region ? ` (the workbook's =${p.formula} under the lines)` : ""}`, [pe], { rule: "form-total", confidence: "high", basis: p.region ? "a totals row under the form's lines" : "the formula's references map to the form's fields and lines" });
+      } else {
+        b.unknown({ key: `untranslated:${name}.${p.field.name}`, question: `What does ${p.field.label} (=${p.formula}) mean in business terms? It could not be mapped to the ${one.toLowerCase()}'s fields.`, why: problem || "The formula references cells outside the form.", impact: "material", evidence: [pe], assumption: "Kept as an input field; its value is migrated as it is.", affects: `${name}.${p.field.name}` });
+      }
+    }
+    // Signature and approval lines: a lifecycle the form already implies (filled in, signed, approved).
+    if (signoffs.length) {
+      const stateOf = (f: FormFieldInv) => (/approv/i.test(f.label) ? "Approved" : "Submitted");
+      const states = ["Draft", ...["Submitted", "Approved"].filter((st) => signoffs.some((f) => stateOf(f) === st))];
+      const se = b.ev({ kind: "cell", sheet: s.name, range: signoffs.map((f) => f.labelRef).join(","), detail: signoffs.map((f) => `${f.labelRef} "${f.label}": ${f.inline ? `"${f.value}"` : `${f.ref} ${fmt(f.value)}`}`).join("; "), values: signoffs.map((f) => f.value) });
+      doc.fields.push({ name: fieldName("Status", used), label: "Status", type: "enum", enum: states, required: true, source: { sheet: s.name, column: "", header: "Status", range: signoffs.map((f) => f.labelRef).join(","), fill: "signoff", signoff: signoffs.map((f) => ({ ref: f.ref, state: stateOf(f) })) } });
+      formWorkflows.push({ entity: name, field: doc.fields[doc.fields.length - 1].name, states, stamps: [] });
+      b.find("INFERRED", "workflow", `${one} lifecycle: ${states.join(" → ")}`, `The form ends with ${signoffs.map((f) => `"${f.label}"`).join(" and ")}: a ${one.toLowerCase()} is filled in, then ${states.slice(1).map((x) => x.toLowerCase()).join(", then ")}. The application records which step each ${one.toLowerCase()} has reached; one whose lines are blank in the workbook starts as ${states[0]}.`, [se, fe], { rule: "form-signoff", confidence: "medium", basis: "signature and approval lines on the form" });
+    }
+    entities.unshift(doc);
+  }
+
   // ---- References between tables -----------------------------------------------------------------------------------
   for (const ent of entities) {
+    if (ent.form) continue;
     const region = entityRegions.find((r) => entityOf(r.region) === ent)!.region;
     const sheet = sheetOf(ent.source.sheet)!;
     for (const f of ent.fields) {
-      if (f.calc || f.identifier) continue;
+      if (f.calc || f.identifier || f.source.fill) continue;
       const col = region.columns.find((c) => c.field === f.name)!;
       const values = columnValues(sheet, region, col.col).filter((v) => typeof v === "string" && v !== "") as string[];
       if (!values.length) continue;
       for (const target of entities) {
-        if (target === ent || !target.idField) continue;
+        if (target === ent || !target.idField || target.form) continue;
         const tRegion = entityRegions.find((r) => entityOf(r.region) === target)!.region;
         const tCol = tRegion.columns.find((c) => c.field === target.idField)!;
         const ids = new Set(columnValues(sheetOf(target.source.sheet)!, tRegion, tCol.col).filter((v) => v !== null).map((v) => String(v).toLowerCase()));
@@ -358,8 +479,9 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   }
 
   // ---- Workflow: a list-validated status with dates stamped along it ------------------------------------------------
-  const workflows: WorkflowModel[] = [];
+  const workflows: WorkflowModel[] = [...formWorkflows];
   for (const ent of entities) {
+    if (ent.form) continue;
     const sf = ent.fields.find((f) => f.type === "enum" && /status|stage|state|phase/i.test(f.label));
     if (!sf || !sf.enum) continue;
     const region = entityRegions.find((r) => entityOf(r.region) === ent)!.region;
@@ -464,7 +586,7 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   // ---- Proposals ----------------------------------------------------------------------------------------------------------
   for (const ent of entities) {
     for (const f of ent.fields) {
-      if (f.enum) b.find("PROPOSED", "improvement", `Only allow listed ${f.label} values`, `The application accepts only ${f.enum.join(", ")} for ${ent.label} ${f.label} (the workbook offers the list but does not stop other values).`, findEv(b, `${f.label} is chosen from a list`), { rule: "enforce-list", confidence: "high", basis: "list validation", proposal: { key: `enum:${ent.name}.${f.name}`, defaultAccepted: true, changes: `${f.label} values outside the list are refused`, preserves: "every listed value" } });
+      if (f.enum) b.find("PROPOSED", "improvement", `Only allow listed ${f.label} values`, `The application accepts only ${f.enum.join(", ")} for ${ent.label} ${f.label}${f.source.fill === "signoff" ? "" : " (the workbook offers the list but does not stop other values)"}.`, findEv(b, `${f.label} is chosen from a list`), { rule: "enforce-list", confidence: "high", basis: "list validation", proposal: { key: `enum:${ent.name}.${f.name}`, defaultAccepted: true, changes: `${f.label} values outside the list are refused`, preserves: "every listed value" } });
       if (f.overrides?.length) b.find("PROPOSED", "improvement", `Make ${f.label} overrides explicit`, `Instead of typing over the formula, a person records an override for ${f.label} with a reason; the rule still applies everywhere else, and the override is visible and audited.`, findEv(b, `${f.label} overridden by hand`), { rule: "explicit-override", confidence: "high", basis: "typed values in a calculated column", proposal: { key: `override:${ent.name}.${f.name}`, defaultAccepted: true, changes: `${f.label} can be overridden only through a recorded override with a reason`, preserves: `the typed value ${f.overrides.join(", ")} as a recorded override` } });
       if (f.reference) b.find("PROPOSED", "improvement", `Check ${ent.label} ${f.label} exists`, `A new or edited ${singular(ent.label).toLowerCase()} must name an existing ${f.reference.entity}. Existing records that do not are imported and flagged.`, findEv(b, `${ent.label}.${f.label} matches`), { rule: "reference-integrity", confidence: "high", basis: "relationship", proposal: { key: `ref:${ent.name}.${f.name}`, defaultAccepted: true, changes: `unknown ${f.label} values are refused for new records`, preserves: "existing records, flagged" } });
     }
@@ -495,7 +617,7 @@ function findEv(b: Builder, titlePart: string): string[] {
 
 // ---- Formula → spec expression -----------------------------------------------------------------------------------------
 
-function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityModel[], params: Map<string, ParameterModel>) {
+function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityModel[], params: Map<string, ParameterModel>, cells = new Map<string, string>()) {
   const entityRegion = (sheet: string, col: number, rowStart: number, rowEnd: number) => {
     for (const r of roles) {
       if (r.role !== "entity" || r.sheet.name.toLowerCase() !== sheet.toLowerCase()) continue;
@@ -522,6 +644,8 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
         if (!e.end || (e.end.row === e.start.row && e.end.col === e.start.col)) {
           const p = params.get(`${sheet}!${numToCol(e.start.col)}${e.start.row}`);
           if (p) return { k: "param", name: p.name };
+          const own = cells.get(`${sheet}!${numToCol(e.start.col)}${e.start.row}`);
+          if (own) return { k: "field", field: own }; // another field of the same form
           if (sheet === ctx.sheet && e.start.row === ctx.row) {
             const c = ctx.region.columns.find((x) => x.col === e.start.col);
             if (c) return roleOf(ctx.region) === "report" ? reportCell(c, ctx) : { k: "field", field: c.field };
@@ -697,6 +821,11 @@ export function explain(e: SpecExpr, ent?: EntityModel, all: EntityModel[] = [])
       case "bin": return `${wrap(x.l)} ${x.op === "&" ? "joined with" : x.op} ${wrap(x.r)}`;
       case "lookup": return `the ${label(x.entity, x.field)} of the ${singular(all.find((a) => a.name === x.entity)?.label ?? x.entity).toLowerCase()} whose ${label(x.entity, x.keyField)} is ${ex(x.key)}`;
       case "agg": {
+        const lines = all.find((a) => a.name === x.entity);
+        if (lines?.partOf && x.where.length === 1 && x.where[0].field === lines.partOf.field) {
+          const doc = singular(all.find((a) => a.name === lines.partOf!.entity)?.label ?? "document").toLowerCase();
+          return x.fn === "count" ? `the number of this ${doc}'s lines` : `the ${x.fn} of ${label(x.entity, x.field)} over this ${doc}'s lines`;
+        }
         const what = x.fn === "count" ? `the number of ${all.find((a) => a.name === x.entity)?.label.toLowerCase() ?? x.entity}` : `the ${x.fn} of ${label(x.entity, x.field)} over ${all.find((a) => a.name === x.entity)?.label.toLowerCase() ?? x.entity}`;
         return x.where.length ? `${what} where ${x.where.map((w: any) => `${label(x.entity, w.field)} is ${ex(w.test)}`).join(" and ")}` : what;
       }

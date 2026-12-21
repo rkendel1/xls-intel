@@ -146,6 +146,13 @@ test("unsupported and unsafe files are rejected with a reason; CSV formula injec
     assert.equal(r2.status, "rejected");
     await assert.rejects(a.owner.mutation(api.workbooks.upload, { projectId: p2, name: "x.exe", base64: "AAAA" }), { code: "INVALID_ARGUMENT" });
 
+    // Without a project, the upload makes one in the same transaction: a refused file leaves no empty project behind.
+    const before = ((await a.owner.query(api.projects.list, {})) as any[]).length;
+    await assert.rejects(a.owner.mutation(api.workbooks.upload, { projectName: "Nothing", name: "x.exe", base64: "AAAA" }), { code: "INVALID_ARGUMENT" });
+    assert.equal(((await a.owner.query(api.projects.list, {})) as any[]).length, before, "no orphan project");
+    const r5 = (await a.owner.mutation(api.workbooks.upload, { projectName: "Made with the upload", name: "old.xls", base64: b64(xls) })) as any;
+    assert.equal(((await a.owner.query(api.projects.get, { id: r5.projectId })) as any).project.name, "Made with the upload");
+
     // A zip bomb-shaped XLSX: a valid zip whose content is not a workbook is rejected by the job, not crashed on.
     const { zipSync } = await import("fflate");
     const p3 = (await a.owner.mutation(api.projects.create, { name: "Not a workbook" })) as string;

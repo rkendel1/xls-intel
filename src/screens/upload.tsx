@@ -38,7 +38,6 @@ function SheetLink({ link, onLink }: { link: string; onLink: (v: string) => void
 }
 
 export function NewProject({ onCreated }: { onCreated: (id: string) => void }) {
-  const create = useMutation(api.projects.create);
   const upload = useMutation(api.workbooks.upload);
   const importSheet = useAction(api.workbooks.importGoogleSheet);
   const [name, setName] = useState("");
@@ -53,9 +52,9 @@ export function NewProject({ onCreated }: { onCreated: (id: string) => void }) {
     }
     if (!file) throw new Error("Choose the workbook, or paste a Google Sheets link.");
     if (file.size > MAX_INLINE) throw new Error("This file is larger than 9 MB, which this upload accepts.");
-    const id = (await create({ name: (name || file.name.replace(/\.[^.]+$/, "")).trim() })) as string;
-    await upload({ projectId: id, name: file.name, base64: await toBase64(file) });
-    onCreated(id);
+    // The project is created with the upload, in one step: a refused or failed upload leaves no empty project.
+    const r = (await upload({ ...(name.trim() ? { projectName: name.trim() } : {}), name: file.name, base64: await toBase64(file) })) as { projectId: string };
+    onCreated(r.projectId);
   });
   return (
     <div>

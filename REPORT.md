@@ -28,7 +28,35 @@ customer workbooks: they measure these constructions, not a success rate on real
 
 All figures below come from runs in this session.
 
-## Latest: Google Sheets
+## Latest: forms (timesheets), sidebar, no empty projects
+
+Reported from a real run: a simple timesheet became a "table" of its label rows (a person's name taken as a column
+header), hours could not be entered, nothing could be submitted, and long project names overhung the sidebar.
+
+- **Forms are read as documents.** Rows whose first cell is a "Label:" (value beside it, or typed after the colon) are
+  never a table header once a sheet has two of them; they become the fields of one document. A grid on the same sheet
+  becomes its lines, each tied to the document; a totals row under the grid becomes the document's total, summed over
+  its own lines only; "Signature"/"Approval" lines become a Draft → Submitted → Approved lifecycle (INFERRED, medium
+  confidence; a filled-in signature migrates as that step). The document has no number of its own, so it gets a
+  Reference; the workbook's copy is named after the file, and that is asked as a minor question.
+- **Sparse first rows no longer hide a grid** (a timesheet's Sunday has a day and a date, no hours): the fullest of the
+  next three rows decides.
+- **Generated apps:** a record always shows its lines, with "Add <line>" opening the form already tied to it and
+  returning to it on save.
+- **SI:** sidebar names truncate with the full name on hover; badges never overhang. A file upload or Google import
+  creates its project in the same transaction, so a refused upload leaves no empty project.
+
+Evidence: `npm test` 25/25 (new: form engine test, upload-creates-project test); corpus evaluation results identical
+to before (timings aside); `fixtures/timesheet.xlsx` (synthetic, invented names) through the factory: 5/5 behaviour
+tests, 11 values verified, 0 differences; `scripts/timesheet-walk.mjs` 11/11 in Chromium against the deployed app
+(total 37.5 → 40 after adding 2.5 h, submitted, approved, a new week totals only its own lines);
+`scripts/form-walk.mjs` 4/4 in SI (sidebar has nothing past its edge, .xls refused with its reason, timesheet live);
+`scripts/ui-walk.mjs` WALK OK. Screenshots: `docs/screenshots/timesheet/`.
+
+Not proven: the reporter's own timesheet (not available here; its layout was inferred from screenshots). Days laid
+across columns (Mon … Sun as headers over one row of hours) are read as a one-line grid, not as seven days.
+
+## Earlier: Google Sheets
 
 Details, evidence and limits are in `docs/GOOGLE-SHEETS.md`; the screens are in `docs/screenshots/google/`.
 

@@ -15,6 +15,17 @@ const NAME = /\.(xlsx|xlsm|csv|tsv|txt|xls)$/i;
 
 type Source = { kind: "google-sheets"; spreadsheetId: string; fetchedAt: number };
 
+/** The project a first workbook goes into: an existing one, or a new one made in the same transaction as the upload,
+ *  so a failed upload never leaves an empty project behind. */
+async function projectFor(ctx: any, projectId: string | undefined, projectName: string | undefined, fallback: string): Promise<string> {
+  if (projectId) return projectId;
+  const name = (projectName?.trim() || fallback.replace(/\.[^.]+$/, "")).slice(0, 120) || "Workbook";
+  const now = Date.now();
+  const id = await ctx.db.insert(projects, { name, status: "new", createdBy: actorOf(ctx), createdAt: now, updatedAt: now });
+  await remember(ctx, id, "project.created", { name });
+  return id;
+}
+
 async function accept(ctx: any, projectId: string, fileId: string, name: string, source?: Source) {
   const project = await requireProject(ctx, projectId);
   if (project.workbookId) fail("FAILED_PRECONDITION", "This project already has its workbook. Start a new project for another workbook.");
@@ -42,13 +53,15 @@ async function accept(ctx: any, projectId: string, fileId: string, name: string,
 /** Upload in one request (the browser sends the bytes as base64). For larger files use uploadLink + register. */
 export const upload = app.mutation({
   access: "si.write",
-  args: { projectId: s.string(), name: s.string({ minLength: 1, maxLength: 260 }), base64: s.string({ maxLength: 12_000_000 }) },
-  handler: async (ctx, { projectId, name, base64 }) => {
+  // Without a projectId, the project is created here, with the upload: one transaction, nothing left over if it fails.
+  args: { projectId: s.optional(s.string()), projectName: s.optional(s.string({ maxLength: 120 })), name: s.string({ minLength: 1, maxLength: 260 }), base64: s.string({ maxLength: 12_000_000 }) },
+  handler: async (ctx, { projectId: given, projectName, name, base64 }) => {
     if (!NAME.test(name)) fail("INVALID_ARGUMENT", "Upload an .xlsx or .csv file.");
-    await requireProject(ctx, projectId);
+    if (given) await requireProject(ctx, given);
+    const projectId = await projectFor(ctx, given, projectName, name);
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const file = await ctx.services.files.upload({ name, contentType: "application/octet-stream", content: bytes, metadata: { projectId } });
-    return accept(ctx, projectId, file.id, name);
+    return { ...(await accept(ctx, projectId, file.id, name)), projectId };
   },
 });
 
@@ -80,9 +93,7 @@ export const importGoogleSheet = app.action({
     if (res!.status === 404) fail("NOT_FOUND", `There is no sheet at that link that we can open. ${notShared}`);
     if (!res!.ok || sniff(bytes, "sheet.xlsx") !== "xlsx") fail("FAILED_PRECONDITION", notShared);
     const name = exportName(res!.headers.get("content-disposition"), id);
-    const target = projectId ?? ((await ctx.runMutation(ref<"mutation">("projects:create"), { name: (projectName?.trim() || name.replace(/\.xlsx$/i, "")).slice(0, 120) })) as string);
-    const received = (await ctx.runMutation(ref<"mutation">("workbooks:receiveImported"), { projectId: target, name, base64: toBase64(bytes), source: { kind: "google-sheets", spreadsheetId: id, fetchedAt: Date.now() } })) as object;
-    return { ...received, projectId: target };
+    return (await ctx.runMutation(ref<"mutation">("workbooks:receiveImported"), { ...(projectId ? { projectId } : {}), ...(projectName ? { projectName } : {}), name, base64: toBase64(bytes), source: { kind: "google-sheets", spreadsheetId: id, fetchedAt: Date.now() } })) as object;
   },
 });
 
@@ -117,12 +128,13 @@ export const canReceive = app.query({
 export const receiveImported = app.mutation({
   access: "si.write",
   visibility: "internal",
-  args: { projectId: s.string(), name: s.string({ minLength: 1, maxLength: 260 }), base64: s.string({ maxLength: 40_000_000 }), source: s.object({ kind: s.enum(["google-sheets"]), spreadsheetId: s.string({ maxLength: 128 }), fetchedAt: s.number() }) },
-  handler: async (ctx, { projectId, name, base64, source }) => {
-    await requireProject(ctx, projectId);
+  args: { projectId: s.optional(s.string()), projectName: s.optional(s.string({ maxLength: 120 })), name: s.string({ minLength: 1, maxLength: 260 }), base64: s.string({ maxLength: 40_000_000 }), source: s.object({ kind: s.enum(["google-sheets"]), spreadsheetId: s.string({ maxLength: 128 }), fetchedAt: s.number() }) },
+  handler: async (ctx, { projectId: given, projectName, name, base64, source }) => {
+    if (given) await requireProject(ctx, given);
+    const projectId = await projectFor(ctx, given, projectName, name);
     const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
     const file = await ctx.services.files.upload({ name, contentType: "application/octet-stream", content: bytes, metadata: { projectId, source: source.kind } });
-    return accept(ctx, projectId, file.id, name, source as Source);
+    return { ...(await accept(ctx, projectId, file.id, name, source as Source)), projectId };
   },
 });
 

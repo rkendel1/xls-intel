@@ -55,7 +55,15 @@ export interface FieldModel {
   reference?: { entity: string; field: string };
   calc?: { expr: SpecExpr; formula: string; exampleRef: string; volatile: boolean; explain: string };
   overrides?: string[];
-  source: { sheet: string; column: string; header: string; range: string };
+  source: {
+    sheet: string; column: string; header: string; range: string;
+    /** A form field: one fixed cell (or, `inline`, the text after the label's colon in that cell). */
+    cell?: string; inline?: boolean;
+    /** Values no cell holds: the document's reference (the workbook's name), the document a line belongs to, or a status
+     *  read from whether its signature/approval lines are filled in. */
+    fill?: "document" | "partOf" | "signoff";
+    signoff?: { ref: string; state: string }[];
+  };
 }
 export interface EntityModel {
   name: string;
@@ -65,6 +73,10 @@ export interface EntityModel {
   idField?: string;
   fields: FieldModel[];
   rowCount: number;
+  /** A form: the sheet is one document (a timesheet, an invoice), filled in once per period or case, not a list. */
+  form?: true;
+  /** Lines of a form: each belongs to one document, named in `field`. */
+  partOf?: { entity: string; field: string };
 }
 export interface ParameterModel { name: string; label: string; value: Scalar; source: { sheet: string; ref: string; definedName?: string } }
 export interface WorkflowModel {

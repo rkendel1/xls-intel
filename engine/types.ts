@@ -73,8 +73,12 @@ export interface SheetInv {
   regions: RegionInv[];
   /** Cells outside every region: a label to the left of a formula reads as a labelled output. */
   labelled: { label: string; labelRef: string; ref: string; formula?: string; value: Scalar }[];
+  /** A form's fields: "Label:" rows outside every table, with the cell beside them (or the text after the colon in
+   *  the same cell). Only filled when a sheet has at least two such rows. `signoff` marks signature/approval lines. */
+  form?: FormFieldInv[];
   blankRows: number[];
 }
+export interface FormFieldInv { label: string; labelRef: string; ref: string; value: Scalar; formula?: string; inline?: boolean; signoff?: boolean }
 export interface FormulaInv {
   sheet: string;
   ref: string;
