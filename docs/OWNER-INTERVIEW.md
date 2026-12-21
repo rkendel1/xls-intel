@@ -36,6 +36,9 @@ this; it only rewords.
 | Nebius `Qwen/Qwen3-30B-A3B-Instruct-2507` | 20 of 66 | 10–37 s | whole workbooks refused for unusable evidence references |
 | Nebius `nvidia/Nemotron-3_5-Lightning` | 0 of 66 | 99–120 s | three timeouts, one cut off, one not JSON |
 
+> **Five runs of each model have since been measured**, with cost: [INFERENCE-COST.md](INFERENCE-COST.md). They show a gap
+> this single run hid. On the decisions that need the owner, GLM-5.4 is accepted 80% of the time and the existing model 97%.
+
 One run each, with the same prompt; results vary between runs (`gpt-oss-120b` gave 38 and 33, GLM-5.4 61 and 62, with a
 slightly stricter check the second time). Nemotron was run once, before that change. The prompt was not tuned for any
 model.
