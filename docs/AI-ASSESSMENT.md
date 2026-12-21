@@ -1,7 +1,9 @@
 # AI and EVE in Spreadsheet Intelligence: an evidence-based assessment
 
-**Conclusion: no model was added in this round. No model has been called on any workbook, the synthetic corpus
-included.**
+**Conclusion: no model is in SI's product path. One bounded experiment was run, on the synthetic corpus only (the
+owner interview, below). The model cuts SI's 151 open questions to 61. A plain deterministic grouping cuts them to 35.
+So the model's contribution is wording, not fewer questions, and that has not yet been tested with a real owner. It is
+not wired into SI.**
 
 On the five-workbook corpus (`docs/evaluation/`), every miss falls into one of three groups:
 
@@ -94,13 +96,85 @@ These are the conditions under which it would be built:
 | EVE (`eve` = `@appport/eve` 2.2.0) and `@appport/eve-world-feltdb` 0.3.0 | A framework for durable backend agents, plus its workflow "World" stored in FeltDB. FeltKit's `docs/EVE-COMPOSITION.md`: "Status: Phase 0 (investigation) … nothing here is implemented yet" | Do not build on it yet. `project` agents are FeltKit's stated direction for new reasoning agents, so the evidence-in, suggestions-out contract above should move onto it unchanged once composition ships |
 | "Org EVE" | Nothing by that name exists in the installed packages or their documentation | Not assessed. Naming it as an interface would be inventing one |
 
+## The experiment: the owner interview
+
+Run on 2026-12-21 with `claude-opus-5-5` (the Bench Anthropic key the user supplied), through AppPort Services'
+`streamGeneration`, the code FeltKit's `ctx.model.generate` uses. To repeat it:
+
+```bash
+NODE_USE_ENV_PROXY=1 node scripts/evaluate-assist.ts
+```
+
+The key is read from `BENCH_API_KEY` and never written. Outputs: `docs/evaluation/assist-interview.md` (every interview
+question, every rejection) and `assist-results.json`.
+
+- **Sent:** SI's open questions and the evidence records they cite, for the five synthetic workbooks. Never a workbook,
+  never customer data.
+- **Asked:** group the questions into a short interview in business language. Each SI question is covered exactly
+  once. Cite only the covered questions' evidence. Add no number, cell, value or fact.
+- **Checked deterministically** (`assist/interview.ts` `validate`, `tests/assist.test.ts`). An interview question is
+  rejected if it:
+  - covers a question SI did not ask;
+  - cites evidence that does not exist or does not belong to the questions it covers;
+  - quotes a number, cell reference or quoted value that is not in them.
+
+  A rejected question is not shown, and the SI questions it covered are asked in SI's own words.
+
+Final run, after the two fixes described below:
+
+| Workbook | SI questions | Deterministic grouping | Model interview (accepted / proposed) | SI questions covered | Time |
+|---|---|---|---|---|---|
+| job-costing | 18 | 8 | 14 / 14 | 18 of 18 | 20 s |
+| inventory-purchasing | 39 | 9 | 12 / 13 | 38 of 39 | 20 s |
+| service-scheduling | 22 | 6 | 12 / 12 | 22 of 22 | 21 s |
+| sales-commission | 57 | 7 | 14 / 14 | 57 of 57 | 30 s |
+| ar-payments | 15 | 5 | 9 / 9 | 15 of 15 | 12 s |
+| **Total** | **151** | **35** | **61 / 62** | **150 of 151** | |
+
+**Cost:** about 36,000 input and 11,000 output tokens for the five workbooks, roughly $0.37 at list price.
+
+**What the evidence shows:**
+
+- **Fewer questions: the model is not the best tool.** A deterministic rule (one question per table, record type or
+  sheet) gives 35 questions. The model gives 61. The model's questions are concrete and readable, for example: "Deals
+  rows 24 and 25 are identical, both with Deal ID "D-26023". Is this one deal entered twice?". The deterministic
+  groups are only counted; they are not yet worded as questions. That comparison is the honest next step, not a
+  model.
+- **It does not find the answer keys' deeper questions,** and is not meant to. Questions such as "should overhead apply to
+  subcontractors?" or "is Date week-commencing?" are not among SI's questions, so no interview built from SI's
+  questions contains them. Coverage of the keys is exactly SI's.
+- **It is not stable run to run.** The same input gave job-costing interviews of 12, 15, 12 and 14 questions in four
+  runs. Any product use needs the output stored with its version, not regenerated.
+- **The validator caught real problems:**
+  - one correct rejection: "November has only 30 days". True, but not in the evidence, so it was rejected.
+  - one false rejection, which was fixed: the model wrote `H8:I11` where the evidence said `$H$8:$H$11`, the same cells.
+    References are now compared without `$`, with a test.
+- **The validator missed one real problem, found by reading the output.** The model's "if unanswered" line for the
+  question covering 25 `#NAME?` cells said "the item names are left unresolved". SI records no default for those
+  questions, and the generated app actually computes the lookup and marks the difference for review. That is a wrong
+  statement with no number or cell in it, so it could not be caught by grounding. It was 1 of 62 lines.
+
+  The fix is in the design, not the check: the model no longer writes that line. It is now SI's recorded assumption for
+  the covered questions, or "left open, and listed as an exception when you approve" (`ifUnanswered`, tested). This is
+  the general lesson: anything that states what the system will do must come from the system's state, not from a
+  model.
+- **What remains unchecked:** a paraphrase can still change a question's meaning without adding a number or value.
+  Only a person reading it, or the owner answering it, catches that.
+
+**Decision: not wired into SI.** Wiring it in would be an `app.action` calling `ctx.model.generate`, storing the
+accepted interview with the reconstruction version, and showing it on the Understanding screen instead of the raw
+list. Three things should come first:
+
+1. Word the deterministic grouping (35 questions) and compare the two with real owners.
+2. Decide on the data-processing terms for sending customer evidence to a provider.
+3. Repeat this run on real, consented workbooks.
+
+The harness, validator and design are ready for that.
+
 ## What was not done, and why
 
-- **No experiment with a model was run.** The measured gaps that block correctness are deterministic, and this round
-  closed many of them that way. The one gap where a model would help (too many questions) needs the interview design
-  above before it can be measured fairly.
-- **Provider credentials are present in this environment, but SI does not use them.** Sending even
-  synthetic-workbook evidence to a third-party provider is a decision for the product owner. For customer workbooks,
-  it is also a customer data-processing decision.
-- The experiment protocol is defined above, and the harness (`scripts/evaluate-corpus.ts`) provides the baseline to
-  compare against.
+- **No model in the specification, migration or verification path,** for the reasons above.
+- **No experiment on customer data.** Sending evidence from a customer's workbook to a third-party provider is a
+  customer data-processing decision. The experiment used only the synthetic corpus.
+- Business-language naming and proposals where the workbook is silent (uses 2 and 3 above) were not tried. The
+  interview was the use with a measured gap and a baseline to compare against.

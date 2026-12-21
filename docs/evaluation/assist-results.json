@@ -1,0 +1,972 @@
+{
+  "model": "claude-opus-5-5",
+  "at": "2026-12-21T18:15:10.644Z",
+  "results": [
+    {
+      "slug": "job-costing",
+      "model": "claude-opus-5-5",
+      "ms": 19768,
+      "finish": "stop",
+      "usage": {
+        "inputTokens": 4261,
+        "outputTokens": 2056
+      },
+      "error": null,
+      "siQuestions": 18,
+      "critical": 0,
+      "withoutModel": 8,
+      "proposed": 14,
+      "accepted": 14,
+      "rejected": [],
+      "uncovered": 0,
+      "duplicated": 0,
+      "coverage": 1,
+      "interview": [
+        {
+          "ask": "On the Timesheets sheet, row 13 is an exact copy of row 12, and row 21 is an exact copy of row 20. Was either pair entered twice by mistake? Please answer for each pair.",
+          "covers": [
+            "uq_2a766e2d514c8f77",
+            "uq_debe68be2bdf1797"
+          ],
+          "evidence": [
+            "ev_5f2b969e8b8708ca",
+            "ev_2845b9508270e343"
+          ],
+          "ifUnanswered": "Both rows are migrated as they are, so totals still match the workbook."
+        },
+        {
+          "ask": "On the Jobs sheet, cell L3 shows an Overhead of 1850, but the usual calculation gives 572.16. Was 1850 entered on purpose, and should it stay?",
+          "covers": [
+            "uq_4db1adca1cb1aa8e"
+          ],
+          "evidence": [
+            "ev_3aff024039ec2fdb"
+          ],
+          "ifUnanswered": "Kept as a recorded override with the row's note as its reason."
+        },
+        {
+          "ask": "On the Jobs sheet, cell Q11 shows a Margin % of 0.22, but the usual calculation gives 0.550156378601. The note on that row says \"Final invoice sent 2 Jun\". Was 0.22 entered on purpose, and should it stay?",
+          "covers": [
+            "uq_dfc078070df4ea2b"
+          ],
+          "evidence": [
+            "ev_26544e705d658bcd"
+          ],
+          "ifUnanswered": "Kept as a recorded override with the row's note as its reason."
+        },
+        {
+          "ask": "On the Materials sheet, cell H23 shows a Cost of 103.4, but the usual calculation gives 18.4. Was 103.4 entered on purpose, and should it stay?",
+          "covers": [
+            "uq_f06fc0bf81bea92b"
+          ],
+          "evidence": [
+            "ev_d4c0bad4829cf448"
+          ],
+          "ifUnanswered": "Kept as a recorded override with the row's note as its reason."
+        },
+        {
+          "ask": "On the Timesheets sheet, cell A41 has the date \"31/04/2026\", but April has no 31st. What date was meant?",
+          "covers": [
+            "uq_8b9b6559fbab5409"
+          ],
+          "evidence": [
+            "ev_a238d817d2964f07"
+          ],
+          "ifUnanswered": "Left blank at migration and flagged for review."
+        },
+        {
+          "ask": "On the Timesheets sheet, cell E19 has Hours of \"15.5\" stored as text. Should it count as 15.5 hours?",
+          "covers": [
+            "uq_83c71aaf48f97247"
+          ],
+          "evidence": [
+            "ev_76ef27a2d1f39a8f"
+          ],
+          "ifUnanswered": "Migrated as 15.5; anything the workbook computed from it is shown for review."
+        },
+        {
+          "ask": "Some entries are spelled slightly differently. In Timesheets, the Role is typed as both \"Carpenter\" and \"carpenter\". In Change Orders, the Status is typed as \"Approved\", \"Approved \" and \"approved\". Does each set mean the same thing?",
+          "covers": [
+            "uq_8cc3619f2159ab64",
+            "uq_ac27d11381509d37"
+          ],
+          "evidence": [
+            "ev_ac5e890d36bbe172",
+            "ev_30169136ca1d2fcf"
+          ],
+          "ifUnanswered": "Migrated as typed and flagged for review."
+        },
+        {
+          "ask": "On the Timesheets sheet, Cost Rate and Charge Rate are looked up from the Settings sheet (cells D4 to G10), based on each row's Role. What do these two rates mean in your business, and what does that Settings list represent?",
+          "covers": [
+            "uq_394a51309140c803",
+            "uq_24c71ede5f9d3071"
+          ],
+          "evidence": [
+            "ev_e97676444dff2b75",
+            "ev_5904997c243c558f"
+          ],
+          "ifUnanswered": "Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "On the Timesheets sheet, cell B40 refers to job J-1021, which is not on the Jobs sheet. Is this a new job that should be added, or a mistake?",
+          "covers": [
+            "uq_766112ec38252f30"
+          ],
+          "evidence": [
+            "ev_77e8223568ae34f3"
+          ],
+          "ifUnanswered": "Imported as is, flagged as unlinked; calculations treat it exactly as the workbook does."
+        },
+        {
+          "ask": "Days Open on the Change Orders sheet counts up from today's date while an order is Pending. Should the new app keep counting it live each day, as the workbook does?",
+          "covers": [
+            "uq_78836e01d87079b9"
+          ],
+          "evidence": [
+            "ev_486e332c2dbc69dc"
+          ],
+          "ifUnanswered": "Computed live from the current date, as the workbook does."
+        },
+        {
+          "ask": "Week Ending on the Timesheets sheet is worked out using the numbers 7 and 2 (a 7-day week, with a fixed week-end day). Is this always the same, or should someone be able to change which day the week ends on?",
+          "covers": [
+            "uq_f6ffcbcd324e498d",
+            "uq_a990370892f0867a"
+          ],
+          "evidence": [
+            "ev_79241ca735341eab",
+            "ev_4b139d5b6ae27e25"
+          ],
+          "ifUnanswered": "Kept as the fixed value 7, exactly as the workbook computes it. Kept as the fixed value 2, exactly as the workbook computes it."
+        },
+        {
+          "ask": "Charge Out on the Materials sheet is the cost multiplied by 1.1. Is that 1.1 a fixed rule, or should someone be able to change it?",
+          "covers": [
+            "uq_7a757f462927c6a3"
+          ],
+          "evidence": [
+            "ev_b5b0681d6789a69e"
+          ],
+          "ifUnanswered": "Kept as the fixed value 1.1, exactly as the workbook computes it."
+        },
+        {
+          "ask": "On the Timesheets sheet, no single column has a different value on every row. Dates repeat, for example. Is there anything that identifies a timesheet entry on its own? If not, is it fine for the app to give each entry its own number?",
+          "covers": [
+            "uq_3cf69307411f0b4e"
+          ],
+          "evidence": [
+            "ev_f0ed55b45147d64b"
+          ],
+          "ifUnanswered": "Each migrated row gets a generated id; its source row number is kept."
+        },
+        {
+          "ask": "Who uses this workbook, and who should be allowed to change what? For example, who may mark an order paid or change prices?",
+          "covers": [
+            "uq_45e79356a8b9884b"
+          ],
+          "evidence": [
+            "ev_90119e0d32dd8b9a"
+          ],
+          "ifUnanswered": "Three roles: owners manage everything and settings; editors create and update records; viewers read."
+        }
+      ],
+      "keyAmbiguities": [
+        "Budget Cost is a whole-of-job budget but Total Cost is cost to date; with no % complete, 'over budget' and margin for active jobs compare unlike quantities. Is there a percent-complete or forecast-to-complete figure?",
+        "Should Margin % for active jobs use cost to date (as the sheet does) or forecast final cost?",
+        "Should the 12% overhead apply to subcontract trades (Electrician, Plumber, Tiler) as well as employees?",
+        "Is the hard-coded 10% materials markup the intended charge-out rate, and is Charge Out ever invoiced (it is not used anywhere)?",
+        "Do Bid and Cancelled jobs belong in the dashboard contract-value and margin totals? (They are currently included.)",
+        "Timesheet Date appears to be week-commencing; is each row a weekly total or a single day's hours?",
+        "Is Charge Value / Charge Rate used for cost-plus billing on some jobs, or informational only?",
+        "Should change orders with a trailing-space or lower-case status be treated as approved?"
+      ]
+    },
+    {
+      "slug": "inventory-purchasing",
+      "model": "claude-opus-5-5",
+      "ms": 19798,
+      "finish": "stop",
+      "usage": {
+        "inputTokens": 8607,
+        "outputTokens": 2163
+      },
+      "error": null,
+      "siQuestions": 39,
+      "critical": 0,
+      "withoutModel": 9,
+      "proposed": 13,
+      "accepted": 12,
+      "rejected": [
+        {
+          "question": {
+            "ask": "On Movements, cell A39 has the date \"2026-11-31\", which does not exist because November has only 30 days. What date did you mean?",
+            "covers": [
+              "uq_076ef97a1cf7c183"
+            ],
+            "evidence": [
+              "ev_00d851d26efd4a20"
+            ]
+          },
+          "reasons": [
+            "says \"30\", which its questions and evidence do not"
+          ]
+        }
+      ],
+      "uncovered": 1,
+      "duplicated": 0,
+      "coverage": 0.9743589743589743,
+      "interview": [
+        {
+          "ask": "On the Purchase Orders sheet, the item name column (E2 to E26) currently shows the error #NAME? in every row, but its formula should look up names like \"House Blend Beans 1kg\" or \"Barista Oat Milk 1L\" from the item code. Should each order line simply show the item's name from your item list?",
+          "covers": [
+            "uq_bd646ed26a0a5292",
+            "uq_9234b0064c46ec88",
+            "uq_84b6e5c1e9a0e23d",
+            "uq_b78af27d2e9d256c",
+            "uq_d46790543ce2682b",
+            "uq_b60ac25eac67c01f",
+            "uq_4de1f8c3b342d5f8",
+            "uq_7ac98c9ed80c33c8",
+            "uq_eec94506593ced44",
+            "uq_b611988d6fdcb12e",
+            "uq_992cbbc875cf4a38",
+            "uq_0a940d3ffb75fc6b",
+            "uq_4bbe4f40167a2f33",
+            "uq_66d99ca9b3aa7a0c",
+            "uq_f8be6278b108c692",
+            "uq_4f8f048f51211756",
+            "uq_4eab0ee444a904c3",
+            "uq_d2f9fcad3d9c69bf",
+            "uq_025fd8a7b1d35cca",
+            "uq_031f81ceadb819ea",
+            "uq_5e8b0ad9dc4f4018",
+            "uq_a1a2a409ba96f5e9",
+            "uq_2c68a404af0528bc",
+            "uq_3e3d091595d17496",
+            "uq_ca8b094f28a03116"
+          ],
+          "evidence": [
+            "ev_f6b85beb34cc81c8",
+            "ev_9137e8e14cde9be0",
+            "ev_c406e6d61c2d2239",
+            "ev_3d3ec9bcffbd3e95",
+            "ev_b5be98ea277abb45",
+            "ev_dbf82352ff7d09cc",
+            "ev_1d4be0af9e295408",
+            "ev_63dcd689e1ecfcbe",
+            "ev_b8d7698e3f4f2b09",
+            "ev_78fee50c10562329",
+            "ev_8c8b7ec9d2ecc596",
+            "ev_98b420ab40aee124",
+            "ev_749d8cf2fbf6a127",
+            "ev_179185d54c63e3d5",
+            "ev_df29dd5555e7a093",
+            "ev_a15ab50e3833224e",
+            "ev_1e7a056a77cf7da7",
+            "ev_c8cf57ecf6026729",
+            "ev_1ab1306df89bad06",
+            "ev_4eae4e0753e52a7f",
+            "ev_fda6ce6d55704423",
+            "ev_0c3a3aed0f9e146a",
+            "ev_e956eaba9410c273",
+            "ev_353890f2f65f035d",
+            "ev_da8e246f2b259e5a"
+          ],
+          "ifUnanswered": "Left open, and listed as an exception when you approve."
+        },
+        {
+          "ask": "The item code \"CUP-12OZ-DW\" appears twice on the Items sheet (rows 9 and 19). Are these two different items, or the same item entered twice?",
+          "covers": [
+            "uq_67d4032fe2701512"
+          ],
+          "evidence": [
+            "ev_6f7185b94d3c4b38"
+          ],
+          "ifUnanswered": "Different records: the later rows get a suffix (-2, -3…), flagged for review."
+        },
+        {
+          "ask": "A purchase order number can have several lines, and many stock movements share the same date. Is it fine for each order line and each movement to get its own automatic number, or do you already use something else to tell them apart?",
+          "covers": [
+            "uq_f7224d434187a780",
+            "uq_8405be259f37fbbc"
+          ],
+          "evidence": [
+            "ev_1e7d6422a21fd813",
+            "ev_6a937e92edf36d84"
+          ],
+          "ifUnanswered": "Each migrated row gets a generated id; its source row number is kept."
+        },
+        {
+          "ask": "On the Movements sheet, rows 36 and 37 are exactly the same. Was this one movement entered twice, or did it really happen twice?",
+          "covers": [
+            "uq_6db57dec0a1d274e"
+          ],
+          "evidence": [
+            "ev_98db25bd7076bc6d"
+          ],
+          "ifUnanswered": "Both rows are migrated as they are, so totals still match the workbook."
+        },
+        {
+          "ask": "Two spellings appear in your lists: supplier \"Pacific Paper Co\" and \"Pacific Paper Co.\" on Items, and order status \"Received\" and \"received\" on Purchase Orders. Is each pair the same thing?",
+          "covers": [
+            "uq_f527b96d9551af3c",
+            "uq_29d5d27cb3012368"
+          ],
+          "evidence": [
+            "ev_87ece4c29ca2aa38",
+            "ev_fe0896445e0f4977"
+          ],
+          "ifUnanswered": "Migrated as typed and flagged for review."
+        },
+        {
+          "ask": "On Purchase Orders, cell G21 has a unit cost of 19.8 typed in, but the usual calculation would give 21.5. Was that price entered on purpose, and should it be kept?",
+          "covers": [
+            "uq_47d81a07a28f33d5"
+          ],
+          "evidence": [
+            "ev_a5d9859de4f71233"
+          ],
+          "ifUnanswered": "Kept as a recorded override with the row's note as its reason."
+        },
+        {
+          "ask": "The \"Late?\" column on Purchase Orders marks an order LATE by comparing it to today's date. Should the app keep updating it every day like this?",
+          "covers": [
+            "uq_0b7a24d55077fa2e"
+          ],
+          "evidence": [
+            "ev_2b870a62010906a3"
+          ],
+          "ifUnanswered": "Computed live from the current date, as the workbook does."
+        },
+        {
+          "ask": "On Movements, cell D24 has a quantity of \"12\" stored as text rather than as a number. Should it be treated as a quantity of 12?",
+          "covers": [
+            "uq_be827579cf56b769"
+          ],
+          "evidence": [
+            "ev_b132a07bac7c57c6"
+          ],
+          "ifUnanswered": "Migrated as 12; anything the workbook computed from it is shown for review."
+        },
+        {
+          "ask": "On the Lists sheet, the \"Sent\" entry in cell A8 is empty. What should go there?",
+          "covers": [
+            "uq_0a52bb114fd3d1e8"
+          ],
+          "evidence": [
+            "ev_f7352d021c7acc38"
+          ],
+          "ifUnanswered": "Migrated with no Sent, flagged for review; Sent stays optional."
+        },
+        {
+          "ask": "Several orders have the status \"Sent, Draft\" (Purchase Orders K15, K16 and K21 to K26), but this status is not on your Lists sheet. Is it a real status that should be added, or a mistake?",
+          "covers": [
+            "uq_c864690ba3b8950d"
+          ],
+          "evidence": [
+            "ev_307eb93405d53c99"
+          ],
+          "ifUnanswered": "Imported as is, flagged as unlinked; calculations treat it exactly as the workbook does."
+        },
+        {
+          "ask": "On Movements, cell C35 uses the item code MLK-OAT-1L, which is not on your Items sheet. Is it a new item that should be added, or a typo?",
+          "covers": [
+            "uq_f70a7f234856f11a"
+          ],
+          "evidence": [
+            "ev_afe8587d29258dab"
+          ],
+          "ifUnanswered": "Imported as is, flagged as unlinked; calculations treat it exactly as the workbook does."
+        },
+        {
+          "ask": "Who uses this workbook, and who should be allowed to change what? For example, who may mark an order paid or change prices?",
+          "covers": [
+            "uq_677e815c676db894"
+          ],
+          "evidence": [
+            "ev_dc58cf4def868b5c"
+          ],
+          "ifUnanswered": "Three roles: owners manage everything and settings; editors create and update records; viewers read."
+        }
+      ],
+      "keyAmbiguities": [
+        "Is status per purchase order or per line? It is repeated on each line and could diverge.",
+        "Supplier lead time is labelled 'days' but Expected uses WORKDAY (working days). Calendar or working days?",
+        "Should Draft purchase orders count as 'On Order'? They currently do (only Cancelled/Closed are excluded).",
+        "Which row of the duplicated CUP-12OZ-DW SKU is authoritative, and should the inactive old-price line be deleted?",
+        "Valuation is 'latest cost' (Items unit cost) - is FIFO or weighted average required for the accounts?",
+        "Adjustments use the typed sign while other movements force a sign: is a negative Receipt or a positive Write-off ever legitimate?",
+        "What should happen to the unmatched issue of 'MLK-OAT-1L' - correct it to MILK-OAT-1L?",
+        "Should the supplier minimum order value block or warn on purchase orders below it? Nothing checks it."
+      ]
+    },
+    {
+      "slug": "service-scheduling",
+      "model": "claude-opus-5-5",
+      "ms": 21121,
+      "finish": "stop",
+      "usage": {
+        "inputTokens": 6258,
+        "outputTokens": 2326
+      },
+      "error": null,
+      "siQuestions": 22,
+      "critical": 0,
+      "withoutModel": 6,
+      "proposed": 12,
+      "accepted": 12,
+      "rejected": [],
+      "uncovered": 0,
+      "duplicated": 0,
+      "coverage": 1,
+      "interview": [
+        {
+          "ask": "On the Schedule sheet, each row copies Client ID (=Clients!A2), Client Name (=Clients!B2) and Plan (=Clients!F2) from the Clients sheet. Is each Schedule row simply one client, identified by that client?",
+          "covers": [
+            "uq_905e7cac429c54b0",
+            "uq_034141cd3d3cdeeb",
+            "uq_317aea9e9bc03893",
+            "uq_4bf5e0b870d0c221"
+          ],
+          "evidence": [
+            "ev_2a5267dec7bb29ea",
+            "ev_0faaff5052bf5b2f",
+            "ev_3b7e30591701fdf2",
+            "ev_ade1465bf8557228"
+          ],
+          "ifUnanswered": "Each migrated row gets a generated id; its source row number is kept. Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "Interval and Unit on Schedule, and Charge on Visits, are all looked up from PlanTable using the client's plan. What does PlanTable hold for each plan: how often visits happen, the unit (e.g. \"M\"), and the price charged for a completed visit?",
+          "covers": [
+            "uq_7880cfcc1de65a74",
+            "uq_fc4cdfc66d219e4a",
+            "uq_c7d5b4ea1638b335"
+          ],
+          "evidence": [
+            "ev_7bad7e4984b0dd20",
+            "ev_4d3301e9056b555b",
+            "ev_ac765b053ba7d644"
+          ],
+          "ifUnanswered": "Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "Next Due and Tenure (months) on Schedule both use the date in Clients!G2. In your words, how is a client's next due date worked out, and what does tenure measure?",
+          "covers": [
+            "uq_7c46c4628d466e21",
+            "uq_c391559051233b55"
+          ],
+          "evidence": [
+            "ev_ecc5b47ee5866718",
+            "ev_4a2b62640a92060b"
+          ],
+          "ifUnanswered": "Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "Due Status shows \"Inactive\" unless Clients!I2 is \"Active\", then \"No plan\", \"OVERDUE\", \"Due now\", \"Due soon\" or \"Scheduled\" based on days until due and GraceDays. Is that how you decide a client's status?",
+          "covers": [
+            "uq_30fbbd2d2d6db76d"
+          ],
+          "evidence": [
+            "ev_c907139441bfff3c"
+          ],
+          "ifUnanswered": "Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "Tech Name looks up the client's code (Clients!H2) in the list at Setup!H8:I11, or shows \"Unassigned\". Is that list your technicians, and is each client assigned to one?",
+          "covers": [
+            "uq_29337bbf31a568d3"
+          ],
+          "evidence": [
+            "ev_66aa65dd3c83bbf1"
+          ],
+          "ifUnanswered": "Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "Days Until Due, Missed (90d), Visits YTD and Revenue YTD all change with today's date. Should the application keep calculating them live from today, as the workbook does?",
+          "covers": [
+            "uq_ffadafc94283117b",
+            "uq_0637fe32c5769111",
+            "uq_bd17135df0d47e67",
+            "uq_cf1c74d03a346aa2"
+          ],
+          "evidence": [
+            "ev_3f867623ec7f201c",
+            "ev_b74c9417b8f8ab90",
+            "ev_a01305ccbc2577de",
+            "ev_35c2c4d0c3792aca"
+          ],
+          "ifUnanswered": "Computed live from the current date, as the workbook does."
+        },
+        {
+          "ask": "Missed (90d) counts missed visits in the last 90 days. Is 90 a fixed rule, or should someone be able to change it?",
+          "covers": [
+            "uq_3bf879a8ce04872d"
+          ],
+          "evidence": [
+            "ev_31a1af156d9379b3"
+          ],
+          "ifUnanswered": "Kept as the fixed value 90, exactly as the workbook computes it."
+        },
+        {
+          "ask": "Clients!G13 has Start Date written as \"15th March 2026\". What date was meant?",
+          "covers": [
+            "uq_3ee296b76801ca8c"
+          ],
+          "evidence": [
+            "ev_6c528c059b994f8a"
+          ],
+          "ifUnanswered": "Left blank at migration and flagged for review."
+        },
+        {
+          "ask": "Visits!B38 has the visit date typed as \"18/12/2026\". Is that 18 December 2026?",
+          "covers": [
+            "uq_4fd197665dba0a71"
+          ],
+          "evidence": [
+            "ev_149b98b6ea81de8f"
+          ],
+          "ifUnanswered": "Migrated as 2026-12-18; anything the workbook computed from it is shown for review."
+        },
+        {
+          "ask": "In the Visits Outcome column, are \"Completed\" and \"completed\" the same, and are \"Missed - No Access\" and \"MISSED - NO ACCESS\" the same?",
+          "covers": [
+            "uq_8a556ace28636747",
+            "uq_48c2413761e594ca"
+          ],
+          "evidence": [
+            "ev_8443e7401a565d86",
+            "ev_83723a4d6e563f2a"
+          ],
+          "ifUnanswered": "Migrated as typed and flagged for review."
+        },
+        {
+          "ask": "Visits rows C23 and C24 refer to client C999, which is not on the Clients sheet. Is that a new client to add, or a mistake?",
+          "covers": [
+            "uq_7a7aaf9c89a8efa6"
+          ],
+          "evidence": [
+            "ev_f0dd62366001c7bb"
+          ],
+          "ifUnanswered": "Imported as is, flagged as unlinked; calculations treat it exactly as the workbook does."
+        },
+        {
+          "ask": "Who works with this workbook, and who may change what (for example, who may change prices or record visits)?",
+          "covers": [
+            "uq_307754924bf3b64c"
+          ],
+          "evidence": [
+            "ev_475991097391f571"
+          ],
+          "ifUnanswered": "Three roles: owners manage everything and settings; editors create and update records; viewers read."
+        }
+      ],
+      "keyAmbiguities": [
+        "Should the next visit be scheduled from the last completed visit (as now) or from the planned date, so a late visit does not drift the schedule?",
+        "Should a visit be booked on the client's Preferred Day? The formula ignores Preferred Day.",
+        "Are 'Rescheduled' visits supposed to carry a new date somewhere? There is no rescheduled-to column.",
+        "Is a 'No-show' (technician did not attend) a missed visit for reporting? It is not counted as Missed.",
+        "What does plan 'PREM' cost and how often is it serviced?",
+        "Are missed visits (no access) charged? Charge is only applied to Completed.",
+        "Are C104 and C119 the same client to be merged, or a second pool at the same address?",
+        "Should the 'due soon' window always equal the reminder window in Setup (both 7 today)?",
+        "Is Max Visits/Day meant to cap daily scheduling? Nothing uses it."
+      ]
+    },
+    {
+      "slug": "sales-commission",
+      "model": "claude-opus-5-5",
+      "ms": 30305,
+      "finish": "stop",
+      "usage": {
+        "inputTokens": 12326,
+        "outputTokens": 3183
+      },
+      "error": null,
+      "siQuestions": 57,
+      "critical": 0,
+      "withoutModel": 7,
+      "proposed": 14,
+      "accepted": 14,
+      "rejected": [],
+      "uncovered": 0,
+      "duplicated": 0,
+      "coverage": 1,
+      "interview": [
+        {
+          "ask": "On the Deals sheet, column D (rows D2 to D38) shows #NAME? in the saved file, but its formula works out to the rep's name, for example \"Tomas Reyes\" in D2 and \"Unknown rep\" in D19. Should this column show the rep's name as worked out, rather than #NAME??",
+          "covers": [
+            "uq_037cf3c33daf6ded",
+            "uq_a10088ba155e8a52",
+            "uq_354edec1690da8db",
+            "uq_3214cad5be6f0bb7",
+            "uq_00da2e8c876951aa",
+            "uq_dfdf5fca7f3c58e5",
+            "uq_fd2f7deafd4c3498",
+            "uq_9c78fff9d3b4da5b",
+            "uq_f7ab95e44fb3d06e",
+            "uq_8316372e48d00201",
+            "uq_23000969311fa5bb",
+            "uq_28ee10be1f2b10c9",
+            "uq_543cfe6ca9237391",
+            "uq_71c8fbe9d84d4ecf",
+            "uq_4c45ed17b48a0e74",
+            "uq_b3a50c319ffdfcd3",
+            "uq_6e8a24a6405aa650",
+            "uq_dd0cbc8fba2ad59a",
+            "uq_fe73b8bc74c0260a",
+            "uq_832738f936fd55e5",
+            "uq_5f37cc2a294da64c",
+            "uq_1538fa032c78b0ea",
+            "uq_692131531e57e973",
+            "uq_f092024693463233",
+            "uq_d6ecdfcd439283a0",
+            "uq_b968048c77f324c7",
+            "uq_455a7f94bfbc17aa",
+            "uq_dfccb9c619173648",
+            "uq_ef6b50bf35fded34",
+            "uq_3e5a4aa289be5b02",
+            "uq_5b20c56a515530ee",
+            "uq_0f32a36d415d9260",
+            "uq_5c7b69a4f48032e2",
+            "uq_47c770e653092cfe",
+            "uq_a2af9faad9e3f60b",
+            "uq_7eef977a904638e1",
+            "uq_9d02b67f82ec8976"
+          ],
+          "evidence": [
+            "ev_3365247d5992baf9",
+            "ev_239d8c084b27667a",
+            "ev_07bb3fd671d3d6ed",
+            "ev_1f23a48997314a24",
+            "ev_8f51567f2c525194",
+            "ev_47cc15bc8abf174a",
+            "ev_46de58c97668d570",
+            "ev_17a5b54d3d24a262",
+            "ev_1fa5eab94c2d22b5",
+            "ev_2d9eca3e33ccf197",
+            "ev_87782af5df61e8e3",
+            "ev_181572fbfe85c723",
+            "ev_081969d393ea5558",
+            "ev_98cce651da7244e1",
+            "ev_10922738f813bb8a",
+            "ev_ffbbe4b6fd6091f7",
+            "ev_80f3041b8e613cfb",
+            "ev_6d0b2195eab16004",
+            "ev_5b3400d1644f9c88",
+            "ev_e7d40c2a4540f4c0",
+            "ev_91b650a04119b854",
+            "ev_a91bd18003fedc78",
+            "ev_77a9159d7d80b763",
+            "ev_00e322711e023fb3",
+            "ev_f7570717c8fd006b",
+            "ev_11e4e8c544275189",
+            "ev_3347c82ff0c532f7",
+            "ev_8b80069aef8a7445",
+            "ev_d7eb99e7aaeb9472",
+            "ev_bd7e5a0234baeeed",
+            "ev_35406b1389895055",
+            "ev_67f02a1be0f803a3",
+            "ev_9a5dbbfe36c4ec53",
+            "ev_b809316331a6c1ec",
+            "ev_4fee5c022ef4dc69",
+            "ev_ccd599264196a43f",
+            "ev_9817ab84570f0c23"
+          ],
+          "ifUnanswered": "Left open, and listed as an exception when you approve."
+        },
+        {
+          "ask": "Deals rows 24 and 25 are identical and both use Deal ID \"D-26023\". Is this one deal entered twice, or two different deals?",
+          "covers": [
+            "uq_8b6a3bd33015b8c6",
+            "uq_f3f1ac75814cc5bd"
+          ],
+          "evidence": [
+            "ev_92f011a91162e504",
+            "ev_e27351b856d12d9b"
+          ],
+          "ifUnanswered": "Different records: the later rows get a suffix (-2, -3…), flagged for review. Both rows are migrated as they are, so totals still match the workbook."
+        },
+        {
+          "ask": "Deal row 19 uses rep R08 (Deals C19), who is not on the Reps sheet. Is R08 a new rep who should be added, or a mistake?",
+          "covers": [
+            "uq_6872bbfcd6db7421"
+          ],
+          "evidence": [
+            "ev_2155db303b8d24da"
+          ],
+          "ifUnanswered": "Imported as is, flagged as unlinked; calculations treat it exactly as the workbook does."
+        },
+        {
+          "ask": "Deals G29 has no Deal Type. What should it be?",
+          "covers": [
+            "uq_ce9e9224dc3b6072"
+          ],
+          "evidence": [
+            "ev_aed8940d874d2f58"
+          ],
+          "ifUnanswered": "Migrated with no Deal Type, flagged for review; Deal Type stays optional."
+        },
+        {
+          "ask": "Deals H11 has the Deal Value \"42250\" typed as text. Should it be treated as the number 42250?",
+          "covers": [
+            "uq_790c2782a56dbc59"
+          ],
+          "evidence": [
+            "ev_b4fc0aaeb1247c40"
+          ],
+          "ifUnanswered": "Migrated as 42250; anything the workbook computed from it is shown for review."
+        },
+        {
+          "ask": "In the Deals Status column, \"Closed Won\" is also typed as \"closed won\" (I13). Do they mean the same thing?",
+          "covers": [
+            "uq_2e86ae0985155d1b"
+          ],
+          "evidence": [
+            "ev_93f13e26b56c1c6b"
+          ],
+          "ifUnanswered": "Migrated as typed and flagged for review."
+        },
+        {
+          "ask": "On the Commission Calc sheet, what is one row: what makes each row unique? The Rep ID column repeats (7 distinct of 24 values).",
+          "covers": [
+            "uq_6b7c8ef2407a270a"
+          ],
+          "evidence": [
+            "ev_a2be43fcdfe3fc1a"
+          ],
+          "ifUnanswered": "Each migrated row gets a generated id; its source row number is kept."
+        },
+        {
+          "ask": "On the Commission Calc sheet, what do the Tier Rate and Tier columns mean in business terms? Tier Rate looks up \"Tiers\"; Tier looks up the 'Plan Rates' sheet.",
+          "covers": [
+            "uq_ba1b4014b0f0f5d0",
+            "uq_943aa8492f6ba800"
+          ],
+          "evidence": [
+            "ev_a169cb68a6d8bee6",
+            "ev_e9a2898d2209b0da"
+          ],
+          "ifUnanswered": "Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "On the Commission Calc sheet, what does Total Payable mean in business terms? It adds up columns J to N of the row, and never goes below 0.",
+          "covers": [
+            "uq_32d650686564e834"
+          ],
+          "evidence": [
+            "ev_43a9e65816c7c54b"
+          ],
+          "ifUnanswered": "Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "The Clawback on cancelled deals uses 0.06 of the Deal Value. Is 0.06 a fixed rule, or a rate someone should be able to change?",
+          "covers": [
+            "uq_80d8ae1f662b94b5"
+          ],
+          "evidence": [
+            "ev_cba06c2e7f2b795e"
+          ],
+          "ifUnanswered": "Kept as the fixed value 0.06, exactly as the workbook computes it."
+        },
+        {
+          "ask": "The quarter calculations (Quarter on Deals; Quarter Start, Quarter End and Quarter Quota on Commission Calc) use the numbers 2, 3 and 4, for example dividing the yearly quota by 4. Are these fixed calendar-quarter rules, or should any of them be changeable?",
+          "covers": [
+            "uq_c45a2114ee392381",
+            "uq_cd9c84dcac9278a3",
+            "uq_d705f7e39fe06965",
+            "uq_c9359b21a8fe387c",
+            "uq_d1e4230fec176d77",
+            "uq_40718b0f76796f70"
+          ],
+          "evidence": [
+            "ev_1565620fd3c666fd",
+            "ev_472738772934d0b4",
+            "ev_15b47ea74d446814",
+            "ev_cc6ea5c97903b48c",
+            "ev_edc8ae2630b47592",
+            "ev_79c1116c0a6fdce2"
+          ],
+          "ifUnanswered": "Kept as the fixed value 3, exactly as the workbook computes it. Kept as the fixed value 4, exactly as the workbook computes it. Kept as the fixed value 2, exactly as the workbook computes it."
+        },
+        {
+          "ask": "Rep emails are built from the rep's name plus \"@northfield.example\", using the number 50. Is that a fixed rule, or should it be changeable?",
+          "covers": [
+            "uq_e392d4a4954b712b"
+          ],
+          "evidence": [
+            "ev_3f18c35863924213"
+          ],
+          "ifUnanswered": "Kept as the fixed value 50, exactly as the workbook computes it."
+        },
+        {
+          "ask": "Tenure (yrs) on the Reps sheet is counted up to today's date. Should it keep updating automatically each day, as the workbook does?",
+          "covers": [
+            "uq_226c143133a2e37c"
+          ],
+          "evidence": [
+            "ev_57c8e5f8374bb945"
+          ],
+          "ifUnanswered": "Computed live from the current date, as the workbook does."
+        },
+        {
+          "ask": "Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?",
+          "covers": [
+            "uq_f6565415b1685b63"
+          ],
+          "evidence": [
+            "ev_51aecc672ba557af"
+          ],
+          "ifUnanswered": "Three roles: owners manage everything and settings; editors create and update records; viewers read."
+        }
+      ],
+      "keyAmbiguities": [
+        "Tiers are applied to the whole quarter's bookings (not marginally per bracket). Is that the intended plan design?",
+        "When a won deal is later cancelled it stops being credited in its original quarter AND incurs a clawback in the cancel quarter. Was the original commission already paid, and is the double effect intended?",
+        "Is the clawback 6% of deal value, or should it reverse the commission actually paid on that deal?",
+        "How should quota be prorated for a rep who joins mid-quarter or leaves (R07 joined 1 Jul; R05 left 30 Jun)?",
+        "Are quotas and attainment measured quarterly (as calculated) or annually with quarterly advances?",
+        "How are split deals meant to be handled? Currently via offsetting manual adjustments.",
+        "Should Pending deals ever count, and is the close date or the payment date the commission trigger?",
+        "Do Upsell deals get full credit like New business? Only Renewal is discounted today.",
+        "Who is R08?"
+      ]
+    },
+    {
+      "slug": "ar-payments",
+      "model": "claude-opus-5-5",
+      "ms": 11526,
+      "finish": "stop",
+      "usage": {
+        "inputTokens": 4454,
+        "outputTokens": 1241
+      },
+      "error": null,
+      "siQuestions": 15,
+      "critical": 0,
+      "withoutModel": 5,
+      "proposed": 9,
+      "accepted": 9,
+      "rejected": [],
+      "uncovered": 0,
+      "duplicated": 0,
+      "coverage": 1,
+      "interview": [
+        {
+          "ask": "On the Invoices sheet, rows 32 and 33 both use invoice number INV-2431. Are these two different invoices, or the same invoice entered twice?",
+          "covers": [
+            "uq_e03742e1de4ecf6c"
+          ],
+          "evidence": [
+            "ev_fa55fcbd25b0d4ca"
+          ],
+          "ifUnanswered": "Different records: the later rows get a suffix (-2, -3…), flagged for review."
+        },
+        {
+          "ask": "On the Invoices sheet, the balance in L37 was typed as 0 instead of the calculated 1985.5, with the note \"paid cash at counter - not banked yet\". Was that on purpose, and should it stay as a recorded exception?",
+          "covers": [
+            "uq_9bc262f8d9f79148"
+          ],
+          "evidence": [
+            "ev_f9d4c5441651e891"
+          ],
+          "ifUnanswered": "Kept as a recorded override with the row's note as its reason."
+        },
+        {
+          "ask": "On the Customers sheet, what does the Collections Stage column tell you about a customer, and how is the stage decided (it looks up the Dunning list)?",
+          "covers": [
+            "uq_6ae2543defb480dd"
+          ],
+          "evidence": [
+            "ev_f3604cfc1d4243c7"
+          ],
+          "ifUnanswered": "Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "On the Invoices sheet, how is an invoice's Due Date decided? It appears to use the customer's terms from the TermsTable list, with \"EOM\" terms and a 30-day default. Is that right?",
+          "covers": [
+            "uq_55da506709f913dd"
+          ],
+          "evidence": [
+            "ev_51a04a97b5aea8cf"
+          ],
+          "ifUnanswered": "Kept as an input field; its values are migrated as they are."
+        },
+        {
+          "ask": "Some entries look wrong or don't match. What was meant in each case? (a) Payments B32 has the date \"15/13/2026\". What date should it be? (b) Invoices C35 uses customer C015, who isn't on the Customers sheet. Is this a new customer or a mistake? (c) Payments D19 refers to invoice INV-2399, which isn't on the Invoices sheet. Is this a new invoice or a mistake?",
+          "covers": [
+            "uq_e5733d72326d403d",
+            "uq_742c8e65cda20974",
+            "uq_cf0cafc4085502fc"
+          ],
+          "evidence": [
+            "ev_1299072626ef8c5e",
+            "ev_8ff00c19c34f9a2f",
+            "ev_f60b9a382bb13ad7"
+          ],
+          "ifUnanswered": "Left blank at migration and flagged for review. Imported as is, flagged as unlinked; calculations treat it exactly as the workbook does."
+        },
+        {
+          "ask": "Two small clean-ups. Do \"Paid\", \"paid\" and \"PAID\" in the invoice Status all mean the same thing? And should the amount \"7,001.50\" in Payments E3 be read as the number 7001.5?",
+          "covers": [
+            "uq_aef34df29e592974",
+            "uq_6de24ef5dfb7e0f1"
+          ],
+          "evidence": [
+            "ev_103bd16d412b255d",
+            "ev_6380a5e35c884585"
+          ],
+          "ifUnanswered": "Migrated as typed and flagged for review. Migrated as 7001.5; anything the workbook computed from it is shown for review."
+        },
+        {
+          "ask": "Days Outstanding and Days Overdue on the Invoices sheet are counted from today's date. Should the app keep updating them every day, as the workbook does?",
+          "covers": [
+            "uq_0a783df3f2032e03",
+            "uq_7dbca6b2f62d0cb2"
+          ],
+          "evidence": [
+            "ev_fef827ec8e75b357",
+            "ev_30c2c6e33a7b548c"
+          ],
+          "ifUnanswered": "Computed live from the current date, as the workbook does."
+        },
+        {
+          "ask": "The Aging Bucket groups invoices into 0-30, 31-60, 61-90 and 90+ days. Are 30, 60 and 90 fixed rules, or should someone be able to change them?",
+          "covers": [
+            "uq_05e0a27f4e176d04",
+            "uq_827974da47995705",
+            "uq_4430dbcb12bb1c8b"
+          ],
+          "evidence": [
+            "ev_cac904ecc8af5d59",
+            "ev_3733db6ca5352b81",
+            "ev_93c3da096d9c9733"
+          ],
+          "ifUnanswered": "Kept as the fixed value 30, exactly as the workbook computes it. Kept as the fixed value 60, exactly as the workbook computes it. Kept as the fixed value 90, exactly as the workbook computes it."
+        },
+        {
+          "ask": "Who uses this workbook, and who should be allowed to change what? For example, who may mark an order paid or change prices?",
+          "covers": [
+            "uq_b10158b558648356"
+          ],
+          "evidence": [
+            "ev_44c04be21613c8c8"
+          ],
+          "ifUnanswered": "Three roles: owners manage everything and settings; editors create and update records; viewers read."
+        }
+      ],
+      "keyAmbiguities": [
+        "Aging buckets are measured from invoice date, while collections stages use days past due date. Which basis does the business want for aging?",
+        "Should Disputed invoices be excluded from aging, collections stages and credit-limit checks?",
+        "Is the Status column authoritative or should it be derived from the balance? They disagree on some rows.",
+        "How should overpayments (negative balances) be handled - refunded, held as credit, or applied to the next invoice?",
+        "Which invoice does the unapplied C007 payment belong to?",
+        "Should C006 and C014 be merged into one customer account?",
+        "Does '30 EOM' mean 30 days after end of month (as computed) or due at the end of the following month?",
+        "Is On Hold set manually only, or should it follow the 'Stop supply' collections stage automatically?",
+        "What terms apply to C010 (blank) and to the unknown customer C015?"
+      ]
+    }
+  ]
+}

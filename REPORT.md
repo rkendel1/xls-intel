@@ -87,7 +87,14 @@ All figures below come from runs in this session.
     - converts text numbers and unambiguous text dates;
     - leaves unreadable ones blank, with a flag;
     - marks every value computed from a converted input "difference requiring customer review", instead of blocking.
-- **AI and EVE:** see `docs/AI-ASSESSMENT.md`. No model was added, and none has been called on any workbook.
+- **AI and EVE:** see `docs/AI-ASSESSMENT.md`. No model is in the product path. One bounded experiment ran on the
+  synthetic corpus with `claude-opus-5-5`: turning SI's open questions into an owner interview, with a deterministic
+  check (`assist/`, `scripts/evaluate-assist.ts`).
+  - The model cut 151 questions to 61. A plain deterministic grouping gives 35.
+  - The check rejected 1 ungrounded question.
+  - Reading the output by hand found one wrong default the check could not see. That line is now written from SI's
+    state, not by the model.
+  - The interview is not wired into SI.
 - **Production readiness:** see `docs/PRODUCTION-READINESS.md`. A generation interrupted mid-run (no progress for 30
   minutes) no longer blocks the project.
 
@@ -247,7 +254,7 @@ URL.
 
 ## Tested
 
-`npm test` passes **18 of 18**: 10 engine, 6 backend and 2 end-to-end tests, in about 50 s. This round added:
+`npm test` passes **21 of 21**: 10 engine, 3 interview-check, 6 backend and 2 end-to-end tests, in about 50 s. This round added:
 - **Engine tests:**
   - array semantics;
   - date and text functions;
@@ -293,9 +300,10 @@ builds and deploys five applications.
   - Through SI itself, change requests offer four operations. Calculations cannot be edited through SI.
 - **Roles in generated applications.** The behaviour tests check them against the artifact, but the workbook gives
   no evidence for them, so verification reports them as *unverified*.
-- **Intelligence.** The `intelligence` service is configured but unused, and reconstruction is entirely
-  deterministic. `docs/AI-ASSESSMENT.md` says where a model would help (the owner interview, business wording, and
-  proposals where the workbook is silent) and the conditions under which it would be built.
+- **Intelligence.** The `intelligence` service is configured but SI does not call it, and reconstruction is entirely
+  deterministic. The owner interview exists as a measured, repeatable experiment (`assist/interview.ts`, 3 tests), not
+  as a product feature. `docs/AI-ASSESSMENT.md` gives the results, what the check misses, and what must come before it
+  is wired in.
 
 ## Missing
 
@@ -348,8 +356,12 @@ builds and deploys five applications.
 7. XLS (BIFF), if customers need it.
 
 **Customer experience.**
-1. **Fewer, better questions.** SI asks 15–57 per workbook, where a person would ask 8–9. Group them by rule and
-   sheet. A model-assisted interview is the one AI use the evidence supports (`docs/AI-ASSESSMENT.md`).
+1. **Fewer, better questions.** SI asks 15–57 per workbook, where a person would ask 8–9.
+   - A deterministic grouping by table, record type or sheet already gets to 35 across the corpus; word those first.
+   - The measured model interview (61, in plainer language) is the comparison to test with real owners
+     (`docs/AI-ASSESSMENT.md`).
+   - Also: SI's roles question uses an order-shop example ("mark an order paid or change prices") for every workbook.
+     It should come from the workbook's own statuses.
 2. **Show "difference requiring customer review" items as a short review list** in the Deployment screen, with
    accept or correct.
 3. A source download bundle, and editing calculations through change requests.
