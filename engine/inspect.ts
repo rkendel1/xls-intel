@@ -3,6 +3,7 @@
  * modifies the source, and records where every fact came from (sheet and cell or range).
  */
 import { unzipSync } from "fflate";
+import { googleExport } from "./google.ts";
 import { compare, evaluate, isErr, scalarOf, serialFromMs, SUPPORTED_FUNCTIONS, UnsupportedFunction, type Node, type Scalar, type Value } from "./calc.ts";
 import { facts, parseFormula, r1c1, shift, walk, type Expr } from "./formula.ts";
 import { rewriteStructured, type TableDef } from "./structured.ts";
@@ -174,8 +175,12 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
         const fNode = child(c, "f");
         let formula: string | undefined;
         let written: string | undefined;
+        let google: CellInv["google"];
+        let googleWritten: string | undefined;
         if (fNode) {
           if (fNode.text.trim()) formula = fNode.text.trim();
+          const g = formula ? googleExport(formula) : null;
+          if (g) { googleWritten = formula; google = g.kind; formula = g.kind === "anchor" ? g.original : undefined; }
           if (formula && tableDefs.length) {
             written = formula;
             try { formula = rewriteStructured(formula, tableDefs, { sheet: def.attrs.name, row: r, col }); } catch { /* left as written: reported as a parse error */ }
@@ -205,7 +210,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
         const numFmt = xfFormats[Number(c.attrs.s ?? 0)];
         const format = formatKind(numFmt);
         if (date1904 && format === "date" && typeof value === "number") value = value + 1462;
-        cells.push({ ref, row: r, col, type, value: value ?? (formula ? "" : null), ...(formula ? { formula } : {}), ...(written ? { asWritten: written } : {}), format, ...(numFmt && numFmt !== "General" ? { numFmt } : {}) });
+        cells.push({ ref, row: r, col, type, value: value ?? (formula ? "" : null), ...(formula ? { formula } : {}), ...(googleWritten ? { asWritten: googleWritten } : written ? { asWritten: written } : {}), ...(google ? { google } : {}), format, ...(numFmt && numFmt !== "General" ? { numFmt } : {}) });
       }
     }
     totalCells += cells.length;
@@ -239,7 +244,13 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
   const modifiedNode = child(child(xmlOf(files, "docProps/core.xml"), "coreProperties"), "modified");
   const modified = modifiedNode ? textOf(modifiedNode).trim() : "";
   const savedAt = /^\d{4}-\d{2}-\d{2}T/.test(modified) && Number.isFinite(Date.parse(modified)) ? Date.parse(modified) : undefined;
-  return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, macros, definedNames, externalLinks, warnings, ...(savedAt ? { savedAt } : {}) }, sheets, opts);
+  const anchors = sheets.flatMap((sh) => sh.cells.filter((c) => c.google === "anchor"));
+  const spills = sheets.reduce((n, sh) => n + sh.cells.filter((c) => c.google === "spill").length, 0);
+  if (anchors.length || spills) {
+    const fns = [...new Set(anchors.map((c) => /^\s*([A-Za-z_][\w.]*)\s*\(/.exec(c.formula ?? "")?.[1]?.toUpperCase()).filter(Boolean))];
+    warnings.push(`Exported from Google Sheets: ${anchors.length} formula(s) use Google Sheets functions Excel lacks${fns.length ? ` (${fns.join(", ")})` : ""}, and ${spills} cell(s) hold their spilled results. These cells' values are what Google showed when the file was exported.`);
+  }
+  return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, ...(anchors.length || spills ? { producer: "google-sheets" as const } : {}), macros, definedNames, externalLinks, warnings, ...(savedAt ? { savedAt } : {}) }, sheets, opts);
 }
 
 function printShared(master: Expr, dRow: number, dCol: number): string {

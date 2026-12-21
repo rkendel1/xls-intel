@@ -68,6 +68,7 @@ export function Deployment({ projectId, v }: { projectId: string; v: any }) {
   const live = v.deployments.find((d: any) => d.status === "running");
   const others = v.deployments.filter((d: any) => d !== live);
   const sum = live?.verification?.summary;
+  const notRecalculated = (live?.verification?.items ?? []).filter((i: any) => i.status === "unverified" && /Google Sheets formula/.test(i.subject)).length;
   return (
     <div className="section">
       {live ? (
@@ -78,6 +79,7 @@ export function Deployment({ projectId, v }: { projectId: string; v: any }) {
           </>}>
           <p>At <a href={live.url} target="_blank" rel="noreferrer">{live.url}</a> since {when(live.startedAt)}. It runs on its own — you can close Spreadsheet Intelligence.</p>
           {sum ? <p className="ok-line">Same results as your spreadsheet: {sum.verified} values checked, {sum.difference} differences.</p> : null}
+          {notRecalculated ? <p className="small muted">{notRecalculated} Google Sheets {notRecalculated === 1 ? "calculation was" : "calculations were"} brought over as the values Google showed, not recalculated — as you approved.</p> : null}
           {health ? <p className={health.alive && health.answered ? "ok-line" : "error"}>{health.alive && health.answered ? "✓ Healthy — it answered just now." : `Not answering: ${health.detail}`}</p> : null}
           <Failure error={error} />
         </Hero>

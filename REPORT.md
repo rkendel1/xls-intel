@@ -28,6 +28,42 @@ customer workbooks: they measure these constructions, not a success rate on real
 
 All figures below come from runs in this session.
 
+## Latest: Google Sheets
+
+Details, evidence and limits are in `docs/GOOGLE-SHEETS.md`; the screens are in `docs/screenshots/google/`.
+
+- **Implemented:**
+  - Paste a Google Sheets link on the new-project or Upload screen. SI takes only the spreadsheet ID and fetches its
+    .xlsx export through FeltKit's egress-checked `ctx.fetch`. It accepts only real .xlsx bytes, stores them
+    unchanged with their source, and inspects them like an upload.
+  - A refused link leaves no project behind. An imported project is named after the sheet.
+  - Downloaded Google .xlsx files upload as before.
+- **Google's export format:**
+  - Formulas Excel lacks are unwrapped from `IFERROR(__xludf.DUMMYFUNCTION(…), value)`, so SI shows and checks
+    Google's own formula and never "proves" a cell through IFERROR's fallback.
+  - Spilled cells are marked as results.
+  - One question per Google formula column. Verification and the Deployment screen say which values were brought
+    over without recalculation.
+- **A general correctness fix:** formula translation refused nothing, so a function the generated app cannot compute
+  could become a rule. It is now refused. The corpus results are identical before and after.
+- **Tested:**
+  - `npm test` 24/24 (new: link parsing; the import action against a local replay of Google's recorded answers;
+    Google export format).
+  - Factory run on `fixtures/google-orders.xlsx`: 5/5 behaviour tests, deployed, 6 orders migrated, verification
+    passed. Each Google formula is reported unverified, with the reason.
+  - Browser: `scripts/google-walk.mjs` 11/11 checks, no page errors, including a file Google itself exported. The
+    existing `ui-walk.mjs` journey still passes.
+- **Not proven:**
+  - SI's server reaching Google directly: `ctx.fetch` ignores proxies, and this environment has only a proxy. The
+    Google side was proven with `curl` through the proxy.
+  - Google's answer for an unshared sheet (none available).
+  - A real Google export containing Google-only functions: the fixture follows the third-party-documented format.
+- **Missing:**
+  - Private sheets by link: this needs per-person Google OAuth, which FeltKit has as a reference implementation, plus a
+    Google OAuth client.
+  - Keeping in step with later edits to the sheet.
+  - Evaluating Google-only functions (QUERY, FILTER, REGEXMATCH, …).
+
 ## This round: the generated application, and validation on business workbooks
 
 - **Generated application** (`factory/templates/`).
@@ -254,7 +290,7 @@ URL.
 
 ## Tested
 
-`npm test` passes **21 of 21**: 10 engine, 3 interview-check, 6 backend and 2 end-to-end tests, in about 50 s. This round added:
+`npm test` passes **24 of 24**: 11 engine, 3 interview-check, 2 Google Sheets import, 6 backend and 2 end-to-end tests, in about 50 s. This round added:
 - **Engine tests:**
   - array semantics;
   - date and text functions;

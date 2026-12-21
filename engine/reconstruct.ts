@@ -3,7 +3,8 @@
  * business model. Every finding cites evidence (sheet + cell/range). OBSERVED is what the workbook states; INFERRED is
  * an interpretation with its basis and confidence; PROPOSED is a change the customer decides on.
  */
-import { evaluate, isErr, scalarOf, type Node, type Scalar } from "./calc.ts";
+import { GOOGLE_KEPT } from "./google.ts";
+import { evaluate, isErr, scalarOf, SUPPORTED_FUNCTIONS, type Node, type Scalar } from "./calc.ts";
 import { parseFormula, refText, shift, walk, type Expr } from "./formula.ts";
 import { workbookResolver } from "./inspect.ts";
 import type { BusinessModel, Category, Classification, EntityModel, Evidence, FieldModel, Finding, ParameterModel, Reconstruction, ReportModel, SpecExpr, Unknown, WorkflowModel } from "./model.ts";
@@ -89,7 +90,7 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     if (s.state !== "visible") b.find("OBSERVED", "structure", `${s.name} is a ${s.state} sheet`, `The sheet "${s.name}" is ${s.state}; people using the workbook do not see it.`, [e], { rule: "sheet-visibility" });
     for (const m of s.merged) b.ev({ kind: "range", sheet: s.name, range: m, detail: `Merged cells ${m}` });
   }
-  for (const w of inv.workbook.warnings) b.find("OBSERVED", "missing", "Not inspected", w, [b.ev({ kind: "structure", detail: w })], { rule: "inspection-limit" });
+  for (const w of inv.workbook.warnings) b.find("OBSERVED", "missing", /^Exported from Google Sheets/.test(w) ? "Made in Google Sheets" : "Not inspected", w, [b.ev({ kind: "structure", detail: w })], { rule: "inspection-limit" });
   const rc = inv.recompute;
   const rcEv = b.ev({ kind: "recompute", detail: `Recomputed ${rc.checked} formulas from their inputs: ${rc.matched} match the workbook's saved values, ${rc.mismatched.length} differ; ${rc.volatile.length} are time-dependent; ${rc.unsupported.length} use unsupported functions` });
   b.find("OBSERVED", "calculation", "Formulas recomputed", `${rc.matched} of ${rc.checked} formulas reproduce the values saved in the workbook when recalculated from their inputs.`, [rcEv], { rule: "recompute" });
@@ -97,7 +98,25 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
     const e = b.ev({ kind: "cell", sheet: m.sheet, range: m.ref, detail: `Saved value ${fmt(m.cached)}, recomputed ${fmt(m.computed)}`, values: [m.cached, m.computed] });
     b.unknown({ key: `mismatch:${m.sheet}!${m.ref}`, question: `${m.sheet}!${m.ref} saved ${fmt(m.cached)} but its formula gives ${fmt(m.computed)}. Which is right?`, why: "The workbook's saved value does not follow from its own formula (stale calculation, manual calculation mode, or a function we evaluate differently).", impact: "material", evidence: [e], affects: `${m.sheet}!${m.ref}` });
   }
+  // Google Sheets formulas Excel lacks: one question per column (a formula filled down is one rule), never per cell.
+  const googleAnchor = new Set<string>();
+  const byColumn = new Map<string, { sheet: string; cells: CellInv[] }>();
+  for (const sh of inv.sheets) for (const c of sh.cells) if (c.google === "anchor") {
+    googleAnchor.add(`${sh.name}!${c.ref}`);
+    const k = `${sh.name}\u0000${c.col}`;
+    if (!byColumn.has(k)) byColumn.set(k, { sheet: sh.name, cells: [] });
+    byColumn.get(k)!.cells.push(c);
+  }
+  for (const { sheet, cells } of byColumn.values()) {
+    const first = cells[0];
+    const spilled = inv.sheets.find((x) => x.name === sheet)!.cells.filter((c) => c.google === "spill" && c.col === first.col).length;
+    const computable = inv.formulas.find((f) => f.sheet === sheet && f.ref === first.ref)?.unsupported.length === 0;
+    const e = b.ev({ kind: "formula", sheet, range: cells.map((c) => c.ref).join(","), formula: first.formula, detail: `${cells.length} cell(s) hold the Google Sheets formula =${first.formula}${cells.length > 1 ? " (and the same in the rows below)" : ""}${spilled ? `; ${spilled} cell(s) in this column hold its spilled results` : ""}. Google saved the values it showed, and wrapped the formula so Excel would not compute it.` });
+    b.find("OBSERVED", "calculation", `${sheet}!${first.ref} is a Google Sheets formula`, `=${first.formula}${spilled ? `, with ${spilled} spilled result(s)` : ""}.`, [e], { rule: "google-sheets-formula" });
+    if (!computable) b.unknown({ key: `google:${sheet}!${first.ref}`, question: `${sheet}!${first.ref} uses the Google Sheets formula =${first.formula}, which SI cannot compute. Should the application work it out, or keep the values as they are?`, why: "Google exported only the values it showed for this formula, and SI does not evaluate it, so the application cannot be checked against it.", impact: "material", evidence: [e], assumption: GOOGLE_KEPT, affects: `${sheet}!${first.ref}` });
+  }
   for (const u of rc.unsupported) {
+    if (googleAnchor.has(`${u.sheet}!${u.ref}`)) continue;
     const e = b.ev({ kind: "formula", sheet: u.sheet, range: u.ref, detail: `Uses ${u.fn}, which is not evaluated` });
     b.unknown({ key: `unsupported:${u.fn}`, question: `Formulas use ${u.fn}, which this system cannot evaluate yet. Should the new application reproduce it?`, why: "Without evaluating it, the generated application cannot be verified against the workbook for these cells.", impact: "material", evidence: [e], affects: `${u.sheet}!${u.ref}` });
   }
@@ -240,6 +259,8 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
         let problem: string | null = null;
         try { expr = translate(parseFormula(df.example), { sheet: sheet.name, region, row: parseCell(df.exampleRef).row }); } catch (e) { problem = (e as Error).message; }
         const volatile = /\b(TODAY|NOW|RAND|RANDBETWEEN|OFFSET|INDIRECT)\(/i.test(df.example);
+        // A Google Sheets formula SI cannot compute is described, and asked about, once (above); its values migrate.
+        if (!expr && googleAnchor.has(`${sheet.name}!${df.exampleRef}`)) { /* covered by google-sheets-formula */ } else
         b.find("OBSERVED", "calculation", `${col.header} is calculated`, `Every ${singular(sheet.name).toLowerCase()} computes ${col.header} as =${df.example} (shown for ${df.exampleRef}).`, [fe], { rule: "column-formula" });
         if (expr) {
           field.calc = { expr, formula: df.example, exampleRef: df.exampleRef, volatile, explain: explain(expr, ent, entities) };
@@ -247,7 +268,7 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
           if (volatile) {
             b.unknown({ key: `volatile:${ent.name}.${field.name}`, question: `${col.header} depends on today's date (=${df.example}). Should the application compute it live, as the workbook does?`, why: "Time-dependent values change without any edit; the workbook's saved values are only true for the day it was saved.", impact: "minor", evidence: [fe], assumption: "Computed live from the current date, as the workbook does.", affects: `${ent.name}.${field.name}` });
           }
-        } else {
+        } else if (!googleAnchor.has(`${sheet.name}!${df.exampleRef}`)) {
           b.unknown({ key: `untranslated:${ent.name}.${field.name}`, question: `What does ${col.header} (=${df.example}) mean in business terms? It could not be mapped to the table's fields.`, why: problem ?? "The formula references cells outside any recognised table.", impact: "material", evidence: [fe], assumption: "Kept as an input field; its values are migrated as they are.", affects: `${ent.name}.${field.name}` });
         }
         // Constants typed where the formula should be: manual overrides.
@@ -571,6 +592,8 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
           return { k: "agg", fn: { SUM: "sum", COUNT: "countNumbers", COUNTA: "count", AVERAGE: "average", MAX: "max", MIN: "min" }[name], entity: args[0].entity, field: args[0].field, where: [] };
         }
         if (args.some((a) => a.k === "table" || a.k === "column")) throw new Error(`${name} over a range is not translated`);
+        // The generated application computes with the same evaluator; a function it lacks would be a rule it cannot run.
+        if (!SUPPORTED_FUNCTIONS.has(name) && !["IF", "IFS", "IFERROR", "IFNA"].includes(name)) throw new Error(`${name} is not a function the application can compute`);
         return { k: "fn", name, args };
       }
     }

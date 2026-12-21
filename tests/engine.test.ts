@@ -230,3 +230,36 @@ test("one category typed several ways and numbers typed with separators are repo
   assert.match(text.statement, /skip text/, "SUMIFS ignores text: the finding must not claim formulas still use it");
   assert.ok(rec.findings.some((f) => f.title === 'Status "Paid" is typed 3 ways'));
 });
+
+test("Google Sheets exports: the wrapper is removed, Google's own formula is kept, and nothing is proven by the fallback", () => {
+  const wrap = (orig: string, v: string) => ({ f: `IFERROR(__xludf.DUMMYFUNCTION("${orig.replace(/"/g, '""')}"),"${v}")`, v });
+  const rows: Cell[][] = [
+    ["Order", "Qty", "Price", "Total", "Big", "Starts A"],
+    ["A1", 2, 10, { f: "B2*C2", v: 20 }, wrap("FILTER(A2:A4, D2:D4>25)", "A2"), wrap('REGEXMATCH(A2, "^A")', "yes")],
+    ["A2", 3, 10, { f: "B3*C3", v: 30 }, wrap('"COMPUTED_VALUE"', "A3"), wrap('REGEXMATCH(A3, "^A")', "yes")],
+    ["A3", 4, 10, { f: "B4*C4", v: 40 }, null, wrap('REGEXMATCH(A4, "^A")', "yes")],
+  ];
+  const inv = inspect(xlsx({ Orders: rows }), "orders.xlsx");
+  assert.equal(inv.workbook.producer, "google-sheets");
+  const cell = (ref: string) => inv.sheets[0].cells.find((c) => c.ref === ref)!;
+  assert.equal(cell("E2").formula, "FILTER(A2:A4, D2:D4>25)");
+  assert.equal(cell("F2").formula, 'REGEXMATCH(A2, "^A")');
+  assert.match(cell("F2").asWritten!, /__xludf\.DUMMYFUNCTION/);
+  assert.equal(cell("E3").google, "spill");
+  assert.equal(cell("E3").formula, undefined);
+  assert.equal(cell("E3").value, "A3");
+  // Only the three ordinary formulas are checked and proven; the Google ones are reported by their real function.
+  assert.equal(inv.recompute.checked, 3);
+  assert.equal(inv.recompute.matched, 3);
+  assert.deepEqual([...new Set(inv.recompute.unsupported.map((u) => u.fn))].sort(), ["FILTER", "REGEXMATCH"]);
+  const rec = reconstruct(inv);
+  const google = rec.unknowns.filter((u) => /Google Sheets formula/.test(u.question));
+  assert.equal(google.length, 2, "one question per Google formula column, not per cell");
+  assert.ok(!rec.unknowns.some((u) => /__xludf|could not be mapped/i.test(u.question)));
+  assert.ok(!rec.findings.some((f) => /^(Big|Starts A) is calculated$/.test(f.title)));
+  assert.ok(rec.findings.some((f) => f.title === "Made in Google Sheets" && /2 formula\(s\)|4 formula\(s\)/.test(f.statement)));
+  const orders = rec.model.entities.find((e) => /order/i.test(e.name))!;
+  for (const label of ["Big", "Starts A"]) assert.ok(!orders.fields.find((f) => f.label === label)?.calc, `${label} is not given a rule the application cannot run`);
+  // An ordinary workbook is not marked as Google's.
+  assert.equal(inspect(xlsx({ Orders: [["A", "B"], [1, { f: "A2*2", v: 2 }]] }), "x.xlsx").workbook.producer, undefined);
+});

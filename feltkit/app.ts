@@ -94,6 +94,8 @@ export const workbooks = app.collection(
     status: s.enum(["received", "inspected", "rejected"]),
     rejection: s.optional(s.object({ code: s.string(), message: s.string() })),
     inventoryDigest: s.optional(s.string()),
+    /** Where the bytes came from when SI fetched them itself (a Google Sheet's export), with when. */
+    source: s.optional(s.object({ kind: s.enum(["google-sheets"]), spreadsheetId: s.string({ maxLength: 128 }), fetchedAt: s.number() })),
     uploadedBy: actor,
     uploadedAt: s.number(),
   },
@@ -117,7 +119,7 @@ export const analyses = app.collection(
     inventoryDigest: s.string(),
     reconstructionDigest: s.string(),
     purpose: s.string({ maxLength: 2000 }),
-    stats: s.object({ observed: s.integer(), inferred: s.integer(), proposed: s.integer(), unknowns: s.integer(), formulas: s.integer(), recomputed: s.integer(), matched: s.integer(), sheets: s.integer() }),
+    stats: s.object({ observed: s.integer(), inferred: s.integer(), proposed: s.integer(), unknowns: s.integer(), formulas: s.integer(), recomputed: s.integer(), matched: s.integer(), sheets: s.integer(), notComputed: s.optional(s.integer()), producer: s.optional(s.string()) }),
     createdAt: s.number(),
   },
   { tenant: true, indexes: [{ fields: ["projectId"] }] },

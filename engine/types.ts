@@ -12,6 +12,8 @@ export interface CellInv {
   formula?: string;
   /** The formula as the workbook holds it, when it was rewritten for evaluation (structured table references). */
   asWritten?: string;
+  /** A Google Sheets export: "anchor" holds Google's own formula (unwrapped), "spill" a spilled result's value only. */
+  google?: "anchor" | "spill";
   format: FormatKind;
   numFmt?: string;
 }
@@ -100,6 +102,8 @@ export interface Inventory {
     warnings: string[];
     /** docProps/core.xml modified time (ms), when present. */
     savedAt?: number;
+    /** Set when the file shows it was written by Google Sheets (its export markers). */
+    producer?: "google-sheets";
   };
   sheets: SheetInv[];
   formulas: FormulaInv[];

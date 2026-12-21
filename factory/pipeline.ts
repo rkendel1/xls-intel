@@ -9,6 +9,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, symli
 import { createServer } from "node:net";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { GOOGLE_KEPT } from "../engine/google.ts";
 import type { MigrationPlan } from "../engine/migrate.ts";
 import type { ProcessSpec } from "../engine/spec.ts";
 import { forPlatform, generate, runtimeSpec, type Generated } from "./generate.ts";
@@ -254,6 +255,9 @@ export async function verify(dep: { url: string; verifierToken: string; status?:
   }
   if (tests) for (const t of tests.tests) items.push({ kind: "behaviour", subject: t.name, status: t.ok ? "verified" : "difference", note: "generated behaviour test, run against the artifact" });
   if (tests && !tests.ok) critical.push(`Behaviour tests: ${tests.failed} failed`);
+  for (const a of spec.assumptions) if (a.resolution === GOOGLE_KEPT) {
+    items.push({ kind: "calculation", subject: a.question.replace(/, which SI cannot compute\..*$/s, ""), status: "unverified", note: "a Google Sheets formula: its values were brought over as Google showed them, and the application does not recalculate them" });
+  }
   items.push({ kind: "behaviour", subject: "Who may do what in your business (roles were assumed, not observed)", status: "unverified", note: "the workbook holds no users; owner/editor/viewer were approved as an assumption" });
   const summary = { verified: 0, partial: 0, unverified: 0, difference: 0, "approved-change": 0 } as VerificationReport["summary"];
   for (const i of items) summary[i.status]++;
