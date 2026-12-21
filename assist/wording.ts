@@ -76,6 +76,22 @@ export function parseWording(text: string): { decisions: Wording[] } | null {
 const LIMIT = { observed: 600, ask: 260, matters: 320 } as const;
 const JARGON = /\b(R1C1|VLOOKUP|INDEX|MATCH|COUNTIFS?|SUMIFS?|IFERROR|formula cells?|cell references?|array|spill(?:ed|s)?|parse[rd]?|regex|null|schema|entity|entities|migrat(?:e|ed|ion)|hard-?coded)\b|#[A-Z]+[!?/]|=\s*[A-Z]+\(|\b[A-Z]{1,3}\$?\d{1,7}\b/;
 const PROMISE = /\b(?:the (?:new )?app(?:lication)?|we|SI|the (?:system|program|tool))(?:'ll| will| won't| can(?:not|'t)?| would| is going to)\b(?:\s+\w+)?/gi;
+/**
+ * Saying what SI could not do is not saying what the application will do: "it could not be turned into a rule the
+ * application can follow". The clause about the application only describes the rule that was not made. It counts as that
+ * when one unbroken clause denies the conversion and ends there. "…could not be kept, but it is now a rule the
+ * application can follow" is two clauses and a promise. Used only where SI's own draft makes the same denial.
+ */
+const NOT_CONVERTED = new RegExp(String.raw`\b(?:(?:could|can|did) ?not|couldn't|can't|didn't|(?:was|were|is|are) (?:unable|not able) to) (?:be )?(?:turn|translat|convert|captur|express|ma[dk]e|writ|put)\w*`
+  + String.raw`(?:(?!\b(?:but|so|and|now|yet|until|unless|then|because|while)\b)[^.!?;:,—])*?\b(?:rules?|instructions?|steps?|calculations?|formulas?|logic|form|anything|something)`
+  + String.raw`( (?:that |which )?the (?:new )?(?:app|application|system|program|tool) (?:can|could|would be able to) (?:follow|use|apply|carry out|run|repeat|calculate|work out|understand))(?=\s*(?:[.!?;:,—]|$))`, "gi");
+/** A model may write couldn’t where SI writes couldn't. */
+const straight = (t: string) => t.replace(/[‘’]/g, "'");
+const DENIES = /\b(?:could|can) ?not\b/i;
+const NEGATION = /\b(?:not|cannot|unable|failed|without|no)\b|n't\b/i;
+const DECIDED = /\byou(?:'ve| have)?(?: already)? (?:decided|agreed|chose|chosen|confirmed|approved)\b|\bas you (?:asked|wanted|requested|chose)\b/i;
+const ANSWERS = /\bif you (?:say|answer|choose|pick|select|agree|accept|approve)\b|\b(?:saying|answering|choosing) (?:yes|no)\b/i;
+const COMING = /\bwill (?:\w+ )?be (?:turned|built|calculated|worked out|added|fixed|included|converted|created|brought over|left out)\b/i;
 const ADVICE = /\b(?:recommend|suggest|advise|you should|you must|best (?:to|choice|option)|the (?:right|correct) (?:answer|choice) is)\b/i;
 const WORDS = ["three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 /** Capitalised words inside a sentence: names. Each must come from SI. */
@@ -97,7 +113,7 @@ export function checkWording(rec: Reconstruction, ds: Decision[], out: { decisio
       else if (w[k].length > LIMIT[k]) reasons.push(`"${k}" is too long (${w[k].length} characters)`);
     }
     if (!reasons.length) {
-      const text = `${w.observed} ${w.ask} ${w.matters}`;
+      const text = straight(`${w.observed} ${w.ask} ${w.matters}`);
       const draft = [d.observed, d.ask, d.matters, ...d.about].join(" ");
       // The checker every model question goes through, with SI's own draft as a further source of facts.
       const inp: InterviewInput = { ...base, questions: base.questions.map((q) => (d.covers.includes(q.id) ? { ...q, facts: draft } : q)) };
@@ -115,7 +131,12 @@ export function checkWording(rec: Reconstruction, ds: Decision[], out: { decisio
       const jargon = new RegExp(JARGON.source, "g");
       for (const m of text.matchAll(jargon)) if (!draft.includes(m[0])) { reasons.push(`uses "${m[0]}", which an owner should not need to know`); break; }
       // Repeating what SI's draft itself says of the application is allowed; saying anything else about it is not.
-      const promise = [...text.matchAll(PROMISE)].find((m) => !draft.toLowerCase().includes(m[0].toLowerCase())); if (promise) reasons.push(`says what the application will do ("${promise[0]}"); only SI states that`);
+      const claims = /\bcould not turn\b/i.test(d.observed) ? text.replace(NOT_CONVERTED, (all, clause) => all.slice(0, -clause.length)) : text;
+      const promise = [...claims.matchAll(PROMISE)].find((m) => !draft.toLowerCase().includes(m[0].toLowerCase())); if (promise) reasons.push(`says what the application will do ("${promise[0]}"); only SI states that`);
+      const coming = COMING.exec(text); if (coming && DENIES.test(d.observed) && !draft.toLowerCase().includes(coming[0].toLowerCase())) reasons.push(`promises what comes next ("${coming[0]}"); only SI states that`);
+      const answer = ANSWERS.exec(text); if (answer) reasons.push(`says what an answer does ("${answer[0]}"); only SI states that`);
+      const decided = DECIDED.exec(text); if (decided) reasons.push(`treats the decision as made ("${decided[0]}")`);
+      if (DENIES.test(d.observed) && !NEGATION.test(straight(w.observed))) reasons.push("leaves out what SI could not do");
       const advice = ADVICE.exec(text); if (advice) reasons.push(`steers the answer ("${advice[0]}")`);
       for (const k of d.about) if (!text.includes(k)) reasons.push(`drops "${k}", what the decision is about`);
       const lower = source.toLowerCase();
