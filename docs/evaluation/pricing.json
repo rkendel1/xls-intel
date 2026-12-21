@@ -1,0 +1,53 @@
+{
+  "unit": "USD per million tokens",
+  "note": "Published list prices, for evaluation only. The application does not read this file.",
+  "models": {
+    "claude-opus-5-5": {
+      "provider": "Anthropic",
+      "input": 4,
+      "cachedInput": 0.2,
+      "cacheWrite": 5,
+      "output": 20
+    },
+    "zai-org/GLM-5.4": {
+      "provider": "Nebius Token Factory",
+      "input": 1.4,
+      "cachedInput": 0.26,
+      "output": 4.4
+    },
+    "openai/gpt-oss-120b": {
+      "provider": "Nebius Token Factory",
+      "input": 0.15,
+      "cachedInput": 0.1,
+      "output": 0.6
+    },
+    "Qwen/Qwen3-30B-A3B-Instruct-2507": {
+      "provider": "Nebius Token Factory",
+      "input": 0.1,
+      "cachedInput": 0.1,
+      "output": 0.3
+    }
+  },
+  "sources": [
+    {
+      "what": "Anthropic, Claude API standard (global) prices",
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "what": "Nebius, the `pricing` of each exact model ID in its own model list (USD per token there; needs a key)",
+      "url": "https://api.tokenfactory.nebius.com/v1/models?verbose=true",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "what": "Nebius, how cached input is counted and billed",
+      "url": "https://docs.tokenfactory.nebius.com/cached-tokens",
+      "retrieved": "2026-12-21"
+    },
+    {
+      "what": "Nebius's public price page refused automated reading (HTTP 403), so it was not compared",
+      "url": "https://nebius.com/token-factory/prices",
+      "retrieved": "2026-12-21"
+    }
+  ]
+}
