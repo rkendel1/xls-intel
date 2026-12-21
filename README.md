@@ -36,14 +36,14 @@ Then:
 | --- | --- |
 | `engine/` | Deterministic, dependency-light TypeScript (fflate only). Safe XLSX/CSV inspection (`inspect.ts`, with Google Sheets' export format in `google.ts`), formula parser and evaluator (`formula.ts`, `calc.ts`), reconstruction into evidence, findings and unknowns (`reconstruct.ts`, `model.ts`), the versioned business-process specification (`spec.ts`), the migration plan (`migrate.ts`), and the calculation runtime that generated applications embed (`runtime.ts`). |
 | `factory/` | Generates a FeltKit application from an approved specification (`generate.ts`). `pipeline.ts` builds the AppBoundry artifact, runs its behaviour tests, deploys it on the AppBoundry runtime, migrates the data, verifies it against the workbook and stages upgrades. |
-| `assist/` | The model-interview experiment: what is sent to a model (SI's questions and their evidence only), and the deterministic check on what comes back (`interview.ts`). Not used by SI's product path; see `docs/AI-ASSESSMENT.md`. |
+| `assist/` | The owner's interview: SI's questions as plain decisions (`decisions.ts`, deterministic), and optional rewording by a model with the check on what comes back (`wording.ts`, `interview.ts`). See `docs/OWNER-INTERVIEW.md`. |
 | `feltkit/` | SI's backend: tenant-scoped projects, workbooks, evidence, findings, questions, specifications, approvals, generations and deployments, with an audit trail. |
 | `src/` | SI's frontend, one screen per step in `src/screens/`. |
 | `corpus/` | Five synthetic business workbooks with answer keys, for evaluation (see `docs/evaluation/README.md`). |
 | `fixtures/` | `google-orders.xlsx` (Google Sheets' export format, with Google-only functions) and its builder; `order-tracker.xlsx` and the script that builds it. The script writes the file with openpyxl, then recalculates it with LibreOffice so the cached values come from an independent spreadsheet engine. |
 | `tests/` | Engine unit tests, backend tests, an end-to-end test onto a real AppBoundry runtime, and the verification gate test. |
-| `scripts/` | `inspect.ts`, `reconstruct.ts` and `factory-smoke.ts` (command-line runs of each stage), `evaluate-corpus.ts` (the corpus evaluation), `evaluate-assist.ts` (the model interview experiment; needs `BENCH_API_KEY`), `ui-walk.mjs` (drives SI's UI in Chromium), `google-walk.mjs` (Google Sheets import through SI's UI, against a local replay of Google) and `app-walk.mjs` (drives a generated application in Chromium). |
-| `docs/` | `evaluation/` (corpus results and compatibility matrix), `GOOGLE-SHEETS.md`, `AI-ASSESSMENT.md`, `PRODUCTION-READINESS.md`, screenshots. |
+| `scripts/` | `inspect.ts`, `reconstruct.ts` and `factory-smoke.ts` (command-line runs of each stage), `evaluate-corpus.ts` (the corpus evaluation), `evaluate-assist.ts` (the first model interview experiment; needs `BENCH_API_KEY`), `evaluate-wording.ts` (the owner's interview with and without a model, any provider), `provider-check.ts` (a model provider's failure modes), `interview-walk.mjs` (drives the owner's decisions in Chromium), `ui-walk.mjs` (drives SI's UI in Chromium), `google-walk.mjs` (Google Sheets import through SI's UI, against a local replay of Google) and `app-walk.mjs` (drives a generated application in Chromium). |
+| `docs/` | `evaluation/` (corpus results and compatibility matrix), `GOOGLE-SHEETS.md`, `OWNER-INTERVIEW.md` (decisions, optional AI wording, provider setup), `AI-ASSESSMENT.md`, `PRODUCTION-READINESS.md`, screenshots. |
 
 ## Commands
 

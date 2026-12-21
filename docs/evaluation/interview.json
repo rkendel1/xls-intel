@@ -1,0 +1,943 @@
+{
+  "baseline": [
+    {
+      "slug": "job-costing",
+      "raw": {
+        "questions": 19,
+        "critical": 1,
+        "wordsPerQuestion": 15.9,
+        "wordsInAll": 29.6,
+        "withSpreadsheetTerms": 13
+      },
+      "si": {
+        "decisions": 14,
+        "needOwner": 5,
+        "blocking": 1,
+        "coverage": 1,
+        "materialCovered": 1,
+        "duplicated": 0,
+        "wordsPerQuestion": 9.1,
+        "wordsInAll": 40.4,
+        "withSpreadsheetTerms": 0
+      }
+    },
+    {
+      "slug": "inventory-purchasing",
+      "raw": {
+        "questions": 15,
+        "critical": 1,
+        "wordsPerQuestion": 15.3,
+        "wordsInAll": 29.9,
+        "withSpreadsheetTerms": 8
+      },
+      "si": {
+        "decisions": 13,
+        "needOwner": 4,
+        "blocking": 1,
+        "coverage": 1,
+        "materialCovered": 1,
+        "duplicated": 0,
+        "wordsPerQuestion": 10.4,
+        "wordsInAll": 38.2,
+        "withSpreadsheetTerms": 0
+      }
+    },
+    {
+      "slug": "service-scheduling",
+      "raw": {
+        "questions": 25,
+        "critical": 1,
+        "wordsPerQuestion": 17.4,
+        "wordsInAll": 30.8,
+        "withSpreadsheetTerms": 21
+      },
+      "si": {
+        "decisions": 12,
+        "needOwner": 3,
+        "blocking": 1,
+        "coverage": 1,
+        "materialCovered": 1,
+        "duplicated": 0,
+        "wordsPerQuestion": 10.2,
+        "wordsInAll": 40.8,
+        "withSpreadsheetTerms": 1
+      }
+    },
+    {
+      "slug": "sales-commission",
+      "raw": {
+        "questions": 21,
+        "critical": 1,
+        "wordsPerQuestion": 18.4,
+        "wordsInAll": 31.2,
+        "withSpreadsheetTerms": 16
+      },
+      "si": {
+        "decisions": 13,
+        "needOwner": 5,
+        "blocking": 1,
+        "coverage": 1,
+        "materialCovered": 1,
+        "duplicated": 0,
+        "wordsPerQuestion": 10.5,
+        "wordsInAll": 41.7,
+        "withSpreadsheetTerms": 1
+      }
+    },
+    {
+      "slug": "ar-payments",
+      "raw": {
+        "questions": 17,
+        "critical": 1,
+        "wordsPerQuestion": 17.7,
+        "wordsInAll": 31.2,
+        "withSpreadsheetTerms": 14
+      },
+      "si": {
+        "decisions": 14,
+        "needOwner": 5,
+        "blocking": 1,
+        "coverage": 1,
+        "materialCovered": 1,
+        "duplicated": 0,
+        "wordsPerQuestion": 10.4,
+        "wordsInAll": 39.3,
+        "withSpreadsheetTerms": 1
+      }
+    }
+  ],
+  "runs": {
+    "existing": {
+      "protocol": "anthropic",
+      "endpoint": "https://api.anthropic.com",
+      "model": "claude-opus-5-5",
+      "at": "2026-12-21T22:11:06.413Z",
+      "results": [
+        {
+          "slug": "job-costing",
+          "ms": 33647,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 6049,
+            "outputTokens": 4014
+          },
+          "error": null,
+          "proposed": 14,
+          "accepted": 13,
+          "missing": 0,
+          "rejected": [
+            {
+              "id": "roles:workbook",
+              "reasons": [
+                "says \"three\", which SI did not count"
+              ],
+              "wording": {
+                "id": "roles:workbook",
+                "observed": "Your spreadsheet does not record who uses it or who is allowed to change what.",
+                "ask": "Do these three roles suit your team: owners, editors and viewers?",
+                "matters": "Roles decide who can see and change your records and settings.",
+                "evidence": [
+                  "ev_90119e0d32dd8b9a"
+                ]
+              }
+            }
+          ],
+          "wordsPerQuestion": 9.7,
+          "wordsInAll": 47.5,
+          "withSpreadsheetTerms": 0,
+          "wordings": [
+            {
+              "id": "missing-results:uq_7b969811f5d3544c",
+              "observed": "Dashboard shows 2 figures that could not be traced back to any of the records, forms or reports found in your spreadsheet.",
+              "ask": "Can the application go ahead without these 2 figures from Dashboard?",
+              "matters": "People who open Dashboard for these figures would not find them, even though everything else looks complete.",
+              "evidence": [
+                "ev_1c6c7dcf5a469da0"
+              ]
+            },
+            {
+              "id": "not-calculated:timesheet",
+              "observed": "On every row of Timesheets, Cost Rate and Charge Rate are looked up automatically from your settings, but that lookup could not be turned into a rule.",
+              "ask": "Is it acceptable for people to type these 2 values into Timesheets by hand?",
+              "matters": "Rates typed by hand do not update on their own, so they can go out of date.",
+              "evidence": [
+                "ev_e97676444dff2b75",
+                "ev_5904997c243c558f"
+              ]
+            },
+            {
+              "id": "typed-over:job.overhead",
+              "observed": "In Jobs, Overhead is normally worked out for you, but on one job someone typed 1850 where the usual calculation gives 572.16.",
+              "ask": "Should the typed Overhead of 1850 stand?",
+              "matters": "Only one of these two numbers can be the right Overhead for that job.",
+              "evidence": [
+                "ev_3aff024039ec2fdb"
+              ]
+            },
+            {
+              "id": "typed-over:job.margin2",
+              "observed": "In Jobs, Margin % is normally worked out for you, but on one job someone typed 0.22 where the calculation gives 0.550156378601. That row's note says \"Final invoice sent 2 Jun\".",
+              "ask": "Should the typed Margin % of 0.22 stand?",
+              "matters": "Only one of these two numbers can be the right Margin % for that job.",
+              "evidence": [
+                "ev_26544e705d658bcd"
+              ]
+            },
+            {
+              "id": "typed-over:material.cost",
+              "observed": "In Materials, Cost is normally worked out for you, but on one row someone typed 103.4 where the calculation gives 18.4.",
+              "ask": "Should the typed Cost of 103.4 stand?",
+              "matters": "Only one of these two numbers can be the right Cost for that item.",
+              "evidence": [
+                "ev_d4c0bad4829cf448"
+              ]
+            },
+            {
+              "id": "unlinked:job",
+              "observed": "An entry in Timesheets is for job J-1021, but there is no such job in Jobs.",
+              "ask": "Is J-1021 a real job missing from Jobs, or a typing mistake?",
+              "matters": "Until this is settled, that entry cannot be tied to a job in Jobs.",
+              "evidence": [
+                "ev_77e8223568ae34f3"
+              ]
+            },
+            {
+              "id": "needs-value:migration:timesheet",
+              "observed": "One entry in Timesheets has the date \"31/04/2026\", which is not a real calendar date.",
+              "ask": "Can this date in Timesheets be left blank for you to fill in later?",
+              "matters": "Without a correct date, that entry cannot be placed in the right week or period.",
+              "evidence": [
+                "ev_a238d817d2964f07"
+              ]
+            },
+            {
+              "id": "repeated-row:migration:timesheet",
+              "observed": "Timesheets has 2 entries that exactly copy the one above them: row 13 matches row 12, and row 21 matches row 20.",
+              "ask": "Did each of these really happen twice?",
+              "matters": "If not, every total that includes the copies is too high.",
+              "evidence": [
+                "ev_5f2b969e8b8708ca",
+                "ev_2845b9508270e343"
+              ]
+            },
+            {
+              "id": "spelling:workbook",
+              "observed": "Some entries seem to be the same word written differently: \"Carpenter\" and \"carpenter\" as a role in Timesheets, and \"Approved\", \"Approved \" and \"approved\" as a status in Change Orders.",
+              "ask": "Is each of these one thing spelled in different ways?",
+              "matters": "Different spellings are counted as separate things, which splits your totals and lists.",
+              "evidence": [
+                "ev_ac5e890d36bbe172",
+                "ev_30169136ca1d2fcf"
+              ]
+            },
+            {
+              "id": "read-as:workbook",
+              "observed": "One Hours entry in Timesheets, \"15.5\", is stored as text rather than as a number.",
+              "ask": "Should this entry count as the number 15.5?",
+              "matters": "Your spreadsheet may be leaving it out of hours totals, so those totals could change once it counts.",
+              "evidence": [
+                "ev_76ef27a2d1f39a8f"
+              ]
+            },
+            {
+              "id": "fixed-number:workbook",
+              "observed": "Some calculations have numbers built into them: 7 and 2 in how Week Ending is worked out in Timesheets, and 1.1 in how Charge Out is worked out in Materials.",
+              "ask": "Are these numbers fixed, so nobody ever needs to change them?",
+              "matters": "If one of them is really a rate or limit that changes, it is easier to manage as a setting.",
+              "evidence": [
+                "ev_79241ca735341eab",
+                "ev_4b139d5b6ae27e25",
+                "ev_b5b0681d6789a69e"
+              ]
+            },
+            {
+              "id": "live-dates:workbook",
+              "observed": "Days Open in Change Orders counts up to today's date for pending items, so it changes every day.",
+              "ask": "Should Days Open keep updating every day?",
+              "matters": "The figures saved in your spreadsheet were only correct on the day it was last saved.",
+              "evidence": [
+                "ev_486e332c2dbc69dc"
+              ]
+            },
+            {
+              "id": "no-identifier:workbook",
+              "observed": "No column in Timesheets is different on every row; for example, Date has only 26 different values across 40 rows.",
+              "ask": "Can each Timesheets entry be given its own number automatically?",
+              "matters": "Every entry needs something unique so it can be found and corrected without mixing it up with another.",
+              "evidence": [
+                "ev_f0ed55b45147d64b"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "inventory-purchasing",
+          "ms": 32611,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 5259,
+            "outputTokens": 4005
+          },
+          "error": null,
+          "proposed": 13,
+          "accepted": 12,
+          "missing": 0,
+          "rejected": [
+            {
+              "id": "live-dates:workbook",
+              "reasons": [
+                "does not ask exactly one question"
+              ],
+              "wording": {
+                "id": "live-dates:workbook",
+                "observed": "Late? in Purchase Orders depends on today's date, so an order can become late simply as time passes.",
+                "ask": "Should Late? keep updating every day based on today's date?",
+                "matters": "The saved spreadsheet only shows which orders were late on the day it was saved.",
+                "evidence": [
+                  "ev_2b870a62010906a3"
+                ]
+              }
+            }
+          ],
+          "wordsPerQuestion": 13.1,
+          "wordsInAll": 47.8,
+          "withSpreadsheetTerms": 0,
+          "wordings": [
+            {
+              "id": "missing-results:uq_c6a668ee246b1c21",
+              "observed": "Stock Summary shows 3 figures that could not be tied to any of the records, forms or reports found, so they are not yet part of the new application.",
+              "ask": "Can the application go ahead without these 3 figures from Stock Summary?",
+              "matters": "If people open the spreadsheet for these figures, the application could look finished while still missing them.",
+              "evidence": [
+                "ev_94347ec3ae667d84"
+              ]
+            },
+            {
+              "id": "saved-differs:uq_bd646ed26a0a5292",
+              "observed": "In Purchase Orders, 25 Description entries show an error in the saved spreadsheet, but working them out again gives a real description, for example \"House Blend Beans 1kg\".",
+              "ask": "Is a Description like \"House Blend Beans 1kg\" what you expect to see there?",
+              "matters": "Your saved spreadsheet and its own calculation disagree here, so it needs to be clear which one shows the right Description.",
+              "evidence": [
+                "ev_9868c27a1e28b508"
+              ]
+            },
+            {
+              "id": "duplicate-id:workbook",
+              "observed": "The SKU \"CUP-12OZ-DW\" appears on 2 rows of Items, so two rows claim the same product code.",
+              "ask": "Are the 2 rows in Items with SKU \"CUP-12OZ-DW\" different items, or the same item entered twice?",
+              "matters": "If it is one item entered twice, any total that counts both rows is too high.",
+              "evidence": [
+                "ev_6f7185b94d3c4b38"
+              ]
+            },
+            {
+              "id": "typed-over:purchaseOrder.unitCost",
+              "observed": "Unit Cost in Purchase Orders is normally calculated, but on one row someone typed 19.8 where the calculation gives 21.5.",
+              "ask": "Should the typed Unit Cost of 19.8 stand instead of the calculated 21.5?",
+              "matters": "The two figures give different costs for that order, so it matters which one is correct.",
+              "evidence": [
+                "ev_a5d9859de4f71233"
+              ]
+            },
+            {
+              "id": "unlinked:item",
+              "observed": "An entry in Movements refers to MLK-OAT-1L, which is not on the Items list.",
+              "ask": "Is MLK-OAT-1L missing from Items, or typed by mistake?",
+              "matters": "Until this is settled, that entry cannot be connected to any item in Items.",
+              "evidence": [
+                "ev_afe8587d29258dab"
+              ]
+            },
+            {
+              "id": "needs-value:migration:movement",
+              "observed": "One entry in Movements has the date \"2026-11-31\", which cannot be read as a real calendar date.",
+              "ask": "Can the date on this entry in Movements be left blank for you to fill in later?",
+              "matters": "Without a proper date, this entry cannot be placed correctly in time.",
+              "evidence": [
+                "ev_00d851d26efd4a20"
+              ]
+            },
+            {
+              "id": "needs-value:migration:list",
+              "observed": "In Lists, 1 row has no PO Status filled in.",
+              "ask": "Can this PO Status entry in Lists be left blank for you to fill in later?",
+              "matters": "Only someone who knows the business can say what this status should be.",
+              "evidence": [
+                "ev_098020c902fa1083"
+              ]
+            },
+            {
+              "id": "repeated-row:migration:movement",
+              "observed": "In Movements, row 37 is an exact copy of row 36.",
+              "ask": "Did the movement in these two identical rows of Movements really happen twice?",
+              "matters": "If not, every total that includes the copy is too high.",
+              "evidence": [
+                "ev_98db25bd7076bc6d"
+              ]
+            },
+            {
+              "id": "spelling:workbook",
+              "observed": "Some entries look like one thing spelled two ways: \"Pacific Paper Co\" and \"Pacific Paper Co.\" as a supplier in Items, and \"Received\" and \"received\" as a status in Purchase Orders.",
+              "ask": "Is each of these pairs one thing spelled differently?",
+              "matters": "Different spellings can be counted as separate suppliers or statuses, splitting your lists and totals.",
+              "evidence": [
+                "ev_87ece4c29ca2aa38",
+                "ev_fe0896445e0f4977"
+              ]
+            },
+            {
+              "id": "read-as:workbook",
+              "observed": "One Qty in Movements is written as \"12\" but saved as words rather than as a number.",
+              "ask": "Should this Qty of \"12\" in Movements count as the number 12?",
+              "matters": "Spreadsheets often skip entries like this in totals, so counting it may change some quantity figures.",
+              "evidence": [
+                "ev_b132a07bac7c57c6"
+              ]
+            },
+            {
+              "id": "no-identifier:workbook",
+              "observed": "Purchase Orders and Movements have no column that is different on every row; for example, PO No has only 12 different values across 25 rows.",
+              "ask": "Can the application number the rows of Purchase Orders and Movements itself?",
+              "matters": "Each record needs something unique so it can be found and changed without mixing it up with another.",
+              "evidence": [
+                "ev_1e7d6422a21fd813",
+                "ev_6a937e92edf36d84"
+              ]
+            },
+            {
+              "id": "roles:workbook",
+              "observed": "The spreadsheet does not record who uses it or who is allowed to change what.",
+              "ask": "Do the roles of owners, editors and viewers suit how your team works?",
+              "matters": "These roles decide who on your team can see and change your records.",
+              "evidence": [
+                "ev_dc58cf4def868b5c"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "service-scheduling",
+          "ms": 32868,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 7549,
+            "outputTokens": 3972
+          },
+          "error": null,
+          "proposed": 12,
+          "accepted": 11,
+          "missing": 0,
+          "rejected": [
+            {
+              "id": "unlinked:client",
+              "reasons": [
+                "says \"2\", which its questions and evidence do not"
+              ],
+              "wording": {
+                "id": "unlinked:client",
+                "observed": "Visits has 2 visits recorded for client C999, but there is no such client in Clients.",
+                "ask": "Is C999 missing from Clients, or was it typed by mistake?",
+                "matters": "Until this is settled, those visits cannot be tied to a client, so that client's history and charges are incomplete.",
+                "evidence": [
+                  "ev_f0dd62366001c7bb"
+                ]
+              }
+            }
+          ],
+          "wordsPerQuestion": 11.5,
+          "wordsInAll": 52.1,
+          "withSpreadsheetTerms": 0,
+          "wordings": [
+            {
+              "id": "missing-results:uq_a3327fe6432e3890",
+              "observed": "Dashboard shows 3 results that could not be linked to any of the records found in your spreadsheet. They seem to include the working days left this month and a count of clients visited this month.",
+              "ask": "Can the application go ahead without these 3 results from Dashboard?",
+              "matters": "Without them, figures people open Dashboard to check would be missing.",
+              "evidence": [
+                "ev_52f4c9604c5540d0"
+              ]
+            },
+            {
+              "id": "not-calculated:schedule",
+              "observed": "In Schedule, 9 columns are filled in automatically from other sheets: Client ID, Client Name, Plan, Interval, Unit, Next Due, Due Status, Tenure (months) and Tech Name. These rules could not be carried over.",
+              "ask": "Is it acceptable for people to fill in these 9 values in Schedule by hand?",
+              "matters": "Values typed by hand, such as when a client is next due, can fall out of date when client details or plans change.",
+              "evidence": [
+                "ev_0faaff5052bf5b2f",
+                "ev_3b7e30591701fdf2",
+                "ev_ade1465bf8557228",
+                "ev_7bad7e4984b0dd20",
+                "ev_4d3301e9056b555b",
+                "ev_ecc5b47ee5866718",
+                "ev_c907139441bfff3c",
+                "ev_4a2b62640a92060b",
+                "ev_66aa65dd3c83bbf1"
+              ]
+            },
+            {
+              "id": "not-calculated:visit",
+              "observed": "In Visits, Charge is filled in automatically from the client's plan when a visit is Completed. That rule could not be carried over.",
+              "ask": "Is it acceptable for people to fill in Charge in Visits by hand?",
+              "matters": "If Charge is typed by hand, a wrong or forgotten amount would affect what you bill and your revenue figures.",
+              "evidence": [
+                "ev_ac765b053ba7d644"
+              ]
+            },
+            {
+              "id": "unlinked:setup",
+              "observed": "PREM is used as a plan in Schedule and Clients, but it is not listed in Setup.",
+              "ask": "Is PREM missing from Setup, or was it typed by mistake?",
+              "matters": "Until this is settled, the client on PREM cannot be matched to a plan in Setup.",
+              "evidence": [
+                "ev_4408a883e9c96987",
+                "ev_8ff4e3b77c8a9040"
+              ]
+            },
+            {
+              "id": "needs-value:migration:client",
+              "observed": "One client's Start Date in Clients is written as \"15th March 2026\", which could not be read as a date.",
+              "ask": "Can this Start Date in Clients be left blank for you to fill in later?",
+              "matters": "Missing information is not guessed, so this client will have no start date until someone enters it.",
+              "evidence": [
+                "ev_6c528c059b994f8a"
+              ]
+            },
+            {
+              "id": "spelling:workbook",
+              "observed": "In Visits, the Outcome column has the same results typed in different ways: \"Completed\" and \"completed\", and \"Missed - No Access\" and \"MISSED - NO ACCESS\".",
+              "ask": "Is each of these pairs the same outcome, just typed differently?",
+              "matters": "Different spellings are counted separately, so totals of completed or missed visits could come out wrong.",
+              "evidence": [
+                "ev_8443e7401a565d86",
+                "ev_83723a4d6e563f2a"
+              ]
+            },
+            {
+              "id": "read-as:workbook",
+              "observed": "One Visit Date in Visits, \"18/12/2026\", is stored as plain text rather than as a real date, so the spreadsheet may leave it out of its counts.",
+              "ask": "Should this entry be treated as a real date?",
+              "matters": "Once treated as a date, this visit will be included in counts and totals the spreadsheet may currently miss.",
+              "evidence": [
+                "ev_149b98b6ea81de8f"
+              ]
+            },
+            {
+              "id": "fixed-number:workbook",
+              "observed": "Missed (90d) in Schedule counts each client's missed visits over the last 90 days, and that 90 is written directly into the calculation.",
+              "ask": "Is 90 days a fixed rule that nobody will need to change?",
+              "matters": "If the period ever changes, it is easier to adjust as a setting than to hunt for it inside calculations.",
+              "evidence": [
+                "ev_31a1af156d9379b3"
+              ]
+            },
+            {
+              "id": "live-dates:workbook",
+              "observed": "In Schedule, Days Until Due, Missed (90d), Visits YTD and Revenue YTD depend on today's date, so their values change from day to day.",
+              "ask": "Should these figures stay up to date every day?",
+              "matters": "The figures saved in the spreadsheet were only correct on the day it was saved.",
+              "evidence": [
+                "ev_3f867623ec7f201c",
+                "ev_b74c9417b8f8ab90",
+                "ev_a01305ccbc2577de",
+                "ev_35c2c4d0c3792aca"
+              ]
+            },
+            {
+              "id": "no-identifier:workbook",
+              "observed": "Schedule has no column that marks each row as its own record.",
+              "ask": "Can the application number the rows in Schedule itself?",
+              "matters": "Every record needs its own identifier so it can be found and updated without being mixed up with another.",
+              "evidence": [
+                "ev_2a5267dec7bb29ea"
+              ]
+            },
+            {
+              "id": "roles:workbook",
+              "observed": "The spreadsheet does not record who uses it or who is allowed to change what.",
+              "ask": "Do owners, editors and viewers suit the way your team works?",
+              "matters": "Each person will only be able to see or change what their role allows.",
+              "evidence": [
+                "ev_475991097391f571"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "sales-commission",
+          "ms": 31942,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 6853,
+            "outputTokens": 3970
+          },
+          "error": null,
+          "proposed": 13,
+          "accepted": 13,
+          "missing": 0,
+          "rejected": [],
+          "wordsPerQuestion": 11.1,
+          "wordsInAll": 44.5,
+          "withSpreadsheetTerms": 1,
+          "wordings": [
+            {
+              "id": "missing-results:uq_af689be3d81c716d",
+              "observed": "Summary shows 9 results, including Top rep (attainment), that SI could not connect to the records it found in your spreadsheet.",
+              "ask": "Can the application go ahead without these 9 results from Summary?",
+              "matters": "Without them, the application could look complete while missing figures people open Summary to see.",
+              "evidence": [
+                "ev_e46fa09d5c698457"
+              ]
+            },
+            {
+              "id": "saved-differs:uq_037cf3c33daf6ded",
+              "observed": "In Deals, 37 Rep Name entries show an error. Working out the same calculation gives a real name, for example \"Tomas Reyes\".",
+              "ask": "Is a Rep Name like \"Tomas Reyes\" what you expect to see there?",
+              "matters": "The application is checked against your spreadsheet, and here the spreadsheet disagrees with its own calculation.",
+              "evidence": [
+                "ev_0afe1cc1fab01a72"
+              ]
+            },
+            {
+              "id": "not-calculated:commissionCalc",
+              "observed": "In Commission Calc, Tier Rate and Tier are worked out automatically. SI could read those calculations but could not turn them into business rules.",
+              "ask": "Is it acceptable for people to fill in these 2 values in Commission Calc by hand?",
+              "matters": "Values that are no longer worked out automatically can fall out of date when the figures behind them change.",
+              "evidence": [
+                "ev_a169cb68a6d8bee6",
+                "ev_e9a2898d2209b0da"
+              ]
+            },
+            {
+              "id": "duplicate-id:workbook",
+              "observed": "Deal ID \"D-26023\" appears on 2 rows of Deals, and those two rows are identical.",
+              "ask": "Are the rows that share this identifier separate records, or the same one entered twice?",
+              "matters": "Each deal needs its own identifier, and a deal entered twice would inflate your totals.",
+              "evidence": [
+                "ev_92f011a91162e504",
+                "ev_e27351b856d12d9b"
+              ]
+            },
+            {
+              "id": "typed-over:commissionCalc.totalPayable",
+              "observed": "Total Payable in Commission Calc is normally calculated, but on one row someone typed 2500 where the calculation gives 10572.5.",
+              "ask": "Should the typed Total Payable of 2500 stand?",
+              "matters": "This decides whether that payout is 2500 or 10572.5.",
+              "evidence": [
+                "ev_c96325db57d2a288"
+              ]
+            },
+            {
+              "id": "unlinked:rep",
+              "observed": "One deal in Deals is assigned to R08, but R08 is not listed in Reps.",
+              "ask": "Is R08 missing from Reps, or typed by mistake?",
+              "matters": "Until this is settled, that deal cannot be linked to a rep in Reps.",
+              "evidence": [
+                "ev_2155db303b8d24da"
+              ]
+            },
+            {
+              "id": "needs-value:migration:deal",
+              "observed": "One deal in Deals has no Deal Type filled in.",
+              "ask": "Can this Deal Type in Deals be left blank for you to fill in later?",
+              "matters": "Missing information is not guessed, so someone who knows the deal has to supply its type.",
+              "evidence": [
+                "ev_aed8940d874d2f58"
+              ]
+            },
+            {
+              "id": "spelling:workbook",
+              "observed": "In the Status of Deals, \"Closed Won\" is also typed as \"closed won\".",
+              "ask": "Are \"Closed Won\" and \"closed won\" the same status?",
+              "matters": "Different spellings are counted separately, so won deals could be split into two groups.",
+              "evidence": [
+                "ev_93f13e26b56c1c6b"
+              ]
+            },
+            {
+              "id": "read-as:workbook",
+              "observed": "One Deal Value in Deals, \"42250\", is stored as plain text rather than as a number.",
+              "ask": "Should this Deal Value count as the number 42250?",
+              "matters": "Spreadsheets often leave text out of totals, so counting it as a number could change your deal totals.",
+              "evidence": [
+                "ev_b4fc0aaeb1247c40"
+              ]
+            },
+            {
+              "id": "fixed-number:workbook",
+              "observed": "Some calculations have a number built into them: 3 in Quarter (Deals), 50 in Email (Reps), 4, 2 and 3 in Quarter Start, 2 in Quarter End, and 4 in Quarter Quota (all in Commission Calc).",
+              "ask": "Are these numbers fixed, with nobody needing to change them?",
+              "matters": "A number that changes, such as a rate or a limit, is easier to manage as a setting than built into a calculation.",
+              "evidence": [
+                "ev_1565620fd3c666fd",
+                "ev_3f18c35863924213",
+                "ev_472738772934d0b4",
+                "ev_15b47ea74d446814",
+                "ev_cc6ea5c97903b48c",
+                "ev_edc8ae2630b47592",
+                "ev_79c1116c0a6fdce2"
+              ]
+            },
+            {
+              "id": "live-dates:workbook",
+              "observed": "Tenure (yrs) in Reps is worked out from today's date, so it changes over time.",
+              "ask": "Should Tenure (yrs) stay up to date every day?",
+              "matters": "The spreadsheet's saved figures were only right on the day it was saved.",
+              "evidence": [
+                "ev_57c8e5f8374bb945"
+              ]
+            },
+            {
+              "id": "no-identifier:workbook",
+              "observed": "Commission Calc has no column that tells every row apart; Rep ID, for example, has only 7 different values across 24 rows.",
+              "ask": "Can the application number the rows in Commission Calc itself?",
+              "matters": "Every record needs something that identifies it on its own.",
+              "evidence": [
+                "ev_a2be43fcdfe3fc1a"
+              ]
+            },
+            {
+              "id": "roles:workbook",
+              "observed": "A spreadsheet does not say who uses it or who may change what.",
+              "ask": "Do these roles suit your team: owners, editors and viewers?",
+              "matters": "Each person can only see and change what their role allows.",
+              "evidence": [
+                "ev_51aecc672ba557af"
+              ]
+            }
+          ]
+        },
+        {
+          "slug": "ar-payments",
+          "ms": 35071,
+          "finish": "stop",
+          "usage": {
+            "inputTokens": 6779,
+            "outputTokens": 4190
+          },
+          "error": null,
+          "proposed": 14,
+          "accepted": 14,
+          "missing": 0,
+          "rejected": [],
+          "wordsPerQuestion": 11.4,
+          "wordsInAll": 43.9,
+          "withSpreadsheetTerms": 1,
+          "wordings": [
+            {
+              "id": "missing-results:uq_828f7f7fd53ae83c",
+              "observed": "Aging Summary shows 6 figures, including one for Bellbird Cafe Group, that could not be traced back to the records found elsewhere in the spreadsheet.",
+              "ask": "Can you do without these 6 Aging Summary figures for now?",
+              "matters": "If people open the spreadsheet for these figures, leaving them out could go unnoticed while the new system looks complete.",
+              "evidence": [
+                "ev_1ce123b041c35d65"
+              ]
+            },
+            {
+              "id": "not-calculated:customer",
+              "observed": "In Customers, Collections Stage is worked out automatically for all 14 customers, but that rule could not be turned into a clear business rule.",
+              "ask": "Is it acceptable for people to fill in Collections Stage by hand?",
+              "matters": "A Collections Stage typed by hand does not update itself, so it can fall out of date.",
+              "evidence": [
+                "ev_f3604cfc1d4243c7"
+              ]
+            },
+            {
+              "id": "not-calculated:invoice",
+              "observed": "In Invoices, Due Date is worked out automatically from each customer's payment terms on 36 of 37 rows, but that rule could not be turned into a clear business rule.",
+              "ask": "Is it acceptable for people to fill in Due Date by hand?",
+              "matters": "A due date typed by hand does not update itself, so it can be wrong without anyone noticing.",
+              "evidence": [
+                "ev_51a04a97b5aea8cf"
+              ]
+            },
+            {
+              "id": "duplicate-id:workbook",
+              "observed": "Invoice No \"INV-2431\" appears on 2 rows of Invoices.",
+              "ask": "Are these 2 rows two different invoices, or the same invoice entered twice?",
+              "matters": "If it is one invoice entered twice, counting both would overstate what customers owe.",
+              "evidence": [
+                "ev_fa55fcbd25b0d4ca"
+              ]
+            },
+            {
+              "id": "typed-over:invoice.balance",
+              "observed": "On one invoice, Balance was typed as 0 instead of the calculated 1985.5. The note on that invoice says \"paid cash at counter - not banked yet\".",
+              "ask": "Should the typed Balance of 0 stand for this invoice?",
+              "matters": "It decides whether this invoice counts as settled or still shows 1985.5 owing.",
+              "evidence": [
+                "ev_f9d4c5441651e891"
+              ]
+            },
+            {
+              "id": "unlinked:customer",
+              "observed": "An invoice is made out to customer C015, who is not listed in Customers.",
+              "ask": "Is C015 a customer missing from Customers, or a typing mistake?",
+              "matters": "Until it is settled, that invoice cannot be tied to a customer in Customers.",
+              "evidence": [
+                "ev_8ff00c19c34f9a2f"
+              ]
+            },
+            {
+              "id": "unlinked:invoice",
+              "observed": "A payment refers to invoice INV-2399, which is not listed in Invoices.",
+              "ask": "Is INV-2399 an invoice missing from Invoices, or a typing mistake?",
+              "matters": "Until it is settled, that payment cannot be matched to an invoice in Invoices.",
+              "evidence": [
+                "ev_f60b9a382bb13ad7"
+              ]
+            },
+            {
+              "id": "needs-value:migration:customer",
+              "observed": "One customer in Customers has no payment Terms filled in.",
+              "ask": "Can this customer's Terms in Customers be left blank for you to fill in later?",
+              "matters": "Missing information is never guessed, so this gap stays until someone fills it in.",
+              "evidence": [
+                "ev_62eb51a085c95797"
+              ]
+            },
+            {
+              "id": "needs-value:migration:payment",
+              "observed": "One payment in Payments has the date \"15/13/2026\", which is not a real date.",
+              "ask": "Can this payment date in Payments be left blank for you to fill in later?",
+              "matters": "Without a correct date, it is unclear when this payment was received.",
+              "evidence": [
+                "ev_1299072626ef8c5e"
+              ]
+            },
+            {
+              "id": "spelling:workbook",
+              "observed": "The invoice status is written as \"Paid\", \"paid\" and \"PAID\" on different invoices.",
+              "ask": "Do \"Paid\", \"paid\" and \"PAID\" all mean the same thing?",
+              "matters": "Different spellings are counted separately, so paid invoices could be split into separate groups.",
+              "evidence": [
+                "ev_103bd16d412b255d"
+              ]
+            },
+            {
+              "id": "read-as:workbook",
+              "observed": "One payment amount, \"7,001.50\", is stored as text rather than as a number.",
+              "ask": "Should \"7,001.50\" count as the amount 7001.5?",
+              "matters": "Spreadsheets often leave text out of totals, so counting it as a number may change totals that include this payment.",
+              "evidence": [
+                "ev_6380a5e35c884585"
+              ]
+            },
+            {
+              "id": "fixed-number:workbook",
+              "observed": "Aging Bucket sorts unpaid invoices into age groups using the fixed limits 30, 60 and 90.",
+              "ask": "Will the 30, 60 and 90 limits always stay the same?",
+              "matters": "Limits that may change are easier to manage when they can be adjusted without rewriting the calculation.",
+              "evidence": [
+                "ev_cac904ecc8af5d59",
+                "ev_3733db6ca5352b81",
+                "ev_93c3da096d9c9733"
+              ]
+            },
+            {
+              "id": "live-dates:workbook",
+              "observed": "Days Outstanding and Days Overdue on each invoice are counted up to today's date, so they change every day.",
+              "ask": "Should Days Outstanding and Days Overdue keep updating every day?",
+              "matters": "The figures saved in the spreadsheet were only correct on the day it was last saved.",
+              "evidence": [
+                "ev_fef827ec8e75b357",
+                "ev_30c2c6e33a7b548c"
+              ]
+            },
+            {
+              "id": "roles:workbook",
+              "observed": "The spreadsheet does not show who uses it or who is allowed to change what.",
+              "ask": "Do owners, editors and viewers suit the way your team works?",
+              "matters": "Roles decide who can see your records and who can change them.",
+              "evidence": [
+                "ev_44c04be21613c8c8"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "nebius": {
+      "protocol": "openai",
+      "endpoint": "https://api.tokenfactory.nebius.com/v1",
+      "model": "openai/gpt-oss-120b",
+      "at": "2026-12-21T22:11:08.183Z",
+      "results": [
+        {
+          "slug": "job-costing",
+          "ms": 713,
+          "finish": "",
+          "usage": null,
+          "error": "nebius answered HTTP 402: {\"error\":{\"type\":\"insufficient_quota\",\"message\":\"Payment Required: You have exhausted your budget. Please add funds to continue using the API.\",\"param\":null,\"code\":\"credit_balance_exhausted\"},\"detail\":\"Invalid request. Please check the parameters and try again. Details: Payment Required: You have ex",
+          "proposed": 0,
+          "accepted": 0,
+          "missing": 14,
+          "rejected": [],
+          "wordsPerQuestion": 0,
+          "wordsInAll": 0,
+          "withSpreadsheetTerms": 0,
+          "wordings": []
+        },
+        {
+          "slug": "inventory-purchasing",
+          "ms": 751,
+          "finish": "",
+          "usage": null,
+          "error": "nebius answered HTTP 402: {\"error\":{\"type\":\"insufficient_quota\",\"message\":\"Payment Required: You have exhausted your budget. Please add funds to continue using the API.\",\"param\":null,\"code\":\"credit_balance_exhausted\"},\"detail\":\"Invalid request. Please check the parameters and try again. Details: Payment Required: You have ex",
+          "proposed": 0,
+          "accepted": 0,
+          "missing": 13,
+          "rejected": [],
+          "wordsPerQuestion": 0,
+          "wordsInAll": 0,
+          "withSpreadsheetTerms": 0,
+          "wordings": []
+        },
+        {
+          "slug": "service-scheduling",
+          "ms": 840,
+          "finish": "",
+          "usage": null,
+          "error": "nebius answered HTTP 402: {\"error\":{\"type\":\"insufficient_quota\",\"message\":\"Payment Required: You have exhausted your budget. Please add funds to continue using the API.\",\"param\":null,\"code\":\"credit_balance_exhausted\"},\"detail\":\"Invalid request. Please check the parameters and try again. Details: Payment Required: You have ex",
+          "proposed": 0,
+          "accepted": 0,
+          "missing": 12,
+          "rejected": [],
+          "wordsPerQuestion": 0,
+          "wordsInAll": 0,
+          "withSpreadsheetTerms": 0,
+          "wordings": []
+        },
+        {
+          "slug": "sales-commission",
+          "ms": 936,
+          "finish": "",
+          "usage": null,
+          "error": "nebius answered HTTP 402: {\"error\":{\"type\":\"insufficient_quota\",\"message\":\"Payment Required: You have exhausted your budget. Please add funds to continue using the API.\",\"param\":null,\"code\":\"credit_balance_exhausted\"},\"detail\":\"Invalid request. Please check the parameters and try again. Details: Payment Required: You have ex",
+          "proposed": 0,
+          "accepted": 0,
+          "missing": 13,
+          "rejected": [],
+          "wordsPerQuestion": 0,
+          "wordsInAll": 0,
+          "withSpreadsheetTerms": 0,
+          "wordings": []
+        },
+        {
+          "slug": "ar-payments",
+          "ms": 881,
+          "finish": "",
+          "usage": null,
+          "error": "nebius answered HTTP 402: {\"error\":{\"type\":\"insufficient_quota\",\"message\":\"Payment Required: You have exhausted your budget. Please add funds to continue using the API.\",\"param\":null,\"code\":\"credit_balance_exhausted\"},\"detail\":\"Invalid request. Please check the parameters and try again. Details: Payment Required: You have ex",
+          "proposed": 0,
+          "accepted": 0,
+          "missing": 14,
+          "rejected": [],
+          "wordsPerQuestion": 0,
+          "wordsInAll": 0,
+          "withSpreadsheetTerms": 0,
+          "wordings": []
+        }
+      ]
+    }
+  }
+}

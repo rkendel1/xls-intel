@@ -1,5 +1,10 @@
 # AI and EVE in Spreadsheet Intelligence: an evidence-based assessment
 
+> **Update, 2026-12-21.** The step this document calls next has been taken: the deterministic grouping is now worded and
+> on the Understanding screen. A model may reword those decisions, only when a person asks, and only through a check.
+> It decides nothing. See [OWNER-INTERVIEW.md](OWNER-INTERVIEW.md). The question counts below predate SI's current
+> grouping of causes. What follows is the assessment as it was written.
+
 **Conclusion: no model is in SI's product path. One bounded experiment was run, on the synthetic corpus only (the
 owner interview, below). The model cuts SI's 151 open questions to 61. A plain deterministic grouping cuts them to 35.
 So the model's contribution is wording, not fewer questions, and that has not yet been tested with a real owner. It is

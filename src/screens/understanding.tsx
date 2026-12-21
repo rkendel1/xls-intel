@@ -3,6 +3,7 @@ import { useMutation, useQueryState } from "@feltdb/feltkit/react";
 import { api } from "../../feltkit/_generated/api";
 import { Badge, Failure, Hero, Loading, More, Mono, useRun } from "../ui";
 import { go } from "../App";
+import { DecisionCard, Rewording, type Shown } from "./decisions";
 
 const CLASSES = ["OBSERVED", "INFERRED", "PROPOSED"] as const;
 const MEANING: Record<string, string> = {
@@ -45,19 +46,23 @@ function FindingRow({ f, projectId }: { f: any; projectId: string }) {
 function Question({ q, projectId }: { q: any; projectId: string }) {
   const answer = useMutation(api.analysis.answer);
   const [text, setText] = useState("");
+  const [open, setOpen] = useState(false);
   const { busy, error, run } = useRun();
   return (
     <div className="finding">
       <div><strong>{q.question}</strong></div>
       <div className="small muted">{q.why}</div>
-      {q.assumption && !q.answer ? <div className="small">Our default: <strong>{q.assumption}</strong></div> : null}
-      {q.answer ? <div className="small" style={{ marginTop: 4 }}>Answered by {q.answer.by.name ?? q.answer.by.id}: <strong>{q.answer.choice ?? q.answer.text}</strong></div> : null}
+      {q.answer ? <div className="small" style={{ marginTop: 4 }}>Answered by {q.answer.by.name ?? q.answer.by.id}: <strong>{[q.answer.choice, q.answer.text].filter(Boolean).join(": ")}</strong></div> : null}
       <div className="row" style={{ marginTop: 6, flexWrap: "wrap" }}>
         {(q.options ?? []).map((o: string) => <button key={o} className={`btn small ${q.answer?.choice === o ? "primary" : ""}`} disabled={busy} onClick={() => run(() => answer({ projectId, questionId: q.id, choice: o }))}>{o}</button>)}
-        <input className="input" style={{ maxWidth: 320 }} placeholder={q.options?.length ? "Or say it in your words" : "Your answer"} value={text} onChange={(e) => setText(e.target.value)} />
-        <button className="btn small" disabled={busy || !text.trim()} onClick={() => run(async () => { await answer({ projectId, questionId: q.id, text: text.trim() }); setText(""); })}>Answer</button>
+        {q.impact === "critical" && q.options?.length ? null : <>
+          <input className="input" style={{ maxWidth: 320 }} aria-label="Your answer" placeholder={q.options?.length ? "Or say it in your words" : "Your answer"} value={text} onChange={(e) => setText(e.target.value)} />
+          <button className="btn small" disabled={busy || !text.trim()} onClick={() => run(async () => { await answer({ projectId, questionId: q.id, text: text.trim() }); setText(""); })}>Answer</button>
+        </>}
       </div>
       <Failure error={error} />
+      {q.evidence.length ? <button className="btn ghost small" onClick={() => setOpen(!open)}>{open ? "Hide" : "Show"} the cells</button> : null}
+      {open ? <Evidence projectId={projectId} keys={q.evidence} /> : null}
     </div>
   );
 }
@@ -92,15 +97,17 @@ const NOTABLE = new Set(["duplicate", "anomaly", "exception", "missing", "manual
 export function Understanding({ projectId, v }: { projectId: string; v: any }) {
   const [cls, setCls] = useState<string>("all");
   const findings = useQueryState(api.analysis.findingsOf, { projectId });
-  const questions = useQueryState(api.analysis.questionsOf, { projectId });
+  const interview = useQueryState(api.interview.get, { projectId });
   const spec = useQueryState(api.specs.get, { projectId });
   const all = (findings.data as any[] | undefined) ?? [];
   const shown = cls === "all" ? all : all.filter((f) => f.classification === cls);
-  const qs = (questions.data as any[] | undefined) ?? [];
-  const unanswered = qs.filter((q) => !q.answer && q.impact !== "minor");
-  const open = unanswered.filter((q) => !q.assumption);      // no safe default: only the customer can say
-  const decided = unanswered.filter((q) => q.assumption);    // a default we can stand behind; changeable
-  const rest = qs.filter((q) => !unanswered.includes(q));
+  const loaded = (interview.data as { decisions: Shown[] } | undefined)?.decisions;
+  const ds = loaded ?? [];
+  const yours = ds.filter((d) => d.level !== "confirm");      // what the result depends on
+  const handled = ds.filter((d) => d.level === "confirm");    // a default SI stands behind; changeable
+  const open = yours.filter((d) => d.standing.state === "open");
+  const held = yours.filter((d) => d.standing.state === "held");
+  const card = (d: Shown) => <DecisionCard key={d.id} d={d} projectId={projectId}>{d.findings.map((q) => <Question key={q.id} q={q} projectId={projectId} />)}</DecisionCard>;
   const s = (spec.data as any)?.spec;
   const rows = (name: string) => s?.migration.entities.find((m: any) => m.entity === name)?.rows;
   const notable = all.filter((f) => NOTABLE.has(f.category)).slice(0, 6);
@@ -118,34 +125,32 @@ export function Understanding({ projectId, v }: { projectId: string; v: any }) {
         ) : null}
       </Hero>
 
-      {open.length ? (
-        <div className="panel">
-          <div className="panel-head"><h2>{open.length === 1 ? "One question for you" : `${open.length} questions for you`}</h2><span className="small muted">only where your answer changes the app</span></div>
-          {open.map((q) => <Question key={q.id} q={q} projectId={projectId} />)}
+      <Failure error={interview.error} />
+      {!loaded && !interview.error ? <Loading label="Preparing your decisions" /> : null}
+      {loaded ? (
+        <div className="panel" data-decisions>
+          <div className="panel-head">
+            <h2>{open.length === 1 ? "One decision for you" : open.length ? `${open.length} decisions for you` : held.length ? "On hold" : "Nothing else needs your decision"}</h2>
+            <span className="small muted">{open.length ? "most important first" : held.length ? "You chose to wait. Nothing is built until you change that." : "You can still change any answer."}</span>
+          </div>
+          {yours.map(card)}
+          <Rewording projectId={projectId} wording={(interview.data as any).wording} total={ds.length} />
         </div>
-      ) : (
-        <div className="panel panel-pad"><span className="ok-line">✓ Nothing needs your input.</span> <span className="muted small">We understood everything we need to build it.</span></div>
-      )}
+      ) : null}
 
-      {decided.length ? (
-        <More summary={<span>We made {decided.length} sensible decision{decided.length === 1 ? "" : "s"} for you — review or change {decided.length === 1 ? "it" : "them"}</span>}>
-          <div className="panel">{decided.map((q) => <Question key={q.id} q={q} projectId={projectId} />)}</div>
+      {handled.length ? (
+        <More summary={<span>{handled.length} smaller point{handled.length === 1 ? "" : "s"} we have a sensible default for: check or change {handled.length === 1 ? "it" : "them"}</span>}>
+          <div className="panel">{handled.map(card)}</div>
         </More>
       ) : null}
 
       {notable.length ? (
         <div className="panel panel-pad stack">
-          <h2>Worth knowing</h2>
+          <h2>Worth knowing about your spreadsheet</h2>
           <ul className="small" style={{ margin: 0 }}>{notable.map((f) => <li key={f.id}>{f.title}</li>)}</ul>
-          <div className="small muted">The new app handles these for you; nothing is lost.</div>
         </div>
       ) : null}
 
-      {rest.length ? (
-        <More summary={`Answered and minor questions (${rest.length})`}>
-          <div className="panel">{rest.map((q) => <Question key={q.id} q={q} projectId={projectId} />)}</div>
-        </More>
-      ) : null}
       <More summary={`Everything we found, with the cells behind it (${all.length})`}>
         <ul className="small muted" style={{ margin: 0 }}>{CLASSES.map((c) => <li key={c}><Badge value={c} /> {MEANING[c]}</li>)}</ul>
         <div className="panel">

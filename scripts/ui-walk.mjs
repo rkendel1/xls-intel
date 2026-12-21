@@ -48,6 +48,7 @@ try {
   await page.getByText(/Healthy|Not answering/).waitFor({ timeout: 15000 });
   await shot("09-running");
   await screen("Evolution");
+  await page.getByText("Make a specific change yourself").click();
   await page.getByLabel("Field name").fill("PO number");
   await shot("10-change");
   await page.getByRole("button", { name: /Continue to approval/ }).click(); await page.waitForTimeout(2000);

@@ -173,9 +173,32 @@ export const questions = app.collection(
     options: s.optional(s.array(s.string())),
     assumption: s.optional(s.string({ maxLength: 1000 })),
     affects: s.string(),
-    answer: s.optional(s.object({ choice: s.optional(s.string({ maxLength: 500 })), text: s.optional(s.string({ maxLength: 2000 })), by: actor, at: s.number() })),
+    answer: s.optional(s.object({ choice: s.optional(s.string({ maxLength: 500 })), text: s.optional(s.string({ maxLength: 2000 })), by: actor, at: s.number(),
+      /** The decision this answer came from: what was asked, in whose words ("si" or "model:<provider>/<model>"), and the choice made. */
+      via: s.optional(s.object({ decision: s.string(), asked: s.string({ maxLength: 2000 }), wordedBy: s.string(), chose: s.string({ maxLength: 500 }), effect: s.string(), note: s.optional(s.string({ maxLength: 1500 })) })) })),
   },
   { tenant: true, indexes: [{ fields: ["analysisId"] }, { fields: ["projectId"] }] },
+);
+
+/**
+ * A model's rewording of the owner's decisions, as checked (assist/wording.ts): what may be shown, what was refused and
+ * why, and which model at which endpoint wrote it. Only words: choices, consequences and answers are never in here.
+ */
+export const wordings = app.collection(
+  "interview_wordings",
+  {
+    projectId: s.string(),
+    analysisId: s.string(),
+    status: s.enum(["worded", "failed"]),
+    proposed: s.integer(),
+    accepted: s.unknown(),
+    rejected: s.unknown(),
+    model: s.object({ provider: s.string(), model: s.string(), endpoint: s.optional(s.string()), protocol: s.optional(s.string()), generationId: s.optional(s.string()), inputDigest: s.optional(s.string()), durationMs: s.optional(s.number()), inputTokens: s.optional(s.number()), outputTokens: s.optional(s.number()) }),
+    error: s.optional(s.string({ maxLength: 2000 })),
+    createdBy: actor,
+    createdAt: s.number(),
+  },
+  { tenant: true, indexes: [{ fields: ["projectId"] }, { fields: ["analysisId"] }] },
 );
 
 /** A version of the business-process specification. Immutable once written; identified by its content digest. */
