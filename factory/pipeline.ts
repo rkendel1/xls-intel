@@ -16,8 +16,9 @@ import { Computer, type Rec } from "../engine/runtime.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FELTKIT = join(ROOT, "node_modules", "@feltdb", "feltkit", "bin", "feltkit.js");
+const TSC = join(ROOT, "node_modules", "typescript", "bin", "tsc");
 const APPBOUNDRY = join(ROOT, "node_modules", "@appport", "appboundry", "package.json");
-export const GENERATOR = `spreadsheet-intelligence-factory/1 (feltkit ${version("@feltdb/feltkit")}, appboundry ${version("@appport/appboundry")})`;
+export const GENERATOR = `spreadsheet-intelligence-factory/2 (feltkit ${version("@feltdb/feltkit")}, appboundry ${version("@appport/appboundry")})`;
 
 function version(pkg: string) { try { return JSON.parse(readFileSync(join(ROOT, "node_modules", pkg, "package.json"), "utf8")).version; } catch { return "missing"; } }
 function appboundryBin(): string {
@@ -53,10 +54,13 @@ export function writeProject(gen: Generated, dir: string) {
 
 export interface BuildResult { ok: boolean; artifact?: string; manifestSha256?: string; moduleSha256?: string; evidence: StepEvidence[] }
 
+/** Builds the AppBoundry artifact, after checking the generated source type-checks: the customer keeps this source. */
 export function build(dir: string, appName: string): BuildResult {
-  const evidence = [run("build", [FELTKIT, "build", "--target", "appboundry"], dir)];
+  const evidence = [run("typecheck", [TSC, "--noEmit", "-p", "."], dir)];
+  if (evidence[0].exitCode !== 0) return { ok: false, evidence };
+  evidence.push(run("build", [FELTKIT, "build", "--target", "appboundry"], dir));
   const artifact = join(dir, `${appName}.app`);
-  if (evidence[0].exitCode !== 0 || !existsSync(join(artifact, "manifest.json"))) return { ok: false, evidence };
+  if (evidence[1].exitCode !== 0 || !existsSync(join(artifact, "manifest.json"))) return { ok: false, evidence };
   const manifest = readFileSync(join(artifact, "manifest.json"));
   const module = readFileSync(join(artifact, "module.wasm"));
   return { ok: true, artifact, manifestSha256: createHash("sha256").update(manifest).digest("hex"), moduleSha256: createHash("sha256").update(module).digest("hex"), evidence };

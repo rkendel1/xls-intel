@@ -16,7 +16,7 @@ const dir = join(out, "source");
 writeProject(gen, dir);
 console.log("generated", gen.files.length, "files", gen.digest);
 const b = build(dir, gen.appName);
-console.log("build", b.ok, b.evidence[0].exitCode, b.evidence[0].output.slice(-1500));
+console.log("build", b.ok, b.evidence.map((e) => `${e.step}=${e.exitCode}`).join(" "), b.evidence.at(-1)!.output.slice(-1500));
 if (!b.ok) process.exit(1);
 const t = testArtifact(dir);
 console.log("tests", t.ok, t.passed, t.failed, t.evidence.output.slice(-3000));

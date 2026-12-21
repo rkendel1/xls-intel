@@ -123,7 +123,7 @@ export const COLLECTIONS: Record<string, any> = { ${spec.entities.map((e) => `${
 export const LIMIT = 5000;
 
 export function entitySpec(name: string): any {
-  const e = (SPEC.entities as any[]).find((x) => x.name === name);
+  const e = (SPEC.entities as unknown as any[]).find((x) => x.name === name);
   if (!e) fail("NOT_FOUND", \`No entity \${name}\`);
   return e;
 }
@@ -131,7 +131,7 @@ export function entitySpec(name: string): any {
 export async function params(ctx: any): Promise<Record<string, any>> {
   const stored = await ctx.db.find(settings, {}, { limit: 500 });
   const out: Record<string, any> = {};
-  for (const p of SPEC.parameters as any[]) {
+  for (const p of SPEC.parameters as unknown as any[]) {
     const s = stored.find((x: any) => x.name === p.name);
     out[p.name] = s ? (s.num ?? s.text ?? null) : p.value;
   }
@@ -141,7 +141,7 @@ export async function params(ctx: any): Promise<Record<string, any>> {
 /** All records and a computer over them: lookups and totals span tables, as the workbook's formulas did. */
 export async function computer(ctx: any): Promise<{ c: Computer; data: Record<string, Rec[]> }> {
   const data: Record<string, Rec[]> = {};
-  for (const e of SPEC.entities as any[]) data[e.name] = await ctx.db.find(COLLECTIONS[e.name], {}, { limit: LIMIT });
+  for (const e of SPEC.entities as unknown as any[]) data[e.name] = await ctx.db.find(COLLECTIONS[e.name], {}, { limit: LIMIT });
   return { c: new Computer(SPEC as any, data, await params(ctx), Date.now()), data };
 }
 
@@ -153,7 +153,7 @@ export { today };
 export async function validate(ctx: any, entity: string, values: Record<string, any>, existing: Rec | null) {
   const e = entitySpec(entity);
   const merged: Record<string, any> = { ...(existing ?? {}), ...values };
-  for (const f of e.fields as any[]) {
+  for (const f of e.fields as unknown as any[]) {
     if (f.calc) { if (f.name in values) fail("INVALID_ARGUMENT", \`\${f.label} is calculated; it cannot be set\`); continue; }
     const v = merged[f.name];
     const blank = v === undefined || v === null || v === "";
@@ -187,13 +187,13 @@ import { app } from "./app.js";
 import { computer } from "./_logic.js";
 import { SPEC } from "./_spec.js";
 
-export const list = app.query({ access: "data.read", handler: () => (SPEC.reports as any[]).map((r) => ({ name: r.name, label: r.label })) });
+export const list = app.query({ access: "data.read", handler: () => (SPEC.reports as unknown as any[]).map((r) => ({ name: r.name, label: r.label })) });
 
 export const run = app.query({
   access: "data.read",
   args: { name: s.string() },
   handler: async (ctx, { name }) => {
-    const r = (SPEC.reports as any[]).find((x) => x.name === name);
+    const r = (SPEC.reports as unknown as any[]).find((x) => x.name === name);
     if (!r) fail("NOT_FOUND", \`No report \${name}\`);
     const { c } = await computer(ctx);
     return {
@@ -214,14 +214,14 @@ import { SPEC } from "./_spec.js";
 
 export const list = app.query({
   access: "data.read",
-  handler: async (ctx) => { const p = await params(ctx); return (SPEC.parameters as any[]).map((x) => ({ name: x.name, label: x.label, value: p[x.name], initial: x.value })); },
+  handler: async (ctx) => { const p = await params(ctx); return (SPEC.parameters as unknown as any[]).map((x) => ({ name: x.name, label: x.label, value: p[x.name], initial: x.value })); },
 });
 
 export const set = app.mutation({
   access: "settings.write",
   args: { name: s.string(), value: s.union([s.number(), s.string({ maxLength: 500 })]) },
   handler: async (ctx, { name, value }) => {
-    const p = (SPEC.parameters as any[]).find((x) => x.name === name);
+    const p = (SPEC.parameters as unknown as any[]).find((x) => x.name === name);
     if (!p) fail("NOT_FOUND", \`No setting \${name}\`);
     if (typeof p.value === "number" && typeof value !== "number") fail("INVALID_ARGUMENT", \`\${p.label} is a number\`);
     const by = ctx.auth.requirePrincipal().id;
@@ -248,12 +248,14 @@ import { SPEC, SPEC_DIGEST, SPEC_VERSION } from "./_spec.js";
 
 export const about = app.query({
   access: "public",
-  handler: () => ({ title: ${JSON.stringify(spec.app.title)}, purpose: ${JSON.stringify(spec.app.purpose)}, specVersion: SPEC_VERSION, specDigest: SPEC_DIGEST, source: ${J(spec.source)}, entities: (SPEC.entities as any[]).map((e) => ({ name: e.name, label: e.label, fields: e.fields })), workflows: SPEC.workflows, roles: SPEC.roles }),
+  handler: () => ({ title: ${JSON.stringify(spec.app.title)}, purpose: ${JSON.stringify(spec.app.purpose)}, specVersion: SPEC_VERSION, specDigest: SPEC_DIGEST, source: ${J(spec.source)}, entities: (SPEC.entities as unknown as any[]).map((e) => ({ name: e.name, label: e.label, fields: e.fields })), workflows: SPEC.workflows, roles: SPEC.roles }),
 });
 `);
 
   // ---- Frontend ---------------------------------------------------------------------------------------------------
-  add("src/main.tsx", FRONTEND);
+  // The screens are real source files (factory/templates), the same for every application: they read the specification.
+  add("src/main.tsx", readFileSync(join(HERE, "templates", "main.tsx"), "utf8"));
+  add("src/styles.css", readFileSync(join(HERE, "templates", "styles.css"), "utf8"));
 
   // ---- Tests the customer keeps ------------------------------------------------------------------------------------
   add("tests/migration.json", J({ records: plan.records, expectations: plan.expectations, reportExpectations: plan.reportExpectations }) + "\n");
@@ -334,7 +336,7 @@ export const remove = app.mutation({
   },
 });
 ${wf ? `
-const WORKFLOW = (SPEC.workflows as any[]).find((w) => w.entity === ENTITY)!;
+const WORKFLOW = (SPEC.workflows as unknown as any[]).find((w) => w.entity === ENTITY)!;
 
 /** The next status (${wf.states.join(" → ")}). ${wf.transitions === "forward-one" ? "One step forward at a time; owners may set any status." : "Any status."} ${wf.stamps.length ? `Entering ${wf.stamps.map((s) => `${s.state} records ${s.field}`).join("; ")}.` : ""} */
 export const advance = app.mutation({
@@ -349,7 +351,7 @@ export const advance = app.mutation({
     const next = states[from + 1];
     if (WORKFLOW.transitions === "forward-one" && to !== next && !ctx.auth.has("status.any")) fail("FAILED_PRECONDITION", next ? \`The next status is \${next}\` : "This is the last status");
     const set: Record<string, unknown> = { ${wf.field}: to };
-    for (const st of WORKFLOW.stamps) if (st.state === to && !cur[st.field]) set[st.field] = today();
+    for (const st of WORKFLOW.stamps) if (st.state === to && !(cur as Record<string, unknown>)[st.field]) set[st.field] = today();
     await ctx.db.patch(${e.collection}, id, { ...set, revision: cur.revision + 1, updatedAt: Date.now() });
     await record(ctx, ENTITY, id, "status", { from: cur.${wf.field} ?? null, to, ...set });
   },
@@ -411,12 +413,12 @@ const editor = { id: "eddie", roles: ["editor"] };
 const viewer = { id: "vera", roles: ["viewer"] };
 const q = (n: string) => ref<"query">(n);
 const m = (n: string) => ref<"mutation">(n);
-const coll = (entity: string) => (SPEC.entities as any[]).find((e) => e.name === entity).collection;
+const coll = (entity: string) => (SPEC.entities as unknown as any[]).find((e) => e.name === entity).collection;
 const same = (a: any, b: any) => (typeof a === "number" && typeof b === "number" ? Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)) : (a ?? "") === (b ?? "") || JSON.stringify(a) === JSON.stringify(b));
 
 async function migrated() {
   const t = await createArtifactTestApp(ARTIFACT);
-  for (const e of SPEC.entities as any[]) {
+  for (const e of SPEC.entities as unknown as any[]) {
     const rows = M.records.filter((r: any) => r.entity === e.name).map((r: any) => ({ sourceRow: r.sourceRow, flags: r.flags, values: r.values }));
     for (let i = 0; i < rows.length; i += 200) await t.as(owner).mutation(m(\`\${e.collection}:importRows\`), { rows: rows.slice(i, i + 200) });
   }
@@ -426,7 +428,7 @@ async function migrated() {
 test("migrated records compute what the workbook computed", async () => {
   const t = await migrated();
   try {
-    for (const e of SPEC.entities as any[]) {
+    for (const e of SPEC.entities as unknown as any[]) {
       const rows = (await t.as(viewer).query(q(\`\${e.collection}:list\`), {})) as any[];
       assert.equal(rows.length, M.records.filter((r: any) => r.entity === e.name).length, \`\${e.label}: every row migrated\`);
       for (const x of M.expectations.filter((x: any) => x.entity === e.name && !x.volatile)) {
@@ -435,7 +437,7 @@ test("migrated records compute what the workbook computed", async () => {
         assert.ok(same(r[x.field], x.workbook), \`\${x.ref}: workbook \${JSON.stringify(x.workbook)}, application \${JSON.stringify(r[x.field])}\`);
       }
     }
-    for (const r of SPEC.reports as any[]) {
+    for (const r of SPEC.reports as unknown as any[]) {
       const out = (await t.as(viewer).query(q("reports:run"), { name: r.name })) as any;
       for (const x of M.reportExpectations.filter((x: any) => x.report === r.name)) {
         const got = x.metric === "value" ? out.outputs.find((o: any) => o.label === x.label)?.value : out.rows.find((row: any) => row.label === x.label)?.metrics[x.metric];
@@ -448,7 +450,7 @@ test("migrated records compute what the workbook computed", async () => {
 test("roles: viewers read only; editors write but do not remove or import", async () => {
   const t = await migrated();
   try {
-    const e = (SPEC.entities as any[])[0];
+    const e = (SPEC.entities as unknown as any[])[0];
     await assert.rejects(t.as(viewer).mutation(m(\`\${e.collection}:create\`), { values: {} }), { code: "FORBIDDEN" });
     const [row] = (await t.as(viewer).query(q(\`\${e.collection}:list\`), {})) as any[];
     await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:remove\`), { id: row.id }), { code: "FORBIDDEN" });
@@ -459,12 +461,12 @@ test("roles: viewers read only; editors write but do not remove or import", asyn
 test("rules hold for new records: required, lists, references and unique identifiers", async () => {
   const t = await migrated();
   try {
-    for (const e of SPEC.entities as any[]) {
+    for (const e of SPEC.entities as unknown as any[]) {
       const rows = (await t.as(viewer).query(q(\`\${e.collection}:list\`), {})) as any[];
       const clean = rows.find((r) => !(r.flags ?? []).length);
       if (!clean) continue;
       const inputs = Object.fromEntries(e.fields.filter((f: any) => !f.calc && clean[f.name] !== undefined).map((f: any) => [f.name, clean[f.name]]));
-      const wf = (SPEC.workflows as any[]).find((w) => w.entity === e.name);
+      const wf = (SPEC.workflows as unknown as any[]).find((w) => w.entity === e.name);
       if (wf) { inputs[wf.field] = wf.states[0]; for (const st of wf.stamps) delete inputs[st.field]; }
       if (e.idField) {
         if (e.uniqueId) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:create\`), { values: inputs }), { code: "CONFLICT" }, \`\${e.label}: duplicate \${e.idField} refused\`);
@@ -483,8 +485,8 @@ test("rules hold for new records: required, lists, references and unique identif
 test("workflow: one step at a time, dates recorded, owners may set any status", async () => {
   const t = await migrated();
   try {
-    for (const wf of SPEC.workflows as any[]) {
-      const e = (SPEC.entities as any[]).find((x) => x.name === wf.entity);
+    for (const wf of SPEC.workflows as unknown as any[]) {
+      const e = (SPEC.entities as unknown as any[]).find((x) => x.name === wf.entity);
       const rows = (await t.as(viewer).query(q(\`\${e.collection}:list\`), {})) as any[];
       const r = rows.find((x) => x[wf.field] === wf.states[0] && !(x.flags ?? []).length) ?? rows.find((x) => x[wf.field] === wf.states[0]);
       if (!r) continue;
@@ -503,11 +505,11 @@ test("workflow: one step at a time, dates recorded, owners may set any status", 
 test("settings drive the rules; overrides are explicit and owners-only", async () => {
   const t = await migrated();
   try {
-    for (const p of (SPEC.parameters as any[]).filter((x) => typeof x.value === "number")) {
+    for (const p of (SPEC.parameters as unknown as any[]).filter((x) => typeof x.value === "number")) {
       await assert.rejects(t.as(editor).mutation(m("settings:set"), { name: p.name, value: p.value }), { code: "FORBIDDEN" });
       await t.as(owner).mutation(m("settings:set"), { name: p.name, value: p.value });
     }
-    for (const e of SPEC.entities as any[]) for (const f of e.fields.filter((f: any) => f.overridable)) {
+    for (const e of SPEC.entities as unknown as any[]) for (const f of e.fields.filter((f: any) => f.overridable)) {
       const [r] = (await t.as(viewer).query(q(\`\${e.collection}:list\`), {})) as any[];
       await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:override\`), { id: r.id, field: f.name, value: 1, reason: "x" }), { code: "FORBIDDEN" });
       await t.as(owner).mutation(m(\`\${e.collection}:override\`), { id: r.id, field: f.name, value: 12345, reason: "agreed price" });
@@ -556,128 +558,3 @@ ${spec.assumptions.map((a) => `- ${a.question} → ${a.resolution} (${a.by})`).j
 }
 
 const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-
-const FRONTEND = `/**
- * The application's screens, driven by its specification: a table per record type (calculated columns included),
- * forms that follow the rules, the status workflow, overrides, reports, settings and history.
- */
-import { StrictMode, useEffect, useMemo, useState } from "react";
-import { createRoot } from "react-dom/client";
-import { browserTokenStore, createClient, ref } from "@feltdb/feltkit/client";
-import { SPEC } from "../feltkit/_spec";
-
-// One-click sign-in from Spreadsheet Intelligence: #session=<token> is stored once and removed from the address bar
-// (a URL fragment never reaches the server).
-{
-  const hit = /[#&]session=([A-Za-z0-9_-]+)/.exec(location.hash);
-  if (hit) { browserTokenStore("app-session").set(hit[1]); history.replaceState(null, "", location.pathname + location.search); }
-}
-const client = createClient({ session: "bearer", tokens: browserTokenStore("app-session") });
-const q = (n: string, a: any = {}) => client.query(ref<"query">(n), a) as Promise<any>;
-const m = (n: string, a: any = {}) => client.mutation(ref<"mutation">(n), a) as Promise<any>;
-const ENTITIES = SPEC.entities as any[];
-
-const show = (v: any, type?: string) => {
-  if (v === null || v === undefined || v === "") return "";
-  if (typeof v === "object" && "err" in v) return v.err;
-  if (typeof v === "number") return type === "currency" ? v.toFixed(2) : type === "percent" ? \`\${Math.round(v * 10000) / 100}%\` : String(Math.round(v * 1e6) / 1e6);
-  return String(v);
-};
-
-function SignIn({ onDone }: { onDone: () => void }) {
-  const [token, setToken] = useState("");
-  const [error, setError] = useState("");
-  return (
-    <div className="card narrow">
-      <h1>{(SPEC as any).reports ? document.title : ""}</h1>
-      <p>Open this app from Spreadsheet Intelligence to sign in, or paste the access key you were given.</p>
-      <input placeholder="Access key" value={token} onChange={(e) => setToken(e.target.value)} />
-      <button onClick={async () => { try { browserTokenStore("app-session").set(token.trim()); await client.session(); onDone(); } catch (e: any) { setError(e.message); } }}>Sign in</button>
-      <details><summary>Development</summary>{["olive", "eddie", "vera"].map((u) => <button key={u} onClick={async () => { try { await client.signInAsDevUser(u); onDone(); } catch (e: any) { setError(e.message); } }}>{u}</button>)}</details>
-      {error && <p className="error">{error}</p>}
-    </div>
-  );
-}
-
-function Table({ entity }: { entity: any }) {
-  const [rows, setRows] = useState<any[]>([]);
-  const [error, setError] = useState("");
-  const [draft, setDraft] = useState<Record<string, any>>({});
-  const [history, setHistory] = useState<any[] | null>(null);
-  const wf = (SPEC.workflows as any[]).find((w) => w.entity === entity.name);
-  const load = () => q(\`\${entity.collection}:list\`).then(setRows, (e) => setError(e.message));
-  useEffect(() => { load(); setDraft({}); setHistory(null); }, [entity.name]);
-  const run = async (f: () => Promise<any>) => { setError(""); try { await f(); await load(); } catch (e: any) { setError(e.message); } };
-  const inputs = entity.fields.filter((f: any) => !f.calc && !(wf && wf.stamps.some((s: any) => s.field === f.name)));
-  const parse = (f: any, v: string) => (v === "" ? undefined : ["number", "integer", "currency", "percent"].includes(f.type) ? Number(v) : v);
-  return (
-    <div>
-      {error && <p className="error">{error}</p>}
-      <div className="scroll"><table>
-        <thead><tr>{entity.fields.map((f: any) => <th key={f.name} title={f.calc ? \`= \${f.calc.explain}\` : ""}>{f.label}{f.calc ? " ƒ" : ""}</th>)}<th /></tr></thead>
-        <tbody>{rows.map((r) => (
-          <tr key={r.id} className={(r.flags ?? []).length ? "flagged" : ""} title={(r.flags ?? []).join("\\n")}>
-            {entity.fields.map((f: any) => <td key={f.name} className={f.overridable && r[\`\${f.name}Override\`] !== undefined ? "override" : ""} title={f.overridable && r[\`\${f.name}OverrideReason\`] ? r[\`\${f.name}OverrideReason\`] : undefined}>{show(r[f.name], f.type)}</td>)}
-            <td className="actions">
-              {wf && wf.states[wf.states.indexOf(r[wf.field]) + 1] && <button onClick={() => run(() => m(\`\${entity.collection}:advance\`, { id: r.id, to: wf.states[wf.states.indexOf(r[wf.field]) + 1] }))}>→ {wf.states[wf.states.indexOf(r[wf.field]) + 1]}</button>}
-              {entity.fields.filter((f: any) => f.overridable).map((f: any) => <button key={f.name} onClick={() => { const v = prompt(\`Override \${f.label} (empty clears)\`); if (v === null) return; const reason = v === "" ? "" : prompt("Reason") ?? ""; run(() => m(\`\${entity.collection}:override\`, { id: r.id, field: f.name, value: v === "" ? null : Number(v), reason })); }}>override {f.label}</button>)}
-              <button onClick={() => q("activity:of", { entity: entity.name, id: r.id }).then(setHistory, (e) => setError(e.message))}>history</button>
-            </td>
-          </tr>))}</tbody>
-      </table></div>
-      <h3>New {entity.label.replace(/s$/, "").toLowerCase()}</h3>
-      <div className="form">{inputs.map((f: any) => (
-        <label key={f.name}>{f.label}{f.required ? " *" : ""}
-          {f.enum ? <select value={draft[f.name] ?? ""} onChange={(e) => setDraft({ ...draft, [f.name]: e.target.value || undefined })}><option value="" />{f.enum.map((x: string) => <option key={x}>{x}</option>)}</select>
-            : <input type={f.type === "date" ? "date" : ["number", "integer", "currency", "percent"].includes(f.type) ? "number" : "text"} value={draft[f.name] ?? ""} onChange={(e) => setDraft({ ...draft, [f.name]: parse(f, e.target.value) })} />}
-        </label>))}
-        <button onClick={() => run(async () => { await m(\`\${entity.collection}:create\`, { values: draft }); setDraft({}); })}>Add</button>
-      </div>
-      {history && <div className="card"><h3>History</h3><ol>{history.map((h: any) => <li key={h.seq}>{h.type} by {h.actor?.id ?? "?"}: <code>{JSON.stringify(h.data)}</code></li>)}</ol></div>}
-    </div>
-  );
-}
-
-function Reports() {
-  const [out, setOut] = useState<any[]>([]);
-  useEffect(() => { Promise.all((SPEC.reports as any[]).map((r) => q("reports:run", { name: r.name }))).then(setOut); }, []);
-  return <div>{out.map((r) => (
-    <div key={r.name} className="card"><h3>{r.label}</h3>
-      <table><thead><tr><th />{r.columns.map((c: any) => <th key={c.name}>{c.label}</th>)}</tr></thead>
-        <tbody>{r.rows.map((row: any) => <tr key={row.label}><td>{row.label}</td>{r.columns.map((c: any) => <td key={c.name}>{show(row.metrics[c.name])}</td>)}</tr>)}</tbody></table>
-      {r.outputs.map((o: any) => <p key={o.label}><b>{o.label}</b>: {show(o.value)}</p>)}
-    </div>))}</div>;
-}
-
-function Settings() {
-  const [list, setList] = useState<any[]>([]);
-  const [error, setError] = useState("");
-  const load = () => q("settings:list").then(setList);
-  useEffect(() => { load(); }, []);
-  return <div className="card">{error && <p className="error">{error}</p>}{list.map((p) => (
-    <p key={p.name}>{p.label}: <input defaultValue={p.value} onBlur={(e) => m("settings:set", { name: p.name, value: typeof p.initial === "number" ? Number(e.target.value) : e.target.value }).then(load, (x) => setError(x.message))} /></p>))}</div>;
-}
-
-function App() {
-  const [signedIn, setSignedIn] = useState<boolean | null>(null);
-  const [tab, setTab] = useState<string>(ENTITIES[0]?.name ?? "reports");
-  useEffect(() => { client.session().then((s: any) => setSignedIn(Boolean(s?.principal)), () => setSignedIn(false)); }, []);
-  const entity = useMemo(() => ENTITIES.find((e) => e.name === tab), [tab]);
-  if (signedIn === null) return null;
-  if (!signedIn) return <SignIn onDone={() => setSignedIn(true)} />;
-  return (
-    <div className="page">
-      <nav>{ENTITIES.map((e) => <button key={e.name} className={tab === e.name ? "on" : ""} onClick={() => setTab(e.name)}>{e.label}</button>)}
-        {(SPEC.reports as any[]).length > 0 && <button className={tab === "reports" ? "on" : ""} onClick={() => setTab("reports")}>Reports</button>}
-        <button className={tab === "settings" ? "on" : ""} onClick={() => setTab("settings")}>Settings</button>
-        <button onClick={async () => { await client.signOut().catch(() => {}); browserTokenStore("app-session").set(null); setSignedIn(false); }}>Sign out</button></nav>
-      {entity ? <Table entity={entity} /> : tab === "reports" ? <Reports /> : <Settings />}
-    </div>
-  );
-}
-
-const style = document.createElement("style");
-style.textContent = \`body{font:14px system-ui;margin:0;color:#1d2430} .page{padding:16px} nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap} button{padding:5px 10px;border:1px solid #c7ced8;background:#fff;border-radius:6px;cursor:pointer} button.on{background:#1d2430;color:#fff} .scroll{overflow:auto} table{border-collapse:collapse;font-size:13px} td,th{border-bottom:1px solid #e3e7ec;padding:4px 8px;text-align:left;white-space:nowrap} tr.flagged{background:#fff7e0} td.override{background:#fde8e8} .form{display:flex;flex-wrap:wrap;gap:8px;align-items:end} label{display:flex;flex-direction:column;font-size:12px} .error{color:#b00020} .card{border:1px solid #e3e7ec;border-radius:8px;padding:12px;margin:12px 0} .narrow{max-width:420px;margin:60px auto} input,select{padding:4px}\`;
-document.head.appendChild(style);
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
-`;
