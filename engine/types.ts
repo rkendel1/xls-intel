@@ -125,5 +125,11 @@ export interface Inventory {
     /** Volatile cells (TODAY/NOW) checked as of the workbook's last save, kept apart from the strict check. */
     asOfSave?: { savedAt: number; checked: number; matched: number; differ: { sheet: string; ref: string; cached: Scalar; computed: Scalar }[] };
     unsupported: { sheet: string; ref: string; fn: string }[];
+    /**
+     * Google Sheets formulas whose result spills over several cells: every spilled value Google exported, checked
+     * against the computed array. `blocked` marks a cell in the spill area that holds something other than a spilled
+     * result (Google cannot spill over it and shows #REF! at the formula).
+     */
+    spills?: { anchors: number; checked: number; matched: number; differ: { sheet: string; ref: string; anchor: string; cached: Scalar; computed: Scalar; blocked?: boolean }[] };
   };
 }

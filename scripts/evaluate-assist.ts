@@ -4,6 +4,11 @@
  *
  *   BENCH_API_KEY=… node scripts/evaluate-assist.ts [slug…]
  *
+ * The provider is configuration (scripts/provider-check.ts checks one first): SI_ASSIST_PROTOCOL (anthropic | openai,
+ * default anthropic), SI_ASSIST_ENDPOINT (default https://api.anthropic.com), ASSIST_MODEL, and the credential in
+ * SI_ASSIST_KEY or BENCH_API_KEY (a placeholder when the sandbox injects a network secret for the endpoint's host).
+ * Every result records the protocol, endpoint and model it came from.
+ *
  * The generation goes through AppPort Services' `streamGeneration` (the code FeltKit's `ctx.model.generate` runs), with
  * the Anthropic Messages protocol. What is sent: SI's questions and the evidence they cite (cell references, values
  * and details already shown to the user), never the workbook file. Writes docs/evaluation/assist-interview.md and
@@ -20,8 +25,10 @@ const ROOT = join(import.meta.dirname, "..");
 const OUT = join(ROOT, "docs", "evaluation");
 const ALL = ["job-costing", "inventory-purchasing", "service-scheduling", "sales-commission", "ar-payments"];
 const MODEL = process.env.ASSIST_MODEL ?? "claude-opus-5-5";
-const key = process.env.BENCH_API_KEY;
-if (!key) { console.error("BENCH_API_KEY is not set"); process.exit(2); }
+const PROTOCOL = process.env.SI_ASSIST_PROTOCOL ?? "anthropic";
+const ENDPOINT = process.env.SI_ASSIST_ENDPOINT ?? "https://api.anthropic.com";
+const key = process.env.SI_ASSIST_KEY ?? process.env.BENCH_API_KEY;
+if (!key) { console.error("SI_ASSIST_KEY (or BENCH_API_KEY) is not set"); process.exit(2); }
 
 const results: any[] = [];
 for (const slug of process.argv.slice(2).length ? process.argv.slice(2) : ALL) {
@@ -32,13 +39,13 @@ for (const slug of process.argv.slice(2).length ? process.argv.slice(2) : ALL) {
   const t0 = Date.now();
   let text = "", finish = "", usage: any = null, error: string | null = null;
   try {
-    const g = await streamGeneration("anthropic", { provider: "anthropic", model: MODEL, endpoint: "https://api.anthropic.com", credential: key, timeoutMs: 600_000 }, { messages: request(inp), maxTokens: 32_000 });
+    const g = await streamGeneration(PROTOCOL, { provider: new URL(ENDPOINT).hostname, model: MODEL, endpoint: ENDPOINT, credential: key, timeoutMs: 600_000 }, { messages: request(inp), maxTokens: 32_000 });
     ({ text, finish, usage } = g as any);
   } catch (e) { error = (e as Error).message; }
   const parsed = parse(text);
   const checked = validate(inp, parsed);
   const r = {
-    slug, model: MODEL, ms: Date.now() - t0, finish, usage, error,
+    slug, protocol: PROTOCOL, endpoint: ENDPOINT, model: MODEL, ms: Date.now() - t0, finish, usage, error,
     siQuestions: inp.questions.length, critical: inp.questions.filter((q) => q.impact === "critical").length,
     withoutModel: groupedWithoutModel(rec),
     proposed: parsed?.questions.length ?? 0, accepted: checked.accepted.length, rejected: checked.rejected,
@@ -50,7 +57,7 @@ for (const slug of process.argv.slice(2).length ? process.argv.slice(2) : ALL) {
   console.log(`${slug}: SI ${r.siQuestions} questions (${r.critical} critical); without a model ${r.withoutModel}; model proposed ${r.proposed}, accepted ${r.accepted}, rejected ${r.rejected.length}; covers ${(100 * r.coverage).toFixed(0)}% (${r.uncovered} uncovered, ${r.duplicated} twice); ${r.ms} ms; ${JSON.stringify(usage)}${error ? ` ERROR ${error}` : ""}`);
 }
 
-writeFileSync(join(OUT, "assist-results.json"), JSON.stringify({ model: MODEL, at: new Date().toISOString(), results }, null, 2) + "\n");
+writeFileSync(join(OUT, "assist-results.json"), JSON.stringify({ protocol: PROTOCOL, endpoint: ENDPOINT, model: MODEL, at: new Date().toISOString(), results }, null, 2) + "\n");
 const esc = (s: string) => String(s).replace(/\|/g, "\\|").replace(/\n/g, " ");
 writeFileSync(join(OUT, "assist-interview.md"), `# AI experiment: the owner interview
 

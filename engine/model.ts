@@ -57,6 +57,8 @@ export interface Unknown {
   options?: string[];
   /** What the specification assumes until the customer answers; never applied to a critical unknown. */
   assumption?: string;
+  /** Answers that do not resolve the question: choosing one keeps it unresolved (and, if critical, blocking). */
+  holds?: string[];
   affects: string;
 }
 

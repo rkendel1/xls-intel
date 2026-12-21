@@ -136,7 +136,7 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
   const decisions: ProcessSpec["migration"]["decisions"] = [];
   for (const u of rec.unknowns) {
     const a = answer(u);
-    if (a && (a.choice || a.text)) {
+    if (a && (a.choice || a.text) && !(a.choice && u.holds?.includes(a.choice))) {
       assumptions.push({ unknown: u.id, question: u.question, resolution: [a.choice, a.text].filter(Boolean).join(": "), by: "answer" });
       if (u.affects.startsWith("migration:")) decisions.push({ unknown: u.id, decision: a.choice ?? a.text! });
     } else if (u.assumption && u.impact !== "critical") {

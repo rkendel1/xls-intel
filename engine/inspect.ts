@@ -361,9 +361,10 @@ class Grid {
 }
 
 /** A resolver that reads referenced cells' cached values: each formula is checked on its own inputs. */
-export function workbookResolver(grid: Grid, host: string, names: Inventory["workbook"]["definedNames"], now: number) {
+export function workbookResolver(grid: Grid, host: string, names: Inventory["workbook"]["definedNames"], now: number, producer?: Inventory["workbook"]["producer"]) {
   return {
     now: () => now,
+    ...(producer === "google-sheets" ? { dialect: "google-sheets" as const } : {}),
     resolve(node: Node, ev: (n: Node) => Value): Value {
       if (node.k === "ref") {
         const sheet = node.sheet ?? host;
@@ -424,7 +425,7 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
           const asOf = recompute.asOfSave ??= { savedAt: workbook.savedAt, checked: 0, matched: 0, differ: [] };
           asOf.checked++;
           try {
-            const v = scalarOf(evaluate(expr as Node, workbookResolver(grid, s.name, workbook.definedNames, workbook.savedAt)));
+            const v = scalarOf(evaluate(expr as Node, workbookResolver(grid, s.name, workbook.definedNames, workbook.savedAt, workbook.producer)));
             if (sameValue(v, c.value)) asOf.matched++; else asOf.differ.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: v });
           } catch (e) { asOf.checked--; if (e instanceof UnsupportedFunction) recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: e.fn }); }
         }
@@ -433,9 +434,13 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
       if (unsupported.length) { recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: unsupported[0] }); continue; }
       recompute.checked++;
       try {
-        const v = scalarOf(evaluate(expr as Node, workbookResolver(grid, s.name, workbook.definedNames, now)));
+        const full = evaluate(expr as Node, workbookResolver(grid, s.name, workbook.definedNames, now, workbook.producer));
+        const v = scalarOf(full);
         if (sameValue(v, c.value)) recompute.matched++;
         else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: v });
+        // A Google Sheets formula that spills: its other results were exported as plain values beside it, so each is
+        // checked against the computed array (they are the inputs every reader of the spilled range depends on).
+        if (c.google === "anchor" && Array.isArray(full) && full.flat().length > 1) checkSpill(recompute, grid, s.name, c, full);
       } catch (e) {
         if (e instanceof UnsupportedFunction) { recompute.checked--; recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: e.fn }); }
         else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: { err: (e as Error).message } });
@@ -445,6 +450,21 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
   }
   const dependencies = [...deps].map(([k, n]) => { const [from, to] = k.split("\u0000"); return { from, to, formulas: n }; });
   return { version: 1, source, workbook, sheets, formulas, dependencies, recompute };
+}
+
+function checkSpill(recompute: Inventory["recompute"], grid: Grid, sheet: string, anchor: CellInv, out: Scalar[][]) {
+  const sp = recompute.spills ??= { anchors: 0, checked: 0, matched: 0, differ: [] };
+  sp.anchors++;
+  for (let i = 0; i < out.length; i++) for (let j = 0; j < (out[i]?.length ?? 0); j++) {
+    if (i === 0 && j === 0) continue;
+    const cell = grid.get(sheet, anchor.row + i, anchor.col + j);
+    const ref = cellRef({ row: anchor.row + i, col: anchor.col + j });
+    const saved = cell?.value ?? null;
+    const computed = out[i][j] ?? null;
+    sp.checked++;
+    if (sameValue(computed, saved)) sp.matched++;
+    else sp.differ.push({ sheet, ref, anchor: anchor.ref, cached: saved, computed, ...(cell && cell.google !== "spill" ? { blocked: true } : {}) });
+  }
 }
 
 const canonicalSheet = (sheets: SheetInv[], name: string) => sheets.find((s) => s.name.toLowerCase() === name.toLowerCase())?.name ?? name;

@@ -440,13 +440,13 @@ test("recompute differences are asked once per cause, not once per cell", () => 
   // A1 uses a function SI does not evaluate and the workbook saved an error there; C1:C3 read it and differ;
   // E1 is an unrelated stale value.
   const S: Cell[][] = [
-    [{ f: "_xlfn._xlws.SORT(B1:B3)", v: "#REF!" }, 3, { f: "A1*2", v: "#REF!" }, null, { f: "1+1", v: 3 }],
+    [{ f: "_xlfn._xlws.FILTER(B1:B3,B1:B3>1)", v: "#REF!" }, 3, { f: "A1*2", v: "#REF!" }, null, { f: "1+1", v: 3 }],
     [null, 1, { f: "C1+1", v: "#REF!" }],
     [null, 2, { f: "C2+1", v: "#REF!" }],
   ];
   const rec = reconstruct(inspect(xlsx({ S }), "d.xlsx", { now: NOW }), { now: NOW });
   const qs = rec.unknowns.filter((u) => /saved|SI does not evaluate/.test(u.question));
   assert.equal(qs.length, 2, qs.map((q) => q.question).join("\n"));
-  assert.ok(qs.some((q) => /^S!A1 uses SORT/.test(q.question) && /3 other cell\(s\)/.test(q.question) && /could not compute it/.test(q.question)));
+  assert.ok(qs.some((q) => /^S!A1 uses FILTER/.test(q.question) && /3 other cell\(s\)/.test(q.question) && /could not compute it/.test(q.question)));
   assert.ok(qs.some((q) => /^S!E1 saved 3 but its formula gives 2/.test(q.question)));
 });
