@@ -81,6 +81,8 @@ test("a rewording that invents, promises, steers, drops the subject or turns tec
   assert.match(why({ observed: `${d.observed} See P19.` }), /P19/);
   assert.match(why({ observed: `${d.observed} It uses a VLOOKUP.` }), /VLOOKUP/);
   assert.match(why({ ask: "Should Total Payable stand? And who typed it?" }), /exactly one question/);
+  assert.match(why({ ask: "How should the typed Total Payable be handled?" }), /choices do not answer/);
+  assert.match(why({ ask: "Should the typed Total Payable stand, or be replaced?" }), /choices do not answer/);
   assert.match(why({ evidence: [ds.find((x) => x.kind === "duplicate-id")!.evidence[0]] }), /none of its questions cite/);
   assert.match(why({ evidence: [] }), /cites no evidence/);
   assert.match(why({ id: "made:up" }), /not a decision SI asked about/);

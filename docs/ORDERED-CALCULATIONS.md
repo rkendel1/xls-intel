@@ -194,10 +194,9 @@ state is broken, which is then shown as such). A final total that matches is not
 
 ## 5. Nebius integration report
 
-> **Update, 2026-12-21.** A key is now configured. The real endpoint accepts it (24 models listed) and returns 404 for an
-> unknown model, but refuses to generate: HTTP 402, the account is out of credit. So a real generation is still
-> unverified, and Nebius integration still must not be claimed. Current status and setup:
-> [OWNER-INTERVIEW.md](OWNER-INTERVIEW.md#using-nebius-token-factory).
+> **Update, 2026-12-21.** Now verified: authenticated generation on the real endpoint, from the scripts and from SI's
+> own screen. Results by model and setup: [OWNER-INTERVIEW.md](OWNER-INTERVIEW.md). Only wording uses it. The rest of this
+> section is the earlier record.
 
 Nebius Token Factory is treated as **a provider configuration, not a dependency**. SI calls models only through
 AppPort Services' `streamGeneration`, the code FeltKit's `ctx.model.generate` runs. That path takes a protocol (OpenAI
@@ -296,8 +295,8 @@ piece of work, with its own tests, and is not part of this branch.
 | Running-total mistranslation fix | yes | yes | — | no | no |
 | Ordered fold representation | **no** (proposal) | no | no | no | no |
 | VA Calculator as a working application | **no** | no | no | no | no |
-| Nebius as an interview provider | yes, on the Understanding screen | failure modes yes; key accepted; generation **no** (HTTP 402) | no | no | no |
+| Nebius as an interview provider | yes, on the Understanding screen | yes, real endpoint (wording only) | no | no | no |
 | Macro recovery | reader exists, not wired | no | no | no | no |
 
 Not claimed: that the VA Calculator is reconstructed; Excel compatibility (the VA results came from a Google Sheets
-export); real-world generalisation (the corpus and the fixtures here are synthetic); Nebius integration.
+export); real-world generalisation (the corpus and the fixtures here are synthetic).

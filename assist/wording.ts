@@ -104,6 +104,9 @@ export function checkWording(rec: Reconstruction, ds: Decision[], out: { decisio
       reasons.push(...validate(inp, { questions: [{ ask: text, covers: d.covers, evidence: w.evidence }] }).rejected.flatMap((r) => r.reasons));
       if (!Array.isArray(w.evidence) || !w.evidence.length) reasons.push("cites no evidence");
       if ((w.ask.match(/\?/g) ?? []).length !== 1 || !w.ask.trim().endsWith("?")) reasons.push("does not ask exactly one question");
+      // The question must still be one SI's choices answer: no open question, and no either/or above a "Yes" and a "No".
+      const open = /^\s*(how|what|which|why|who|when|where)\b/i, either = /,\s*or\b/i;
+      if ((open.test(w.ask) && !open.test(d.ask)) || (/^yes\b/i.test(d.choices[0]?.label ?? "") && either.test(w.ask) && !either.test(d.ask))) reasons.push("asks something the choices do not answer");
       // A column may be called "Late?": a word SI's draft writes with a question mark is a name, not a question.
       const asks = (t: string) => (t.replace(/["“][^"”]*["”]/g, "").match(/\S+\?/g) ?? []).some((x) => !d.observed.includes(x));
       if (asks(w.observed) || asks(w.matters)) reasons.push("asks a second question");
