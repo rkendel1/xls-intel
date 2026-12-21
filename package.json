@@ -24,6 +24,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@appport/appboundry": "^1.18.0",
     "@appport/eve-world-feltdb": "0.3.0",
     "@feltdb/core": ">=0.27.0 <0.28.0",
     "@feltdb/feltkit": "^0.6.11",

@@ -1,0 +1,28 @@
+// End-to-end factory run without the SI server: node scripts/factory-smoke.ts <workbook> <outdir>
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { inspect } from "../engine/inspect.ts";
+import { reconstruct } from "../engine/reconstruct.ts";
+import { buildSpec } from "../engine/spec.ts";
+import { planMigration } from "../engine/migrate.ts";
+import { build, deploy, generate, GENERATOR, migrate, stop, testArtifact, verify, writeProject } from "../factory/pipeline.ts";
+const [file, out] = process.argv.slice(2);
+const inv = inspect(new Uint8Array(readFileSync(file)), file.split("/").pop()!);
+const rec = reconstruct(inv);
+const { spec, digest } = buildSpec(rec);
+const plan = planMigration(inv, rec, spec);
+const gen = generate(spec, plan, { specVersion: 1, specDigest: digest, generator: GENERATOR });
+const dir = join(out, "source");
+writeProject(gen, dir);
+console.log("generated", gen.files.length, "files", gen.digest);
+const b = build(dir, gen.appName);
+console.log("build", b.ok, b.evidence[0].exitCode, b.evidence[0].output.slice(-1500));
+if (!b.ok) process.exit(1);
+const t = testArtifact(dir);
+console.log("tests", t.ok, t.passed, t.failed, t.evidence.output.slice(-3000));
+const dep = await deploy(b.artifact!, join(out, "state"), { owner: "owner" });
+console.log("deployed", dep.url, dep.pid);
+console.log("migrate", await migrate(dep, spec, plan));
+const rep = await verify(dep, spec, plan, t);
+console.log("verify", rep.ok, rep.summary, rep.critical);
+if (process.argv[4] !== "--keep") stop(dep.pid);
