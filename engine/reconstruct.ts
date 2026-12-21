@@ -93,7 +93,8 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   for (const w of inv.workbook.warnings) b.find("OBSERVED", "missing", /^Exported from Google Sheets/.test(w) ? "Made in Google Sheets" : "Not inspected", w, [b.ev({ kind: "structure", detail: w })], { rule: "inspection-limit" });
   const rc = inv.recompute;
   const rcEv = b.ev({ kind: "recompute", detail: `Recomputed ${rc.checked} formulas from their inputs: ${rc.matched} match the workbook's saved values, ${rc.mismatched.length} differ; ${rc.volatile.length} are time-dependent; ${rc.unsupported.length} use unsupported functions` });
-  b.find("OBSERVED", "calculation", "Formulas recomputed", `${rc.matched} of ${rc.checked} formulas reproduce the values saved in the workbook when recalculated from their inputs.`, [rcEv], { rule: "recompute" });
+  if (!inv.formulas.length) b.find("OBSERVED", "calculation", "No formulas", "The workbook has no formulas: every value in it was typed or pasted in. There is no calculation to reconstruct; only its data and structure.", [rcEv], { rule: "recompute" });
+  else b.find("OBSERVED", "calculation", "Formulas recomputed", `${rc.matched} of ${rc.checked} formulas reproduce the values saved in the workbook when recalculated from their inputs.`, [rcEv], { rule: "recompute" });
   for (const m of rc.mismatched) {
     const e = b.ev({ kind: "cell", sheet: m.sheet, range: m.ref, detail: `Saved value ${fmt(m.cached)}, recomputed ${fmt(m.computed)}`, values: [m.cached, m.computed] });
     b.unknown({ key: `mismatch:${m.sheet}!${m.ref}`, question: `${m.sheet}!${m.ref} saved ${fmt(m.cached)} but its formula gives ${fmt(m.computed)}. Which is right?`, why: "The workbook's saved value does not follow from its own formula (stale calculation, manual calculation mode, or a function we evaluate differently).", impact: "material", evidence: [e], affects: `${m.sheet}!${m.ref}` });
@@ -670,7 +671,7 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   }
 
   // ---- Who uses it ------------------------------------------------------------------------------------------------------
-  b.unknown({ key: "roles", question: "Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?", why: "A workbook has no users or permissions; the application needs them.", impact: "material", evidence: [rcEv], assumption: "Three roles: owners manage everything and settings; editors create and update records; viewers read.", affects: "roles" });
+  b.unknown({ key: "roles", question: "Who works with this workbook, and who may change what?", why: "A workbook has no users or permissions; the application needs them.", impact: "material", evidence: [rcEv], assumption: "Three roles: owners manage everything and settings; editors create and update records; viewers read.", affects: "roles" });
 
   // ---- Purpose (an interpretation, never an observation) ------------------------------------------------------------
   const main = [...entities].sort((a, b2) => b2.fields.filter((f) => f.calc).length - a.fields.filter((f) => f.calc).length || b2.rowCount - a.rowCount)[0];
