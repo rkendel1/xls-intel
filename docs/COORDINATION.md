@@ -1,6 +1,6 @@
 # Coordinating the calculation-model work
 
-Status: **proposed, awaiting the parallel work's reply**. Recorded 2026-12-21.
+Status: **proposed; the owner decides ownership**. Recorded 2026-12-21; corrected the same day (see "Correction").
 
 Two lines of work change the same engine files. This document records who owns which files for the next increment,
 what each line holds today, and the rules for bringing them together. It is not a merge plan: nothing is merged or
@@ -38,17 +38,12 @@ typed values. See `docs/ORDERED-CALCULATIONS.md` for the measurements and the ga
 
 ## State of each line of work
 
-| | `claude/ordered-calculations` | `claude/jolly-carson-yfo8i5` (default branch) |
-|---|---|---|
-| Pushed head | `5916f99` (from `450ddf8`) | `450ddf8` |
-| Uncommitted work | none | about 430 lines in 16 files, as its session last reported. It was not committed when this was written, so it is at risk if that container is reclaimed |
-| Engine files changed | `calc.ts`, `inspect.ts`, `model.ts`, `reconstruct.ts`, `spec.ts` (two lines), `types.ts` | `calc.ts`, `formula.ts`, `inspect.ts`, `reconstruct.ts`, `types.ts` |
-| Other files changed | `tests/engine.test.ts`, `tests/ordered.test.ts`, `scripts/evaluate-corpus.ts`, `scripts/evaluate-assist.ts`, `scripts/provider-check.ts`, docs | `factory/generate.ts`, `factory/pipeline.ts`, `tests/engine.test.ts`, `docs/evaluation/*` |
+`claude/ordered-calculations` (`5916f99`, `c0aaf4e`) is merged into the default branch `claude/jolly-carson-yfo8i5`
+(pull requests #1 and #2). The default branch has since taken the interview, provider and cost work from
+`claude/nifty-sagan-tu5qws` (#3–#6). That work adds scripts, tests and documents and **changes no file in `engine/`
+or `factory/`**, so nothing in the calculation model conflicts today. Neither line of work has uncommitted changes.
 
-Files changed in both, so a merge will conflict: `engine/calc.ts`, `engine/inspect.ts`, `engine/reconstruct.ts`,
-`engine/types.ts`, `tests/engine.test.ts`.
-
-What `5916f99` already adds:
+What the merged ordered-calculations work adds:
 
 - Google and Excel `SORT`/`SORTBY` semantics
 - spill checks
@@ -57,20 +52,23 @@ What `5916f99` already adds:
 - refusal of order-dependent formulas
 - a critical question for any shown result SI cannot model
 
-On `5916f99`, SI refuses to build the VA Calculator without its combining calculation. The parallel work's last run
-generated a `va-calculator.app` (9 records, "verify true"). From its log, that appears to be a data-entry app without
-the combining calculation; this has not been inspected. Changes that let SI build that app without the critical
-question must not land.
+With these, SI refuses to build the VA Calculator without its combining calculation.
 
-## Requests to the parallel work (sent 2026-12-21)
+### Correction
 
-1. Commit the uncommitted work to a branch of its own and push it. Do not merge, rebase or force-push, and do not touch
-   `claude/ordered-calculations`.
-2. Reply with that branch's name and what the changes do in `calc.ts`, `inspect.ts`, `reconstruct.ts` and `formula.ts`.
-   That includes any overlap with `5916f99`, for example SORT evaluation or `_XLFN._XLWS.` prefix handling.
-3. Do not land changes that let SI build an application without the combining calculation and without asking.
+An earlier version of this document said the default-branch work held about 430 uncommitted lines in 16 files and that
+an application built from it lacked the combining calculation. The first part was a misreading: those lines are commit
+`450ddf8`, which was already pushed. The `va-calculator.app` was built on `450ddf8`, before the refusal above existed.
+That build shows why the refusal was needed; it is not a sign of competing work.
 
-Reply: **none yet.**
+## Coordination so far
+
+- 2026-12-21: a note proposing the ownership above was sent to the default-branch session. It asked that session to commit
+  its work (it already had) and to report its engine changes.
+- 2026-12-21: the session on `claude/nifty-sagan-tu5qws` asked who owns the fold increment. It is staying out of the six
+  files and is not pushing to `claude/ordered-calculations`. It may add new engine modules that only import from them.
+  Answered: the fold has not been started; its design is `docs/ORDERED-CALCULATIONS.md`; the owner decides between
+  keeping the increment on `claude/ordered-calculations` and handing it over.
 
 ## Rules for bringing the work together
 
