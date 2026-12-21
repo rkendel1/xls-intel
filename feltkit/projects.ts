@@ -3,7 +3,7 @@ import { fail, s } from "@feltdb/feltkit";
 import { ref } from "@feltdb/feltkit/client";
 import { existsSync, rmSync } from "node:fs";
 import { resolve, sep } from "node:path";
-import { analyses, app, approvals, blobs, changes, deployments, evidence, findings, generations, projects, questions, specs, trail, workbooks } from "./app.js";
+import { analyses, app, approvals, blobs, changeProposals, changes, deployments, evidence, findings, generations, projects, questions, specs, trail, workbooks, wordings } from "./app.js";
 import { actorOf, hostRoot, latestSpec, must, refreshSpec, remember, requireProject } from "./_si.js";
 
 export const create = app.mutation({
@@ -60,7 +60,7 @@ export const remove = app.mutation({
     const running = await ctx.db.find(deployments, { projectId: id, status: "running" }, { limit: 1 });
     if (running.length) fail("FAILED_PRECONDITION", "Stop the project's running application first; it is not deleted with the project.");
     let removed = 0;
-    for (const coll of [workbooks, blobs, analyses, evidence, findings, questions, specs, approvals, generations, deployments, changes]) {
+    for (const coll of [workbooks, blobs, analyses, evidence, findings, questions, specs, approvals, generations, deployments, changes, changeProposals, wordings]) {
       for (;;) {
         const rows = await ctx.db.find(coll, { projectId: id }, { limit: 200 });
         if (!rows.length) break;
@@ -101,7 +101,7 @@ export const fork = app.mutation({
     const an = must(await ctx.db.get(analyses, src.analysisId), "Analysis");
     const { id: _a, __version: _av, ...anFields } = an;
     const analysisId = await ctx.db.insert(analyses, { ...anFields, projectId: pid, workbookId });
-    for (const coll of [evidence, findings, questions]) {
+    for (const coll of [evidence, findings, questions, wordings]) {
       for (const r of await ctx.db.find(coll, { analysisId: src.analysisId }, { limit: 5000 })) { const { id: _i, __version: _v, ...rest } = r; await ctx.db.insert(coll, { ...rest, projectId: pid, analysisId }); }
     }
     for (const c of await ctx.db.find(changes, { projectId: id }, { limit: 500 })) if (c.specVersion <= approved.version) { const { id: _i, __version: _v, ...rest } = c; await ctx.db.insert(changes, { ...rest, projectId: pid }); }

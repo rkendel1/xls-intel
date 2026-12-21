@@ -30,8 +30,9 @@ async function run(check: string, expected: string, conn: { endpoint: string; mo
   const t0 = Date.now();
   let outcome: string;
   try {
-    const g = await streamGeneration(proto, { provider: "si-assist", ...conn }, { messages: PROMPT, maxTokens: 16 });
-    outcome = `ok: finish=${g.finish} text=${JSON.stringify(g.text.trim().slice(0, 40))} usage=${JSON.stringify(g.usage)}`;
+    const g = await streamGeneration(proto, { provider: "si-assist", ...conn }, { messages: PROMPT, maxTokens: 1024 });
+    // An empty or cut-off reply is not a working generation: a reasoning model can spend a small allowance thinking.
+    outcome = `${g.finish === "stop" && g.text.trim() ? "ok" : "no_answer"}: finish=${g.finish} text=${JSON.stringify(g.text.trim().slice(0, 40))} usage=${JSON.stringify(g.usage)}`;
   } catch (e) {
     outcome = e instanceof IntelligenceGenerationError ? `${e.problem}: ${e.message.slice(0, 160)}` : `thrown: ${(e as Error).message.slice(0, 160)}`;
   }

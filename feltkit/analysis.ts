@@ -81,6 +81,8 @@ export const answer = app.mutation({
     if (!q || q.projectId !== projectId) fail("NOT_FOUND", "No such question.");
     if (!choice && !text?.trim()) fail("INVALID_ARGUMENT", "Choose an option or write an answer.");
     if (choice && q.options && !q.options.includes(choice)) fail("INVALID_ARGUMENT", "That is not one of the options.");
+    // A critical question decides whether anything may be built: only one of its options settles it, never a remark.
+    if (!choice && q.impact === "critical" && q.options?.length) fail("INVALID_ARGUMENT", "This decides whether the application can be built: choose one of the options. You can add a remark to your choice.");
     await ctx.db.patch(questions, questionId, { answer: { ...(choice ? { choice } : {}), ...(text?.trim() ? { text: text.trim() } : {}), by: actorOf(ctx), at: Date.now() } });
     await remember(ctx, projectId, "question.answered", { question: q.question, choice: choice ?? null, text: text ?? null });
     return refreshSpec(ctx, projectId);

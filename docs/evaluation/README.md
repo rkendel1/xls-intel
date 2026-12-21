@@ -7,6 +7,7 @@ them can be run again, unchanged, on any workbook that has an answer key.
 - `<slug>.md`: one report per workbook, covering compatibility, reconstruction against the answer key, and what
   happened to the generated application.
 - `results.json`: every figure in those reports, machine-readable.
+- `interview.md`, `interview.json`: the owner's interview with and without a model (`scripts/evaluate-wording.ts`).
 - `results-baseline.json`: the first run, before any change made because of the corpus. It is kept so that every later
   figure can be compared with it.
 

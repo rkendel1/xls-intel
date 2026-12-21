@@ -345,3 +345,17 @@ details.more .panel { box-shadow: none; }
 .card-s h3 { font-size: 15px; }
 .steps button.done .n { color: var(--ok); opacity: 1; }
 .ok-line { color: var(--ok); font-weight: 600; }
+
+/* The owner's decisions (Understanding). */
+.decision { display: grid; gap: 8px; padding: 18px; }
+.decision .ask { font-size: 17px; line-height: 1.35; margin: 0; }
+.decision > .row:empty { display: none; }
+.decision .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.decision .choice { display: grid; grid-template-columns: 1fr; gap: 6px; align-content: start; justify-items: start; }
+.decision .choice .btn { padding: 6px 12px; white-space: normal; text-align: left; height: auto; }
+.decision .note { width: 100%; }
+.decision .note .input { flex: 1; min-width: 0; }
+.decision details.more { border: 0; background: none; }
+.decision details.more > summary { padding: 2px 0; }
+.decision details.more > .more-body { padding: 8px 0 0; }
+.rewording { padding: 14px 18px; display: grid; gap: 8px; justify-items: start; }

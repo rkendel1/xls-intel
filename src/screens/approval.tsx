@@ -18,6 +18,7 @@ export function Approval({ projectId }: { projectId: string; v: any }) {
   const auth = useAuth();
   const spec = useQueryState(api.specs.get, { projectId });
   const versions = useQueryState(api.specs.versions, { projectId });
+  const interview = useQueryState(api.interview.get, { projectId });
   const approve = useMutation(api.approvals.approve);
   const [accept, setAccept] = useState(false);
   const [statement, setStatement] = useState("");
@@ -29,6 +30,8 @@ export function Approval({ projectId }: { projectId: string; v: any }) {
   const answered = s.assumptions.filter((a: any) => a.by === "answer");
   const canApprove = auth.can("si.approve");
   const blocked = record.blocking.length > 0;
+  // What blocks approval, in the owner's words where a decision covers it.
+  const stops = ((interview.data as any)?.decisions ?? []).filter((d: any) => d.level === "blocks" && d.standing.state !== "decided");
 
   return (
     <div className="section">
@@ -43,7 +46,7 @@ export function Approval({ projectId }: { projectId: string; v: any }) {
             action={<button className="btn primary" disabled={busy || !canApprove || blocked || (assumed.length > 0 && !accept)}>{busy ? "Approving…" : "Approve"}</button>}>
             <p>Once you approve, we build the app, check it against your spreadsheet, and launch it. Nothing is built that you haven't approved.</p>
             <SinceLast projectId={projectId} version={record.version} spec={s} />
-            {blocked ? <div className="error">First answer: {record.blocking[0]} <button type="button" className="btn small" onClick={() => go(projectId, "understanding")}>Answer</button></div> : null}
+            {blocked ? <div className="error">{stops.length ? <>{stops[0].standing.state === "held" ? "On hold, as you chose: " : "First decide: "}{stops[0].ask}{stops.length > 1 ? ` (and ${stops.length - 1} more)` : ""}</> : <>First answer: {record.blocking[0]}</>} <button type="button" className="btn small" onClick={() => go(projectId, "understanding")}>Answer</button></div> : null}
             {assumed.length ? (
               <label className="row" style={{ marginTop: 10 }}><input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
                 <span>I'm fine with the {assumed.length} sensible default{assumed.length === 1 ? "" : "s"} used where the spreadsheet didn't say.</span></label>

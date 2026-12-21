@@ -11,7 +11,8 @@
 import type { Reconstruction } from "../engine/model.ts";
 
 export interface InterviewInput {
-  questions: { id: string; impact: string; question: string; why: string; assumption?: string; evidence: string[] }[];
+  /** `facts`: more that SI itself states about the question (its own plain wording, counts), which may be repeated. */
+  questions: { id: string; impact: string; question: string; why: string; assumption?: string; evidence: string[]; facts?: string }[];
   evidence: { id: string; where: string; detail: string }[];
 }
 export interface InterviewQuestion { ask: string; covers: string[]; evidence: string[] }
@@ -54,7 +55,7 @@ export function request(inp: InterviewInput) {
   ];
 }
 
-/** Numbers, cell references and quoted text in a string: the tokens that must be traceable to the input. */
+/** Numbers, cell references and quoted text in a string: the specifics that must be traceable to the input. */
 function claims(text: string): string[] {
   const out: string[] = [];
   for (const m of text.matchAll(/"([^"]{2,})"|“([^”]{2,})”/g)) out.push((m[1] ?? m[2]).trim());
@@ -62,6 +63,22 @@ function claims(text: string): string[] {
   return out;
 }
 const norm = (s: string) => s.replace(/\$(?=[A-Z]{0,3}\$?\d)/gi, "").toLowerCase().replace(/[,\s]+/g, " ").replace(/%/g, "").trim();
+
+const REF = /\b[A-Z]{1,3}\d{1,7}\b/g;
+const numbers = (s: string) => new Set([...s.replace(/\$/g, "").replace(REF, " ").replace(/(\d),(?=\d{3}\b)/g, "$1").matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0])));
+/**
+ * Whether the source states a claim. Numbers and references are compared whole: "5" is not in "1850", nor E2 in E26.
+ * A percentage may be written either way round (0.22, 22%), and a row number may come from a reference to that row.
+ */
+function stated(claim: string, text: string, source: string): boolean {
+  if (/^[A-Z]{1,3}\d{1,7}$/.test(claim)) return new RegExp(`\\b${claim}\\b`).test(source.replace(/\$/g, ""));
+  if (/^\d[\d,]*(?:\.\d+)?%?$/.test(claim)) {
+    const n = Number(claim.replace(/[,%]/g, "")), known = numbers(source);
+    if (known.has(n) || (claim.endsWith("%") && [...known].some((k) => Math.abs(k * 100 - n) < 1e-9))) return true;
+    return !claim.endsWith("%") && /\brows?\b/i.test(text) && [...source.replace(/\$/g, "").matchAll(REF)].some((m) => m[0].endsWith(claim) && m[0].replace(/^[A-Z]+/, "") === claim);
+  }
+  return norm(source).includes(norm(claim));
+}
 
 export function parse(text: string): { questions: InterviewQuestion[] } | null {
   const body = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "");
@@ -87,8 +104,8 @@ export function validate(inp: InterviewInput, out: { questions: InterviewQuestio
     const allowed = new Set(covers.flatMap((id) => byId.get(id)?.evidence ?? []));
     for (const id of cites) if (!ev.has(id)) reasons.push(`cites ${id}, which does not exist`); else if (!allowed.has(id)) reasons.push(`cites ${id}, which none of its questions cite`);
     // Grounding: everything specific it says must appear in what it covers.
-    const source = norm(covers.map((id) => byId.get(id)).filter(Boolean).flatMap((u) => [u!.question, u!.why, u!.assumption ?? "", ...u!.evidence.map((e) => `${ev.get(e)?.where ?? ""} ${ev.get(e)?.detail ?? ""}`)]).join(" \n "));
-    for (const c of claims(q?.ask ?? "")) if (!source.includes(norm(c))) reasons.push(`says "${c}", which its questions and evidence do not`);
+    const source = (covers.map((id) => byId.get(id)).filter(Boolean).flatMap((u) => [u!.question, u!.why, u!.assumption ?? "", u!.facts ?? "", ...u!.evidence.map((e) => `${ev.get(e)?.where ?? ""} ${ev.get(e)?.detail ?? ""}`)]).join(" \n "));
+    for (const c of claims(q?.ask ?? "")) if (!stated(c, q.ask, source)) reasons.push(`says "${c}", which its questions and evidence do not`);
     if (reasons.length) { res.rejected.push({ question: q, reasons }); continue; }
     res.accepted.push(q);
     for (const id of covers) seen.set(id, (seen.get(id) ?? 0) + 1);

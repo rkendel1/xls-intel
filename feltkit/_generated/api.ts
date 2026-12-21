@@ -7,9 +7,10 @@ import type * as app_module from "../app.js";
 import type * as approvals_module from "../approvals.js";
 import type * as changes_module from "../changes.js";
 import type * as generations_module from "../generations.js";
+import type * as interview_module from "../interview.js";
 import type * as projects_module from "../projects.js";
 import type * as specs_module from "../specs.js";
 import type * as workbooks_module from "../workbooks.js";
 
 /** Typed references to every query and mutation. Type-only imports: no backend code reaches the browser. */
-export const api = createApi<{ "activity": typeof activity_module; "analysis": typeof analysis_module; "app": typeof app_module; "approvals": typeof approvals_module; "changes": typeof changes_module; "generations": typeof generations_module; "projects": typeof projects_module; "specs": typeof specs_module; "workbooks": typeof workbooks_module }>();
+export const api = createApi<{ "activity": typeof activity_module; "analysis": typeof analysis_module; "app": typeof app_module; "approvals": typeof approvals_module; "changes": typeof changes_module; "generations": typeof generations_module; "interview": typeof interview_module; "projects": typeof projects_module; "specs": typeof specs_module; "workbooks": typeof workbooks_module }>();
