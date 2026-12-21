@@ -144,6 +144,10 @@ test("unsupported and unsafe files are rejected with a reason; CSV formula injec
     const p2 = (await a.owner.mutation(api.projects.create, { name: "Junk" })) as string;
     const r2 = (await a.owner.mutation(api.workbooks.upload, { projectId: p2, name: "x.xlsx", base64: b64(new TextEncoder().encode("\u0000\u0001not a workbook")) })) as any;
     assert.equal(r2.status, "rejected");
+    // A Google Sheets printout saved under a .gsheet name: refused, saying what it is and what to upload instead.
+    const pdf = new TextEncoder().encode("%PDF-1.4\n4 0 obj << /Creator (Google Sheets) >> endobj\n");
+    const r6 = (await a.owner.mutation(api.workbooks.upload, { projectName: "Printout", name: "Calculator.gsheet", base64: b64(pdf) })) as any;
+    assert.equal(r6.status, "rejected"); assert.match(r6.message, /PDF/); assert.match(r6.message, /File → Download → Microsoft Excel/);
     await assert.rejects(a.owner.mutation(api.workbooks.upload, { projectId: p2, name: "x.exe", base64: "AAAA" }), { code: "INVALID_ARGUMENT" });
 
     // Without a project, the upload makes one in the same transaction: a refused file leaves no empty project behind.

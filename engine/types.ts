@@ -1,4 +1,5 @@
 import type { Scalar } from "./calc.ts";
+import type { MacroAnalysis, MacroButton } from "./macros.ts";
 
 export type CellType = "n" | "s" | "b" | "e";
 export type FormatKind = "general" | "date" | "percent" | "currency" | "number" | "text";
@@ -103,6 +104,8 @@ export interface Inventory {
   workbook: {
     date1904: boolean;
     macros: boolean;
+    /** The macro project, read as text and analysed statically (never run); or why it could not be read. */
+    macroProject?: { readable: true; analysis: MacroAnalysis } | { readable: false; reason: string; buttons: MacroButton[] };
     definedNames: { name: string; ref: string; sheet?: string; range?: string; hidden: boolean; scope?: string }[];
     externalLinks: number;
     warnings: string[];

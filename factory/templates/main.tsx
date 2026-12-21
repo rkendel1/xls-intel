@@ -11,6 +11,7 @@ import { StrictMode, useCallback, useEffect, useMemo, useState, type ReactNode }
 import { createRoot } from "react-dom/client";
 import { browserTokenStore, createClient, ref } from "@feltdb/feltkit/client";
 import { SPEC } from "../feltkit/_spec";
+import { actions, lockedReason, toCsv, type RuleWorkflow } from "../feltkit/_rules";
 import "./styles.css";
 
 // One-click sign-in from Spreadsheet Intelligence: #session=<token> is stored once and removed from the address bar
@@ -25,8 +26,8 @@ const m = (n: string, a: any = {}) => client.mutation(ref<"mutation">(n), a) as 
 
 // ---- The specification, typed for the screens --------------------------------------------------------------------
 type Field = { name: string; label: string; type: string; required?: boolean; enum?: string[]; enforceEnum?: boolean; reference?: { entity: string; field: string; enforce: boolean }; calc?: { explain: string; formula: string; volatile: boolean }; overridable?: boolean; identifier?: boolean };
-type Entity = { name: string; collection: string; label: string; idField?: string; uniqueId?: boolean; fields: Field[] };
-type Workflow = { entity: string; field: string; states: string[]; transitions: "forward-one" | "any"; stamps: { field: string; state: string }[] };
+type Entity = { name: string; collection: string; label: string; idField?: string; uniqueId?: boolean; fields: Field[]; partOf?: { entity: string; field: string } };
+type Workflow = RuleWorkflow;
 const ENTITIES = SPEC.entities as unknown as Entity[];
 const WORKFLOWS = SPEC.workflows as unknown as Workflow[];
 const REPORTS = SPEC.reports as unknown as { name: string; label: string }[];
@@ -34,6 +35,30 @@ const PARAMS = SPEC.parameters as unknown as { name: string; label: string; valu
 const entityOf = (name: string) => ENTITIES.find((e) => e.name === name)!;
 const workflowOf = (e: Entity) => WORKFLOWS.find((w) => w.entity === e.name);
 const NUMERIC = new Set(["number", "integer", "currency", "percent"]);
+/** The specification's role words → this application's permissions (as the backend maps them). */
+const PERM: Record<string, string> = { read: "data.read", write: "data.write", settings: "settings.write", override: "override.write", setAnyStatus: "status.any", import: "import.run", approve: "workflow.approve" };
+/** Lines of each kind that belong to a document, from the loaded records (for "complete before submitting"). */
+function linesOf(ctx: { data: Record<string, any[]> }, e: Entity, r: any): { counts: Record<string, number>; labels: Record<string, string> } {
+  const counts: Record<string, number> = {}, labels: Record<string, string> = {};
+  for (const l of ENTITIES.filter((x) => x.partOf?.entity === e.name)) { counts[l.name] = (ctx.data[l.name] ?? []).filter((x) => e.idField && String(x[l.partOf!.field]) === String(r[e.idField])).length; labels[l.name] = one(l).toLowerCase(); }
+  return { counts, labels };
+}
+/** Why a record can't be changed now: its own status is locked, or its document's is. */
+function lockOf(ctx: { data: Record<string, any[]> }, e: Entity, r: any): string | null {
+  const own = lockedReason(workflowOf(e), r);
+  if (own || !e.partOf) return own;
+  const doc = entityOf(e.partOf.entity);
+  const parent = (ctx.data[doc.name] ?? []).find((x) => doc.idField && String(x[doc.idField]) === String(r[e.partOf!.field]));
+  const why = lockedReason(workflowOf(doc), parent);
+  return why ? `Its ${one(doc).toLowerCase()} ${why.charAt(0).toLowerCase()}${why.slice(1)}` : null;
+}
+function download(name: string, text: string) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
 const stamped = (e: Entity) => new Set((workflowOf(e)?.stamps ?? []).map((s) => s.field));
 
 /** The record type people work in most: the one with statuses, else the one that refers to others, else the first. */
@@ -282,6 +307,7 @@ function List({ ctx, e, filter }: { ctx: Ctx; e: Entity; filter?: string }) {
           {wf.states.map((st) => <a key={st} className={filter === `status:${st}` ? "chip on" : "chip"} href={href.list(e, `status:${st}`)}>{st} <span>{rows.filter((r) => r[wf.field] === st).length}</span></a>)}
         </div> : null}
         {filter && !filter.startsWith("status:") ? <a className="chip on" href={href.list(e)}>Showing {describeFilter(e, filter)} ✕</a> : null}
+        {shown.length ? <button className="btn small" onClick={() => download(`${e.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`, toCsv(e, shown))}>Export CSV</button> : null}
       </div>
       {!rows.length ? (
         <Empty title={`No ${many(e).toLowerCase()} yet`} action={ctx.can("data.write") ? <a className="btn primary" href={href.create(e)}>Add the first one</a> : undefined} />
@@ -318,7 +344,11 @@ function Record({ ctx, e, id }: { ctx: Ctx; e: Entity; id: string }) {
   if (!r) return <Empty title={`This ${one(e).toLowerCase()} isn't here`} action={<a className="btn" href={href.list(e)}>Back to {many(e).toLowerCase()}</a>}>It may have been removed, or the link points to a record that does not exist.</Empty>;
   const wf = workflowOf(e);
   const st = wf ? r[wf.field] : undefined;
-  const next = wf ? wf.states[wf.states.indexOf(st ?? "") + 1] : undefined;
+  const can = (w: string) => ctx.can(PERM[w] ?? w);
+  const { counts, labels } = linesOf(ctx, e, r);
+  const offered = wf ? actions(wf, e as any, r, can, counts, labels) : [];
+  const lock = lockOf(ctx, e, r);
+  const waiting = offered.length && !offered.some((a) => a.allowed) ? offered.find((a) => a.step.kind === "forward") ?? offered[0] : undefined;
   const inputs = e.fields.filter((f) => !f.calc);
   const calcs = e.fields.filter((f) => f.calc);
   const act = async (f: () => Promise<unknown>, done: string) => { setBusy(true); try { await f(); await ctx.reload(); ctx.toast.ok(done); setHist(null); } catch (x) { ctx.toast.fail(x); await ctx.reload(); } finally { setBusy(false); } };
@@ -329,12 +359,14 @@ function Record({ ctx, e, id }: { ctx: Ctx; e: Entity; id: string }) {
       <header className="page-head">
         <div><div className="eyebrow">{one(e)}</div><h1>{titleOf(e, r)} {st ? <Badge tone="status">{st}</Badge> : null}</h1>{subtitleOf(e, r) ? <p className="muted">{subtitleOf(e, r)}</p> : null}</div>
         <div className="row">
-          {wf && next && ctx.can("data.write") ? <button className="btn primary" disabled={busy} onClick={() => act(() => m(`${e.collection}:advance`, { id: r.id, to: next }), `${titleOf(e, r)} moved to ${next}`)}>Move to {next}</button> : null}
-          {ctx.can("data.write") ? <a className="btn" href={href.edit(e, r.id)}>Edit</a> : null}
+          {ctx.can("data.write") ? offered.filter((a) => a.allowed).map((a) => <button key={a.step.to + a.step.kind} data-step={a.step.label} className={a.step.kind === "return" ? "btn" : "btn primary"} disabled={busy} onClick={() => act(() => m(`${e.collection}:advance`, { id: r.id, to: a.step.to }), a.step.kind === "return" ? `${titleOf(e, r)} returned for correction` : `${titleOf(e, r)} is now ${a.step.to}`)}>{a.step.label}</button>) : null}
+          {ctx.can("data.write") && !lock ? <a className="btn" href={href.edit(e, r.id)}>Edit</a> : null}
         </div>
       </header>
 
       {(r.flags ?? []).length ? <div className="callout warn"><strong>To double-check — carried over from your spreadsheet:</strong><ul>{r.flags.map((t: string) => <li key={t}>{t}</li>)}</ul></div> : null}
+      {waiting && ctx.can("data.write") ? <div className="callout" data-waiting>{waiting.step.may && !can(waiting.step.may) ? <>Waiting for someone who may {waiting.step.may} it: <strong>{waiting.step.label}</strong>.</> : <><strong>{waiting.step.label}</strong> — {waiting.why}</>}</div> : null}
+      {lock ? <div className="callout" data-locked>{lock}</div> : null}
       {wf && !st ? <div className="callout warn">This {one(e).toLowerCase()} has no {human(wf.field).toLowerCase()}. {ctx.can("data.write") ? <>Choose one below.</> : null}</div> : null}
 
       <div className="grid-2">
@@ -378,7 +410,7 @@ function Record({ ctx, e, id }: { ctx: Ctx; e: Entity; id: string }) {
       ) : null}
 
       {related.filter((x) => x.rows.length || (ctx.can("data.write") && r[x.f.reference!.field] !== undefined)).map(({ o, f, rows }) => {
-        const add = ctx.can("data.write") && r[f.reference!.field] !== undefined ? href.create(o, { field: f.name, value: r[f.reference!.field] }, href.record(e, r.id)) : null;
+        const add = ctx.can("data.write") && !(lock && o.partOf?.entity === e.name) && r[f.reference!.field] !== undefined ? href.create(o, { field: f.name, value: r[f.reference!.field] }, href.record(e, r.id)) : null;
         const cols = defaultColumns(o).filter((c) => c.name !== f.name).slice(0, 5);
         return (
           <section className="panel" key={o.name + f.name}>
@@ -403,7 +435,7 @@ function Record({ ctx, e, id }: { ctx: Ctx; e: Entity; id: string }) {
         )}
       </details>
 
-      {ctx.can("data.remove") ? <div><button className="link-btn danger" disabled={busy} onClick={() => confirm(`Delete ${titleOf(e, r)}? This cannot be undone.`) && act(() => m(`${e.collection}:remove`, { id: r.id }), `${titleOf(e, r)} deleted`).then(() => go(href.list(e)))}>Delete this {one(e).toLowerCase()}</button></div> : null}
+      {ctx.can("data.remove") && !lock ? <div><button className="link-btn danger" disabled={busy} onClick={() => confirm(`Delete ${titleOf(e, r)}? This cannot be undone.`) && act(() => m(`${e.collection}:remove`, { id: r.id }), `${titleOf(e, r)} deleted`).then(() => go(href.list(e)))}>Delete this {one(e).toLowerCase()}</button></div> : null}
     </div>
   );
 }

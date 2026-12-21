@@ -7,6 +7,9 @@ import type { EntityModel, FieldModel, Reconstruction, SpecExpr, Unknown } from 
 import { explain } from "./reconstruct.ts";
 import { canonicalJson, sha256 } from "./sha256.ts";
 import type { Scalar } from "./calc.ts";
+import type { Step } from "./rules.ts";
+import { compose, type Use } from "./capabilities.ts";
+import { deriveProcess, invariantsOf, type Invariant, type ProcessModel } from "./process.ts";
 
 export interface SpecField {
   name: string;
@@ -29,7 +32,7 @@ export interface ProcessSpec {
   source: { workbook: string; sha256: string };
   entities: SpecEntity[];
   parameters: { name: string; label: string; value: Scalar; source?: { sheet: string; ref: string } }[];
-  workflows: { entity: string; field: string; states: string[]; transitions: "forward-one" | "any"; stamps: { field: string; state: string }[] }[];
+  workflows: { entity: string; field: string; states: string[]; transitions: "forward-one" | "any"; stamps: { field: string; state: string }[]; steps?: Step[]; lockedIn?: string[]; actors?: { submit?: string; approve?: string } }[];
   reports: { name: string; label: string; rows: { label: string; metrics: { name: string; label: string; expr: SpecExpr }[] }[]; outputs: { label: string; expr: SpecExpr }[] }[];
   roles: { name: string; label: string; may: string[] }[];
   rules: { text: string; kind: string; findings: string[] }[];
@@ -42,6 +45,13 @@ export interface ProcessSpec {
   proposals: { key: string; title: string; accepted: boolean }[];
   changeRequests: ChangeOp[];
   lineage?: { forkedFrom?: { project: string; specVersion: number; digest: string } };
+  /** The business capabilities this specification uses (engine/capabilities.ts compose): a description of it, checked
+   *  against it before generation, never a second source of truth. */
+  composition?: Use[];
+  /** The business process the application serves: who does what, in which order, and what completes it. */
+  process?: ProcessModel;
+  /** What the business relies on that no accepted proposal may change, checked against the faithful translation. */
+  invariants?: Invariant[];
 }
 
 export type ChangeOp =
@@ -110,7 +120,14 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
     }),
   }));
 
-  const workflows = rec.model.workflows.map((w) => ({ entity: w.entity, field: w.field, states: [...w.states], transitions: (isOn(`workflow:${w.entity}`) ? "forward-one" : "any") as "forward-one" | "any", stamps: isOn(`workflow:${w.entity}`) ? w.stamps.filter((s) => s.consistent).map((s) => ({ field: s.field, state: s.state })) : [] }));
+  const workflows: ProcessSpec["workflows"] = rec.model.workflows.map((w) => {
+    const ent = rec.model.entities.find((e) => e.name === w.entity);
+    const signoff = ent?.fields.find((f) => f.source.fill === "signoff")?.source.signoff ?? [];
+    const who = (state: string) => actorOf(signoff.find((x) => x.state === state)?.label);
+    const actors = { ...(who("Submitted") ? { submit: who("Submitted") } : {}), ...(who("Approved") ? { approve: who("Approved") } : {}) };
+    const base = { entity: w.entity, field: w.field, states: [...w.states], transitions: (isOn(`workflow:${w.entity}`) ? "forward-one" : "any") as "forward-one" | "any", stamps: isOn(`workflow:${w.entity}`) ? w.stamps.filter((s) => s.consistent).map((s) => ({ field: s.field, state: s.state })) : [], ...(Object.keys(actors).length ? { actors } : {}) };
+    return { ...base, ...approvalSteps(base, entities, { approver: isOn(`approver:${w.entity}`), returns: isOn(`return:${w.entity}`), complete: isOn(`complete:${w.entity}`), lock: isOn(`lock:${w.entity}`) }) };
+  });
   const parameters = rec.model.parameters.map((p) => ({ name: p.name, label: p.label, value: p.value, source: { sheet: p.source.sheet, ref: p.source.ref } }));
   const reports = rec.model.reports.map((r) => ({ name: r.name, label: r.label, rows: r.rows.map((row) => ({ label: row.label, metrics: row.metrics.map((m) => ({ name: m.name, label: m.label, expr: m.expr })) })), outputs: r.outputs.map((o) => ({ label: o.label, expr: o.expr })) }));
 
@@ -142,11 +159,7 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
     app: { name: slug(title), title, purpose: rec.model.purpose },
     source: { workbook: rec.inventory.name, sha256: rec.inventory.sha256 },
     entities, parameters, workflows, reports,
-    roles: [
-      { name: "owner", label: "Owner", may: ["read", "write", "settings", "override", "setAnyStatus", "import"] },
-      { name: "editor", label: "Editor", may: ["read", "write"] },
-      { name: "viewer", label: "Viewer", may: ["read"] },
-    ],
+    roles: rolesFor(workflows),
     rules: rec.findings.filter((f) => (f.category === "rule" || f.category === "workflow" || f.category === "relationship") && f.classification !== "PROPOSED").map((f) => ({ text: `${f.title}: ${f.statement}`, kind: f.category, findings: [f.id] })),
     preserved: [
       ...entities.flatMap((e) => e.fields.filter((f) => f.calc).map((f) => `${e.label} ${f.label} = ${f.calc!.explain}`)),
@@ -160,7 +173,15 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
     ...(d.lineage ? { lineage: d.lineage } : {}),
   };
   for (const c of d.changes ?? []) applyChange(spec, c);
+  finish(spec);
   const blocking = unresolved.filter((u) => u.impact === "critical").map((u) => u.question);
+  // A proposal never changes what the business relies on: every invariant of the faithful translation (the same
+  // workbook, answers and change requests, with no proposal accepted) must still hold.
+  if (proposals.some((p) => p.accepted)) {
+    const faithful = buildSpec(rec, { ...d, proposals: Object.fromEntries(proposals.map((p) => [p.key, false])) }).spec;
+    const now = new Set((spec.invariants ?? []).filter((i) => i.holds).map((i) => i.id));
+    for (const inv of faithful.invariants ?? []) if (inv.holds && !now.has(inv.id)) blocking.push(`An accepted proposal would break a business rule the workbook relies on: ${inv.text}`);
+  }
   // Nothing to build from: no answer turns an empty model into an application.
   if (!entities.length && !blocking.length) blocking.push(rec.model.insufficient ?? "The workbook shows no records, form or table to build an application from.");
   return { spec, digest: specDigest(spec), blocking };
@@ -168,7 +189,56 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
 
 export const specDigest = (spec: ProcessSpec) => sha256(canonicalJson(spec));
 
+/** Recomputes what the specification's content implies: its capability composition, process and invariants. */
+export function finish(spec: ProcessSpec): ProcessSpec {
+  spec.composition = compose(spec);
+  spec.process = deriveProcess(spec);
+  spec.invariants = invariantsOf(spec);
+  return spec;
+}
+
+/** "Employee signature" → "Employee", "Approved by (manager)" → "Manager": the workbook's own word for who signs. */
+export function actorOf(label: string | undefined): string | undefined {
+  if (!label) return undefined;
+  const words = label.replace(/[:()]/g, " ").replace(/\b(signature|signed|sign[- ]?off|approval|approved|approve|by|date|initials?)\b/gi, " ").replace(/\s+/g, " ").trim();
+  return words ? words[0].toUpperCase() + words.slice(1).toLowerCase() : undefined;
+}
+
+const VERB: Record<string, string> = { Submitted: "Submit", Approved: "Approve", Closed: "Close", Completed: "Complete", Paid: "Mark as paid", Received: "Mark as received", Ordered: "Place order", Shipped: "Mark as shipped" };
+
+/** Explicit steps for a workflow with an approval status, from the accepted approval proposals. Without any of them,
+ *  nothing is added and the workflow keeps its plain transition style. */
+export function approvalSteps(w: { states: string[]; transitions: "forward-one" | "any"; entity: string }, entities: SpecEntity[], on: { approver: boolean; returns: boolean; complete: boolean; lock: boolean }): { steps?: Step[]; lockedIn?: string[] } {
+  const ai = w.states.findIndex((st) => /approv/i.test(st));
+  if (ai < 1 || w.transitions !== "forward-one" || !(on.approver || on.returns || on.complete || on.lock)) return {};
+  const doc = entities.find((e) => e.name === w.entity);
+  const must = (doc?.fields ?? []).filter((f) => f.source?.cell && !f.calc && f.source.fill !== "signoff" && !/note|comment|remark|signature/i.test(f.label)).map((f) => f.name);
+  const lines = entities.filter((e) => e.partOf?.entity === w.entity).map((e) => e.name);
+  const steps: Step[] = w.states.slice(0, -1).map((from, i) => {
+    const to = w.states[i + 1];
+    return { from, to, label: VERB[to] ?? `Move to ${to}`, kind: "forward" as const, ...(on.approver && i + 1 === ai ? { may: "approve" } : {}), ...(on.complete && i === Math.max(0, ai - 2) ? { ...(must.length ? { requires: must } : {}), ...(lines.length ? { requiresLines: lines } : {}) } : {}) };
+  });
+  if (on.returns) for (let i = 1; i < ai; i++) steps.push({ from: w.states[i], to: w.states[0], label: "Return for correction", kind: "return", ...(on.approver ? { may: "approve" } : {}) });
+  return { steps, ...(on.lock ? { lockedIn: w.states.slice(Math.max(1, ai - 1)) } : {}) };
+}
+
+/** The roles: owner, editor (fills in and submits), viewer, and an approver when a step needs one. */
+export function rolesFor(workflows: ProcessSpec["workflows"]): ProcessSpec["roles"] {
+  const approval = workflows.some((w) => w.steps?.some((s) => s.may === "approve"));
+  return [
+    { name: "owner", label: "Owner", may: ["read", "write", "settings", "override", "setAnyStatus", "import", ...(approval ? ["approve"] : [])] },
+    ...(approval ? [{ name: "approver", label: "Approver", may: ["read", "write", "approve"] }] : []),
+    { name: "editor", label: "Editor", may: ["read", "write"] },
+    { name: "viewer", label: "Viewer", may: ["read"] },
+  ];
+}
+
 export function applyChange(spec: ProcessSpec, c: ChangeOp) {
+  applyOne(spec, c);
+  if (spec.composition) finish(spec);
+}
+
+function applyOne(spec: ProcessSpec, c: ChangeOp) {
   spec.changeRequests.push(c);
   if (c.op === "addField") {
     const e = spec.entities.find((x) => x.name === c.entity);
@@ -190,6 +260,12 @@ export function applyChange(spec: ProcessSpec, c: ChangeOp) {
     w.states.splice(at, 0, c.state);
     const f = spec.entities.find((e) => e.name === c.entity)?.fields.find((x) => x.name === w.field);
     if (f?.enum) f.enum = [...w.states];
+    if (w.steps) {
+      const on = { approver: w.steps.some((x) => x.may === "approve"), returns: w.steps.some((x) => x.kind === "return"), complete: w.steps.some((x) => x.requires?.length || x.requiresLines?.length), lock: Boolean(w.lockedIn?.length) };
+      const again = approvalSteps(w, spec.entities, on);
+      if (again.steps) w.steps = again.steps; else delete w.steps;
+      if (again.lockedIn) w.lockedIn = again.lockedIn; else delete w.lockedIn;
+    }
     spec.changes.push(`${c.entity} gains the status ${c.state}`);
   } else if (c.op === "renameApp") {
     spec.app.title = c.title;
@@ -242,6 +318,7 @@ export function applyChange(spec: ProcessSpec, c: ChangeOp) {
     if (e.fields.some((f) => f.name === c.field.name)) throw new Error(`${e.label} already has ${c.field.name}`);
     e.fields.push({ name: c.field.name, label: c.field.label, type: "enum", enum: [...c.states], enforceEnum: true, required: true, addedBy: "change-request" });
     spec.workflows.push({ entity: e.name, field: c.field.name, states: [...c.states], transitions: "forward-one", stamps: [] });
+    spec.roles = rolesFor(spec.workflows);
     spec.added.push(`${e.label} moves through ${c.states.join(" → ")}`);
   }
 }

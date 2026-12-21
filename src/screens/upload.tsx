@@ -19,7 +19,7 @@ function Picker({ file, onFile }: { file: File | null; onFile: (f: File | null) 
   return (
     <label className={`dropzone ${over ? "over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); onFile(e.dataTransfer.files[0] ?? null); }}>
-      <input type="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt" className="sr-only" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
+      <input type="file" accept=".xlsx,.xlsm,.csv,.tsv,.txt,.gsheet" className="sr-only" onChange={(e) => onFile(e.target.files?.[0] ?? null)} />
       {file ? <div><strong>{file.name}</strong><div className="small muted">{(file.size / 1024).toFixed(1)} KB</div></div>
         : <div><strong>Drop your spreadsheet here, or choose it</strong><div className="small muted">Excel (.xlsx) or CSV</div></div>}
     </label>

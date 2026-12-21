@@ -11,7 +11,7 @@ import { sha256 } from "../engine/sha256.ts";
 import { analyses, app, evidence, findings, projects, questions, workbooks } from "./app.js";
 import { actorOf, ENGINE_VERSION, must, putBlob, refreshSpec, remember, requireProject } from "./_si.js";
 
-const NAME = /\.(xlsx|xlsm|csv|tsv|txt|xls)$/i;
+const NAME = /\.(xlsx|xlsm|csv|tsv|txt|xls|gsheet)$/i;
 
 type Source = { kind: "google-sheets"; spreadsheetId: string; fetchedAt: number };
 
@@ -42,6 +42,9 @@ async function accept(ctx: any, projectId: string, fileId: string, name: string,
   void file;
   if (bytes.length > LIMITS.bytes) return reject("TOO_LARGE", `The file is larger than ${LIMITS.bytes / 1024 / 1024} MB.`);
   if (format === "xls") return reject("UNSUPPORTED_FORMAT", "This is a legacy .xls workbook. Save it as .xlsx and upload that; .xls is not read yet.");
+  if (format === "pdf" || format === "drive-shortcut") {
+    try { inspectWorkbook(bytes, name); } catch (e) { if (e instanceof WorkbookRejected) return reject(e.code, e.message); throw e; }
+  }
   if (format === "unknown") return reject("UNSUPPORTED_FORMAT", "This is not an XLSX workbook or a CSV file.");
   const id = await ctx.db.insert(workbooks, { ...base, status: "received" });
   await ctx.db.patch(projects, projectId, { workbookId: id, status: "analyzing", statusDetail: "Reading the workbook", updatedAt: now });

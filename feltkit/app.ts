@@ -148,7 +148,12 @@ export const findings = app.collection(
     confidence: s.optional(s.enum(["high", "medium", "low"])),
     basis: s.optional(s.string({ maxLength: 1000 })),
     source: s.string(),
-    proposal: s.optional(s.object({ key: s.string(), defaultAccepted: s.boolean(), changes: s.string(), preserves: s.string() })),
+    proposal: s.optional(s.object({
+      key: s.string(), defaultAccepted: s.boolean(), changes: s.string(), preserves: s.string(),
+      // The seven-point explanation of a business-preserving improvement; "material" proposals are never on by default.
+      kind: s.optional(s.enum(["usability", "automation", "simplification", "material"])),
+      today: s.optional(s.string()), proposed: s.optional(s.string()), eliminates: s.optional(s.string()), daily: s.optional(s.string()), assumptions: s.optional(s.string()),
+    })),
     decision: s.optional(s.object({ accepted: s.boolean(), by: actor, at: s.number() })),
   },
   { tenant: true, indexes: [{ fields: ["analysisId"] }, { fields: ["projectId"] }] },

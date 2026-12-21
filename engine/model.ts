@@ -28,7 +28,25 @@ export interface Finding {
   /** "deterministic:<rule>" or "model:<provider>/<model>". */
   source: string;
   /** Proposals: accepted by default? The customer decides. */
-  proposal?: { key: string; defaultAccepted: boolean; changes: string; preserves: string };
+  proposal?: Proposal;
+}
+/**
+ * A proposed improvement, explained the same way every time: what happens today, what would happen instead, what work
+ * it removes, which business rules it keeps, what changes day to day, what it assumes, and what the customer approves.
+ * `kind` says how far it reaches: a usability improvement, automation of work people already do, a simplification of
+ * the process, or a material change to how the business operates (never on by default).
+ */
+export interface Proposal {
+  key: string;
+  defaultAccepted: boolean;
+  changes: string;
+  preserves: string;
+  kind?: "usability" | "automation" | "simplification" | "material";
+  today?: string;
+  proposed?: string;
+  eliminates?: string;
+  daily?: string;
+  assumptions?: string;
 }
 export interface Unknown {
   id: string;
@@ -62,7 +80,7 @@ export interface FieldModel {
     /** Values no cell holds: the document's reference (the workbook's name), the document a line belongs to, or a status
      *  read from whether its signature/approval lines are filled in. */
     fill?: "document" | "partOf" | "signoff";
-    signoff?: { ref: string; state: string }[];
+    signoff?: { ref: string; state: string; label?: string }[];
   };
 }
 export interface EntityModel {

@@ -12,6 +12,8 @@ import { sha256 } from "./sha256.ts";
 import { dateFromText, numberFromText } from "./textvalues.ts";
 import type { CellInv, ColumnProfile, FormFieldInv, FormatKind, Inventory, RegionInv, SheetInv, ValidationInv } from "./types.ts";
 import { child, kids, local, parseXml, textOf, type XmlNode } from "./xml.ts";
+import { readVbaProject } from "./vba.ts";
+import { analyzeMacros, type MacroButton } from "./macros.ts";
 
 export const LIMITS = { bytes: 25 * 1024 * 1024, uncompressed: 200 * 1024 * 1024, entries: 5000, cells: 2_000_000, sheets: 200 };
 
@@ -21,7 +23,10 @@ export class WorkbookRejected extends Error {
 }
 
 /** What a file is, from its bytes (never from its name alone). */
-export function sniff(bytes: Uint8Array, name: string): "xlsx" | "xls" | "csv" | "unknown" {
+export function sniff(bytes: Uint8Array, name: string): "xlsx" | "xls" | "csv" | "pdf" | "drive-shortcut" | "unknown" {
+  if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) return "pdf"; // %PDF
+  // A Google Drive desktop ".gsheet" file is a small JSON pointer ({"url": …, "doc_id": …}), not the sheet's data.
+  if (bytes.length < 4096 && /^\s*\{[\s\S]*"doc_id"\s*:/.test(new TextDecoder("utf-8", { fatal: false }).decode(bytes))) return "drive-shortcut";
   if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) return "xlsx";
   if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) return "xls";
   const head = bytes.subarray(0, 4096);
@@ -36,6 +41,8 @@ export function inspect(bytes: Uint8Array, name: string, opts: { now?: number } 
   const kind = sniff(bytes, name);
   if (kind === "xlsx") return inspectXlsx(bytes, name, opts);
   if (kind === "csv") return inspectCsv(new TextDecoder("utf-8", { fatal: false }).decode(bytes), name, bytes, opts);
+  if (kind === "pdf") throw new WorkbookRejected("UNSUPPORTED_FORMAT", "This is a PDF, not a spreadsheet" + (/\/Creator\s*\(\s*(\xfe\xff)?[^)]*G\x00?o\x00?o\x00?g\x00?l\x00?e/.test(new TextDecoder("latin1").decode(bytes.subarray(0, 4096))) ? " (Google Sheets printed it)" : "") + ". A printout keeps the values but not the formulas, so the calculations cannot be recovered from it. In Google Sheets use File → Download → Microsoft Excel (.xlsx) and upload that, or paste the sheet's link.");
+  if (kind === "drive-shortcut") throw new WorkbookRejected("UNSUPPORTED_FORMAT", "This .gsheet file is a Google Drive shortcut: it points to the sheet but holds none of its data. Paste the sheet's link instead, or in Google Sheets use File → Download → Microsoft Excel (.xlsx) and upload that.");
   if (kind === "xls") throw new WorkbookRejected("UNSUPPORTED_FORMAT", "This is a legacy .xls (BIFF) workbook. Save it as .xlsx (File → Save As → Excel Workbook) and upload that; .xls is not read yet.");
   throw new WorkbookRejected("UNSUPPORTED_FORMAT", "This is not an XLSX workbook or a CSV file.");
 }
@@ -72,8 +79,9 @@ function readZip(bytes: Uint8Array): Record<string, Uint8Array> {
         if (total > LIMITS.uncompressed) throw new WorkbookRejected("TOO_LARGE", "The workbook expands to more than the allowed size.");
         if (f.compression !== 0 && f.compression !== 8) throw new WorkbookRejected("UNSUPPORTED_FORMAT", "The workbook uses an unsupported compression method.");
         if (f.originalSize > 0 && f.size > 0 && f.originalSize / f.size > 1000) throw new WorkbookRejected("SUSPICIOUS", "A workbook part has an implausible compression ratio.");
-        // Only parts we read; binary payloads (vbaProject.bin, embeddings) are noted, never inflated.
-        return /^(\[Content_Types\]\.xml|xl\/[^/]+\.xml|xl\/_rels\/.*|xl\/worksheets\/[^/]+\.xml|xl\/worksheets\/_rels\/.*|xl\/tables\/[^/]+\.xml|docProps\/core\.xml)$/.test(f.name);
+        // Only parts we read. The macro project is read as data (its source text), never run; other binary payloads
+        // (embeddings, ActiveX) are noted, never inflated.
+        return /^(\[Content_Types\]\.xml|xl\/[^/]+\.xml|xl\/_rels\/.*|xl\/worksheets\/[^/]+\.xml|xl\/worksheets\/_rels\/.*|xl\/tables\/[^/]+\.xml|docProps\/core\.xml|xl\/vbaProject\.bin|xl\/drawings\/[^/]+\.(vml|xml)|xl\/drawings\/_rels\/.*|xl\/ctrlProps\/[^/]+\.xml)$/.test(f.name);
       },
     });
   } catch (e) {
@@ -115,7 +123,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
   const files = readZip(bytes);
   const warnings: string[] = [];
   const macros = all.some((n) => /vbaProject\.bin$/i.test(n));
-  if (macros) warnings.push("The workbook contains a VBA macro project. It was not opened or run; behaviour implemented in macros is not visible to this inspection.");
+  if (macros) warnings.push("The workbook contains a VBA macro project. Its source was read as text and analysed; none of it was run.");
   const externalLinks = all.filter((n) => /^xl\/externalLinks\//.test(n) && n.endsWith(".xml")).length;
   if (externalLinks) warnings.push(`The workbook links to ${externalLinks} external workbook(s). Their values are not fetched; formulas that use them are evaluated from cached values only.`);
   if (all.some((n) => /^xl\/(embeddings|activeX)\//.test(n))) warnings.push("The workbook has embedded objects or ActiveX controls; they were not opened.");

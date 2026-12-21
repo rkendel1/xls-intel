@@ -8,7 +8,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { MigrationPlan } from "../engine/migrate.ts";
 import { RESERVED_COLLECTIONS } from "@feltdb/feltkit";
-import { sha256 } from "../engine/sha256.ts";
+import { canonicalJson, sha256 } from "../engine/sha256.ts";
+import { compose, contract, summarize } from "../engine/capabilities.ts";
 import type { ProcessSpec, SpecEntity, SpecField } from "../engine/spec.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,10 @@ export function dependencyVersions(root = join(HERE, "..")): Record<string, stri
 }
 
 const J = (v: unknown) => JSON.stringify(v, null, 2);
+/** The specification's role words → the generated application's FeltKit permissions. */
+export const PERMISSION: Record<string, string> = { read: "data.read", write: "data.write", settings: "settings.write", override: "override.write", setAnyStatus: "status.any", import: "import.run", approve: "workflow.approve" };
+/** Development and verification accounts: invented, generic, one per role. */
+export const DEV_USER: Record<string, { id: string; name: string }> = { owner: { id: "olive", name: "Olive Owner" }, approver: { id: "april", name: "April Approver" }, editor: { id: "eddie", name: "Eddie Editor" }, viewer: { id: "vera", name: "Vera Viewer" } };
 const NUMERIC = new Set(["number", "integer", "currency", "percent"]);
 
 function schemaFor(f: SpecField): string {
@@ -35,7 +40,7 @@ function schemaFor(f: SpecField): string {
 /** The runtime's view of the spec: only what computation needs. */
 export function runtimeSpec(spec: ProcessSpec) {
   return {
-    entities: spec.entities.map((e) => ({ name: e.name, collection: e.collection, label: e.label, idField: e.idField, uniqueId: e.uniqueId, fields: e.fields.map((f) => ({ name: f.name, label: f.label, type: f.type, required: f.required, ...(f.enum ? { enum: f.enum, enforceEnum: Boolean(f.enforceEnum) } : {}), ...(f.reference ? { reference: f.reference } : {}), ...(f.calc ? { calc: { expr: f.calc.expr, explain: f.calc.explain, formula: f.calc.formula, volatile: f.calc.volatile } } : {}), ...(f.overridable ? { overridable: true } : {}), ...(f.identifier ? { identifier: true } : {}) })) })),
+    entities: spec.entities.map((e) => ({ name: e.name, collection: e.collection, label: e.label, idField: e.idField, uniqueId: e.uniqueId, ...(e.partOf ? { partOf: e.partOf } : {}), fields: e.fields.map((f) => ({ name: f.name, label: f.label, type: f.type, required: f.required, ...(f.enum ? { enum: f.enum, enforceEnum: Boolean(f.enforceEnum) } : {}), ...(f.reference ? { reference: f.reference } : {}), ...(f.calc ? { calc: { expr: f.calc.expr, explain: f.calc.explain, formula: f.calc.formula, volatile: f.calc.volatile } } : {}), ...(f.overridable ? { overridable: true } : {}), ...(f.identifier ? { identifier: true } : {}) })) })),
     parameters: spec.parameters.map((p) => ({ name: p.name, label: p.label, value: p.value })),
     workflows: spec.workflows,
     reports: spec.reports,
@@ -63,6 +68,9 @@ export function forPlatform(spec: ProcessSpec): ProcessSpec {
 }
 
 export function generate(approved: ProcessSpec, plan: MigrationPlan, opts: { specVersion: number; specDigest: string; generator: string }): Generated {
+  // The stored composition describes the specification; one that no longer matches its content is refused.
+  const uses = compose(approved);
+  if (approved.composition && canonicalJson(approved.composition) !== canonicalJson(uses)) throw new Error("The specification's capability composition does not match its content; rebuild the specification.");
   const spec = forPlatform(approved);
   const files: { path: string; content: string }[] = [];
   const add = (path: string, content: string) => files.push({ path, content });
@@ -70,6 +78,7 @@ export function generate(approved: ProcessSpec, plan: MigrationPlan, opts: { spe
   const deps = dependencyVersions();
   const calcSrc = readFileSync(join(ENGINE, "calc.ts"), "utf8");
   const runtimeSrc = readFileSync(join(ENGINE, "runtime.ts"), "utf8");
+  const rulesSrc = readFileSync(join(ENGINE, "rules.ts"), "utf8");
   const rt = runtimeSpec(spec);
 
   add("package.json", J({
@@ -86,6 +95,7 @@ export function generate(approved: ProcessSpec, plan: MigrationPlan, opts: { spe
   // ---- Backend ---------------------------------------------------------------------------------------------------
   add("feltkit/_calc.ts", calcSrc);
   add("feltkit/_runtime.ts", runtimeSrc.replace('from "./calc.ts"', 'from "./_calc.js"'));
+  add("feltkit/_rules.ts", rulesSrc);
   add("feltkit/_spec.ts", `/** The approved process specification this application implements (version ${opts.specVersion}, sha256 ${opts.specDigest}). Generated; change the spec, not this file. */\nexport const SPEC = ${J(rt)} as const;\n\nexport const SPEC_VERSION = ${opts.specVersion};\nexport const SPEC_DIGEST = ${JSON.stringify(opts.specDigest)};\n`);
   const collections = spec.entities.map((e) => {
     const fields = e.fields.filter((f) => !f.calc).map((f) => `    ${f.name}: ${schemaFor(f)},`);
@@ -107,15 +117,11 @@ export const app = feltkit({
   name: ${JSON.stringify(name)},
   description: ${JSON.stringify(spec.app.purpose.slice(0, 300))},
   roles: {
-    owner: ["data.read", "data.write", "data.remove", "settings.write", "override.write", "status.any", "import.run"],
-    editor: ["data.read", "data.write"],
-    viewer: ["data.read"],
+${spec.roles.map((r) => `    ${r.name}: ${JSON.stringify([...r.may.map((x) => PERMISSION[x]).filter(Boolean), ...(r.name === "owner" ? ["data.remove"] : [])])},`).join("\n")}
   },
   dev: {
     users: [
-      { id: "olive", name: "Olive Owner", roles: ["owner"] },
-      { id: "eddie", name: "Eddie Editor", roles: ["editor"] },
-      { id: "vera", name: "Vera Viewer", roles: ["viewer"] },
+${spec.roles.map((r) => `      { id: ${JSON.stringify(DEV_USER[r.name]?.id ?? r.name)}, name: ${JSON.stringify(DEV_USER[r.name]?.name ?? r.label)}, roles: [${JSON.stringify(r.name)}] },`).join("\n")}
     ],
   },
 });
@@ -137,6 +143,7 @@ export const history = app.auditTrail("history", { subjects: ${JSON.stringify(sp
 import { fail } from "@feltdb/feltkit";
 import { app, history, settings, ${spec.entities.map((e) => e.collection).join(", ")} } from "./app.js";
 import { Computer, type Rec } from "./_runtime.js";
+import { fieldProblem, lockedReason } from "./_rules.js";
 import { SPEC } from "./_spec.js";
 
 void app;
@@ -166,24 +173,53 @@ export async function computer(ctx: any): Promise<{ c: Computer; data: Record<st
   return { c: new Computer(SPEC as any, data, await params(ctx), Date.now()), data };
 }
 
-const NUMERIC = new Set(["number", "integer", "currency", "percent"]);
 const today = () => new Date(Date.now()).toISOString().slice(0, 10);
 export { today };
+
+/** The specification's role words for the person making this call ("write", "approve", "setAnyStatus"). */
+const PERMISSION: Record<string, string> = ${JSON.stringify(PERMISSION)};
+export const canOf = (ctx: any) => (word: string) => Boolean(PERMISSION[word] && ctx.auth.has(PERMISSION[word]));
+
+export const workflowOf = (entity: string): any => (SPEC.workflows as unknown as any[]).find((w) => w.entity === entity);
+
+/** Refuses a change to a record whose status is locked, or to a line of a document that is (lock-after-step). */
+export async function assertEditable(ctx: any, entity: string, rec: Rec | null, values: Record<string, any> = {}) {
+  const e = entitySpec(entity);
+  const own = lockedReason(workflowOf(entity), rec);
+  if (own) fail("FAILED_PRECONDITION", own);
+  if (e.partOf) {
+    const docId = (values as any)[e.partOf.field] ?? (rec as any)?.[e.partOf.field];
+    const doc = entitySpec(e.partOf.entity);
+    if (docId !== undefined && doc.idField) {
+      const [parent] = await ctx.db.find(COLLECTIONS[doc.name], { [doc.idField]: docId }, { limit: 1 });
+      const why = lockedReason(workflowOf(doc.name), parent);
+      if (why) fail("FAILED_PRECONDITION", \`The \${doc.label.replace(/s$/, "").toLowerCase()} \${docId}: \${why}\`);
+    }
+  }
+}
+
+/** How many lines of each kind belong to a document (complete-before-step). */
+export async function lineCounts(ctx: any, entity: string, rec: Rec): Promise<{ counts: Record<string, number>; labels: Record<string, string> }> {
+  const e = entitySpec(entity);
+  const counts: Record<string, number> = {}, labels: Record<string, string> = {};
+  for (const l of SPEC.entities as unknown as any[]) {
+    if (l.partOf?.entity !== entity || !e.idField) continue;
+    counts[l.name] = (await ctx.db.find(COLLECTIONS[l.name], { [l.partOf.field]: (rec as any)[e.idField] }, { limit: LIMIT })).length;
+    labels[l.name] = l.label.replace(/s$/, "").toLowerCase();
+  }
+  return { counts, labels };
+}
 
 /** Checks a create or update against the specification's rules. \`existing\` is the record being updated. */
 export async function validate(ctx: any, entity: string, values: Record<string, any>, existing: Rec | null) {
   const e = entitySpec(entity);
   const merged: Record<string, any> = { ...(existing ?? {}), ...values };
+  const problem = fieldProblem(e, merged, values);
+  if (problem) fail("INVALID_ARGUMENT", problem);
   for (const f of e.fields as unknown as any[]) {
-    if (f.calc) { if (f.name in values) fail("INVALID_ARGUMENT", \`\${f.label} is calculated; it cannot be set\`); continue; }
+    if (f.calc || !(f.name in values)) continue;
     const v = merged[f.name];
-    const blank = v === undefined || v === null || v === "";
-    if (blank) { if (f.required) fail("INVALID_ARGUMENT", \`\${f.label} is required\`); continue; }
-    if (!(f.name in values)) continue;
-    if (NUMERIC.has(f.type) && typeof v !== "number") fail("INVALID_ARGUMENT", \`\${f.label} must be a number\`);
-    if (f.type === "integer" && !Number.isInteger(v)) fail("INVALID_ARGUMENT", \`\${f.label} must be a whole number\`);
-    if (f.type === "date" && !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(v))) fail("INVALID_ARGUMENT", \`\${f.label} must be a date (YYYY-MM-DD)\`);
-    if (f.enum && f.enforceEnum && !f.enum.includes(v)) fail("INVALID_ARGUMENT", \`\${f.label} must be one of \${f.enum.join(", ")}\`);
+    if (v === undefined || v === null || v === "") continue;
     if (f.reference?.enforce) {
       const target = entitySpec(f.reference.entity);
       const found = await ctx.db.find(COLLECTIONS[target.name], { [f.reference.field]: v }, { limit: 1 });
@@ -282,6 +318,7 @@ export const about = app.query({
   add("tests/migration.json", J({ records: plan.records, expectations: plan.expectations, reportExpectations: plan.reportExpectations }) + "\n");
   add("tests/behavior.test.ts", testFile(spec, name));
   add("README.md", readme(spec, name, opts));
+  add("capabilities.json", J({ format: "si.capabilities/1", catalog: "engine/capabilities.ts", uses: uses.map((u) => ({ ...u, name: contract(u.capability)?.name ?? u.capability })), summary: summarize(uses), shared: { "feltkit/_calc.ts": sha256(calcSrc), "feltkit/_runtime.ts": sha256(runtimeSrc), "feltkit/_rules.ts": sha256(rulesSrc), "src/main.tsx": sha256(readFileSync(join(HERE, "templates", "main.tsx"), "utf8")) } }) + "\n");
 
   const out = files.sort((a, b) => a.path.localeCompare(b.path)).map((f) => ({ ...f, sha256: sha256(f.content) }));
   return { appName: name, files: out, digest: sha256(out.map((f) => `${f.path}:${f.sha256}`).join("\n")), runtime: { calc: sha256(calcSrc), runtime: sha256(runtimeSrc) } };
@@ -296,8 +333,8 @@ function entityModule(spec: ProcessSpec, e: SpecEntity): string {
   return `/** ${e.label}: list, read, create, update, remove${wf ? ", move through its statuses" : ""}${overridable.length ? ", record overrides" : ""}, import. */
 import { fail, s } from "@feltdb/feltkit";
 import { app, ${e.collection} } from "./app.js";
-import { computer, record, today, validate } from "./_logic.js";
-${wf ? 'import { SPEC } from "./_spec.js";\n' : ""}
+import { assertEditable, canOf, computer, entitySpec, lineCounts, record, today, validate, workflowOf } from "./_logic.js";
+${wf ? 'import { checkTransition } from "./_rules.js";\n' : ""}void assertEditable; void canOf; void entitySpec; void lineCounts; void workflowOf;
 const ENTITY = ${JSON.stringify(e.name)};
 const values = ${valuesSchema};
 
@@ -325,7 +362,8 @@ export const create = app.mutation({
   args: { values },
   handler: async (ctx, { values: v }) => {
     ${wf ? `if (v.${wf.field} !== undefined && v.${wf.field} !== null && !ctx.auth.has("status.any") && v.${wf.field} !== ${JSON.stringify(wf.states[0])}) fail("FAILED_PRECONDITION", "New records start at ${wf.states[0]}");\n    ` : ""}const clean = Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined && x !== null && (x as unknown) !== ""));
-    ${wf ? `if (clean.${wf.field} === undefined) clean.${wf.field} = ${JSON.stringify(wf.states[0])};\n    ` : ""}await validate(ctx, ENTITY, clean, null);
+    ${wf ? `if (clean.${wf.field} === undefined) clean.${wf.field} = ${JSON.stringify(wf.states[0])};\n    ` : ""}await assertEditable(ctx, ENTITY, null, clean);
+    await validate(ctx, ENTITY, clean, null);
     const id = await ctx.db.insert(${e.collection}, { ...clean, revision: 1, updatedAt: Date.now() });
     await record(ctx, ENTITY, id, "created", clean);
     return id;
@@ -340,6 +378,7 @@ export const update = app.mutation({
     if (!cur) fail("NOT_FOUND", "No such record");
     if (cur.revision !== revision) fail("CONFLICT", "Someone changed this record since you opened it");
     ${wf && wf.transitions === "forward-one" ? `if (v.${wf.field} !== undefined && v.${wf.field} !== cur.${wf.field} && !ctx.auth.has("status.any")) fail("FAILED_PRECONDITION", "Change the status with its next step");\n    ` : ""}const set = Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined));
+    await assertEditable(ctx, ENTITY, cur, set);
     await validate(ctx, ENTITY, set, cur);
     await ctx.db.patch(${e.collection}, id, { ...set, revision: cur.revision + 1, updatedAt: Date.now() });
     await record(ctx, ENTITY, id, "updated", set);
@@ -352,29 +391,25 @@ export const remove = app.mutation({
   handler: async (ctx, { id }) => {
     const cur = await ctx.db.get(${e.collection}, id);
     if (!cur) fail("NOT_FOUND", "No such record");
+    await assertEditable(ctx, ENTITY, cur);
     await ctx.db.delete(${e.collection}, id);
     await record(ctx, ENTITY, id, "removed", {});
   },
 });
 ${wf ? `
-const WORKFLOW = (SPEC.workflows as unknown as any[]).find((w) => w.entity === ENTITY)!;
-
-/** The next status (${wf.states.join(" → ")}). ${wf.transitions === "forward-one" ? "One step forward at a time; owners may set any status." : "Any status."} ${wf.stamps.length ? `Entering ${wf.stamps.map((s) => `${s.state} records ${s.field}`).join("; ")}.` : ""} */
+/** Changes the status (${wf.states.join(" → ")}) by one of the workflow's steps (engine/rules.ts): ${(wf.steps ?? []).map((x) => `${x.label} ${x.from} → ${x.to}${x.may ? ` (needs ${x.may})` : ""}`).join("; ") || (wf.transitions === "forward-one" ? "one step forward at a time" : "any status")}. Owners may set any status as a correction. ${wf.stamps.length ? `Entering ${wf.stamps.map((s) => `${s.state} records ${s.field}`).join("; ")}.` : ""} */
 export const advance = app.mutation({
   access: "data.write",
   args: { id: s.string(), to: s.string() },
   handler: async (ctx, { id, to }) => {
     const cur = await ctx.db.get(${e.collection}, id);
     if (!cur) fail("NOT_FOUND", "No such record");
-    const states: string[] = WORKFLOW.states;
-    if (!states.includes(to)) fail("INVALID_ARGUMENT", \`\${to} is not a status\`);
-    const from = states.indexOf(cur.${wf.field} ?? "");
-    const next = states[from + 1];
-    if (WORKFLOW.transitions === "forward-one" && to !== next && !ctx.auth.has("status.any")) fail("FAILED_PRECONDITION", next ? \`The next status is \${next}\` : "This is the last status");
-    const set: Record<string, unknown> = { ${wf.field}: to };
-    for (const st of WORKFLOW.stamps) if (st.state === to && !(cur as Record<string, unknown>)[st.field]) set[st.field] = today();
+    const { counts, labels } = await lineCounts(ctx, ENTITY, cur);
+    const ok = checkTransition(workflowOf(ENTITY), entitySpec(ENTITY), cur, to, canOf(ctx), counts, labels, today());
+    if (!ok.ok) fail("FAILED_PRECONDITION", ok.message);
+    const set = ok.set;
     await ctx.db.patch(${e.collection}, id, { ...set, revision: cur.revision + 1, updatedAt: Date.now() });
-    await record(ctx, ENTITY, id, "status", { from: cur.${wf.field} ?? null, to, ...set });
+    await record(ctx, ENTITY, id, "status", { from: cur.${wf.field} ?? null, to, ...(ok.step ? { step: ok.step.label } : { correction: true }), ...set });
   },
 });
 ` : ""}${overridable.length ? `
@@ -426,12 +461,14 @@ import { readFileSync } from "node:fs";
 import { createArtifactTestApp } from "@feltdb/feltkit/testing";
 import { ref } from "@feltdb/feltkit/client";
 import { SPEC } from "../feltkit/_spec.ts";
+import { missingFor, stepsOf } from "../feltkit/_rules.ts";
 
 const ARTIFACT = new URL("../${name}.app", import.meta.url).pathname;
 const M = JSON.parse(readFileSync(new URL("./migration.json", import.meta.url), "utf8"));
 const owner = { id: "olive", roles: ["owner"] };
 const editor = { id: "eddie", roles: ["editor"] };
 const viewer = { id: "vera", roles: ["viewer"] };
+const approver = { id: "april", roles: [${JSON.stringify(spec.roles.some((r) => r.name === "approver") ? "approver" : "owner")}] };
 const q = (n: string) => ref<"query">(n);
 const m = (n: string) => ref<"mutation">(n);
 const coll = (entity: string) => (SPEC.entities as unknown as any[]).find((e) => e.name === entity).collection;
@@ -506,7 +543,7 @@ test("rules hold for new records: required, lists, references and unique identif
   } finally { await t.close(); }
 });
 
-test("workflow: one step at a time, dates recorded, owners may set any status", async () => {
+test("workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked", async () => {
   const t = await migrated();
   try {
     for (const wf of SPEC.workflows as unknown as any[]) {
@@ -514,12 +551,36 @@ test("workflow: one step at a time, dates recorded, owners may set any status", 
       const rows = (await t.as(viewer).query(q(\`\${e.collection}:list\`), {})) as any[];
       const r = rows.find((x) => x[wf.field] === wf.states[0] && !(x.flags ?? []).length) ?? rows.find((x) => x[wf.field] === wf.states[0]);
       if (!r) continue;
-      if (wf.transitions === "forward-one" && wf.states.length > 2) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: wf.states[2] }), { code: "FAILED_PRECONDITION" }, "cannot skip a status");
-      for (const st of wf.states.slice(1)) {
-        await t.as(editor).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: st });
+      const steps = stepsOf(wf);
+      if (wf.transitions === "forward-one" && wf.states.length > 2 && !steps.some((s) => s.from === wf.states[0] && s.to === wf.states[2])) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: wf.states[2] }), { code: "FAILED_PRECONDITION" }, "cannot skip a status");
+      const counts: Record<string, number> = {};
+      for (const l of (SPEC.entities as unknown as any[]).filter((x) => x.partOf?.entity === e.name)) counts[l.name] = ((await t.as(viewer).query(q(\`\${l.collection}:list\`), {})) as any[]).filter((x) => String(x[l.partOf.field]) === String(r[e.idField])).length;
+      let returned = false;
+      for (let cur = wf.states[0]; ;) {
+        const step = steps.find((s) => s.from === cur && s.kind === "forward");
+        if (!step) break;
         const now = (await t.as(viewer).query(q(\`\${e.collection}:get\`), { id: r.id })) as any;
-        assert.equal(now[wf.field], st);
-        for (const stamp of wf.stamps.filter((s: any) => s.state === st)) assert.match(String(now[stamp.field]), /^\\d{4}-\\d{2}-\\d{2}$/, \`\${stamp.field} recorded at \${st}\`);
+        if (missingFor(step, e, now, counts).length) {
+          await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: step.to }), (x: any) => x.code === "FAILED_PRECONDITION" && /First fill in/.test(x.message), \`\${step.label}: refused until complete\`);
+          await t.as(owner).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: step.to });
+        } else {
+          if (step.may) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: step.to }), { code: "FAILED_PRECONDITION" }, \`\${step.label}: needs \${step.may}\`);
+          await t.as(step.may ? approver : editor).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: step.to });
+        }
+        const after = (await t.as(viewer).query(q(\`\${e.collection}:get\`), { id: r.id })) as any;
+        assert.equal(after[wf.field], step.to);
+        for (const stamp of wf.stamps.filter((s: any) => s.state === step.to)) assert.match(String(after[stamp.field]), /^\\d{4}-\\d{2}-\\d{2}$/, \`\${stamp.field} recorded at \${step.to}\`);
+        if ((wf.lockedIn ?? []).includes(step.to)) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:update\`), { id: r.id, revision: after.revision, values: {} }), { code: "FAILED_PRECONDITION" }, \`\${step.to} is locked\`);
+        const back = steps.find((s) => s.from === step.to && s.kind === "return");
+        if (back && !returned) {
+          if (back.may) await assert.rejects(t.as(editor).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: back.to }), { code: "FAILED_PRECONDITION" }, \`\${back.label}: needs \${back.may}\`);
+          await t.as(back.may ? approver : editor).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: back.to });
+          assert.equal(((await t.as(viewer).query(q(\`\${e.collection}:get\`), { id: r.id })) as any)[wf.field], back.to, "returned for correction");
+          returned = true;
+          cur = back.to;
+          continue;
+        }
+        cur = step.to;
       }
       await t.as(owner).mutation(m(\`\${e.collection}:advance\`), { id: r.id, to: wf.states[0] });
     }

@@ -71,6 +71,12 @@ test("the specification is content-addressed; decisions change it; the runtime r
 
 test("hostile and unsupported input is refused, never executed", () => {
   assert.equal(sniff(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), "a.xlsx"), "xls");
+  const pdf = strToU8("%PDF-1.4\n4 0 obj << /Creator (Google Sheets) /Title () >> endobj\n");
+  assert.equal(sniff(pdf, "x.gsheet"), "pdf");
+  assert.throws(() => inspect(pdf, "x.gsheet"), (e: any) => e instanceof WorkbookRejected && /PDF/.test(e.message) && /Google Sheets printed it/.test(e.message) && /formulas/.test(e.message));
+  const shortcut = strToU8('{"url": "https://docs.google.com/spreadsheets/d/EXAMPLE/edit", "doc_id": "EXAMPLE", "resource_key": ""}');
+  assert.equal(sniff(shortcut, "x.gsheet"), "drive-shortcut");
+  assert.throws(() => inspect(shortcut, "x.gsheet"), (e: any) => e instanceof WorkbookRejected && /shortcut/.test(e.message));
   assert.throws(() => parseXml('<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>'), /DOCTYPE|ENTITY/i, "no XML entities (billion laughs / XXE)");
   const bomb = zipSync({ "[Content_Types].xml": strToU8("<Types/>"), "xl/workbook.xml": new Uint8Array(LIMIT_PLUS()) }, { level: 9 });
   assert.throws(() => inspect(bomb, "bomb.xlsx"), (e: any) => e instanceof WorkbookRejected);
