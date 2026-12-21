@@ -4,9 +4,12 @@ Status: **proposal plus a first, bounded implementation** (branch `claude/ordere
 This document answers the engineering brief "SI / Nebius N1". It says what is implemented and tested here, what is
 only proposed, and what could not be checked and why. Nothing in it is a claim that the VA Calculator works.
 
-The VA Calculator workbook was **not available in this session**. It was a temporary upload in another session and was
-never committed, as it must not be. Everything said about it below comes from that session's report (450ddf8,
-REPORT.md) or from public rules. It is labelled as such and has **not** been re-observed.
+The VA Calculator workbook was measured in this session from a temporary copy outside the repository (the Google
+Sheets link the owner gave, exported as .xlsx). Nothing from it is committed: this document records structure, counts,
+cell roles and match results, never the ratings, combined values or sentences it holds. The copy measured here has
+1,973 formulas, against 1,963 in the earlier session's report, so it is not the same file as that report's, and the two
+sets of numbers are kept apart below. The historical PDF of earlier results was **not seen** and is not used as
+evidence for anything here.
 
 ---
 
@@ -19,17 +22,67 @@ totals over a table filtered by tests (`engine/runtime.ts`: `field`, `param`, `l
 from those. Each record is computed **independently of every other record's position**. Nothing carries a value from
 one record to the next, and nothing orders records.
 
-### The VA chain, as reported (not re-observed here)
+### The VA workbook, measured (OBSERVED unless marked)
 
-| Stage | Reported by 450ddf8 | Representable in the spec today? |
+Three sheets: *Disability and Rating* (visible; 44 formulas; an input table of 9 conditions), *Math (No Touchy)*
+(hidden; 1,875 formulas) and *Tables (No Touchy)* (hidden; 54 formulas; a combined-ratings table).
+
+**The export.** It is a Google Sheets export of an uploaded .xlsx, a form SI did not recognise before this session: no
+`DUMMYFUNCTION` wrappers, function names in lower case, a Mac VML namespace on the workbook and no `docProps/app.xml`.
+Spills that succeeded are stored as array formulas (`<f t="array" ref="J3:J51">`). Spills that were blocked are plain
+formulas whose saved value is the text `#REF!`, with typed constants in the area the spill would cover.
+Before the fixes below, SI read it as an Excel file. `SORT(…, -1)` then gave `#VALUE!` (Excel rejects that
+`is_ascending` value; Google treats -1 as TRUE), and errors saved as text were compared as text. The result: 1,636 of
+1,973 formulas matched, and **no blocking question was raised**. SI would have generated a four-field data-entry
+application with no calculation at all, which is the silent, incomplete app the brief forbids.
+
+| Measure (this branch) | Result |
+|---|---|
+| Producer | Google Sheets, from its export signature (75 lower-case formulas) |
+| Formulas reproduced | **1,965 of 1,973** |
+| The 8 that differ | `Math!AF3…AM3`: saved `#REF!`; the formula gives a sorted list |
+| Spilled values reproduced (10 sorting anchors) | **477 of 477** |
+| Blocked spills | AF3 (47 cells), AG3 (46), AH3 (45), AI3 (44), AJ3 (8), AK3 (9), AL3 (10), AM3 (11). The typed values in each area equal what the formula would spill |
+| The 327 differences in the earlier report | the dependents of these blocked spills, misread while errors were compared as text |
+| Questions | 4: one **critical** (below), the blocked spill (material), two conditions with no bilateral value (material), roles (material) |
+| Approval through the real backend | refused while the critical question is open; still refused after the answer "Hold" (`tests/ordered.test.ts`, run on the local copy with `SI_LOCAL_WORKBOOK`) |
+
+The critical question: *Disability and Rating* shows 44 results the application would not calculate: G2 (Upper
+Extremities Eligible For Bilateral Factor?), H2, I2 (Bilateral Factor), J2, K2, G6 (Overall Rating), H6 (Rounded
+Rating), G10 and 36 more. SI traces them to values carried from row to row in *Math* (columns M, O, S, AN–AU),
+n-th-largest lists (G, W), sorting (J, Q, AF–AM) and a row-to-row column in *Tables* (C).
+
+**The calculation, as the formulas show it** (OBSERVED from the formulas; the business meaning is INFERRED):
+
+| Stage | Where | What the formulas do |
 |---|---|---|
-| Inputs and validation (9 conditions, lists from ranges or hidden sheets) | entered in the generated app | yes |
-| Intermediates per condition | reproduced among the 1,636 of 1,963 formulas | mostly yes |
-| Ordering: 10 Google Sheets `SORT` formulas in a hidden sheet | not evaluated before this branch; the live sheet shows `#REF!` | **no** |
-| Sequential combination of the sorted ratings | not reproduced | **no** |
-| Bilateral factor (paired limbs combined first, plus a factor) | not reproduced | **no** |
-| Final rounding | not reproduced | **no** (ROUND exists; the chain it applies to does not) |
-| Outputs | 327 differences, grouped into 4 owner questions | n/a |
+| Split | Math F, I | conditions eligible for the bilateral factor vs the rest |
+| Order | Math G (`LARGE` by row), J (`SORT`, descending) | each list in descending order |
+| Combine the bilateral list | Math M | a fold down the rows: each step looks the accumulator and the next rating up in the combined-ratings table (`VLOOKUP` with column `rating/10+1`) |
+| Bilateral factor | Math O3 | the folded value plus `ROUND(value × 0.1, 0)`, with a cap |
+| Combine the rest | Math O | a second fold over the other list, **starting from** the bilateral result |
+| Result and rounding | Disability and Rating G6, H6 | `MAX` of the fold; `ROUND(…, -1)` |
+| Without the factor | Math Q–S | the same fold over all conditions, for comparison |
+| "Should the factor be disabled?" | Math T/U, AF–AU, BF/BH | for k = 1…4: take the k smallest bilateral items out, move them into the other list, re-sort both (AF–AM), fold again with arithmetic steps `ROUND(acc + (100 − acc) × r / 100, 0)` (AN–AU), compare |
+| Explanation text | Disability and Rating G10, I13… | sentences assembled from each fold step |
+
+The workbook uses two different combining implementations: the table lookup (M, O, S) and rounded arithmetic (AN–AU).
+The sheet itself records a known error: two bilateral conditions on the same side (both upper or both lower) do not
+activate the factor.
+
+**Four kinds of evidence, kept apart**
+
+| Kind | What it says here | Used as |
+|---|---|---|
+| The current, broken state | AF3…AM3 saved `#REF!`; J2 and K2 (which read them) show `#REF!` | OBSERVED. Not repaired by SI |
+| Intended behaviour | If the spill areas were clear, the formulas reach a fixed point after 7 passes. Only J2 and K2 change (to "No" and "None"); G6, H6, I2, G10 and the explanation text are unchanged | INFERRED (a what-if recomputation outside the repository). Offered to the owner as a question, never applied |
+| The historical PDF | not seen | not used |
+| SI's independent values | 1,965 of 1,973 formulas and 477 of 477 spilled values reproduced | OBSERVED by recomputation |
+
+A hand check against the public rule (38 CFR 4.25–4.26, applied step by step with the table's rounding) agrees with
+the workbook's result for this workbook's inputs. That is INFERRED and not authority. Combining without stepwise
+rounding gives a different rounded result for the same inputs, so the step rounding is part of the calculation, not a
+detail.
 
 Public context (INFERRED from 38 CFR 4.25–4.26, **not** from the workbook): ratings are combined in descending
 order as `combined = c + r × (100 − c) / 100`. Paired extremities are combined first, 10% of that value is added, and the
@@ -81,7 +134,23 @@ Alternatives compared:
 | C. Cell-graph replay | embed the workbook's cells and evaluate them as a grid | exact by construction; `calc.ts` already does it for verification | not a business rule; ties the app to the sheet layout; nobody can change it |
 | D. Hard-coded VA calculator | — | — | forbidden by the brief; not general |
 
-**Recommendation:** A, implemented only after the VA workbook has been analysed against it. Option C stays what it is
+**Is A sufficient for the VA workbook? Partly, and not without three additions** (determined from the measurements
+above):
+
+| VA stage | A as proposed | Needed |
+|---|---|---|
+| Combine a sorted list (M, O, S) | yes: order by rating descending, step over `acc` and the record | the step must look up a **2-D table with a computed column** (`VLOOKUP(acc, table, rating/10+1)`); the translator does not translate a variable column index today |
+| Bilateral result entering the second chain | the proposal said "enters as one item" | simpler and exact: the second fold's **`init` is another fold's result** (O starts from O3) |
+| Bilateral factor and final rounding | `result` expression | yes: `result` over `acc` (`acc + ROUND(acc×0.1,0)`, cap; `ROUND(…,-1)`) |
+| Ordering | `orderBy` | yes; `LARGE`-by-row and `SORT` both reduce to "descending, stable" |
+| "Should the factor be disabled?" (T/U, AF–AU) | **no** | list operations: filter, drop the k smallest, concatenate, re-sort; then fold. That is option B in a small form (B-lite) |
+| Explanation text (G10, I13…) | **no** | read access to a fold's steps (the intermediate accumulators), not just its result |
+| The sheet's noted error (same-side pairs) | not a representation question | an owner decision; SI must not repair it silently |
+
+**Recommendation:** A with `init` from another fold, a table-lookup step and `result`. That is enough for the overall
+rating, the bilateral factor and the rounded rating, each with every intermediate compared against the workbook's.
+The disable-the-factor scenarios and the explanation text need B-lite and step access. Until they exist they stay
+behind the critical question ("Build without these results" or "Hold"), never as typed values. Option C stays what it is
 today: the *verification oracle* (SI's recompute), never the application's calculation.
 
 **What SI can represent, and what it refuses:**
@@ -120,8 +189,8 @@ state is broken, which is then shown as such). A final total that matches is not
 - A critical order question has two answers. "Keep the values as they are; they are not recalculated" becomes a
   recorded decision. "Hold the application until this calculation is reproduced" keeps approval blocked. There is no
   model in the specification, calculation, migration or verification path, and this branch adds none.
-- Not done: running the interview on the VA questions. That needs the workbook (for its questions) and a provider
-  credential.
+- Not done: running the interview on the VA questions. The workbook's questions now exist (four, above); a provider
+  credential does not.
 
 ## 5. Nebius integration report
 
@@ -169,13 +238,27 @@ this session with no model configured. The interview is optional: without it, SI
 | Blocked spill: saved `#REF!` vs computed, blocking cells marked | `tests/ordered.test.ts` | passing |
 | Sequential chain refused as critical; Hold keeps blocking; Keep is a recorded decision | `tests/ordered.test.ts` | passing |
 | Running total and n-th-largest refused; ordinary row formula still translated | `tests/ordered.test.ts` | passing |
-| Regression: full suite | `npm test` | 56/56 |
-| Regression: corpus analysis | `scripts/evaluate-corpus.ts --no-deploy` | 5 workbooks, results identical to `450ddf8` apart from timing |
-| Regression: shape matrix (generate, build, deploy locally, verify) | `scripts/shape-matrix.ts` | MATRIX OK |
+| Google export signature; array formulas; errors saved as text read as errors | `tests/ordered.test.ts` | passing |
+| A shown result SI cannot model blocks approval (engine and real backend; Hold keeps it blocked) | `tests/ordered.test.ts` | passing |
+| Regression: full suite | `npm test` | 58/58 |
+| Regression: corpus analysis | `scripts/evaluate-corpus.ts --no-deploy` | proven counts unchanged; **each workbook now raises one more question, and it is critical** (see below) |
+| Regression: shape matrix (generate, build, deploy locally, verify) | `scripts/shape-matrix.ts` | MATRIX OK; `shapes.json` identical to `450ddf8` |
 | Provider failure handling | `scripts/provider-check.ts` | 7/7 |
 | SORT against an independent engine | — | **not run**: LibreOffice here is 24.2 (SORT arrived in 24.8); no Excel, no Google access. Excel's blank and mixed-type ordering is implemented from documentation and is INFERRED |
-| VA workbook: SORT residue re-measured; four-way distinction (broken state / intended / PDF historical / SI) | — | **not run**: workbook unavailable |
+| VA workbook: matches, SORT and spills, blocking questions, four-way distinction | local copy, outside the repository | run: see section 1 |
 | Fold representation (A) | — | not implemented |
+
+**The corpus change.** The new rule ("results the application would not calculate") finds, in every corpus workbook,
+dashboard cells SI never modelled, for example `(B5-B6)/B5`, `SUM` of a block of KPI cells, `OFFSET`/`COUNTA` windows
+and `MAX` over a column. Before this branch those cells were dropped from the generated application without a word.
+They are now one critical question per sheet. This also exposed a bug in the evaluation script: it read
+`spec.blocking`, which does not exist, so it had always recorded no blocking questions. The script now records SI's
+refusal. To keep exercising the factory, it answers each critical question with its non-holding option and says so in
+the report ("no customer made this decision"). The committed `docs/evaluation` files are from the last full deploy run
+(`450ddf8`) and do not yet show this; a full run is needed to update them.
+
+The shape matrix printed "as expected" even while one shape was wrongly refused during this work (copies of a form were
+not mapped back to the form; fixed). Its build expectation is looser than its name suggests.
 
 ## 7. Branch and change report
 
@@ -183,8 +266,9 @@ this session with no model configured. The interview is optional: without it, SI
   It does not rebase or revert anything.
 - Files: `engine/calc.ts`, `engine/inspect.ts`, `engine/types.ts`, `engine/reconstruct.ts`, `engine/model.ts`,
   `engine/spec.ts`, `tests/ordered.test.ts` (new), `tests/engine.test.ts` (one test now uses FILTER as its "function SI
-  does not evaluate", since SORT is evaluated), `scripts/provider-check.ts` (new), `scripts/evaluate-assist.ts`
-  (provider from configuration), and this document.
+  does not evaluate", since SORT is evaluated; its dependents now hold stale numbers, because a saved `#REF!` is now
+  read as an error and matches), `scripts/provider-check.ts` (new), `scripts/evaluate-assist.ts` (provider from
+  configuration), `scripts/evaluate-corpus.ts` (records refusals), and this document.
 - Overlap risk: the parallel SI session works in the same engine files. Merge this branch first, or rebase the other
   work onto it. Do not edit `reconstruct.ts` and `calc.ts` in both places at once.
 - No workbook data is committed. All fixtures are synthetic and built inside the tests.
@@ -201,7 +285,9 @@ piece of work, with its own tests, and is not part of this branch.
 |---|---|---|---|---|---|
 | SORT / SORTBY in the engine | yes | yes (unit; no independent engine) | in generated apps via `calc.ts`, unused by their specs | no | no |
 | Spill verification | yes | yes (synthetic) | n/a (analysis) | no | no |
-| Refusal of order-dependent formulas | yes | yes (synthetic) | shape matrix unaffected | no | no |
+| Refusal of order-dependent formulas | yes | yes (synthetic; the VA workbook) | shape matrix unaffected | no | no |
+| Google export without wrappers (VA's form) | yes | yes (synthetic; the VA workbook) | n/a | no | no |
+| Refusal of shown results SI cannot model | yes | yes (synthetic; VA; corpus) | shape matrix unaffected | no | no |
 | Running-total mistranslation fix | yes | yes | — | no | no |
 | Ordered fold representation | **no** (proposal) | no | no | no | no |
 | VA Calculator as a working application | **no** | no | no | no | no |

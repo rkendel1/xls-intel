@@ -186,6 +186,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
         let written: string | undefined;
         let google: CellInv["google"];
         let googleWritten: string | undefined;
+        let arrayRef: string | undefined;
         if (fNode) {
           if (fNode.text.trim()) formula = fNode.text.trim();
           const g = formula ? googleExport(formula) : null;
@@ -204,13 +205,16 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
               if (m) formula = printShared(m.expr, r - m.row, col - m.col);
             }
           }
-          if (fNode.attrs.t === "array" && formula) warnings.push(`${def.attrs.name}!${ref} holds an array formula; it is recorded but array semantics are not evaluated.`);
+          if (fNode.attrs.t === "array" && formula && fNode.attrs.ref && fNode.attrs.ref !== ref) arrayRef = fNode.attrs.ref;
         }
         let value: Scalar = null;
         let type: CellInv["type"] = "n";
         const raw = vNode?.text;
         if (t === "s") { type = "s"; value = raw !== undefined && raw !== "" ? shared[Number(raw)] ?? "" : null; }
         else if (t === "inlineStr") { type = "s"; const is = child(c, "is"); value = is ? textOf(is) : ""; }
+        // A formula's result saved as text that is exactly an error code: Google Sheets writes its errors this way
+        // (Excel writes t="e"); read as the error it is, or every formula after it would compute with the text.
+        else if (t === "str" && formula && /^#(REF!|N\/A|VALUE!|DIV\/0!|NAME\?|NUM!|NULL!|ERROR!)$/.test(raw ?? "")) { type = "e"; value = { err: raw! }; }
         else if (t === "str") { type = "s"; value = raw ?? ""; }
         else if (t === "b") { type = "b"; value = raw === "1"; }
         else if (t === "e") { type = "e"; value = { err: raw ?? "#VALUE!" }; }
@@ -219,7 +223,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
         const numFmt = xfFormats[Number(c.attrs.s ?? 0)];
         const format = formatKind(numFmt);
         if (date1904 && format === "date" && typeof value === "number") value = value + 1462;
-        cells.push({ ref, row: r, col, type, value: value ?? (formula ? "" : null), ...(formula ? { formula } : {}), ...(googleWritten ? { asWritten: googleWritten } : written ? { asWritten: written } : {}), ...(google ? { google } : {}), format, ...(numFmt && numFmt !== "General" ? { numFmt } : {}) });
+        cells.push({ ref, row: r, col, type, value: value ?? (formula ? "" : null), ...(formula ? { formula } : {}), ...(googleWritten ? { asWritten: googleWritten } : written ? { asWritten: written } : {}), ...(google ? { google } : {}), ...(arrayRef ? { array: arrayRef } : {}), format, ...(numFmt && numFmt !== "General" ? { numFmt } : {}) });
       }
     }
     totalCells += cells.length;
@@ -259,8 +263,15 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
     const fns = [...new Set(anchors.map((c) => /^\s*([A-Za-z_][\w.]*)\s*\(/.exec(c.formula ?? "")?.[1]?.toUpperCase()).filter(Boolean))];
     warnings.push(`Exported from Google Sheets: ${anchors.length} formula(s) use Google Sheets functions Excel lacks${fns.length ? ` (${fns.join(", ")})` : ""}, and ${spills} cell(s) hold their spilled results. These cells' values are what Google showed when the file was exported.`);
   }
+  // A Google Sheets export without wrapped formulas (an uploaded .xlsx edited in Sheets, then downloaded) is still
+  // recognised, from three signs together: formulas keep the lower-case function names people typed (Excel always
+  // stores them in capitals), the workbook declares the Mac VML namespace Google's exporter writes, and the package
+  // has no docProps/app.xml (Excel and LibreOffice always write one).
+  const lowerFn = sheets.flatMap((sh) => sh.cells.filter((c) => c.formula && !c.google && /(^|[^A-Za-z0-9_."!'$])[a-z][a-z0-9]*\(/.test(c.formula.replace(/"[^"]*"/g, '""')))).length;
+  const signature = lowerFn > 0 && /xmlns:mv="urn:schemas-microsoft-com:mac:vml"/.test(dec.decode(files[wbPath] ?? new Uint8Array())) && !all.includes("docProps/app.xml");
+  if (signature && !anchors.length && !spills) warnings.push(`Exported from Google Sheets: recognised by Google's export signature (${lowerFn} formula(s) keep lower-case function names, which Excel never writes; Google's workbook namespaces; no application properties). Google's function semantics are used where they differ from Excel's.`);
   resolveListRanges(sheets, definedNames);
-  return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, ...(anchors.length || spills ? { producer: "google-sheets" as const } : {}), macros, definedNames, externalLinks, warnings, ...(savedAt ? { savedAt } : {}) }, sheets, opts);
+  return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, ...(anchors.length || spills || signature ? { producer: "google-sheets" as const } : {}), macros, definedNames, externalLinks, warnings, ...(savedAt ? { savedAt } : {}) }, sheets, opts);
 }
 
 function printShared(master: Expr, dRow: number, dCol: number): string {
@@ -440,7 +451,9 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
         else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: v });
         // A Google Sheets formula that spills: its other results were exported as plain values beside it, so each is
         // checked against the computed array (they are the inputs every reader of the spilled range depends on).
-        if (c.google === "anchor" && Array.isArray(full) && full.flat().length > 1) checkSpill(recompute, grid, s.name, c, full);
+        // The same for an array formula (its results fill the range it names) and, in a Google Sheets workbook, for any
+        // formula that returns several values (Google spills it; when something is in the way it shows #REF!).
+        if (Array.isArray(full) && full.flat().length > 1 && (c.google === "anchor" || c.array || workbook.producer === "google-sheets")) checkSpill(recompute, grid, s.name, c, full);
       } catch (e) {
         if (e instanceof UnsupportedFunction) { recompute.checked--; recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: e.fn }); }
         else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: { err: (e as Error).message } });
@@ -461,9 +474,14 @@ function checkSpill(recompute: Inventory["recompute"], grid: Grid, sheet: string
     const ref = cellRef({ row: anchor.row + i, col: anchor.col + j });
     const saved = cell?.value ?? null;
     const computed = out[i][j] ?? null;
+    // A cell in the way: in a wrapped Google export, anything not marked as a spilled result; otherwise, when the
+    // formula itself saved #REF!, any cell that holds something (an array formula's own range is never in the way).
+    const refused = isErr(anchor.value) ? anchor.value.err === "#REF!" : anchor.value === "#REF!";
+    const blocked = !!cell && (anchor.google === "anchor" ? cell.google !== "spill" : !anchor.array && refused && cell.value !== null && cell.value !== "");
     sp.checked++;
+    if (blocked) { sp.blocked ??= []; const b = sp.blocked.find((x) => x.sheet === sheet && x.anchor === anchor.ref); if (b) b.cells++; else sp.blocked.push({ sheet, anchor: anchor.ref, cells: 1 }); }
     if (sameValue(computed, saved)) sp.matched++;
-    else sp.differ.push({ sheet, ref, anchor: anchor.ref, cached: saved, computed, ...(cell && cell.google !== "spill" ? { blocked: true } : {}) });
+    else sp.differ.push({ sheet, ref, anchor: anchor.ref, cached: saved, computed, ...(blocked ? { blocked: true } : {}) });
   }
 }
 

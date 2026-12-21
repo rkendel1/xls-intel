@@ -82,7 +82,7 @@ test("a Google Sheets SORT is recomputed and every value it spilled is checked",
 test("a SORT whose spill is blocked: the saved #REF! is the sheet's broken state, kept apart from what the formula gives", () => {
   const Sorted: Cell[][] = [[google("SORT(Ratings!B2:B4, 1, FALSE)", "#REF!")], ["typed over"], [null]];
   const inv = inspect(xlsx({ Ratings: RATINGS, Sorted }), "b.xlsx", { now: NOW });
-  assert.deepEqual(inv.recompute.mismatched, [{ sheet: "Sorted", ref: "A1", cached: "#REF!", computed: 40 }]);
+  assert.deepEqual(inv.recompute.mismatched, [{ sheet: "Sorted", ref: "A1", cached: { err: "#REF!" }, computed: 40 }], "Google saves an error as text; it is read as the error");
   assert.deepEqual(inv.recompute.spills?.differ, [
     { sheet: "Sorted", ref: "A2", anchor: "A1", cached: "typed over", computed: 20, blocked: true },
     { sheet: "Sorted", ref: "A3", anchor: "A1", cached: null, computed: 10 },
@@ -133,4 +133,69 @@ test("running totals and n-th-largest lists are order-dependent too; an ordinary
   assert.ok(ordered.some((u) => /^Rank .*n-th largest/.test(u.question)), ordered.map((u) => u.question).join("\n"));
   assert.ok(!ordered.some((u) => /^Double/.test(u.question)));
   assert.ok(rec.model.entities[0].fields.find((f) => f.label === "Double")?.calc, "a row's own formula is still translated");
+});
+
+// ---- A calculator: inputs on a visible sheet, an ordered chain on a hidden one, the result shown beside the inputs ----
+import { readFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createTestApp } from "@feltdb/feltkit/testing";
+import { api } from "../feltkit/_generated/api.js";
+
+const CALCULATOR = () => xlsx({
+  Inputs: [
+    ["Item", "Rating", null, "Combined"],
+    ["a", 40, null, { f: "Calc!B5", v: 69 }],
+    ["b", 30],
+    ["c", 20],
+    ["d", 10],
+  ],
+  Calc: [
+    ["Sorted", "Running"],
+    [{ f: "LARGE(Inputs!$B$2:$B$5,ROW()-1)", v: 40 }, { f: "A2", v: 40 }],
+    [{ f: "LARGE(Inputs!$B$2:$B$5,ROW()-1)", v: 30 }, { f: "ROUND(B2+(100-B2)*A3/100,0)", v: 58 }],
+    [{ f: "LARGE(Inputs!$B$2:$B$5,ROW()-1)", v: 20 }, { f: "ROUND(B3+(100-B3)*A4/100,0)", v: 66 }],
+    [{ f: "LARGE(Inputs!$B$2:$B$5,ROW()-1)", v: 10 }, { f: "ROUND(B4+(100-B4)*A5/100,0)", v: 69 }],
+  ],
+}, { Calc: "hidden" });
+
+test("a result shown to people that SI cannot model blocks approval; it is never dropped silently", () => {
+  const inv = inspect(CALCULATOR(), "calc.xlsx", { now: NOW });
+  assert.equal(inv.recompute.matched, inv.recompute.checked);
+  const rec = reconstruct(inv, { now: NOW });
+  const q = rec.unknowns.find((u) => /^Inputs shows results the application would not calculate: D2 \(Combined\)/.test(u.question));
+  assert.ok(q, rec.unknowns.map((u) => u.question).join("\n"));
+  assert.equal(q.impact, "critical");
+  assert.match(q.question, /an n-th largest or smallest list in Calc \(column A\)/);
+  assert.match(q.question, /values carried from row to row in Calc \(column B\)/);
+  assert.ok(buildSpec(rec).blocking.includes(q.question));
+});
+
+/** Through SI's own backend: upload, the blocking question, approval refused, then each answer. A local workbook can be
+ * run the same way (SI_LOCAL_WORKBOOK=/path/to.xlsx); nothing of it is written outside the temporary database. */
+test("the backend refuses approval until the owner decides; holding keeps it refused", async () => {
+  process.env.SI_DEPLOY_ROOT ??= mkdtempSync(join(tmpdir(), "si-test-"));
+  const bytes = process.env.SI_LOCAL_WORKBOOK ? new Uint8Array(readFileSync(process.env.SI_LOCAL_WORKBOOK)) : CALCULATOR();
+  const t = await createTestApp();
+  try {
+    const { id: tenant } = await t.provisionTenant("Acme", { id: "ada", roles: ["person"] });
+    const ada = t.as({ id: "ada", roles: ["person"], displayName: "ada" }, { tenant });
+    const projectId = (await ada.mutation(api.projects.create, { name: "Calculator" })) as string;
+    await ada.mutation(api.workbooks.upload, { projectId, name: "calculator.xlsx", base64: Buffer.from(bytes).toString("base64") });
+    await t.runtime.runServices();
+    const spec = async () => ((await ada.query(api.projects.get, { id: projectId })) as any).spec;
+    const qs = (await ada.query(api.analysis.questionsOf, { projectId })) as any[];
+    const q = qs.find((x) => /shows results the application would not calculate/.test(x.question));
+    assert.ok(q, qs.map((x) => x.question).join("\n"));
+    if (process.env.SI_LOCAL_WORKBOOK) console.log(`[local workbook] ${qs.length} questions; blocking: ${(await spec()).blocking.length}\n${qs.map((x) => `- (${x.impact}) ${x.question}`).join("\n")}`);
+    let s = await spec();
+    await assert.rejects(ada.mutation(api.approvals.approve, { projectId, specVersion: s.version, specDigest: s.digest, acceptAssumptions: true }), { code: "FAILED_PRECONDITION" });
+    await ada.mutation(api.analysis.answer, { projectId, questionId: q.id, choice: ORDERED_HOLD });
+    s = await spec();
+    assert.ok(s.blocking.includes(q.question), "holding keeps approval refused");
+    await assert.rejects(ada.mutation(api.approvals.approve, { projectId, specVersion: s.version, specDigest: s.digest, acceptAssumptions: true }), { code: "FAILED_PRECONDITION" });
+    await ada.mutation(api.analysis.answer, { projectId, questionId: q.id, choice: q.options[0] });
+    s = await spec();
+    assert.ok(!s.blocking.includes(q.question), "building without the results is the owner's recorded decision");
+  } finally { await t.close(); }
 });
