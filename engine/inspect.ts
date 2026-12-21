@@ -1,0 +1,493 @@
+/**
+ * Deterministic workbook inspection: bytes in, an Inventory out. Never executes macros or external content, never
+ * modifies the source, and records where every fact came from (sheet and cell or range).
+ */
+import { unzipSync } from "fflate";
+import { compare, evaluate, isErr, scalarOf, serialFromMs, SUPPORTED_FUNCTIONS, UnsupportedFunction, type Node, type Scalar, type Value } from "./calc.ts";
+import { facts, parseFormula, r1c1, shift, walk, type Expr } from "./formula.ts";
+import { cellRef, colToNum, numToCol, parseCell, parseRange, parseSqref, rangeRef, type RangeAddr } from "./refs.ts";
+import { sha256 } from "./sha256.ts";
+import type { CellInv, ColumnProfile, FormatKind, Inventory, RegionInv, SheetInv, ValidationInv } from "./types.ts";
+import { child, kids, local, parseXml, textOf, type XmlNode } from "./xml.ts";
+
+export const LIMITS = { bytes: 25 * 1024 * 1024, uncompressed: 200 * 1024 * 1024, entries: 5000, cells: 2_000_000, sheets: 200 };
+
+export class WorkbookRejected extends Error {
+  code: string;
+  constructor(code: string, message: string) { super(message); this.code = code; }
+}
+
+/** What a file is, from its bytes (never from its name alone). */
+export function sniff(bytes: Uint8Array, name: string): "xlsx" | "xls" | "csv" | "unknown" {
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) return "xlsx";
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) return "xls";
+  const head = bytes.subarray(0, 4096);
+  let printable = 0;
+  for (const b of head) if (b === 9 || b === 10 || b === 13 || (b >= 32 && b !== 127)) printable++;
+  if (head.length && printable / head.length > 0.97 && /\.(csv|tsv|txt)$/i.test(name)) return "csv";
+  return "unknown";
+}
+
+export function inspect(bytes: Uint8Array, name: string, opts: { now?: number } = {}): Inventory {
+  if (bytes.length > LIMITS.bytes) throw new WorkbookRejected("TOO_LARGE", `The file is ${bytes.length} bytes; the limit is ${LIMITS.bytes}.`);
+  const kind = sniff(bytes, name);
+  if (kind === "xlsx") return inspectXlsx(bytes, name, opts);
+  if (kind === "csv") return inspectCsv(new TextDecoder("utf-8", { fatal: false }).decode(bytes), name, bytes, opts);
+  if (kind === "xls") throw new WorkbookRejected("UNSUPPORTED_FORMAT", "This is a legacy .xls (BIFF) workbook. Save it as .xlsx (File → Save As → Excel Workbook) and upload that; .xls is not read yet.");
+  throw new WorkbookRejected("UNSUPPORTED_FORMAT", "This is not an XLSX workbook or a CSV file.");
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// XLSX
+
+const BUILTIN_FORMATS: Record<number, string> = {
+  0: "General", 1: "0", 2: "0.00", 3: "#,##0", 4: "#,##0.00", 5: '"$"#,##0_);("$"#,##0)', 6: '"$"#,##0_);[Red]("$"#,##0)', 7: '"$"#,##0.00_);("$"#,##0.00)', 8: '"$"#,##0.00_);[Red]("$"#,##0.00)',
+  9: "0%", 10: "0.00%", 11: "0.00E+00", 12: "# ?/?", 13: "# ??/??", 14: "mm-dd-yy", 15: "d-mmm-yy", 16: "d-mmm", 17: "mmm-yy", 18: "h:mm AM/PM", 19: "h:mm:ss AM/PM",
+  20: "h:mm", 21: "h:mm:ss", 22: "m/d/yy h:mm", 37: "#,##0 ;(#,##0)", 38: "#,##0 ;[Red](#,##0)", 39: "#,##0.00;(#,##0.00)", 40: "#,##0.00;[Red](#,##0.00)", 44: '_("$"* #,##0.00_)',
+  45: "mm:ss", 46: "[h]:mm:ss", 47: "mmss.0", 48: "##0.0E+0", 49: "@",
+};
+
+export function formatKind(fmt: string | undefined): FormatKind {
+  if (!fmt || fmt === "General") return "general";
+  if (fmt === "@") return "text";
+  const stripped = fmt.replace(/"[^"]*"/g, (m) => (/[$€£¥]/.test(m) ? "$" : "")).replace(/\\./g, "").replace(/\[(\$[^\]]*)\]/g, "$").replace(/\[[^\]]*\]/g, "");
+  if (/[$€£¥]/.test(stripped)) return "currency";
+  if (/%/.test(stripped)) return "percent";
+  if (/[ymdhs]/i.test(stripped.replace(/E[+-]/g, ""))) return "date";
+  if (/[0#?]/.test(stripped)) return "number";
+  return "general";
+}
+
+function readZip(bytes: Uint8Array): Record<string, Uint8Array> {
+  let entries = 0;
+  let total = 0;
+  try {
+    return unzipSync(bytes, {
+      filter: (f) => {
+        if (++entries > LIMITS.entries) throw new WorkbookRejected("TOO_MANY_PARTS", "The workbook has too many parts.");
+        total += f.originalSize;
+        if (total > LIMITS.uncompressed) throw new WorkbookRejected("TOO_LARGE", "The workbook expands to more than the allowed size.");
+        if (f.compression !== 0 && f.compression !== 8) throw new WorkbookRejected("UNSUPPORTED_FORMAT", "The workbook uses an unsupported compression method.");
+        if (f.originalSize > 0 && f.size > 0 && f.originalSize / f.size > 1000) throw new WorkbookRejected("SUSPICIOUS", "A workbook part has an implausible compression ratio.");
+        // Only parts we read; binary payloads (vbaProject.bin, embeddings) are noted, never inflated.
+        return /^(\[Content_Types\]\.xml|xl\/[^/]+\.xml|xl\/_rels\/.*|xl\/worksheets\/[^/]+\.xml|xl\/worksheets\/_rels\/.*|xl\/tables\/[^/]+\.xml)$/.test(f.name);
+      },
+    });
+  } catch (e) {
+    if (e instanceof WorkbookRejected) throw e;
+    throw new WorkbookRejected("CORRUPT", `The workbook could not be opened as a zip package: ${(e as Error).message}`);
+  }
+}
+
+function listZipNames(bytes: Uint8Array): string[] {
+  const names: string[] = [];
+  try { unzipSync(bytes, { filter: (f) => { names.push(f.name); return false; } }); } catch { /* already validated */ }
+  return names;
+}
+
+const dec = new TextDecoder("utf-8");
+const xmlOf = (files: Record<string, Uint8Array>, path: string): XmlNode | undefined => (files[path] ? parseXml(dec.decode(files[path])) : undefined);
+
+function rels(files: Record<string, Uint8Array>, path: string): Record<string, { target: string; type: string; external: boolean }> {
+  const dir = path.slice(0, path.lastIndexOf("/") + 1);
+  const file = path.slice(path.lastIndexOf("/") + 1);
+  const doc = xmlOf(files, `${dir}_rels/${file}.rels`);
+  const out: Record<string, { target: string; type: string; external: boolean }> = {};
+  for (const r of kids(child(doc, "Relationships"), "Relationship")) {
+    const external = r.attrs.TargetMode === "External";
+    let target = r.attrs.Target;
+    if (!external) target = target.startsWith("/") ? target.slice(1) : normalizePath(dir + target);
+    out[r.attrs.Id] = { target, type: r.attrs.Type ?? "", external };
+  }
+  return out;
+}
+function normalizePath(p: string): string {
+  const out: string[] = [];
+  for (const seg of p.split("/")) { if (seg === "..") out.pop(); else if (seg !== ".") out.push(seg); }
+  return out.join("/");
+}
+
+export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: number } = {}): Inventory {
+  const all = listZipNames(bytes);
+  const files = readZip(bytes);
+  const warnings: string[] = [];
+  const macros = all.some((n) => /vbaProject\.bin$/i.test(n));
+  if (macros) warnings.push("The workbook contains a VBA macro project. It was not opened or run; behaviour implemented in macros is not visible to this inspection.");
+  const externalLinks = all.filter((n) => /^xl\/externalLinks\//.test(n) && n.endsWith(".xml")).length;
+  if (externalLinks) warnings.push(`The workbook links to ${externalLinks} external workbook(s). Their values are not fetched; formulas that use them are evaluated from cached values only.`);
+  if (all.some((n) => /^xl\/(embeddings|activeX)\//.test(n))) warnings.push("The workbook has embedded objects or ActiveX controls; they were not opened.");
+
+  const wbPath = "xl/workbook.xml";
+  const wbDoc = child(xmlOf(files, wbPath), "workbook");
+  if (!wbDoc) throw new WorkbookRejected("CORRUPT", "The package has no xl/workbook.xml.");
+  const date1904 = child(wbDoc, "workbookPr")?.attrs.date1904 === "1" || child(wbDoc, "workbookPr")?.attrs.date1904 === "true";
+  const wbRels = rels(files, wbPath);
+
+  const shared: string[] = kids(child(xmlOf(files, "xl/sharedStrings.xml"), "sst"), "si").map(textOf);
+
+  const styles = child(xmlOf(files, "xl/styles.xml"), "styleSheet");
+  const custom: Record<number, string> = {};
+  for (const f of kids(child(styles, "numFmts"), "numFmt")) custom[Number(f.attrs.numFmtId)] = f.attrs.formatCode;
+  const xfFormats: string[] = kids(child(styles, "cellXfs"), "xf").map((xf) => { const id = Number(xf.attrs.numFmtId ?? 0); return custom[id] ?? BUILTIN_FORMATS[id] ?? "General"; });
+
+  const sheetDefs = kids(child(wbDoc, "sheets"), "sheet");
+  if (sheetDefs.length > LIMITS.sheets) throw new WorkbookRejected("TOO_LARGE", "The workbook has too many sheets.");
+  const sheetNames = sheetDefs.map((s) => s.attrs.name);
+  const definedNames = kids(child(wbDoc, "definedNames"), "definedName").map((d) => {
+    const ref = d.text.trim();
+    const m = /^(?:'((?:[^']|'')+)'|([^!]+))!(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)$/.exec(ref);
+    const scope = d.attrs.localSheetId !== undefined ? sheetNames[Number(d.attrs.localSheetId)] : undefined;
+    return { name: d.attrs.name, ref, ...(m ? { sheet: (m[1] ?? m[2]).replace(/''/g, "'"), range: m[3].replace(/\$/g, "") } : {}), hidden: d.attrs.hidden === "1" || d.attrs.hidden === "true", ...(scope ? { scope } : {}) };
+  }).filter((d) => !d.name.startsWith("_xlnm."));
+
+  let totalCells = 0;
+  const sheets: SheetInv[] = sheetDefs.map((def, index) => {
+    const rid = def.attrs["r:id"] ?? Object.entries(def.attrs).find(([k]) => local(k) === "id")?.[1];
+    const target = rid ? wbRels[rid]?.target : undefined;
+    const doc = target ? child(xmlOf(files, target), "worksheet") : undefined;
+    const state = (def.attrs.state ?? "visible") as SheetInv["state"];
+    const cells: CellInv[] = [];
+    const sharedMasters = new Map<string, { expr: Expr; row: number; col: number }>();
+    for (const row of kids(child(doc, "sheetData"), "row")) {
+      for (const c of kids(row, "c")) {
+        const ref = c.attrs.r;
+        if (!ref) continue;
+        const { row: r, col } = parseCell(ref);
+        const t = c.attrs.t ?? "n";
+        const vNode = child(c, "v");
+        const fNode = child(c, "f");
+        let formula: string | undefined;
+        if (fNode) {
+          if (fNode.text.trim()) formula = fNode.text.trim();
+          if (fNode.attrs.t === "shared" && fNode.attrs.si !== undefined) {
+            const key = fNode.attrs.si;
+            if (formula) {
+              try { sharedMasters.set(key, { expr: parseFormula(formula), row: r, col }); } catch { /* recorded at analysis */ }
+            } else {
+              const m = sharedMasters.get(key);
+              if (m) formula = printShared(m.expr, r - m.row, col - m.col);
+            }
+          }
+          if (fNode.attrs.t === "array" && formula) warnings.push(`${def.attrs.name}!${ref} holds an array formula; it is recorded but array semantics are not evaluated.`);
+        }
+        let value: Scalar = null;
+        let type: CellInv["type"] = "n";
+        const raw = vNode?.text;
+        if (t === "s") { type = "s"; value = raw !== undefined && raw !== "" ? shared[Number(raw)] ?? "" : null; }
+        else if (t === "inlineStr") { type = "s"; const is = child(c, "is"); value = is ? textOf(is) : ""; }
+        else if (t === "str") { type = "s"; value = raw ?? ""; }
+        else if (t === "b") { type = "b"; value = raw === "1"; }
+        else if (t === "e") { type = "e"; value = { err: raw ?? "#VALUE!" }; }
+        else { type = "n"; value = raw !== undefined && raw !== "" ? Number(raw) : null; }
+        if (value === null && !formula) continue; // a styled but empty cell
+        const numFmt = xfFormats[Number(c.attrs.s ?? 0)];
+        const format = formatKind(numFmt);
+        if (date1904 && format === "date" && typeof value === "number") value = value + 1462;
+        cells.push({ ref, row: r, col, type, value: value ?? (formula ? "" : null), ...(formula ? { formula } : {}), format, ...(numFmt && numFmt !== "General" ? { numFmt } : {}) });
+      }
+    }
+    totalCells += cells.length;
+    if (totalCells > LIMITS.cells) throw new WorkbookRejected("TOO_LARGE", "The workbook has too many populated cells for one inspection.");
+    const validations: ValidationInv[] = kids(child(doc, "dataValidations"), "dataValidation").map((v) => {
+      const f1 = child(v, "formula1")?.text;
+      const list = v.attrs.type === "list" && f1 && /^".*"$/s.test(f1) ? f1.slice(1, -1).split(",").map((x) => x.trim()) : undefined;
+      return { sqref: v.attrs.sqref, type: v.attrs.type ?? "any", ...(v.attrs.operator ? { operator: v.attrs.operator } : {}), ...(f1 !== undefined ? { formula1: f1 } : {}), ...(child(v, "formula2") && v.attrs.type !== "list" && ["between", "notBetween"].includes(v.attrs.operator ?? "between") ? { formula2: child(v, "formula2")!.text } : {}), ...(list ? { list } : {}), allowBlank: v.attrs.allowBlank === "1" || v.attrs.allowBlank === "true" };
+    });
+    if (kids(child(doc, "extLst"), "ext").some((e) => JSON.stringify(e).includes("dataValidation"))) warnings.push(`${def.attrs.name} has data validation stored in an extension (x14); it is not read.`);
+    const conditionalFormats = kids(doc, "conditionalFormatting").map((cf) => ({
+      sqref: cf.attrs.sqref,
+      rules: kids(cf, "cfRule").map((r) => ({ type: r.attrs.type, ...(r.attrs.operator ? { operator: r.attrs.operator } : {}), formulas: kids(r, "formula").map((f) => f.text) })),
+    }));
+    const merged = kids(child(doc, "mergeCells"), "mergeCell").map((m) => m.attrs.ref);
+    const sheetRels = target ? rels(files, target) : {};
+    const tables = kids(child(doc, "tableParts"), "tablePart").map((tp) => {
+      const id = Object.entries(tp.attrs).find(([k]) => local(k) === "id")?.[1];
+      const tdoc = id && sheetRels[id] ? child(xmlOf(files, sheetRels[id].target), "table") : undefined;
+      return { name: tdoc?.attrs.displayName ?? tdoc?.attrs.name ?? "Table", ref: tdoc?.attrs.ref ?? "", columns: kids(child(tdoc, "tableColumns"), "tableColumn").map((c) => c.attrs.name) };
+    });
+    cells.sort((a, b) => a.row - b.row || a.col - b.col);
+    const used = cells.length ? rangeRef({ start: { row: Math.min(...cells.map((c) => c.row)), col: Math.min(...cells.map((c) => c.col)) }, end: { row: Math.max(...cells.map((c) => c.row)), col: Math.max(...cells.map((c) => c.col)) } }) : undefined;
+    return {
+      name: def.attrs.name, index, state, ...(child(doc, "dimension") ? { dimension: child(doc, "dimension")!.attrs.ref } : {}), ...(used ? { usedRange: used } : {}),
+      cellCount: cells.length, formulaCount: cells.filter((c) => c.formula).length, cells, merged, validations, conditionalFormats, tables, regions: [], labelled: [], blankRows: [],
+    };
+  });
+
+  return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, macros, definedNames, externalLinks, warnings }, sheets, opts);
+}
+
+function printShared(master: Expr, dRow: number, dCol: number): string {
+  // Printed back to A1 text so the inventory shows each cell's own formula, as Excel displays it.
+  const shifted = shift(master, dRow, dCol);
+  return printA1(shifted);
+}
+function printA1(e: Expr): string {
+  // print() from formula.ts keeps $ markers; import lazily to avoid a cycle-free duplicate.
+  return printExpr(e);
+}
+import { print as printExpr } from "./formula.ts";
+
+// ---------------------------------------------------------------------------------------------------------------
+// CSV
+
+export function parseCsv(text: string): string[][] {
+  const src = text.replace(/^\uFEFF/, "");
+  const firstLine = src.slice(0, src.indexOf("\n") < 0 ? src.length : src.indexOf("\n"));
+  const delim = [",", ";", "\t"].map((d) => [d, firstLine.split(d).length] as const).sort((a, b) => b[1] - a[1])[0][0];
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = "";
+  let q = false;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (q) {
+      if (c === '"') { if (src[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"' && field === "") q = true;
+    else if (c === delim) { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && src[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter((r) => r.some((x) => x !== ""));
+}
+
+export function inspectCsv(text: string, name: string, bytes: Uint8Array, opts: { now?: number } = {}): Inventory {
+  const rows = parseCsv(text);
+  const warnings: string[] = [];
+  const cells: CellInv[] = [];
+  rows.forEach((r, ri) => r.forEach((raw, ci) => {
+    if (raw === "") return;
+    const ref = cellRef({ row: ri + 1, col: ci + 1 });
+    let value: Scalar = raw;
+    let format: FormatKind = "general";
+    let type: CellInv["type"] = "s";
+    if (/^[=+\-@]/.test(raw) && !/^[-+]?\d/.test(raw)) {
+      warnings.push(`${ref} starts with ${raw[0]}: kept as text, never evaluated (formula injection guard).`);
+    } else if (/^-?\$?\d{1,3}(,\d{3})*(\.\d+)?$|^-?\$?\d+(\.\d+)?$/.test(raw.trim())) {
+      value = Number(raw.trim().replace(/[$,]/g, "")); type = "n"; format = raw.includes("$") ? "currency" : "general";
+    } else if (/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) {
+      const ms = Date.parse(`${raw.trim()}T00:00:00Z`);
+      if (Number.isFinite(ms)) { value = serialFromMs(ms); type = "n"; format = "date"; }
+    } else if (/^(true|false)$/i.test(raw.trim())) { value = raw.trim().toLowerCase() === "true"; type = "b"; }
+    cells.push({ ref, row: ri + 1, col: ci + 1, type, value, format });
+  }));
+  const sheetName = name.replace(/\.[^.]+$/, "") || "Sheet1";
+  const used = cells.length ? rangeRef({ start: { row: 1, col: 1 }, end: { row: Math.max(...cells.map((c) => c.row)), col: Math.max(...cells.map((c) => c.col)) } }) : undefined;
+  const sheet: SheetInv = { name: sheetName, index: 0, state: "visible", ...(used ? { usedRange: used } : {}), cellCount: cells.length, formulaCount: 0, cells, merged: [], validations: [], conditionalFormats: [], tables: [], regions: [], labelled: [], blankRows: [] };
+  warnings.push("CSV carries values only: no formulas, formats, validation or sheets. Calculations cannot be observed, only values.");
+  return finish({ name, format: "csv", sha256: sha256(bytes), bytes: bytes.length }, { date1904: false, macros: false, definedNames: [], externalLinks: 0, warnings }, [sheet], opts);
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Shared analysis: formulas, dependencies, regions, recomputation.
+
+class Grid {
+  private bySheet = new Map<string, Map<string, CellInv>>();
+  private bounds = new Map<string, { rows: number; cols: number }>();
+  constructor(sheets: SheetInv[]) {
+    for (const s of sheets) {
+      const m = new Map<string, CellInv>();
+      let rows = 0, cols = 0;
+      for (const c of s.cells) { m.set(`${c.row},${c.col}`, c); rows = Math.max(rows, c.row); cols = Math.max(cols, c.col); }
+      this.bySheet.set(s.name.toLowerCase(), m);
+      this.bounds.set(s.name.toLowerCase(), { rows, cols });
+    }
+  }
+  has(sheet: string) { return this.bySheet.has(sheet.toLowerCase()); }
+  get(sheet: string, row: number, col: number): CellInv | undefined { return this.bySheet.get(sheet.toLowerCase())?.get(`${row},${col}`); }
+  value(sheet: string, row: number, col: number): Scalar { const c = this.get(sheet, row, col); return c ? c.value : null; }
+  range(sheet: string, r: RangeAddr): Scalar[][] {
+    const b = this.bounds.get(sheet.toLowerCase()) ?? { rows: 0, cols: 0 };
+    const endRow = Math.min(r.end.row, Math.max(b.rows, r.start.row));
+    const endCol = Math.min(r.end.col, Math.max(b.cols, r.start.col));
+    const out: Scalar[][] = [];
+    for (let row = r.start.row; row <= endRow; row++) {
+      const line: Scalar[] = [];
+      for (let col = r.start.col; col <= endCol; col++) line.push(this.value(sheet, row, col));
+      out.push(line);
+    }
+    return out;
+  }
+}
+
+/** A resolver that reads referenced cells' cached values: each formula is checked on its own inputs. */
+export function workbookResolver(grid: Grid, host: string, names: Inventory["workbook"]["definedNames"], now: number) {
+  return {
+    now: () => now,
+    resolve(node: Node, ev: (n: Node) => Value): Value {
+      if (node.k === "ref") {
+        const sheet = node.sheet ?? host;
+        if (!grid.has(sheet)) return { err: "#REF!" };
+        if (!node.end) return grid.value(sheet, node.start.row, node.start.col);
+        return grid.range(sheet, { start: node.start, end: node.end });
+      }
+      if (node.k === "name") {
+        const d = names.find((n) => n.name.toLowerCase() === String(node.name).toLowerCase() && (!n.scope || n.scope === host)) ?? names.find((n) => n.name.toLowerCase() === String(node.name).toLowerCase());
+        if (!d) return { err: "#NAME?" };
+        try { return ev(parseFormula(d.ref) as Node); } catch { return { err: "#NAME?" }; }
+      }
+      return { err: "#VALUE!" };
+    },
+  };
+}
+
+function sameValue(a: Scalar, b: Scalar): boolean {
+  if (isErr(a) || isErr(b)) return isErr(a) && isErr(b) && a.err === b.err;
+  if (typeof a === "number" && typeof b === "number") return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+  if ((a === null || a === "") && (b === null || b === "")) return true;
+  if (a === null && b === 0) return true;
+  return a === b || (typeof a === "string" && typeof b === "string" && a === b);
+}
+
+function finish(source: Inventory["source"], workbook: Inventory["workbook"], sheets: SheetInv[], opts: { now?: number }): Inventory {
+  const grid = new Grid(sheets);
+  const formulas: Inventory["formulas"] = [];
+  const recompute: Inventory["recompute"] = { checked: 0, matched: 0, mismatched: [], volatile: [], unsupported: [] };
+  const deps = new Map<string, number>();
+  const now = opts.now ?? Date.now();
+  for (const s of sheets) {
+    for (const c of s.cells) {
+      if (!c.formula) continue;
+      let expr: Expr | undefined;
+      let parseError: string | undefined;
+      try { expr = parseFormula(c.formula); } catch (e) { parseError = (e as Error).message; }
+      const f = expr ? facts(expr) : { refs: [], names: [], functions: [], volatile: false, constants: [] };
+      const refs = f.refs.map((r) => ({ sheet: canonicalSheet(sheets, r.sheet ?? s.name), range: r.range }));
+      for (const n of f.names) {
+        const d = workbook.definedNames.find((x) => x.name.toLowerCase() === n.toLowerCase());
+        if (d?.sheet) refs.push({ sheet: canonicalSheet(sheets, d.sheet), range: d.range! });
+      }
+      const unsupported = f.functions.filter((fn) => !SUPPORTED_FUNCTIONS.has(fn) && !["IF", "IFS", "IFERROR", "IFNA"].includes(fn));
+      for (const r of refs) if (r.sheet !== s.name) deps.set(`${s.name}\u0000${r.sheet}`, (deps.get(`${s.name}\u0000${r.sheet}`) ?? 0) + 1);
+      formulas.push({ sheet: s.name, ref: c.ref, formula: c.formula, ...(expr ? { r1c1: r1c1(expr, c) } : {}), refs, names: f.names, functions: f.functions, unsupported, volatile: f.volatile, constants: f.constants, cached: c.value, ...(parseError ? { parseError } : {}) });
+      if (!expr) continue;
+      if (f.volatile) { recompute.volatile.push({ sheet: s.name, ref: c.ref }); continue; }
+      if (unsupported.length) { recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: unsupported[0] }); continue; }
+      recompute.checked++;
+      try {
+        const v = scalarOf(evaluate(expr as Node, workbookResolver(grid, s.name, workbook.definedNames, now)));
+        if (sameValue(v, c.value)) recompute.matched++;
+        else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: v });
+      } catch (e) {
+        if (e instanceof UnsupportedFunction) recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: e.fn });
+        else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: { err: (e as Error).message } });
+      }
+    }
+    detectRegions(s, workbook.definedNames);
+  }
+  const dependencies = [...deps].map(([k, n]) => { const [from, to] = k.split("\u0000"); return { from, to, formulas: n }; });
+  return { version: 1, source, workbook, sheets, formulas, dependencies, recompute };
+}
+
+const canonicalSheet = (sheets: SheetInv[], name: string) => sheets.find((s) => s.name.toLowerCase() === name.toLowerCase())?.name ?? name;
+
+export function fieldName(header: string, used: Set<string>): string {
+  const words = header.replace(/[^A-Za-z0-9 ]+/g, " ").trim().split(/\s+/).filter(Boolean);
+  const split = words.flatMap((w) => w.split(/(?<=[a-z0-9])(?=[A-Z])/));
+  let base = split.map((w, i) => (i === 0 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase())).join("") || "field";
+  if (/^\d/.test(base)) base = `f${base}`;
+  if (["id", "__version"].includes(base)) base = `${base}Value`;
+  let n = base, i = 2;
+  while (used.has(n)) n = `${base}${i++}`;
+  used.add(n);
+  return n;
+}
+
+function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]) {
+  const byRow = new Map<number, CellInv[]>();
+  for (const c of s.cells) { if (!byRow.has(c.row)) byRow.set(c.row, []); byRow.get(c.row)!.push(c); }
+  const maxRow = Math.max(0, ...byRow.keys());
+  const consumed = new Set<number>();
+  const isHeaderCell = (c: CellInv) => c.type === "s" && !c.formula && typeof c.value === "string" && c.value.trim() !== "";
+  for (let r = 1; r <= maxRow; r++) {
+    const row = (byRow.get(r) ?? []).filter((c) => !consumed.has(c.row));
+    const heads = row.filter(isHeaderCell);
+    if (heads.length < 2 || heads.length < row.length) continue;
+    // Contiguous header span.
+    const cols = heads.map((h) => h.col).sort((a, b) => a - b);
+    const start = cols[0], end = cols[cols.length - 1];
+    if (end - start + 1 !== cols.length) continue;
+    const next = (byRow.get(r + 1) ?? []).filter((c) => c.col >= start && c.col <= end);
+    if (next.length < Math.ceil(cols.length / 2)) continue;
+    let last = r;
+    for (let rr = r + 1; rr <= maxRow; rr++) {
+      const inSpan = (byRow.get(rr) ?? []).filter((c) => c.col >= start && c.col <= end);
+      if (!inSpan.length) break;
+      last = rr;
+    }
+    for (let rr = r; rr <= last; rr++) consumed.add(rr);
+    const used = new Set<string>();
+    const columns: ColumnProfile[] = heads.sort((a, b) => a.col - b.col).map((h) => profileColumn(s, h, r + 1, last, used));
+    s.regions.push({ id: `${s.name}!${cellRef({ row: r, col: start })}`, sheet: s.name, range: rangeRef({ start: { row: r, col: start }, end: { row: last, col: end } }), headerRow: r, firstDataRow: r + 1, lastDataRow: last, rowCount: last - r, columns });
+  }
+  // Labelled values: a text label immediately left of a value or formula, outside every region.
+  for (const [r, row] of byRow) {
+    if (consumed.has(r)) continue;
+    for (const c of row) {
+      if (!isHeaderCell(c)) continue;
+      const right = row.filter((x) => x.col > c.col && x.col <= c.col + 3 && !isHeaderCell(x)).sort((a, b) => a.col - b.col)[0];
+      if (right) s.labelled.push({ label: String(c.value), labelRef: c.ref, ref: right.ref, ...(right.formula ? { formula: right.formula } : {}), value: right.value });
+    }
+  }
+  for (let r = 1; r < maxRow; r++) if (!byRow.has(r)) s.blankRows.push(r);
+  void names;
+}
+
+function profileColumn(s: SheetInv, h: CellInv, first: number, last: number, used: Set<string>): ColumnProfile {
+  const cells: (CellInv | undefined)[] = [];
+  const byKey = new Map(s.cells.filter((c) => c.col === h.col).map((c) => [c.row, c]));
+  for (let r = first; r <= last; r++) cells.push(byKey.get(r));
+  const counts = { number: 0, string: 0, boolean: 0, date: 0, error: 0, blank: 0, formula: 0 };
+  const formulas = new Map<string, { count: number; example: string; ref: string }>();
+  const seen = new Map<string, string[]>();
+  const original = new Map<string, string>();
+  const nums: number[] = [];
+  const formats = new Map<FormatKind, number>();
+  for (const c of cells) {
+    if (!c || c.value === null || c.value === "") { counts.blank++; if (!c?.formula) continue; }
+    if (c.formula) {
+      counts.formula++;
+      try {
+        const key = r1c1(parseFormula(c.formula), c);
+        const f = formulas.get(key) ?? { count: 0, example: c.formula, ref: c.ref };
+        f.count++; formulas.set(key, f);
+      } catch { /* parse errors are reported with the formula */ }
+    }
+    if (c.value === null || c.value === "") continue;
+    if (isErr(c.value)) counts.error++;
+    else if (typeof c.value === "boolean") counts.boolean++;
+    else if (typeof c.value === "number") { if (c.format === "date") counts.date++; else counts.number++; nums.push(c.value); }
+    else counts.string++;
+    formats.set(c.format, (formats.get(c.format) ?? 0) + 1);
+    const k = typeof c.value === "string" ? c.value.trim().toLowerCase() : JSON.stringify(c.value);
+    seen.set(k, [...(seen.get(k) ?? []), c.ref]);
+    if (!original.has(k)) original.set(k, typeof c.value === "string" ? c.value.trim() : String(c.value));
+  }
+  const dominant = [...formulas.entries()].sort((a, b) => b[1].count - a[1].count)[0];
+  const populated = cells.filter((c) => c && c.value !== null && c.value !== "");
+  const constantsInFormulaColumn = dominant && dominant[1].count >= Math.max(2, populated.length * 0.6) ? populated.filter((c) => !c!.formula).map((c) => c!.ref) : [];
+  const numericish = counts.number + counts.date;
+  const numericText = numericish > counts.string ? populated.filter((c) => typeof c!.value === "string" && Number.isFinite(Number(String(c!.value).trim())) && String(c!.value).trim() !== "").map((c) => c!.ref) : [];
+  const typeName = (c: CellInv) => (isErr(c.value) ? "error" : typeof c.value === "number" ? (c.format === "date" ? "date" : "number") : typeof c.value);
+  const typeCounts = new Map<string, number>();
+  for (const c of populated) typeCounts.set(typeName(c!), (typeCounts.get(typeName(c!)) ?? 0) + 1);
+  const domType = [...typeCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const typeOutliers = populated.filter((c) => typeName(c!) !== domType).map((c) => c!.ref);
+  const duplicates = populated.length >= 3 && seen.size >= populated.length * 0.8 ? [...seen].filter(([, refs]) => refs.length > 1).map(([key, refs]) => ({ value: original.get(key) ?? key, refs })) : [];
+  const validation = s.validations.find((v) => parseSqref(v.sqref).some((rg) => rg.start.col <= h.col && rg.end.col >= h.col && rg.start.row <= first && rg.end.row >= Math.min(last, first)));
+  const fmt = [...formats.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "general";
+  return {
+    col: h.col, letter: numToCol(h.col), header: String(h.value).trim(), field: fieldName(String(h.value), used),
+    cells: { first: cellRef({ row: first, col: h.col }), last: cellRef({ row: last, col: h.col }) },
+    counts, distinct: seen.size, duplicates,
+    ...(dominant ? { dominantFormula: { r1c1: dominant[0], example: dominant[1].example, exampleRef: dominant[1].ref, count: dominant[1].count } } : {}),
+    constantsInFormulaColumn, numericText, typeOutliers, format: fmt, ...(validation ? { validation } : {}),
+    samples: populated.slice(0, 5).map((c) => c!.value),
+    ...(nums.length ? { min: Math.min(...nums), max: Math.max(...nums) } : {}),
+  };
+}
+
+export { colToNum, parseRange, walk, compare };

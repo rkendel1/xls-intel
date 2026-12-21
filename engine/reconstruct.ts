@@ -1,0 +1,607 @@
+/**
+ * Deterministic reconstruction: from an Inventory to evidence-backed findings, explicit unknowns, and a structured
+ * business model. Every finding cites evidence (sheet + cell/range). OBSERVED is what the workbook states; INFERRED is
+ * an interpretation with its basis and confidence; PROPOSED is a change the customer decides on.
+ */
+import { evaluate, isErr, scalarOf, type Node, type Scalar } from "./calc.ts";
+import { parseFormula, refText, shift, type Expr } from "./formula.ts";
+import { workbookResolver } from "./inspect.ts";
+import type { BusinessModel, Category, Classification, EntityModel, Evidence, FieldModel, Finding, ParameterModel, Reconstruction, ReportModel, SpecExpr, Unknown, WorkflowModel } from "./model.ts";
+import { cellRef, numToCol, parseCell, parseRange } from "./refs.ts";
+import { sha256 } from "./sha256.ts";
+import type { CellInv, ColumnProfile, Inventory, RegionInv, SheetInv } from "./types.ts";
+
+const AGG_FUNCTIONS = new Set(["SUMIF", "SUMIFS", "COUNTIF", "COUNTIFS", "AVERAGEIF", "MAXIFS", "MINIFS", "SUM", "COUNT", "COUNTA", "AVERAGE", "MAX", "MIN"]);
+
+export function camel(s: string): string {
+  const w = s.replace(/[^A-Za-z0-9 ]+/g, " ").trim().split(/\s+/).flatMap((x) => x.split(/(?<=[a-z0-9])(?=[A-Z])/)).filter(Boolean);
+  const out = w.map((x, i) => (i ? x[0].toUpperCase() + x.slice(1).toLowerCase() : x.toLowerCase())).join("");
+  return /^\d/.test(out) ? `x${out}` : out || "item";
+}
+export function singular(s: string): string {
+  if (/ies$/i.test(s)) return s.replace(/ies$/i, "y");
+  if (/(ss|us)$/i.test(s)) return s;
+  if (/(ches|shes|xes|ses)$/i.test(s)) return s.replace(/es$/i, "");
+  return s.replace(/s$/i, "");
+}
+
+class Builder {
+  evidence = new Map<string, Evidence>();
+  findings: Finding[] = [];
+  unknowns: Unknown[] = [];
+  inv: Inventory;
+  constructor(inv: Inventory) { this.inv = inv; }
+  ev(e: Omit<Evidence, "id">): string {
+    const id = `ev_${sha256(`${this.inv.source.sha256}|${e.kind}|${e.sheet ?? ""}|${e.range ?? ""}|${e.detail}`).slice(0, 16)}`;
+    if (!this.evidence.has(id)) this.evidence.set(id, { id, ...e });
+    return id;
+  }
+  find(classification: Classification, category: Category, title: string, statement: string, evidence: string[], extra: Partial<Finding> & { rule: string }): Finding {
+    const { rule, ...rest } = extra;
+    if (!evidence.length) throw new Error(`Finding without evidence: ${title}`);
+    const id = `fd_${sha256(`${classification}|${category}|${title}|${evidence.join(",")}`).slice(0, 16)}`;
+    const f: Finding = { id, classification, category, title, statement, evidence, source: `deterministic:${rule}`, ...rest };
+    if (!this.findings.some((x) => x.id === id)) this.findings.push(f);
+    return f;
+  }
+  unknown(u: Omit<Unknown, "id"> & { key: string }): Unknown {
+    const { key, ...rest } = u;
+    const id = `uq_${sha256(`${this.inv.source.sha256}|${key}`).slice(0, 16)}`;
+    const x: Unknown = { id, ...rest };
+    if (!this.unknowns.some((y) => y.id === id)) this.unknowns.push(x);
+    return x;
+  }
+}
+
+interface RegionRole { region: RegionInv; sheet: SheetInv; role: "entity" | "parameters" | "report" }
+
+export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Reconstruction {
+  const b = new Builder(inv);
+  const now = opts.now ?? Date.now();
+  const sheetOf = (name: string) => inv.sheets.find((s) => s.name.toLowerCase() === name.toLowerCase());
+
+  // ---- Structure ------------------------------------------------------------------------------------------------
+  for (const s of inv.sheets) {
+    const e = b.ev({ kind: "structure", sheet: s.name, range: s.usedRange, detail: `Sheet "${s.name}" (${s.state}), ${s.cellCount} populated cells, ${s.formulaCount} formulas` });
+    if (s.state !== "visible") b.find("OBSERVED", "structure", `${s.name} is a ${s.state} sheet`, `The sheet "${s.name}" is ${s.state}; people using the workbook do not see it.`, [e], { rule: "sheet-visibility" });
+    for (const m of s.merged) b.ev({ kind: "range", sheet: s.name, range: m, detail: `Merged cells ${m}` });
+  }
+  for (const w of inv.workbook.warnings) b.find("OBSERVED", "missing", "Not inspected", w, [b.ev({ kind: "structure", detail: w })], { rule: "inspection-limit" });
+  const rc = inv.recompute;
+  const rcEv = b.ev({ kind: "recompute", detail: `Recomputed ${rc.checked} formulas from their inputs: ${rc.matched} match the workbook's saved values, ${rc.mismatched.length} differ; ${rc.volatile.length} are time-dependent; ${rc.unsupported.length} use unsupported functions` });
+  b.find("OBSERVED", "calculation", "Formulas recomputed", `${rc.matched} of ${rc.checked} formulas reproduce the values saved in the workbook when recalculated from their inputs.`, [rcEv], { rule: "recompute" });
+  for (const m of rc.mismatched) {
+    const e = b.ev({ kind: "cell", sheet: m.sheet, range: m.ref, detail: `Saved value ${fmt(m.cached)}, recomputed ${fmt(m.computed)}`, values: [m.cached, m.computed] });
+    b.unknown({ key: `mismatch:${m.sheet}!${m.ref}`, question: `${m.sheet}!${m.ref} saved ${fmt(m.cached)} but its formula gives ${fmt(m.computed)}. Which is right?`, why: "The workbook's saved value does not follow from its own formula (stale calculation, manual calculation mode, or a function we evaluate differently).", impact: "material", evidence: [e], affects: `${m.sheet}!${m.ref}` });
+  }
+  for (const u of rc.unsupported) {
+    const e = b.ev({ kind: "formula", sheet: u.sheet, range: u.ref, detail: `Uses ${u.fn}, which is not evaluated` });
+    b.unknown({ key: `unsupported:${u.fn}`, question: `Formulas use ${u.fn}, which this system cannot evaluate yet. Should the new application reproduce it?`, why: "Without evaluating it, the generated application cannot be verified against the workbook for these cells.", impact: "material", evidence: [e], affects: `${u.sheet}!${u.ref}` });
+  }
+
+  // ---- Parameters (named cells) -----------------------------------------------------------------------------------
+  const parameters: ParameterModel[] = [];
+  const paramCells = new Map<string, ParameterModel>();
+  for (const d of inv.workbook.definedNames) {
+    if (!d.sheet || !d.range || d.range.includes(":")) continue;
+    const s = sheetOf(d.sheet);
+    const a = parseCell(d.range);
+    const cell = s?.cells.find((c) => c.row === a.row && c.col === a.col);
+    if (!s || !cell) continue;
+    const labelCell = s.cells.find((c) => c.row === a.row && c.col < a.col && typeof c.value === "string");
+    const p: ParameterModel = { name: camel(d.name), label: labelCell ? String(labelCell.value) : d.name, value: cell.value, source: { sheet: s.name, ref: d.range, definedName: d.name } };
+    parameters.push(p);
+    paramCells.set(`${s.name}!${d.range}`, p);
+    const e = b.ev({ kind: "named-range", sheet: s.name, range: d.range, detail: `Name ${d.name} = ${s.name}!${d.range} holds ${fmt(cell.value)}`, values: [cell.value] });
+    b.find("OBSERVED", "parameter", `${d.name} is a named setting`, `The name ${d.name} refers to ${s.name}!${d.range}, which holds ${fmt(cell.value)}${labelCell ? ` (labelled "${labelCell.value}")` : ""}.`, [e], { rule: "named-range" });
+  }
+
+  // ---- Region roles -------------------------------------------------------------------------------------------------
+  const roles: RegionRole[] = [];
+  for (const s of inv.sheets) for (const r of s.regions) {
+    const hasParam = [...paramCells.values()].some((p) => p.source.sheet === s.name && inRegion(r, p.source.ref));
+    const formulaCols = r.columns.filter((c) => c.dominantFormula);
+    const aggCols = formulaCols.filter((c) => { try { return AGG_FUNCTIONS.has(topFn(parseFormula(c.dominantFormula!.example))); } catch { return false; } });
+    const role: RegionRole["role"] = hasParam && r.columns.length <= 3 ? "parameters" : aggCols.length && aggCols.length === formulaCols.length && formulaCols.length >= r.columns.length - 1 && r.rowCount <= 50 && !r.columns[0].dominantFormula ? "report" : "entity";
+    roles.push({ region: r, sheet: s, role });
+  }
+  // Other key/value rows on a parameters sheet become parameters too (unnamed, so not referenced by name).
+  for (const rr of roles.filter((x) => x.role === "parameters")) {
+    const [labelCol, valueCol] = rr.region.columns;
+    if (!valueCol) continue;
+    for (let row = rr.region.firstDataRow; row <= rr.region.lastDataRow; row++) {
+      const ref = cellRef({ row, col: valueCol.col });
+      if (paramCells.has(`${rr.sheet.name}!${ref}`)) continue;
+      const v = rr.sheet.cells.find((c) => c.row === row && c.col === valueCol.col);
+      const l = rr.sheet.cells.find((c) => c.row === row && c.col === labelCol.col);
+      if (!v || !l) continue;
+      const p: ParameterModel = { name: camel(String(l.value).replace(/\(.*\)/, "")), label: String(l.value), value: v.value, source: { sheet: rr.sheet.name, ref } };
+      parameters.push(p);
+      paramCells.set(`${rr.sheet.name}!${ref}`, p);
+      const e = b.ev({ kind: "cell", sheet: rr.sheet.name, range: ref, detail: `"${l.value}" = ${fmt(v.value)}`, values: [v.value] });
+      b.find("OBSERVED", "parameter", `Setting "${l.value}"`, `${rr.sheet.name}!${ref} holds ${fmt(v.value)} labelled "${l.value}". No name refers to it.`, [e], { rule: "settings-row" });
+    }
+  }
+
+  // ---- Entities and fields ---------------------------------------------------------------------------------------
+  const entities: EntityModel[] = [];
+  const entityRegions = roles.filter((r) => r.role === "entity");
+  const usedNames = new Set<string>();
+  for (const { region, sheet } of entityRegions) {
+    let base = camel(singular(sheet.name));
+    if (sheet.regions.length > 1) base = camel(singular(`${sheet.name} ${region.columns[0].header}`));
+    let name = base, i = 2;
+    while (usedNames.has(name)) name = `${base}${i++}`;
+    usedNames.add(name);
+    const e = b.ev({ kind: "range", sheet: sheet.name, range: region.range, detail: `Table with header row ${region.headerRow}: ${region.columns.map((c) => c.header).join(", ")}; ${region.rowCount} data rows` });
+    b.find("OBSERVED", "structure", `${sheet.name}!${region.range} is a table of ${region.rowCount} rows`, `Row ${region.headerRow} of ${sheet.name} has headers ${region.columns.map((c) => `"${c.header}"`).join(", ")}, with ${region.rowCount} rows of data below.`, [e], { rule: "region" });
+    entities.push({ name, collection: `${name}s`.replace(/ys$/, "ies").replace(/ss$/, "sses"), label: sheet.name, source: { sheet: sheet.name, range: region.range, headerRow: region.headerRow, firstDataRow: region.firstDataRow, lastDataRow: region.lastDataRow }, fields: [], rowCount: region.rowCount });
+  }
+  const entityOf = (r: RegionInv) => entities.find((e) => e.source.sheet === r.sheet && e.source.range === r.range)!;
+
+  // Identifiers first (references need them).
+  for (const { region, sheet } of entityRegions) {
+    const ent = entityOf(region);
+    const c0 = region.columns[0];
+    const textual = c0.counts.string >= region.rowCount * 0.8 && !c0.dominantFormula;
+    const named = /(^id$|id$|#$|code$|sku$|number$|no\.?$|key$)/i.test(c0.header.replace(/\s+/g, ""));
+    if ((textual || c0.counts.number === region.rowCount) && (named || c0.distinct >= region.rowCount - 1)) {
+      ent.idField = c0.field;
+      const e = b.ev({ kind: "column-profile", sheet: sheet.name, range: `${c0.cells.first}:${c0.cells.last}`, detail: `"${c0.header}": ${c0.distinct} distinct of ${region.rowCount - c0.counts.blank} values`, values: c0.samples });
+      b.find("INFERRED", "identifier", `${c0.header} identifies each ${singular(sheet.name).toLowerCase()}`, `"${c0.header}" is the first column, ${named ? "is named like an identifier, " : ""}and its values are ${c0.duplicates.length ? "almost all" : "all"} distinct.`, [e], { rule: "identifier", confidence: c0.duplicates.length ? "medium" : "high", basis: "first column, identifier-like header and distinct values" });
+      for (const d of c0.duplicates) {
+        const de = b.ev({ kind: "cell", sheet: sheet.name, range: d.refs.join(","), detail: `"${d.value}" appears in ${d.refs.join(" and ")}`, values: [d.value] });
+        b.find("OBSERVED", "duplicate", `Duplicate ${c0.header} ${d.value.toUpperCase()}`, `${c0.header} "${d.value}" appears ${d.refs.length} times (${d.refs.join(", ")}).`, [de], { rule: "duplicate-id" });
+        const rows = d.refs.map((r) => parseCell(r).row);
+        b.unknown({ key: `dup:${sheet.name}:${d.value}`, question: `${d.refs.length} rows share ${c0.header} "${d.value}" (${sheet.name} rows ${rows.join(", ")}). Are they different ${sheet.name.toLowerCase()}, or one entered twice?`, why: `The new application keeps ${c0.header} unique, so the migration must know what to do with the extra row.`, impact: "material", evidence: [de], options: ["Different records: give the later ones a suffix (-2, -3…)", "The same record: keep the first row only"], assumption: "Different records: the later rows get a suffix (-2, -3…), flagged for review.", affects: `migration:${ent.name}:${d.value}` });
+      }
+    } else {
+      const e = b.ev({ kind: "column-profile", sheet: sheet.name, range: `${c0.cells.first}:${c0.cells.last}`, detail: `"${c0.header}": ${c0.distinct} distinct of ${region.rowCount} values` });
+      b.unknown({ key: `noid:${ent.name}`, question: `What identifies a row of ${sheet.name}? No column holds a distinct value for every row.`, why: "Records need an identity for references, updates and migration.", impact: "minor", evidence: [e], assumption: "Each migrated row gets a generated id; its source row number is kept.", affects: `entity:${ent.name}` });
+    }
+  }
+
+  const translate = makeTranslator(inv, roles, entities, paramCells);
+
+  for (const { region, sheet } of entityRegions) {
+    const ent = entityOf(region);
+    for (const col of region.columns) {
+      const range = `${col.cells.first}:${col.cells.last}`;
+      const pe = b.ev({ kind: "column-profile", sheet: sheet.name, range, detail: profileText(col), values: col.samples });
+      const field: FieldModel = { name: col.field, label: col.header, type: fieldType(col), required: col.counts.blank === 0, ...(ent.idField === col.field ? { identifier: true } : {}), source: { sheet: sheet.name, column: col.letter, header: col.header, range } };
+      if (col.validation?.list) {
+        field.type = "enum";
+        field.enum = col.validation.list;
+        const ve = b.ev({ kind: "validation", sheet: sheet.name, range: col.validation.sqref, detail: `List validation: ${col.validation.list.join(", ")}`, values: col.validation.list });
+        b.find("OBSERVED", "rule", `${col.header} is chosen from a list`, `${sheet.name}!${col.validation.sqref} only offers ${col.validation.list.map((x) => `"${x}"`).join(", ")}.`, [ve], { rule: "validation-list" });
+        const outside = sheet.cells.filter((c) => c.col === col.col && c.row >= region.firstDataRow && c.row <= region.lastDataRow && typeof c.value === "string" && c.value !== "" && !col.validation!.list!.some((x) => x.toLowerCase() === String(c.value).toLowerCase()));
+        if (outside.length) {
+          const oe = b.ev({ kind: "cell", sheet: sheet.name, range: outside.map((c) => c.ref).join(","), detail: `Values outside the list: ${outside.map((c) => `${c.ref}=${c.value}`).join(", ")}` });
+          b.find("OBSERVED", "anomaly", `${col.header} has values outside its list`, `${outside.length} cell(s) hold values the list does not offer.`, [oe], { rule: "validation-violation" });
+        }
+      } else if (col.validation) {
+        const ve = b.ev({ kind: "validation", sheet: sheet.name, range: col.validation.sqref, detail: `${col.validation.type} validation ${col.validation.operator ?? ""} ${col.validation.formula1 ?? ""}`.trim() });
+        if (col.validation.type === "whole") field.type = "integer";
+        b.find("OBSERVED", "rule", `${col.header} is validated`, `${sheet.name}!${col.validation.sqref} accepts ${col.validation.type === "whole" ? "whole numbers" : col.validation.type} ${describeOperator(col.validation.operator, col.validation.formula1, col.validation.formula2)}.`, [ve], { rule: "validation" });
+      }
+      if (col.dominantFormula) {
+        const df = col.dominantFormula;
+        const fe = b.ev({ kind: "formula", sheet: sheet.name, range, formula: df.example, detail: `${df.count} of ${region.rowCount} cells hold the same formula (as in ${df.exampleRef}: =${df.example})` });
+        let expr: SpecExpr | null = null;
+        let problem: string | null = null;
+        try { expr = translate(parseFormula(df.example), { sheet: sheet.name, region, row: parseCell(df.exampleRef).row }); } catch (e) { problem = (e as Error).message; }
+        const volatile = /\b(TODAY|NOW|RAND|RANDBETWEEN|OFFSET|INDIRECT)\(/i.test(df.example);
+        b.find("OBSERVED", "calculation", `${col.header} is calculated`, `Every ${singular(sheet.name).toLowerCase()} computes ${col.header} as =${df.example} (shown for ${df.exampleRef}).`, [fe], { rule: "column-formula" });
+        if (expr) {
+          field.calc = { expr, formula: df.example, exampleRef: df.exampleRef, volatile, explain: explain(expr, ent, entities) };
+          b.find("INFERRED", "rule", `Rule: ${col.header}`, `${col.header} = ${field.calc.explain}`, [fe], { rule: "formula-translation", confidence: "high", basis: "the formula's references map to columns of the same row, other tables and named settings" });
+          if (volatile) {
+            b.unknown({ key: `volatile:${ent.name}.${field.name}`, question: `${col.header} depends on today's date (=${df.example}). Should the application compute it live, as the workbook does?`, why: "Time-dependent values change without any edit; the workbook's saved values are only true for the day it was saved.", impact: "minor", evidence: [fe], assumption: "Computed live from the current date, as the workbook does.", affects: `${ent.name}.${field.name}` });
+          }
+        } else {
+          b.unknown({ key: `untranslated:${ent.name}.${field.name}`, question: `What does ${col.header} (=${df.example}) mean in business terms? It could not be mapped to the table's fields.`, why: problem ?? "The formula references cells outside any recognised table.", impact: "material", evidence: [fe], assumption: "Kept as an input field; its values are migrated as they are.", affects: `${ent.name}.${field.name}` });
+        }
+        // Constants typed where the formula should be: manual overrides.
+        if (col.constantsInFormulaColumn.length && expr) {
+          field.overrides = col.constantsInFormulaColumn;
+          const master = parseFormula(df.example);
+          const m0 = parseCell(df.exampleRef);
+          const host = sheet.cells;
+          const res = workbookResolver(gridFor(inv), sheet.name, inv.workbook.definedNames, now);
+          for (const ref of col.constantsInFormulaColumn) {
+            const a = parseCell(ref);
+            let would: Scalar = null;
+            try { would = scalarOf(evaluate(shift(master, a.row - m0.row, a.col - m0.col) as Node, res)); } catch { would = null; }
+            const typed = host.find((c) => c.ref === ref)?.value ?? null;
+            const notes = region.columns.filter((c) => /note|comment|remark/i.test(c.header)).map((c) => host.find((x) => x.row === a.row && x.col === c.col)?.value).filter((v) => v !== undefined && v !== null && v !== "");
+            const oe = b.ev({ kind: "cell", sheet: sheet.name, range: ref, detail: `Typed ${fmt(typed)} where the column's formula would give ${fmt(would)}${notes.length ? `; the row's note says "${notes.join("; ")}"` : ""}`, values: [typed, would] });
+            b.find("OBSERVED", "manual-step", `${col.header} overridden by hand in ${ref}`, `${sheet.name}!${ref} holds the typed value ${fmt(typed)} instead of the formula, which would give ${fmt(would)}${typeof typed === "number" && typeof would === "number" ? ` (a difference of ${fmt(round2(typed - would))})` : ""}.`, [oe, fe], { rule: "manual-override" });
+            b.unknown({ key: `override:${sheet.name}!${ref}`, question: `${sheet.name}!${ref}: was ${fmt(typed)} typed over the calculated ${col.header} (${fmt(would)}) on purpose${notes.length ? ` ("${notes.join("; ")}")` : ""}?`, why: "A typed value replaces the business rule for this record. The new application can keep it as an explicit, recorded override, or recalculate it.", impact: "material", evidence: [oe], options: ["Keep it as a recorded override", "Recalculate it from the rule"], assumption: "Kept as a recorded override with the row's note as its reason.", affects: `${ent.name}.${field.name}` });
+          }
+        }
+      }
+      // Numbers typed as text in a numeric column.
+      for (const ref of col.numericText) {
+        const c = sheet.cells.find((x) => x.ref === ref)!;
+        const te = b.ev({ kind: "cell", sheet: sheet.name, range: ref, detail: `Text "${c.value}" in a numeric column`, values: [c.value] });
+        b.find("OBSERVED", "anomaly", `${col.header} in ${ref} is a number stored as text`, `${sheet.name}!${ref} holds the text "${c.value}"; the column's other values are numbers. Formulas still treat it as ${Number(c.value)}.`, [te], { rule: "numeric-text" });
+        b.unknown({ key: `numtext:${sheet.name}!${ref}`, question: `${sheet.name}!${ref} stores ${col.header} as text ("${c.value}"). Migrate it as the number ${Number(c.value)}?`, why: "The new application stores numbers as numbers.", impact: "minor", evidence: [te], assumption: `Migrated as ${Number(c.value)}, which is how the workbook's formulas already read it.`, affects: `migration:${ent.name}` });
+      }
+      if (col.counts.blank && col.counts.blank < region.rowCount && (field.type === "enum" || field.identifier)) {
+        const blanks: string[] = [];
+        for (let r = region.firstDataRow; r <= region.lastDataRow; r++) if (!sheet.cells.some((c) => c.row === r && c.col === col.col && c.value !== null && c.value !== "")) blanks.push(cellRef({ row: r, col: col.col }));
+        const be = b.ev({ kind: "cell", sheet: sheet.name, range: blanks.join(","), detail: `${col.header} is blank in ${blanks.join(", ")}` });
+        b.find("OBSERVED", "anomaly", `${col.header} is blank in ${blanks.length} row(s)`, `${blanks.join(", ")} ${blanks.length === 1 ? "has" : "have"} no ${col.header}, unlike every other row.`, [be], { rule: "blank-in-required" });
+        b.unknown({ key: `blank:${sheet.name}:${col.field}`, question: `${blanks.map((r) => `${sheet.name}!${r}`).join(", ")} ${blanks.length === 1 ? "has" : "have"} no ${col.header}. What should it be?`, why: `Every other row has a ${col.header}; the application cannot guess one.`, impact: "material", evidence: [be], assumption: `Migrated with no ${col.header}, flagged for review; ${col.header} stays optional.`, affects: `migration:${ent.name}` });
+      }
+      void pe;
+      ent.fields.push(field);
+    }
+  }
+
+  // ---- References between tables -----------------------------------------------------------------------------------
+  for (const ent of entities) {
+    const region = entityRegions.find((r) => entityOf(r.region) === ent)!.region;
+    const sheet = sheetOf(ent.source.sheet)!;
+    for (const f of ent.fields) {
+      if (f.calc || f.identifier) continue;
+      const col = region.columns.find((c) => c.field === f.name)!;
+      const values = columnValues(sheet, region, col.col).filter((v) => typeof v === "string" && v !== "") as string[];
+      if (!values.length) continue;
+      for (const target of entities) {
+        if (target === ent || !target.idField) continue;
+        const tRegion = entityRegions.find((r) => entityOf(r.region) === target)!.region;
+        const tCol = tRegion.columns.find((c) => c.field === target.idField)!;
+        const ids = new Set(columnValues(sheetOf(target.source.sheet)!, tRegion, tCol.col).filter((v) => v !== null).map((v) => String(v).toLowerCase()));
+        const hits = values.filter((v) => ids.has(v.toLowerCase()));
+        if (hits.length < Math.max(2, values.length * 0.6)) continue;
+        f.reference = { entity: target.name, field: target.idField };
+        const misses = [...new Set(values.filter((v) => !ids.has(v.toLowerCase())))];
+        const lookups = inv.formulas.filter((x) => x.sheet === ent.source.sheet && /VLOOKUP|MATCH|XLOOKUP|SUMIFS?|COUNTIFS?/.test(x.formula) && x.refs.some((r) => r.sheet === target.source.sheet)).slice(0, 1);
+        const re = b.ev({ kind: "column-profile", sheet: ent.source.sheet, range: f.source.range, detail: `${hits.length} of ${values.length} ${f.label} values are ${target.label} ${tCol.header}s` });
+        const evs = [re, ...lookups.map((l) => b.ev({ kind: "formula", sheet: l.sheet, range: l.ref, formula: l.formula, detail: `=${l.formula} looks up ${target.label}` }))];
+        b.find("OBSERVED", "relationship", `${ent.label}.${f.label} matches ${target.label}.${tCol.header}`, `${hits.length} of ${values.length} values of ${ent.label} ${f.label} are ${target.label} ${tCol.header} values${lookups.length ? `, and formulas look ${target.label} up by it` : ""}.`, evs, { rule: "value-containment" });
+        b.find("INFERRED", "relationship", `Each ${singular(ent.label).toLowerCase()} belongs to a ${singular(target.label).toLowerCase()}`, `${ent.label}.${f.label} refers to a record of ${target.label} (many ${ent.label.toLowerCase()} per ${singular(target.label).toLowerCase()}).`, evs, { rule: "reference", confidence: misses.length ? "medium" : "high", basis: "value containment and lookups by this column" });
+        if (misses.length) {
+          const cells = sheet.cells.filter((c) => c.col === col.col && typeof c.value === "string" && misses.includes(c.value));
+          const me = b.ev({ kind: "cell", sheet: sheet.name, range: cells.map((c) => c.ref).join(","), detail: `${misses.join(", ")} not found in ${target.label}`, values: misses });
+          b.find("OBSERVED", "anomaly", `${f.label} ${misses.join(", ")} is not in ${target.label}`, `${cells.map((c) => `${sheet.name}!${c.ref}`).join(", ")} refers to ${misses.join(", ")}, which ${target.label} does not contain. Lookups for it fall back (e.g. IFERROR → 0).`, [me], { rule: "orphan-reference" });
+          b.unknown({ key: `orphan:${ent.name}.${f.name}:${misses.join(",")}`, question: `${misses.join(", ")} (${cells.map((c) => c.ref).join(", ")}) is not a known ${singular(target.label).toLowerCase()}. Is it a new ${singular(target.label).toLowerCase()} that should be added, or a mistake?`, why: "The new application checks that references exist; this record cannot be linked.", impact: "material", evidence: [me], options: [`Add ${misses.join(", ")} to ${target.label}`, "Import as is, flagged as unlinked"], assumption: "Imported as is, flagged as unlinked; calculations treat it exactly as the workbook does.", affects: `migration:${ent.name}` });
+        }
+        break;
+      }
+    }
+  }
+
+  // ---- Workflow: a list-validated status with dates stamped along it ------------------------------------------------
+  const workflows: WorkflowModel[] = [];
+  for (const ent of entities) {
+    const sf = ent.fields.find((f) => f.type === "enum" && /status|stage|state|phase/i.test(f.label));
+    if (!sf || !sf.enum) continue;
+    const region = entityRegions.find((r) => entityOf(r.region) === ent)!.region;
+    const sheet = sheetOf(ent.source.sheet)!;
+    const statusCol = region.columns.find((c) => c.field === sf.name)!;
+    const statusVals = columnValues(sheet, region, statusCol.col);
+    const counts = sf.enum.map((st) => ({ st, n: statusVals.filter((v) => typeof v === "string" && v.toLowerCase() === st.toLowerCase()).length }));
+    const wf: WorkflowModel = { entity: ent.name, field: sf.name, states: sf.enum, stamps: [] };
+    const ve = b.ev({ kind: "column-profile", sheet: sheet.name, range: sf.source.range, detail: `Status counts: ${counts.map((c) => `${c.st} ${c.n}`).join(", ")}` });
+    b.find("INFERRED", "workflow", `${singular(ent.label)} lifecycle: ${sf.enum.join(" → ")}`, `${ent.label} move through ${sf.enum.join(", ")}, in the order the list offers them. Today: ${counts.map((c) => `${c.n} ${c.st}`).join(", ")}.`, [ve, ...b.findings.filter((x) => x.title === `${sf.label} is chosen from a list` && x.evidence.length).flatMap((x) => x.evidence)], { rule: "status-workflow", confidence: "medium", basis: "a list-validated status column; the list's order read as the lifecycle, supported by the dates below" });
+    for (const df of ent.fields.filter((f) => f.type === "date" && !f.calc)) {
+      const dc = region.columns.find((c) => c.field === df.name)!;
+      const dv = columnValues(sheet, region, dc.col);
+      const idx = statusVals.map((v) => (typeof v === "string" ? sf.enum!.findIndex((x) => x.toLowerCase() === v.toLowerCase()) : -1));
+      const filledAt = idx.filter((_, i) => dv[i] !== null && dv[i] !== "");
+      if (!filledAt.length || filledAt.length === idx.length) continue;
+      const first = Math.min(...filledAt.filter((x) => x >= 0));
+      const exceptions: string[] = [];
+      idx.forEach((s, i) => {
+        const filled = dv[i] !== null && dv[i] !== "";
+        if (s < 0) return;
+        if ((s >= first) !== filled) exceptions.push(cellRef({ row: region.firstDataRow + i, col: dc.col }));
+      });
+      const state = sf.enum[first];
+      wf.stamps.push({ field: df.name, state, consistent: exceptions.length === 0, exceptions });
+      const de = b.ev({ kind: "column-profile", sheet: sheet.name, range: df.source.range, detail: `${df.label} is filled for statuses ${[...new Set(filledAt.filter((x) => x >= 0).map((x) => sf.enum![x]))].join(", ")} and empty before ${state}` });
+      b.find(exceptions.length ? "INFERRED" : "INFERRED", "workflow", `${df.label} is recorded when ${article(singular(ent.label).toLowerCase())} reaches ${state}`, `${df.label} is filled exactly for ${ent.label.toLowerCase()} at ${state} or later${exceptions.length ? `, except ${exceptions.join(", ")}` : ""}.`, [de, ve], { rule: "date-stamp", confidence: exceptions.length ? "medium" : "high", basis: "which statuses have the date filled" });
+    }
+    workflows.push(wf);
+  }
+
+  // ---- Constants hard-coded in formulas ------------------------------------------------------------------------------
+  for (const ent of entities) for (const f of ent.fields) {
+    if (!f.calc) continue;
+    const consts = collectNums(f.calc.expr).filter((n) => !(n === 0 || n === 1 || n === 2 && /ROUND/i.test(f.calc!.formula)));
+    for (const n of new Set(consts)) {
+      const match = parameters.find((p) => typeof p.value === "number" && p.value === n);
+      const fe = b.ev({ kind: "formula", sheet: f.source.sheet, range: f.source.range, formula: f.calc.formula, detail: `=${f.calc.formula} contains the constant ${n}` });
+      if (match) {
+        const pe = b.ev({ kind: "cell", sheet: match.source.sheet, range: match.source.ref, detail: `"${match.label}" = ${fmt(match.value)}`, values: [match.value] });
+        b.find("OBSERVED", "anomaly", `${f.label} hard-codes ${n}`, `The ${f.label} formula uses the number ${n} instead of the setting "${match.label}" (${match.source.sheet}!${match.source.ref}), which holds the same value. Changing the setting would not change ${f.label}.`, [fe, pe], { rule: "hardcoded-setting" });
+        b.find("PROPOSED", "improvement", `Use the "${match.label}" setting in ${f.label}`, `Replace the hard-coded ${n} in ${f.label} with the setting "${match.label}", so changing the setting changes the rule. Values stay the same today.`, [fe, pe], { rule: "parameterize", confidence: "high", basis: "same value, and the setting's label names the rule", proposal: { key: `parameterize:${ent.name}.${f.name}:${n}`, defaultAccepted: true, changes: `${f.label} reads "${match.label}" instead of a typed ${n}`, preserves: "every current value" } });
+      } else if (!(n > 0 && n < 1 && /discount|rate|pct|percent/i.test(f.label))) {
+        b.unknown({ key: `const:${ent.name}.${f.name}:${n}`, question: `Why ${n} in ${f.label} (=${f.calc.formula})? Is it a fixed business rule or a setting someone should be able to change?`, why: "The workbook does not say what this number means.", impact: "minor", evidence: [fe], assumption: `Kept as the fixed value ${n}, exactly as the workbook computes it.`, affects: `${ent.name}.${f.name}` });
+      }
+    }
+  }
+
+  // ---- Reports --------------------------------------------------------------------------------------------------------
+  const reports: ReportModel[] = [];
+  for (const rr of roles.filter((x) => x.role === "report")) {
+    const r = rr.region;
+    const rep: ReportModel = { name: camel(`${rr.sheet.name} report`), label: rr.sheet.name, source: { sheet: rr.sheet.name, range: r.range }, rows: [], outputs: [] };
+    for (let row = r.firstDataRow; row <= r.lastDataRow; row++) {
+      const labelCell = rr.sheet.cells.find((c) => c.row === row && c.col === r.columns[0].col);
+      const metrics = [];
+      for (const col of r.columns.slice(1)) {
+        const c = rr.sheet.cells.find((x) => x.row === row && x.col === col.col);
+        if (!c?.formula) continue;
+        try { metrics.push({ name: col.field, label: col.header, expr: translate(parseFormula(c.formula), { sheet: rr.sheet.name, region: r, row }), ref: c.ref, cached: c.value }); } catch { /* reported below */ }
+      }
+      rep.rows.push({ label: String(labelCell?.value ?? row), metrics });
+    }
+    for (const l of rr.sheet.labelled) {
+      if (!l.formula) continue;
+      try { rep.outputs.push({ label: l.label, expr: translate(parseFormula(l.formula), { sheet: rr.sheet.name, region: r, row: parseCell(l.ref).row }), ref: l.ref, cached: l.value }); } catch { /* skipped */ }
+    }
+    const e = b.ev({ kind: "range", sheet: rr.sheet.name, range: r.range, detail: `Summary table: ${r.columns.map((c) => c.header).join(", ")} by ${r.columns[0].header}` });
+    b.find("OBSERVED", "report", `${rr.sheet.name} summarises other sheets`, `${rr.sheet.name}!${r.range} totals ${r.columns.slice(1).map((c) => c.header).join(" and ")} by ${r.columns[0].header} with ${[...new Set(r.columns.slice(1).map((c) => topFnSafe(c.dominantFormula?.example)))].join("/")} formulas${rep.outputs.length ? `, and reports ${rep.outputs.map((o) => `"${o.label}"`).join(", ")}` : ""}.`, [e], { rule: "report" });
+    b.find("INFERRED", "output", `${rr.sheet.name} is the workbook's output`, `${rr.sheet.name} reads from the other sheets and nothing reads from it: it is what people look at.`, [e, rcEv], { rule: "report-output", confidence: "medium", basis: "only aggregate formulas; no formula elsewhere refers to it" });
+    reports.push(rep);
+  }
+  // Aggregates in entity columns (e.g. a customer's open balance) are reports too: recorded as calculations above.
+
+  // ---- Conditional formats: highlighted exceptions -----------------------------------------------------------------------
+  for (const s of inv.sheets) for (const cf of s.conditionalFormats) {
+    const e = b.ev({ kind: "conditional-format", sheet: s.name, range: cf.sqref, detail: cf.rules.map((r) => `${r.type} ${r.operator ?? ""} ${r.formulas.join(" ")}`.trim()).join("; ") });
+    const col = parseRange(cf.sqref.split(" ")[0]).start.col;
+    const region = s.regions.find((r) => r.columns.some((c) => c.col === col));
+    const header = region?.columns.find((c) => c.col === col)?.header ?? numToCol(col);
+    b.find("OBSERVED", "exception", `${header} is highlighted when ${cf.rules.map((r) => `${r.operator ?? r.type} ${r.formulas.join(" ")}`).join(" or ")}`, `${s.name}!${cf.sqref} is formatted to stand out when ${cf.rules.map((r) => `${r.operator ?? r.type} ${r.formulas.join(" ")}`).join(" or ")}: an exception someone is meant to notice.`, [e], { rule: "conditional-format" });
+  }
+
+  // ---- Who uses it ------------------------------------------------------------------------------------------------------
+  b.unknown({ key: "roles", question: "Who works with this workbook, and who may change what (for example: who may mark an order paid or change prices)?", why: "A workbook has no users or permissions; the application needs them.", impact: "material", evidence: [rcEv], assumption: "Three roles: owners manage everything and settings; editors create and update records; viewers read.", affects: "roles" });
+
+  // ---- Purpose (an interpretation, never an observation) ------------------------------------------------------------
+  const main = [...entities].sort((a, b2) => b2.fields.filter((f) => f.calc).length - a.fields.filter((f) => f.calc).length || b2.rowCount - a.rowCount)[0];
+  const wf = workflows.find((w) => w.entity === main?.name);
+  const purpose = main
+    ? `Tracks ${main.label.toLowerCase()}${wf ? ` from ${wf.states[0]} to ${wf.states[wf.states.length - 1]}` : ""}${entities.filter((e) => e !== main && main.fields.some((f) => f.reference?.entity === e.name)).map((e) => ` for ${e.label.toLowerCase()}`).join(" and")}, calculating ${main.fields.filter((f) => f.calc).map((f) => f.label.toLowerCase()).join(", ")}${reports.length ? `, and summarises them in ${reports.map((r) => r.label).join(", ")}` : ""}.`
+    : "Holds tabular records.";
+  b.find("INFERRED", "purpose", "What the workbook is for", purpose, main ? [b.ev({ kind: "range", sheet: main.source.sheet, range: main.source.range, detail: `Main table: ${main.label}, ${main.rowCount} rows, ${main.fields.filter((f) => f.calc).length} calculated columns` }), rcEv] : [rcEv], { rule: "purpose", confidence: "medium", basis: "the table with the most calculations, its status list, its references and the summary" });
+
+  // ---- Proposals ----------------------------------------------------------------------------------------------------------
+  for (const ent of entities) {
+    for (const f of ent.fields) {
+      if (f.enum) b.find("PROPOSED", "improvement", `Only allow listed ${f.label} values`, `The application accepts only ${f.enum.join(", ")} for ${ent.label} ${f.label} (the workbook offers the list but does not stop other values).`, findEv(b, `${f.label} is chosen from a list`), { rule: "enforce-list", confidence: "high", basis: "list validation", proposal: { key: `enum:${ent.name}.${f.name}`, defaultAccepted: true, changes: `${f.label} values outside the list are refused`, preserves: "every listed value" } });
+      if (f.overrides?.length) b.find("PROPOSED", "improvement", `Make ${f.label} overrides explicit`, `Instead of typing over the formula, a person records an override for ${f.label} with a reason; the rule still applies everywhere else, and the override is visible and audited.`, findEv(b, `${f.label} overridden by hand`), { rule: "explicit-override", confidence: "high", basis: "typed values in a calculated column", proposal: { key: `override:${ent.name}.${f.name}`, defaultAccepted: true, changes: `${f.label} can be overridden only through a recorded override with a reason`, preserves: `the typed value ${f.overrides.join(", ")} as a recorded override` } });
+      if (f.reference) b.find("PROPOSED", "improvement", `Check ${ent.label} ${f.label} exists`, `A new or edited ${singular(ent.label).toLowerCase()} must name an existing ${f.reference.entity}. Existing records that do not are imported and flagged.`, findEv(b, `${ent.label}.${f.label} matches`), { rule: "reference-integrity", confidence: "high", basis: "relationship", proposal: { key: `ref:${ent.name}.${f.name}`, defaultAccepted: true, changes: `unknown ${f.label} values are refused for new records`, preserves: "existing records, flagged" } });
+    }
+    if (ent.idField) b.find("PROPOSED", "improvement", `Keep ${ent.label} ${ent.fields.find((f) => f.name === ent.idField)!.label} unique`, `The application refuses a second ${singular(ent.label).toLowerCase()} with the same ${ent.fields.find((f) => f.name === ent.idField)!.label}.`, findEv(b, `identifies each ${singular(ent.label).toLowerCase()}`), { rule: "unique-id", confidence: "high", basis: "identifier", proposal: { key: `unique:${ent.name}`, defaultAccepted: true, changes: "duplicates are refused", preserves: "existing records (duplicates resolved at migration)" } });
+  }
+  for (const w of workflows) {
+    const ent = entities.find((e) => e.name === w.entity)!;
+    b.find("PROPOSED", "improvement", `Guide ${ent.label.toLowerCase()} through ${w.states.join(" → ")}`, `${cap(article(singular(ent.label).toLowerCase()))} moves one step forward at a time (${w.states.join(" → ")})${w.stamps.length ? `, and ${w.stamps.map((s) => `${ent.fields.find((f) => f.name === s.field)!.label} is recorded when it reaches ${s.state}`).join("; ")}` : ""}. Owners can still set any status.`, findEv(b, "lifecycle"), { rule: "workflow-transitions", confidence: "medium", basis: "inferred lifecycle", proposal: { key: `workflow:${w.entity}`, defaultAccepted: true, changes: "statuses advance by explicit steps; dates are stamped automatically", preserves: "every existing status and date" } });
+  }
+  for (const rep of reports) b.find("PROPOSED", "improvement", `${rep.label} as a live report`, `${rep.label} is computed from current records whenever it is opened, with the same formulas, instead of being a sheet to keep in step.`, findEv(b, `${rep.label} summarises`), { rule: "live-report", confidence: "high", basis: "report", proposal: { key: `report:${rep.name}`, defaultAccepted: true, changes: "no copy to maintain", preserves: "the same figures" } });
+
+  const findings = b.findings;
+  return {
+    version: 1,
+    inventory: { sha256: inv.source.sha256, name: inv.source.name },
+    evidence: [...b.evidence.values()],
+    findings,
+    unknowns: b.unknowns,
+    model: { purpose, entities, parameters, workflows, reports },
+    stats: { observed: findings.filter((f) => f.classification === "OBSERVED").length, inferred: findings.filter((f) => f.classification === "INFERRED").length, proposed: findings.filter((f) => f.classification === "PROPOSED").length, unknowns: b.unknowns.length },
+  };
+}
+
+function findEv(b: Builder, titlePart: string): string[] {
+  const f = b.findings.find((x) => x.title.includes(titlePart));
+  return f ? f.evidence : [...b.evidence.keys()].slice(0, 1);
+}
+
+// ---- Formula → spec expression -----------------------------------------------------------------------------------------
+
+function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityModel[], params: Map<string, ParameterModel>) {
+  const entityRegion = (sheet: string, col: number, rowStart: number, rowEnd: number) => {
+    for (const r of roles) {
+      if (r.role !== "entity" || r.sheet.name.toLowerCase() !== sheet.toLowerCase()) continue;
+      const c = r.region.columns.find((x) => x.col === col);
+      if (!c) continue;
+      if (rowStart <= r.region.firstDataRow && rowEnd >= r.region.lastDataRow) return { ent: entities.find((e) => e.source.sheet === r.sheet.name && e.source.range === r.region.range)!, col: c, region: r.region };
+    }
+    return null;
+  };
+  const tr = (e: Expr, ctx: { sheet: string; region: RegionInv; row: number }): SpecExpr => {
+    switch (e.k) {
+      case "num": case "str": case "bool": case "err": case "missing": return e;
+      case "pct": return { k: "pct", e: tr(e.e, ctx) };
+      case "un": return { k: "un", op: e.op, e: tr(e.e, ctx) };
+      case "bin": return { k: "bin", op: e.op, l: tr(e.l, ctx), r: tr(e.r, ctx) };
+      case "name": {
+        const d = inv.workbook.definedNames.find((x) => x.name.toLowerCase() === e.name.toLowerCase());
+        const p = d?.sheet ? params.get(`${inv.sheets.find((s) => s.name.toLowerCase() === d.sheet!.toLowerCase())?.name}!${d.range}`) : undefined;
+        if (!p) throw new Error(`The name ${e.name} does not refer to a single setting`);
+        return { k: "param", name: p.name };
+      }
+      case "ref": {
+        const sheet = inv.sheets.find((s) => s.name.toLowerCase() === (e.sheet ?? ctx.sheet).toLowerCase())?.name ?? (e.sheet ?? ctx.sheet);
+        if (!e.end || (e.end.row === e.start.row && e.end.col === e.start.col)) {
+          const p = params.get(`${sheet}!${numToCol(e.start.col)}${e.start.row}`);
+          if (p) return { k: "param", name: p.name };
+          if (sheet === ctx.sheet && e.start.row === ctx.row) {
+            const c = ctx.region.columns.find((x) => x.col === e.start.col);
+            if (c) return roleOf(ctx.region) === "report" ? reportCell(c, ctx) : { k: "field", field: c.field };
+          }
+          // A cell of a report: substitute that cell's own expression.
+          const rr = roles.find((r) => r.role === "report" && r.sheet.name === sheet && e.start.row >= r.region.firstDataRow && e.start.row <= r.region.lastDataRow);
+          if (rr) {
+            const cell = rr.sheet.cells.find((c) => c.row === e.start.row && c.col === e.start.col);
+            if (cell?.formula) return tr(parseFormula(cell.formula), { sheet, region: rr.region, row: e.start.row });
+          }
+          throw new Error(`${sheet}!${refText(e)} is not a column of the same row, a setting or a report cell`);
+        }
+        const hit = entityRegion(sheet, e.start.col, e.start.row, e.end.row);
+        if (hit && e.start.col === e.end.col) return { k: "column", entity: hit.ent.name, field: hit.col.field };
+        if (hit) return { k: "table", entity: hit.ent.name, fields: hit.region.columns.filter((c) => c.col >= e.start.col && c.col <= e.end!.col).map((c) => c.field) };
+        throw new Error(`${sheet}!${refText(e)} is not a column of a recognised table`);
+      }
+      case "fn": {
+        const args = e.args.map((a) => tr(a, ctx));
+        const name = e.name;
+        if (name === "VLOOKUP" && args[1]?.k === "table") {
+          const t = args[1];
+          const n = args[2]?.k === "num" ? args[2].v : NaN;
+          const exact = args.length > 3 && ((args[3].k === "bool" && args[3].v === false) || (args[3].k === "num" && args[3].v === 0) || (args[3].k === "fn" && args[3].name === "FALSE"));
+          if (!exact) throw new Error("Approximate VLOOKUP is not translated");
+          if (!(n >= 1 && n <= t.fields.length)) throw new Error("VLOOKUP column outside its table");
+          return { k: "lookup", entity: t.entity, keyField: t.fields[0], field: t.fields[n - 1], key: args[0] };
+        }
+        const crit = (pairs: SpecExpr[]) => {
+          const where = [];
+          for (let i = 0; i + 1 < pairs.length; i += 2) {
+            if (pairs[i].k !== "column") throw new Error("Criteria range is not a table column");
+            where.push({ field: pairs[i].field, entity: pairs[i].entity, test: pairs[i + 1] });
+          }
+          return where;
+        };
+        if (name === "SUMIF" || name === "COUNTIF" || name === "AVERAGEIF") {
+          const range = args[0];
+          if (range?.k !== "column") throw new Error(`${name} range is not a table column`);
+          const sum = name === "COUNTIF" ? undefined : args[2] ?? range;
+          if (sum && sum.k !== "column") throw new Error(`${name} sum range is not a table column`);
+          return { k: "agg", fn: name === "SUMIF" ? "sum" : name === "COUNTIF" ? "count" : "average", entity: range.entity, ...(sum ? { field: sum.field } : {}), where: crit([range, args[1]]) };
+        }
+        if (name === "SUMIFS" || name === "AVERAGEIFS" || name === "MAXIFS" || name === "MINIFS") {
+          if (args[0]?.k !== "column") throw new Error(`${name} range is not a table column`);
+          return { k: "agg", fn: { SUMIFS: "sum", AVERAGEIFS: "average", MAXIFS: "max", MINIFS: "min" }[name], entity: args[0].entity, field: args[0].field, where: crit(args.slice(1)) };
+        }
+        if (name === "COUNTIFS") {
+          if (args[0]?.k !== "column") throw new Error("COUNTIFS range is not a table column");
+          return { k: "agg", fn: "count", entity: args[0].entity, where: crit(args) };
+        }
+        if ((name === "SUM" || name === "COUNT" || name === "COUNTA" || name === "AVERAGE" || name === "MAX" || name === "MIN") && args.length === 1 && args[0].k === "column") {
+          return { k: "agg", fn: { SUM: "sum", COUNT: "countNumbers", COUNTA: "count", AVERAGE: "average", MAX: "max", MIN: "min" }[name], entity: args[0].entity, field: args[0].field, where: [] };
+        }
+        if (args.some((a) => a.k === "table" || a.k === "column")) throw new Error(`${name} over a range is not translated`);
+        return { k: "fn", name, args };
+      }
+    }
+  };
+  const roleOf = (r: RegionInv) => roles.find((x) => x.region === r)?.role;
+  const reportCell = (c: ColumnProfile, ctx: { sheet: string; row: number }): SpecExpr => {
+    const s = inv.sheets.find((x) => x.name === ctx.sheet)!;
+    const cell = s.cells.find((x) => x.row === ctx.row && x.col === c.col);
+    if (cell?.formula) return tr(parseFormula(cell.formula), { ...ctx, region: roles.find((r) => r.sheet.name === ctx.sheet && r.region.columns.includes(c))!.region });
+    return typeof cell?.value === "number" ? { k: "num", v: cell.value } : { k: "str", v: String(cell?.value ?? "") };
+  };
+  return tr;
+}
+
+// ---- Helpers -----------------------------------------------------------------------------------------------------------
+
+let gridCache: { inv: Inventory; grid: any } | null = null;
+function gridFor(inv: Inventory) {
+  if (gridCache?.inv === inv) return gridCache.grid;
+  const map = new Map<string, Map<string, CellInv>>();
+  const bounds = new Map<string, { rows: number; cols: number }>();
+  for (const s of inv.sheets) {
+    const m = new Map<string, CellInv>(); let rows = 0, cols = 0;
+    for (const c of s.cells) { m.set(`${c.row},${c.col}`, c); rows = Math.max(rows, c.row); cols = Math.max(cols, c.col); }
+    map.set(s.name.toLowerCase(), m); bounds.set(s.name.toLowerCase(), { rows, cols });
+  }
+  const grid = {
+    has: (s: string) => map.has(s.toLowerCase()),
+    value: (s: string, r: number, c: number) => map.get(s.toLowerCase())?.get(`${r},${c}`)?.value ?? null,
+    range(s: string, rg: { start: { row: number; col: number }; end: { row: number; col: number } }) {
+      const bd = bounds.get(s.toLowerCase()) ?? { rows: 0, cols: 0 };
+      const out: Scalar[][] = [];
+      for (let r = rg.start.row; r <= Math.min(rg.end.row, Math.max(bd.rows, rg.start.row)); r++) { const line: Scalar[] = []; for (let c = rg.start.col; c <= Math.min(rg.end.col, Math.max(bd.cols, rg.start.col)); c++) line.push(this.value(s, r, c)); out.push(line); }
+      return out;
+    },
+  };
+  gridCache = { inv, grid };
+  return grid as never;
+}
+
+function columnValues(sheet: SheetInv, region: RegionInv, col: number): Scalar[] {
+  const out: Scalar[] = [];
+  for (let r = region.firstDataRow; r <= region.lastDataRow; r++) out.push(sheet.cells.find((c) => c.row === r && c.col === col)?.value ?? null);
+  return out;
+}
+function inRegion(r: RegionInv, ref: string) { const a = parseCell(ref); const g = parseRange(r.range); return a.row >= g.start.row && a.row <= g.end.row && a.col >= g.start.col && a.col <= g.end.col; }
+function topFn(e: Expr): string { return e.k === "fn" ? e.name : ""; }
+function topFnSafe(f?: string) { try { return f ? topFn(parseFormula(f)) : ""; } catch { return ""; } }
+function fieldType(c: ColumnProfile): FieldModel["type"] {
+  if (c.counts.date > 0 && c.counts.date >= c.counts.number) return "date";
+  if (c.counts.boolean > 0 && c.counts.boolean >= c.counts.number + c.counts.string) return "boolean";
+  if (c.counts.number + c.counts.date >= Math.max(1, c.counts.string)) {
+    if (c.format === "currency") return "currency";
+    if (c.format === "percent") return "percent";
+    return "number";
+  }
+  if (c.numericText.length && c.counts.number) return "number";
+  return "string";
+}
+function profileText(c: ColumnProfile) {
+  const k = Object.entries(c.counts).filter(([, n]) => n).map(([t, n]) => `${n} ${t}`).join(", ");
+  return `"${c.header}" (${c.letter}): ${k}; ${c.distinct} distinct; format ${c.format}`;
+}
+function describeOperator(op?: string, f1?: string, f2?: string) {
+  const m: Record<string, string> = { greaterThan: "greater than", lessThan: "less than", greaterThanOrEqual: "at least", lessThanOrEqual: "at most", equal: "equal to", notEqual: "other than", between: "between", notBetween: "outside" };
+  return op ? `${m[op] ?? op} ${f1 ?? ""}${f2 && (op === "between" || op === "notBetween") ? ` and ${f2}` : ""}` : "";
+}
+function collectNums(e: SpecExpr, out: number[] = []): number[] {
+  if (!e || typeof e !== "object") return out;
+  if (e.k === "num") out.push(e.v);
+  for (const v of Object.values(e)) {
+    if (Array.isArray(v)) v.forEach((x) => typeof x === "object" && collectNums(x, out));
+    else if (v && typeof v === "object") collectNums(v as SpecExpr, out);
+  }
+  return out;
+}
+const article = (w: string) => `${/^[aeiou]/i.test(w) ? "an" : "a"} ${w}`;
+const cap = (w: string) => w[0].toUpperCase() + w.slice(1);
+const round2 = (x: number) => Math.round(x * 100) / 100;
+export function fmt(v: Scalar): string {
+  if (v === null) return "(blank)";
+  if (isErr(v)) return v.err;
+  if (typeof v === "string") return `"${v}"`;
+  return String(typeof v === "number" ? Number(v.toPrecision(12)) : v);
+}
+
+/** Plain-language rendering of a spec expression, for people. */
+export function explain(e: SpecExpr, ent?: EntityModel, all: EntityModel[] = []): string {
+  const label = (entName: string, field: string) => { const en = all.find((x) => x.name === entName) ?? ent; return en?.fields.find((f) => f.name === field)?.label ?? field; };
+  const ex = (x: SpecExpr): string => {
+    switch (x.k) {
+      case "num": return String(x.v);
+      case "str": return JSON.stringify(x.v);
+      case "bool": return x.v ? "TRUE" : "FALSE";
+      case "missing": return "";
+      case "err": return x.v;
+      case "field": return label(ent?.name ?? "", x.field);
+      case "param": return `setting ${x.name}`;
+      case "pct": return `${ex(x.e)}%`;
+      case "un": return `${x.op}${ex(x.e)}`;
+      case "bin": return `${wrap(x.l)} ${x.op === "&" ? "joined with" : x.op} ${wrap(x.r)}`;
+      case "lookup": return `the ${label(x.entity, x.field)} of the ${singular(all.find((a) => a.name === x.entity)?.label ?? x.entity).toLowerCase()} whose ${label(x.entity, x.keyField)} is ${ex(x.key)}`;
+      case "agg": {
+        const what = x.fn === "count" ? `the number of ${all.find((a) => a.name === x.entity)?.label.toLowerCase() ?? x.entity}` : `the ${x.fn} of ${label(x.entity, x.field)} over ${all.find((a) => a.name === x.entity)?.label.toLowerCase() ?? x.entity}`;
+        return x.where.length ? `${what} where ${x.where.map((w: any) => `${label(x.entity, w.field)} is ${ex(w.test)}`).join(" and ")}` : what;
+      }
+      case "fn":
+        if (x.name === "IF") return `if ${ex(x.args[0])} then ${ex(x.args[1])} else ${x.args[2] ? ex(x.args[2]) : "FALSE"}`;
+        if (x.name === "IFERROR") return `${ex(x.args[0])} (or ${ex(x.args[1])} if that fails)`;
+        if (x.name === "ROUND") return `${ex(x.args[0])} rounded to ${ex(x.args[1])} decimals`;
+        if (x.name === "AND" || x.name === "OR") return x.args.map(ex).join(x.name === "AND" ? " and " : " or ");
+        if (x.name === "TODAY") return "today";
+        return `${x.name}(${x.args.map(ex).join(", ")})`;
+      default: return x.k;
+    }
+  };
+  const wrap = (x: SpecExpr) => (x.k === "bin" ? `(${ex(x)})` : ex(x));
+  return ex(e);
+}

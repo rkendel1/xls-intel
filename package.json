@@ -1,0 +1,48 @@
+{
+  "name": "spreadsheet-intelligence",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "feltkit dev",
+    "build": "feltkit build",
+    "build:web": "feltkit build web",
+    "build:extension": "feltkit target:browser-extension",
+    "build:appboundry": "feltkit build --target appboundry",
+    "start": "feltkit start",
+    "test": "feltkit test",
+    "inspect": "feltkit inspect",
+    "deploy": "feltkit deploy",
+    "deploy:appboundry": "feltkit deploy --target appboundry",
+    "deploy:appboundry-self-hosted": "feltkit deploy --target appboundry-self-hosted",
+    "deploy:container": "feltkit deploy --target container",
+    "deploy:hosted": "feltkit deploy --target hosted",
+    "deploy:self-hosted": "feltkit deploy --target self-hosted",
+    "deploy:vercel": "feltkit deploy --target vercel",
+    "deploy:cloudflare": "feltkit deploy --target cloudflare",
+    "deploy:fly": "feltkit deploy --target fly",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@appport/eve-world-feltdb": "0.3.0",
+    "@feltdb/core": ">=0.27.0 <0.28.0",
+    "@feltdb/feltkit": "^0.6.11",
+    "eve": "npm:@appport/eve@2.2.0",
+    "fflate": "^0.8.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.3.8"
+  },
+  "overrides": {
+    "eve": {
+      "vite": "$vite"
+    }
+  }
+}
