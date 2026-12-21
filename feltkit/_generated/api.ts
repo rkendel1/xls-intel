@@ -2,15 +2,13 @@
 /* eslint-disable */
 import { createApi } from "@feltdb/feltkit/client";
 import type * as activity_module from "../activity.js";
+import type * as analysis_module from "../analysis.js";
 import type * as app_module from "../app.js";
-import type * as assistant_module from "../assistant.js";
-import type * as attachments_module from "../attachments.js";
-import type * as customers_module from "../customers.js";
-import type * as discussion_module from "../discussion.js";
-import type * as features_module from "../features.js";
-import type * as model_module from "../model.js";
-import type * as product_module from "../product.js";
-import type * as site_module from "../site.js";
+import type * as approvals_module from "../approvals.js";
+import type * as generations_module from "../generations.js";
+import type * as projects_module from "../projects.js";
+import type * as specs_module from "../specs.js";
+import type * as workbooks_module from "../workbooks.js";
 
 /** Typed references to every query and mutation. Type-only imports: no backend code reaches the browser. */
-export const api = createApi<{ "activity": typeof activity_module; "app": typeof app_module; "assistant": typeof assistant_module; "attachments": typeof attachments_module; "customers": typeof customers_module; "discussion": typeof discussion_module; "features": typeof features_module; "model": typeof model_module; "product": typeof product_module; "site": typeof site_module }>();
+export const api = createApi<{ "activity": typeof activity_module; "analysis": typeof analysis_module; "app": typeof app_module; "approvals": typeof approvals_module; "generations": typeof generations_module; "projects": typeof projects_module; "specs": typeof specs_module; "workbooks": typeof workbooks_module }>();

@@ -11,7 +11,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { MigrationPlan } from "../engine/migrate.ts";
 import type { ProcessSpec } from "../engine/spec.ts";
-import { generate, type Generated } from "./generate.ts";
+import { generate, runtimeSpec, type Generated } from "./generate.ts";
+import { Computer, type Rec } from "../engine/runtime.ts";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const FELTKIT = join(ROOT, "node_modules", "@feltdb", "feltkit", "bin", "feltkit.js");
@@ -179,19 +180,40 @@ const near = (a: unknown, b: unknown) => (typeof a === "number" && typeof b === 
  * Behavioural verification against the running application, over HTTP, as a read-only verifier: every migrated
  * record's calculated fields and every report figure compared with the workbook's own values.
  */
-export async function verify(dep: { url: string; verifierToken: string; status?: Record<string, unknown> }, spec: ProcessSpec, plan: MigrationPlan, tests?: TestResult, previous?: { approvedChanges: string[] }): Promise<VerificationReport> {
+export async function verify(dep: { url: string; verifierToken: string; status?: Record<string, unknown> }, spec: ProcessSpec, plan: MigrationPlan, tests?: TestResult): Promise<VerificationReport> {
   const items: VerificationItem[] = [];
   const critical: string[] = [];
   const about = await call(dep.url, dep.verifierToken, "query", "meta:about");
   items.push({ kind: "runtime", subject: "Application answers on AppBoundry", status: "verified", actual: { url: dep.url, specVersion: about.specVersion, specDigest: about.specDigest }, note: `module sha256 ${String((dep.status as any)?.artifact?.moduleSha256 ?? "?").slice(0, 16)}…, environment ${(dep.status as any)?.state?.environment ?? "?"}` });
+  // The application's current records and settings, read back over HTTP.
+  const rowsBy: Record<string, any[]> = {};
+  for (const e of spec.entities) rowsBy[e.name] = await call(dep.url, dep.verifierToken, "query", `${e.collection}:list`);
+  const settings: any[] = await call(dep.url, dep.verifierToken, "query", "settings:list");
+  // What the approved specification computes for exactly those inputs (the engine, independently of the app).
+  const inputsOnly: Record<string, Rec[]> = {};
+  for (const e of spec.entities) inputsOnly[e.name] = rowsBy[e.name].map((r) => { const o: Rec = { id: r.id }; for (const f of e.fields) if (!f.calc) o[f.name] = r[f.name]; for (const f of e.fields) if (f.overridable) { o[`${f.name}Override`] = r[`${f.name}Override`]; } return o; });
+  const engine = new Computer(runtimeSpec(spec) as any, inputsOnly, Object.fromEntries(settings.map((p) => [p.name, p.value])), Date.now());
+  const changedRules = spec.changeRequests.length > 0;
   for (const e of spec.entities) {
-    const rows: any[] = await call(dep.url, dep.verifierToken, "query", `${e.collection}:list`);
+    const rows = rowsBy[e.name];
     const expected = plan.records.filter((r) => r.entity === e.name).length;
-    const st = rows.length === expected ? "verified" : "difference";
-    items.push({ kind: "migration", subject: `${e.label}: ${rows.length} of ${expected} workbook rows present`, status: st, expected, actual: rows.length });
-    if (st !== "verified") critical.push(`${e.label}: ${rows.length} records, expected ${expected}`);
-    const flagged = plan.records.filter((r) => r.entity === e.name && r.flags.length);
-    for (const r of flagged) items.push({ kind: "migration", subject: `${e.label} ${r.sourceRow}: ${r.flags.join("; ")}`, ref: r.sourceRow, status: "approved-change", note: "migrated as the approved assumptions say" });
+    const migrated = rows.filter((r) => r.sourceRow).length;
+    const st = migrated === expected ? "verified" : "difference";
+    items.push({ kind: "migration", subject: `${e.label}: ${migrated} of ${expected} workbook rows present`, status: st, expected, actual: migrated });
+    if (st !== "verified") critical.push(`${e.label}: ${migrated} migrated records, expected ${expected}`);
+    for (const r of plan.records.filter((r) => r.entity === e.name && r.flags.length)) items.push({ kind: "migration", subject: `${e.label} ${r.sourceRow}: ${r.flags.join("; ")}`, ref: r.sourceRow, status: "approved-change", note: "migrated as the approved assumptions say" });
+    // Specification fidelity: every record, every calculated field, as the engine computes it.
+    let specChecked = 0, specDiff = 0;
+    for (const row of rows) {
+      const input = inputsOnly[e.name].find((x) => x.id === row.id)!;
+      for (const f of e.fields.filter((f) => f.calc)) {
+        const want = engine.value(e.name, input, f.name);
+        specChecked++;
+        if (!f.calc!.volatile && !near(row[f.name], want)) { specDiff++; critical.push(`${e.label} ${row[e.idField ?? "id"]} ${f.label}: the specification computes ${JSON.stringify(want)}, the application ${JSON.stringify(row[f.name])}`); }
+      }
+    }
+    items.push({ kind: "calculation", subject: `${e.label}: application computes what the approved specification computes (${specChecked} values, ${rows.length} records)`, status: specDiff ? "difference" : "verified", note: "independent evaluation by Spreadsheet Intelligence's engine over the application's current records" });
+    // Workbook fidelity: migrated, unedited records against the values the workbook holds.
     for (const x of plan.expectations.filter((x) => x.entity === e.name)) {
       const row = rows.find((r) => String(r[e.idField ?? "sourceRow"]) === x.key);
       const actual = row?.[x.field];
@@ -200,9 +222,12 @@ export async function verify(dep: { url: string; verifierToken: string; status?:
       if (x.volatile) { items.push({ kind: "calculation", subject: label, ref: x.ref, status: "partial", expected: x.workbook, actual, note: "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same" }); continue; }
       if (near(actual, x.workbook)) { items.push({ kind: "calculation", subject: label, ref: x.ref, status: x.overridden ? "approved-change" : "verified", expected: x.workbook, actual, ...(x.overridden ? { note: "kept as a recorded override" } : {}) }); continue; }
       if (x.overridden) { items.push({ kind: "calculation", subject: label, ref: x.ref, status: "approved-change", expected: x.workbook, actual, note: "the typed value is recalculated by the rule, as decided" }); continue; }
-      const changed = previous?.approvedChanges.some((c) => c.toLowerCase().includes(x.field.toLowerCase()));
-      items.push({ kind: "calculation", subject: label, ref: x.ref, status: changed ? "approved-change" : "difference", expected: x.workbook, actual });
-      if (!changed) critical.push(`${label} (${x.ref}): workbook ${JSON.stringify(x.workbook)}, application ${JSON.stringify(actual)}`);
+      const edited = row.revision > 1;
+      const input = inputsOnly[e.name].find((i) => i.id === row.id)!;
+      const matchesSpec = near(actual, engine.value(e.name, input, x.field));
+      if (matchesSpec && (edited || changedRules)) { items.push({ kind: "calculation", subject: label, ref: x.ref, status: "approved-change", expected: x.workbook, actual, note: edited ? "the record was edited in the application since migration" : "an approved change request changes this rule or its inputs" }); continue; }
+      items.push({ kind: "calculation", subject: label, ref: x.ref, status: "difference", expected: x.workbook, actual });
+      critical.push(`${label} (${x.ref}): workbook ${JSON.stringify(x.workbook)}, application ${JSON.stringify(actual)}`);
     }
   }
   for (const r of spec.reports) {
@@ -210,8 +235,11 @@ export async function verify(dep: { url: string; verifierToken: string; status?:
     for (const x of plan.reportExpectations.filter((x) => x.report === r.name)) {
       const got = x.metric === "value" ? out.outputs.find((o: any) => o.label === x.label)?.value : out.rows.find((row: any) => row.label === x.label)?.metrics[x.metric];
       const ok = near(got, x.workbook);
-      items.push({ kind: "report", subject: `${r.label}: ${x.label}${x.metric === "value" ? "" : ` ${x.metric}`}`, ref: x.ref, status: ok ? "verified" : "difference", expected: x.workbook, actual: got });
-      if (!ok) critical.push(`${r.label} ${x.label} (${x.ref}): workbook ${JSON.stringify(x.workbook)}, application ${JSON.stringify(got)}`);
+      const metricExpr = x.metric === "value" ? r.outputs.find((o) => o.label === x.label)?.expr : r.rows.find((row) => row.label === x.label)?.metrics.find((m) => m.name === x.metric)?.expr;
+      const specValue = metricExpr ? engine.evaluate(metricExpr as any) : undefined;
+      const status = ok ? "verified" : near(got, specValue) && (changedRules || Object.values(rowsBy).some((rs) => rs.some((row) => row.revision > 1 || !row.sourceRow))) ? "approved-change" : "difference";
+      items.push({ kind: "report", subject: `${r.label}: ${x.label}${x.metric === "value" ? "" : ` ${x.metric}`}`, ref: x.ref, status, expected: x.workbook, actual: got, ...(status === "approved-change" ? { note: "matches the specification for the application's current records" } : {}) });
+      if (status === "difference") critical.push(`${r.label} ${x.label} (${x.ref}): workbook ${JSON.stringify(x.workbook)}, application ${JSON.stringify(got)}`);
     }
   }
   if (tests) for (const t of tests.tests) items.push({ kind: "behaviour", subject: t.name, status: t.ok ? "verified" : "difference", note: "generated behaviour test, run against the artifact" });
@@ -220,6 +248,17 @@ export async function verify(dep: { url: string; verifierToken: string; status?:
   const summary = { verified: 0, partial: 0, unverified: 0, difference: 0, "approved-change": 0 } as VerificationReport["summary"];
   for (const i of items) summary[i.status]++;
   return { ok: critical.length === 0, critical, summary, items, at: Date.now(), url: dep.url };
+}
+
+/** AppBoundry's own backup of a running installation, restored into a staging state with a new artifact. */
+export function stage(stateDir: string, stagingDir: string, artifact: string): StepEvidence[] {
+  const cwd = dirname(stateDir);
+  const backup = join(cwd, `backup-${Date.now()}.ndjson`);
+  const ev = [ab(["admin", "export", "--out", backup, "--state", stateDir], cwd, "export")];
+  if (ev[0].exitCode !== 0) return ev;
+  if (existsSync(stagingDir)) rmSync(stagingDir, { recursive: true, force: true });
+  ev.push(ab(["admin", "restore", "--from", backup, "--state", stagingDir, "--artifact", artifact], cwd, "restore"));
+  return ev;
 }
 
 export { generate };
