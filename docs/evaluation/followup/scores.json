@@ -1,0 +1,1968 @@
+{
+ "r1": "first benchmark",
+ "r2": "second benchmark",
+ "v1": "checker at b5bb324",
+ "v2": "checker at 88a9664",
+ "scores": {
+  "r1-v1": {
+   "checkerDigest": "3a7b87869c5314ab",
+   "rows": [
+    {
+     "label": "existing",
+     "provider": "Anthropic",
+     "model": "claude-opus-5-5",
+     "servedModel": [
+      "claude-opus-5-5"
+     ],
+     "price": {
+      "provider": "Anthropic",
+      "input": 4,
+      "cachedInput": 0.2,
+      "cacheWrite": 5,
+      "output": 20
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 0,
+     "tokens": {
+      "input": 162445,
+      "cachedInput": 0,
+      "uncachedInput": 162445,
+      "output": 99764,
+      "reasoning": 51071,
+      "total": 262209
+     },
+     "billed": 2.6450599999999995,
+     "cold": 2.6450599999999995,
+     "perWorkbook": 0.10580239999999998,
+     "perFive": 0.5290119999999999,
+     "perAccepted": 0.008344037854889588,
+     "perWorded": 0.10580239999999998,
+     "perMostlyAccepted": 0.10580239999999998,
+     "accepted": 317,
+     "of": 330,
+     "acceptedNeedOwner": 107,
+     "needOwner": 110,
+     "worded": 25,
+     "mostlyAccepted": 25,
+     "acceptedByRun": [
+      62,
+      64,
+      64,
+      64,
+      63
+     ],
+     "coldByRun": [
+      0.520676,
+      0.5422359999999999,
+      0.539336,
+      0.528516,
+      0.514296
+     ],
+     "ms": {
+      "median": 32784,
+      "min": 25697,
+      "max": 40929
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.111724,
+       "accepted": [
+        13,
+        14,
+        14,
+        14,
+        14
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.09721199999999999,
+       "accepted": [
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.10407199999999998,
+       "accepted": [
+        11,
+        12,
+        11,
+        11,
+        11
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.10914000000000001,
+       "accepted": [
+        13,
+        13,
+        13,
+        13,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.106864,
+       "accepted": [
+        13,
+        13,
+        14,
+        14,
+        14
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-glm",
+     "provider": "Nebius Token Factory",
+     "model": "zai-org/GLM-5.4",
+     "servedModel": [
+      "zai-org/GLM-5.4"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 1.4,
+      "cachedInput": 0.26,
+      "output": 4.4
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 0,
+     "tokens": {
+      "input": 108215,
+      "cachedInput": 95040,
+      "uncachedInput": 13175,
+      "output": 213516,
+      "reasoning": 179355,
+      "total": 321731
+     },
+     "billed": 0.9826258000000002,
+     "cold": 1.0909714000000001,
+     "perWorkbook": 0.043638856000000004,
+     "perFive": 0.21819428000000002,
+     "perAccepted": 0.003624489700996678,
+     "perWorded": 0.043638856000000004,
+     "perMostlyAccepted": 0.06818571250000001,
+     "accepted": 301,
+     "of": 330,
+     "acceptedNeedOwner": 88,
+     "needOwner": 110,
+     "worded": 25,
+     "mostlyAccepted": 16,
+     "acceptedByRun": [
+      63,
+      59,
+      59,
+      61,
+      59
+     ],
+     "coldByRun": [
+      0.2405058,
+      0.2259022,
+      0.23317540000000003,
+      0.206155,
+      0.18523300000000004
+     ],
+     "ms": {
+      "median": 31987,
+      "min": 14663,
+      "max": 50203
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.043452080000000004,
+       "accepted": [
+        14,
+        13,
+        12,
+        13,
+        14
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.035141240000000004,
+       "accepted": [
+        12,
+        12,
+        12,
+        13,
+        11
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.0458066,
+       "accepted": [
+        11,
+        10,
+        10,
+        11,
+        10
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.043606120000000005,
+       "accepted": [
+        13,
+        13,
+        13,
+        12,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.05018824000000001,
+       "accepted": [
+        13,
+        11,
+        12,
+        12,
+        12
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-gpt-oss",
+     "provider": "Nebius Token Factory",
+     "model": "openai/gpt-oss-120b",
+     "servedModel": [
+      "openai/gpt-oss-120b"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 0.15,
+      "cachedInput": 0.1,
+      "output": 0.6
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 2,
+     "tokens": {
+      "input": 108880,
+      "cachedInput": 108560,
+      "uncachedInput": 320,
+      "output": 95412,
+      "reasoning": null,
+      "total": 204292
+     },
+     "billed": 0.0681512,
+     "cold": 0.07357919999999997,
+     "perWorkbook": 0.0029431679999999986,
+     "perFive": 0.014715839999999994,
+     "perAccepted": 0.0003697447236180903,
+     "perWorded": 0.0031990956521739116,
+     "perMostlyAccepted": 0.07357919999999997,
+     "accepted": 199,
+     "of": 330,
+     "acceptedNeedOwner": 40,
+     "needOwner": 110,
+     "worded": 23,
+     "mostlyAccepted": 1,
+     "acceptedByRun": [
+      38,
+      36,
+      44,
+      35,
+      46
+     ],
+     "coldByRun": [
+      0.0164664,
+      0.013930799999999998,
+      0.013267800000000001,
+      0.014760599999999999,
+      0.0151536
+     ],
+     "ms": {
+      "median": 8847,
+      "min": 7329,
+      "max": 16166
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.0027418499999999997,
+       "accepted": [
+        11,
+        9,
+        8,
+        12,
+        9
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.0027202199999999998,
+       "accepted": [
+        11,
+        6,
+        10,
+        11,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.0026880899999999998,
+       "accepted": [
+        9,
+        7,
+        8,
+        6,
+        9
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.00368031,
+       "accepted": [
+        0,
+        7,
+        9,
+        0,
+        8
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.0028853699999999995,
+       "accepted": [
+        7,
+        7,
+        9,
+        6,
+        8
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-qwen",
+     "provider": "Nebius Token Factory",
+     "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+     "servedModel": [
+      "Qwen/Qwen3-30B-A3B-Instruct-2507"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 0.1,
+      "cachedInput": 0.1,
+      "output": 0.3
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 2,
+     "emptyInterviews": 13,
+     "tokens": {
+      "input": 113625,
+      "cachedInput": null,
+      "uncachedInput": 21865,
+      "output": 66221,
+      "reasoning": null,
+      "total": 179846
+     },
+     "billed": 0.031228800000000004,
+     "cold": 0.031228800000000004,
+     "perWorkbook": 0.0012491520000000001,
+     "perFive": 0.006245760000000001,
+     "perAccepted": 0.00023658181818181823,
+     "perWorded": 0.0026024000000000004,
+     "perMostlyAccepted": 0.007807200000000001,
+     "accepted": 132,
+     "of": 330,
+     "acceptedNeedOwner": 33,
+     "needOwner": 110,
+     "worded": 12,
+     "mostlyAccepted": 4,
+     "acceptedByRun": [
+      47,
+      11,
+      32,
+      10,
+      32
+     ],
+     "coldByRun": [
+      0.0051621,
+      0.006765,
+      0.0063032999999999995,
+      0.0070323,
+      0.0059661
+     ],
+     "ms": {
+      "median": 20266,
+      "min": 10206,
+      "max": 57769
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.00129272,
+       "accepted": [
+        11,
+        0,
+        12,
+        0,
+        0
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.00085342,
+       "accepted": [
+        11,
+        0,
+        10,
+        10,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.00157216,
+       "accepted": [
+        12,
+        0,
+        0,
+        0,
+        11
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.00091348,
+       "accepted": [
+        13,
+        11,
+        10,
+        0,
+        9
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.0016139799999999999,
+       "accepted": [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "of": 14
+      }
+     ]
+    }
+   ]
+  },
+  "r1-v2": {
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "rows": [
+    {
+     "label": "existing",
+     "provider": "Anthropic",
+     "model": "claude-opus-5-5",
+     "servedModel": [
+      "claude-opus-5-5"
+     ],
+     "price": {
+      "provider": "Anthropic",
+      "input": 4,
+      "cachedInput": 0.2,
+      "cacheWrite": 5,
+      "output": 20
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 0,
+     "tokens": {
+      "input": 162445,
+      "cachedInput": 0,
+      "uncachedInput": 162445,
+      "output": 99764,
+      "reasoning": 51071,
+      "total": 262209
+     },
+     "billed": 2.6450599999999995,
+     "cold": 2.6450599999999995,
+     "perWorkbook": 0.10580239999999998,
+     "perFive": 0.5290119999999999,
+     "perAccepted": 0.008344037854889588,
+     "perWorded": 0.10580239999999998,
+     "perMostlyAccepted": 0.10580239999999998,
+     "accepted": 317,
+     "of": 330,
+     "acceptedNeedOwner": 107,
+     "needOwner": 110,
+     "worded": 25,
+     "mostlyAccepted": 25,
+     "acceptedByRun": [
+      62,
+      64,
+      64,
+      64,
+      63
+     ],
+     "coldByRun": [
+      0.520676,
+      0.5422359999999999,
+      0.539336,
+      0.528516,
+      0.514296
+     ],
+     "ms": {
+      "median": 32784,
+      "min": 25697,
+      "max": 40929
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.111724,
+       "accepted": [
+        13,
+        14,
+        14,
+        14,
+        14
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.09721199999999999,
+       "accepted": [
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.10407199999999998,
+       "accepted": [
+        11,
+        12,
+        11,
+        11,
+        11
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.10914000000000001,
+       "accepted": [
+        13,
+        13,
+        13,
+        13,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.106864,
+       "accepted": [
+        13,
+        13,
+        14,
+        14,
+        14
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-glm",
+     "provider": "Nebius Token Factory",
+     "model": "zai-org/GLM-5.4",
+     "servedModel": [
+      "zai-org/GLM-5.4"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 1.4,
+      "cachedInput": 0.26,
+      "output": 4.4
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 0,
+     "tokens": {
+      "input": 108215,
+      "cachedInput": 95040,
+      "uncachedInput": 13175,
+      "output": 213516,
+      "reasoning": 179355,
+      "total": 321731
+     },
+     "billed": 0.9826258000000002,
+     "cold": 1.0909714000000001,
+     "perWorkbook": 0.043638856000000004,
+     "perFive": 0.21819428000000002,
+     "perAccepted": 0.0034307276729559754,
+     "perWorded": 0.043638856000000004,
+     "perMostlyAccepted": 0.04743353913043479,
+     "accepted": 318,
+     "of": 330,
+     "acceptedNeedOwner": 105,
+     "needOwner": 110,
+     "worded": 25,
+     "mostlyAccepted": 23,
+     "acceptedByRun": [
+      62,
+      63,
+      64,
+      65,
+      64
+     ],
+     "coldByRun": [
+      0.2405058,
+      0.2259022,
+      0.23317540000000003,
+      0.206155,
+      0.18523300000000004
+     ],
+     "ms": {
+      "median": 31987,
+      "min": 14663,
+      "max": 50203
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.043452080000000004,
+       "accepted": [
+        14,
+        13,
+        13,
+        14,
+        14
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.035141240000000004,
+       "accepted": [
+        11,
+        12,
+        12,
+        13,
+        11
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.0458066,
+       "accepted": [
+        11,
+        12,
+        12,
+        11,
+        12
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.043606120000000005,
+       "accepted": [
+        13,
+        13,
+        13,
+        13,
+        13
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.05018824000000001,
+       "accepted": [
+        13,
+        13,
+        14,
+        14,
+        14
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-gpt-oss",
+     "provider": "Nebius Token Factory",
+     "model": "openai/gpt-oss-120b",
+     "servedModel": [
+      "openai/gpt-oss-120b"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 0.15,
+      "cachedInput": 0.1,
+      "output": 0.6
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 2,
+     "tokens": {
+      "input": 108880,
+      "cachedInput": 108560,
+      "uncachedInput": 320,
+      "output": 95412,
+      "reasoning": null,
+      "total": 204292
+     },
+     "billed": 0.0681512,
+     "cold": 0.07357919999999997,
+     "perWorkbook": 0.0029431679999999986,
+     "perFive": 0.014715839999999994,
+     "perAccepted": 0.0003697447236180903,
+     "perWorded": 0.0031990956521739116,
+     "perMostlyAccepted": 0.07357919999999997,
+     "accepted": 199,
+     "of": 330,
+     "acceptedNeedOwner": 40,
+     "needOwner": 110,
+     "worded": 23,
+     "mostlyAccepted": 1,
+     "acceptedByRun": [
+      38,
+      36,
+      44,
+      35,
+      46
+     ],
+     "coldByRun": [
+      0.0164664,
+      0.013930799999999998,
+      0.013267800000000001,
+      0.014760599999999999,
+      0.0151536
+     ],
+     "ms": {
+      "median": 8847,
+      "min": 7329,
+      "max": 16166
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.0027418499999999997,
+       "accepted": [
+        11,
+        9,
+        8,
+        12,
+        9
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.0027202199999999998,
+       "accepted": [
+        11,
+        6,
+        10,
+        11,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.0026880899999999998,
+       "accepted": [
+        9,
+        7,
+        8,
+        6,
+        9
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.00368031,
+       "accepted": [
+        0,
+        7,
+        9,
+        0,
+        8
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.0028853699999999995,
+       "accepted": [
+        7,
+        7,
+        9,
+        6,
+        8
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-qwen",
+     "provider": "Nebius Token Factory",
+     "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+     "servedModel": [
+      "Qwen/Qwen3-30B-A3B-Instruct-2507"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 0.1,
+      "cachedInput": 0.1,
+      "output": 0.3
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 2,
+     "emptyInterviews": 13,
+     "tokens": {
+      "input": 113625,
+      "cachedInput": null,
+      "uncachedInput": 21865,
+      "output": 66221,
+      "reasoning": null,
+      "total": 179846
+     },
+     "billed": 0.031228800000000004,
+     "cold": 0.031228800000000004,
+     "perWorkbook": 0.0012491520000000001,
+     "perFive": 0.006245760000000001,
+     "perAccepted": 0.0002518451612903226,
+     "perWorded": 0.0026024000000000004,
+     "perMostlyAccepted": 0.007807200000000001,
+     "accepted": 124,
+     "of": 330,
+     "acceptedNeedOwner": 31,
+     "needOwner": 110,
+     "worded": 12,
+     "mostlyAccepted": 4,
+     "acceptedByRun": [
+      46,
+      9,
+      29,
+      8,
+      32
+     ],
+     "coldByRun": [
+      0.0051621,
+      0.006765,
+      0.0063032999999999995,
+      0.0070323,
+      0.0059661
+     ],
+     "ms": {
+      "median": 20266,
+      "min": 10206,
+      "max": 57769
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.00129272,
+       "accepted": [
+        11,
+        0,
+        12,
+        0,
+        0
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.00085342,
+       "accepted": [
+        11,
+        0,
+        8,
+        8,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.00157216,
+       "accepted": [
+        12,
+        0,
+        0,
+        0,
+        11
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.00091348,
+       "accepted": [
+        12,
+        9,
+        9,
+        0,
+        9
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.0016139799999999999,
+       "accepted": [
+        0,
+        0,
+        0,
+        0,
+        0
+       ],
+       "of": 14
+      }
+     ]
+    }
+   ]
+  },
+  "r2-v1": {
+   "checkerDigest": "3a7b87869c5314ab",
+   "rows": [
+    {
+     "label": "existing",
+     "provider": "Anthropic",
+     "model": "claude-opus-5-5",
+     "servedModel": [
+      "claude-opus-5-5"
+     ],
+     "price": {
+      "provider": "Anthropic",
+      "input": 4,
+      "cachedInput": 0.2,
+      "cacheWrite": 5,
+      "output": 20
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 0,
+     "tokens": {
+      "input": 162445,
+      "cachedInput": 0,
+      "uncachedInput": 162445,
+      "output": 98205,
+      "reasoning": 49498,
+      "total": 260650
+     },
+     "billed": 2.61388,
+     "cold": 2.61388,
+     "perWorkbook": 0.1045552,
+     "perFive": 0.522776,
+     "perAccepted": 0.008117639751552795,
+     "perWorded": 0.1045552,
+     "perMostlyAccepted": 0.1045552,
+     "accepted": 322,
+     "of": 330,
+     "acceptedNeedOwner": 109,
+     "needOwner": 110,
+     "worded": 25,
+     "mostlyAccepted": 25,
+     "acceptedByRun": [
+      65,
+      64,
+      65,
+      64,
+      64
+     ],
+     "coldByRun": [
+      0.519296,
+      0.498836,
+      0.524896,
+      0.528296,
+      0.5425559999999999
+     ],
+     "ms": {
+      "median": 32054,
+      "min": 15884,
+      "max": 38700
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.10984400000000001,
+       "accepted": [
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.095488,
+       "accepted": [
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.11054,
+       "accepted": [
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.10646,
+       "accepted": [
+        13,
+        13,
+        13,
+        13,
+        13
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.100444,
+       "accepted": [
+        14,
+        13,
+        14,
+        13,
+        13
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-glm",
+     "provider": "Nebius Token Factory",
+     "model": "zai-org/GLM-5.4",
+     "servedModel": [
+      "zai-org/GLM-5.4"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 1.4,
+      "cachedInput": 0.26,
+      "output": 4.4
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 0,
+     "tokens": {
+      "input": 108215,
+      "cachedInput": 107520,
+      "uncachedInput": 695,
+      "output": 245410,
+      "reasoning": 211011,
+      "total": 353625
+     },
+     "billed": 1.1087322000000002,
+     "cold": 1.231305,
+     "perWorkbook": 0.0492522,
+     "perFive": 0.246261,
+     "perAccepted": 0.004037065573770492,
+     "perWorded": 0.0492522,
+     "perMostlyAccepted": 0.06840583333333333,
+     "accepted": 305,
+     "of": 330,
+     "acceptedNeedOwner": 92,
+     "needOwner": 110,
+     "worded": 25,
+     "mostlyAccepted": 18,
+     "acceptedByRun": [
+      60,
+      62,
+      64,
+      61,
+      58
+     ],
+     "coldByRun": [
+      0.22557220000000003,
+      0.24568900000000002,
+      0.23939700000000003,
+      0.22589339999999997,
+      0.2947534
+     ],
+     "ms": {
+      "median": 37349,
+      "min": 21262,
+      "max": 76483
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.0491668,
+       "accepted": [
+        13,
+        11,
+        14,
+        13,
+        11
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.05148108,
+       "accepted": [
+        12,
+        13,
+        13,
+        13,
+        11
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.045004920000000004,
+       "accepted": [
+        12,
+        12,
+        12,
+        10,
+        12
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.04835811999999999,
+       "accepted": [
+        13,
+        12,
+        13,
+        12,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.05225008000000001,
+       "accepted": [
+        10,
+        14,
+        12,
+        13,
+        12
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-gpt-oss",
+     "provider": "Nebius Token Factory",
+     "model": "openai/gpt-oss-120b",
+     "servedModel": [
+      "openai/gpt-oss-120b"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 0.15,
+      "cachedInput": 0.1,
+      "output": 0.6
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 2,
+     "tokens": {
+      "input": 108880,
+      "cachedInput": 108560,
+      "uncachedInput": 320,
+      "output": 91658,
+      "reasoning": null,
+      "total": 200538
+     },
+     "billed": 0.0658988,
+     "cold": 0.07132680000000001,
+     "perWorkbook": 0.0028530720000000003,
+     "perFive": 0.014265360000000001,
+     "perAccepted": 0.00035310297029702973,
+     "perWorded": 0.003101165217391305,
+     "perMostlyAccepted": null,
+     "accepted": 202,
+     "of": 330,
+     "acceptedNeedOwner": 63,
+     "needOwner": 110,
+     "worded": 23,
+     "mostlyAccepted": 0,
+     "acceptedByRun": [
+      47,
+      35,
+      40,
+      44,
+      36
+     ],
+     "coldByRun": [
+      0.013185,
+      0.0162222,
+      0.013708799999999998,
+      0.0139968,
+      0.014214
+     ],
+     "ms": {
+      "median": 8452,
+      "min": 6811,
+      "max": 13012
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.0028251300000000003,
+       "accepted": [
+        9,
+        9,
+        6,
+        12,
+        10
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.0025348199999999993,
+       "accepted": [
+        6,
+        10,
+        6,
+        9,
+        0
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.0027254099999999997,
+       "accepted": [
+        10,
+        6,
+        10,
+        5,
+        7
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.0031722300000000003,
+       "accepted": [
+        11,
+        10,
+        10,
+        9,
+        10
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.00300777,
+       "accepted": [
+        11,
+        0,
+        8,
+        9,
+        9
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-qwen",
+     "provider": "Nebius Token Factory",
+     "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+     "servedModel": [
+      "Qwen/Qwen3-30B-A3B-Instruct-2507"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 0.1,
+      "cachedInput": 0.1,
+      "output": 0.3
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 10,
+     "emptyInterviews": 18,
+     "tokens": {
+      "input": 113625,
+      "cachedInput": 95792,
+      "uncachedInput": 17833,
+      "output": 55494,
+      "reasoning": null,
+      "total": 169119
+     },
+     "billed": 0.0280107,
+     "cold": 0.0280107,
+     "perWorkbook": 0.001120428,
+     "perFive": 0.00560214,
+     "perAccepted": 0.0003685618421052632,
+     "perWorded": 0.004001528571428571,
+     "perMostlyAccepted": 0.01400535,
+     "accepted": 76,
+     "of": 330,
+     "acceptedNeedOwner": 19,
+     "needOwner": 110,
+     "worded": 7,
+     "mostlyAccepted": 2,
+     "acceptedByRun": [
+      11,
+      22,
+      25,
+      9,
+      9
+     ],
+     "coldByRun": [
+      0.0059457,
+      0.0052287,
+      0.005022,
+      0.0058428,
+      0.0059715
+     ],
+     "ms": {
+      "median": 25505,
+      "min": 10210,
+      "max": 89143
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.0011440400000000002,
+       "accepted": [
+        11,
+        0,
+        0,
+        0,
+        0
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.0009778,
+       "accepted": [
+        0,
+        12,
+        11,
+        0,
+        9
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.00113308,
+       "accepted": [
+        0,
+        10,
+        0,
+        0,
+        0
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.00091918,
+       "accepted": [
+        0,
+        0,
+        0,
+        9,
+        0
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.0014280400000000002,
+       "accepted": [
+        0,
+        0,
+        14,
+        0,
+        0
+       ],
+       "of": 14
+      }
+     ]
+    }
+   ]
+  },
+  "r2-v2": {
+   "checkerDigest": "2ad0d4b9ef7b9a7e",
+   "rows": [
+    {
+     "label": "existing",
+     "provider": "Anthropic",
+     "model": "claude-opus-5-5",
+     "servedModel": [
+      "claude-opus-5-5"
+     ],
+     "price": {
+      "provider": "Anthropic",
+      "input": 4,
+      "cachedInput": 0.2,
+      "cacheWrite": 5,
+      "output": 20
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 0,
+     "tokens": {
+      "input": 162445,
+      "cachedInput": 0,
+      "uncachedInput": 162445,
+      "output": 98205,
+      "reasoning": 49498,
+      "total": 260650
+     },
+     "billed": 2.61388,
+     "cold": 2.61388,
+     "perWorkbook": 0.1045552,
+     "perFive": 0.522776,
+     "perAccepted": 0.008168375,
+     "perWorded": 0.1045552,
+     "perMostlyAccepted": 0.10891166666666667,
+     "accepted": 320,
+     "of": 330,
+     "acceptedNeedOwner": 107,
+     "needOwner": 110,
+     "worded": 25,
+     "mostlyAccepted": 24,
+     "acceptedByRun": [
+      65,
+      64,
+      65,
+      64,
+      62
+     ],
+     "coldByRun": [
+      0.519296,
+      0.498836,
+      0.524896,
+      0.528296,
+      0.5425559999999999
+     ],
+     "ms": {
+      "median": 32054,
+      "min": 15884,
+      "max": 38700
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.10984400000000001,
+       "accepted": [
+        14,
+        14,
+        14,
+        14,
+        14
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.095488,
+       "accepted": [
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.11054,
+       "accepted": [
+        12,
+        12,
+        12,
+        12,
+        10
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.10646,
+       "accepted": [
+        13,
+        13,
+        13,
+        13,
+        13
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.100444,
+       "accepted": [
+        14,
+        13,
+        14,
+        13,
+        13
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-glm",
+     "provider": "Nebius Token Factory",
+     "model": "zai-org/GLM-5.4",
+     "servedModel": [
+      "zai-org/GLM-5.4"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 1.4,
+      "cachedInput": 0.26,
+      "output": 4.4
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 0,
+     "tokens": {
+      "input": 108215,
+      "cachedInput": 107520,
+      "uncachedInput": 695,
+      "output": 245410,
+      "reasoning": 211011,
+      "total": 353625
+     },
+     "billed": 1.1087322000000002,
+     "cold": 1.231305,
+     "perWorkbook": 0.0492522,
+     "perFive": 0.246261,
+     "perAccepted": 0.003908904761904762,
+     "perWorded": 0.0492522,
+     "perMostlyAccepted": 0.06156525,
+     "accepted": 315,
+     "of": 330,
+     "acceptedNeedOwner": 102,
+     "needOwner": 110,
+     "worded": 25,
+     "mostlyAccepted": 20,
+     "acceptedByRun": [
+      63,
+      62,
+      66,
+      65,
+      59
+     ],
+     "coldByRun": [
+      0.22557220000000003,
+      0.24568900000000002,
+      0.23939700000000003,
+      0.22589339999999997,
+      0.2947534
+     ],
+     "ms": {
+      "median": 37349,
+      "min": 21262,
+      "max": 76483
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.0491668,
+       "accepted": [
+        14,
+        11,
+        14,
+        14,
+        12
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.05148108,
+       "accepted": [
+        12,
+        13,
+        13,
+        13,
+        11
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.045004920000000004,
+       "accepted": [
+        12,
+        12,
+        12,
+        12,
+        12
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.04835811999999999,
+       "accepted": [
+        13,
+        12,
+        13,
+        13,
+        12
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.05225008000000001,
+       "accepted": [
+        12,
+        14,
+        14,
+        13,
+        12
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-gpt-oss",
+     "provider": "Nebius Token Factory",
+     "model": "openai/gpt-oss-120b",
+     "servedModel": [
+      "openai/gpt-oss-120b"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 0.15,
+      "cachedInput": 0.1,
+      "output": 0.6
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 0,
+     "emptyInterviews": 2,
+     "tokens": {
+      "input": 108880,
+      "cachedInput": 108560,
+      "uncachedInput": 320,
+      "output": 91658,
+      "reasoning": null,
+      "total": 200538
+     },
+     "billed": 0.0658988,
+     "cold": 0.07132680000000001,
+     "perWorkbook": 0.0028530720000000003,
+     "perFive": 0.014265360000000001,
+     "perAccepted": 0.0003584261306532664,
+     "perWorded": 0.003101165217391305,
+     "perMostlyAccepted": null,
+     "accepted": 199,
+     "of": 330,
+     "acceptedNeedOwner": 60,
+     "needOwner": 110,
+     "worded": 23,
+     "mostlyAccepted": 0,
+     "acceptedByRun": [
+      45,
+      34,
+      40,
+      44,
+      36
+     ],
+     "coldByRun": [
+      0.013185,
+      0.0162222,
+      0.013708799999999998,
+      0.0139968,
+      0.014214
+     ],
+     "ms": {
+      "median": 8452,
+      "min": 6811,
+      "max": 13012
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.0028251300000000003,
+       "accepted": [
+        9,
+        9,
+        6,
+        12,
+        10
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.0025348199999999993,
+       "accepted": [
+        6,
+        10,
+        6,
+        9,
+        0
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.0027254099999999997,
+       "accepted": [
+        10,
+        6,
+        10,
+        5,
+        7
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.0031722300000000003,
+       "accepted": [
+        11,
+        9,
+        10,
+        9,
+        10
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.00300777,
+       "accepted": [
+        9,
+        0,
+        8,
+        9,
+        9
+       ],
+       "of": 14
+      }
+     ]
+    },
+    {
+     "label": "nebius-qwen",
+     "provider": "Nebius Token Factory",
+     "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+     "servedModel": [
+      "Qwen/Qwen3-30B-A3B-Instruct-2507"
+     ],
+     "price": {
+      "provider": "Nebius Token Factory",
+      "input": 0.1,
+      "cachedInput": 0.1,
+      "output": 0.3
+     },
+     "calls": 25,
+     "httpCalls": 25,
+     "retries": 0,
+     "failedCalls": 10,
+     "emptyInterviews": 18,
+     "tokens": {
+      "input": 113625,
+      "cachedInput": 95792,
+      "uncachedInput": 17833,
+      "output": 55494,
+      "reasoning": null,
+      "total": 169119
+     },
+     "billed": 0.0280107,
+     "cold": 0.0280107,
+     "perWorkbook": 0.001120428,
+     "perFive": 0.00560214,
+     "perAccepted": 0.00038370821917808217,
+     "perWorded": 0.004001528571428571,
+     "perMostlyAccepted": 0.01400535,
+     "accepted": 73,
+     "of": 330,
+     "acceptedNeedOwner": 19,
+     "needOwner": 110,
+     "worded": 7,
+     "mostlyAccepted": 2,
+     "acceptedByRun": [
+      11,
+      22,
+      25,
+      8,
+      7
+     ],
+     "coldByRun": [
+      0.0059457,
+      0.0052287,
+      0.005022,
+      0.0058428,
+      0.0059715
+     ],
+     "ms": {
+      "median": 25505,
+      "min": 10210,
+      "max": 89143
+     },
+     "byWorkbook": [
+      {
+       "workbook": "job-costing",
+       "cold": 0.0011440400000000002,
+       "accepted": [
+        11,
+        0,
+        0,
+        0,
+        0
+       ],
+       "of": 14
+      },
+      {
+       "workbook": "inventory-purchasing",
+       "cold": 0.0009778,
+       "accepted": [
+        0,
+        12,
+        11,
+        0,
+        7
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "service-scheduling",
+       "cold": 0.00113308,
+       "accepted": [
+        0,
+        10,
+        0,
+        0,
+        0
+       ],
+       "of": 12
+      },
+      {
+       "workbook": "sales-commission",
+       "cold": 0.00091918,
+       "accepted": [
+        0,
+        0,
+        0,
+        8,
+        0
+       ],
+       "of": 13
+      },
+      {
+       "workbook": "ar-payments",
+       "cold": 0.0014280400000000002,
+       "accepted": [
+        0,
+        0,
+        14,
+        0,
+        0
+       ],
+       "of": 14
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
