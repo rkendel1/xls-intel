@@ -8,6 +8,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createTestApp } from "@feltdb/feltkit/testing";
 import { api } from "../feltkit/_generated/api.js";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join as pjoin } from "node:path";
+
+process.env.SI_DEPLOY_ROOT = mkdtempSync(pjoin(tmpdir(), "si-test-"));
 
 type T = Awaited<ReturnType<typeof createTestApp>>;
 const FIXTURE = readFileSync(new URL("../fixtures/order-tracker.xlsx", import.meta.url));
@@ -191,5 +196,17 @@ test("fork copies the evidence into an independent project; delete removes every
     assert.deepEqual(left.map((p) => p.id), [forkId], "the fork is independent and survives");
     assert.ok((await a.owner.query(api.analysis.findingsOf, { projectId: forkId }) as any[]).length > 0);
     void wbFile;
+
+    // destroy: the records and this project's files on the host.
+    const { mkdirSync, writeFileSync, existsSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const root = process.env.SI_DEPLOY_ROOT!;
+    mkdirSync(join(root, forkId, "source-v1"), { recursive: true });
+    writeFileSync(join(root, forkId, "source-v1", "migration.json"), "[]");
+    await assert.rejects(a.owner.action(api.projects.destroy, { id: "../../etc", confirm: "x" }), (e: any) => ["NOT_FOUND", "INVALID_ARGUMENT"].includes(e.code));
+    const out = (await a.owner.action(api.projects.destroy, { id: forkId, confirm: "Orders (EU)" })) as any;
+    assert.deepEqual(out, { removed: true, hostFiles: true });
+    assert.equal(existsSync(join(root, forkId)), false);
+    assert.deepEqual(await a.owner.query(api.projects.list, {}), []);
   } finally { await t.close(); }
 });

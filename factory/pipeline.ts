@@ -258,7 +258,28 @@ export function stage(stateDir: string, stagingDir: string, artifact: string): S
   if (ev[0].exitCode !== 0) return ev;
   if (existsSync(stagingDir)) rmSync(stagingDir, { recursive: true, force: true });
   ev.push(ab(["admin", "restore", "--from", backup, "--state", stagingDir, "--artifact", artifact], cwd, "restore"));
+  rmSync(backup, { force: true }); // a copy of customer data: kept no longer than the restore needs it
   return ev;
+}
+
+/**
+ * A session for a person in a running application: added as `role` if they are not a user of it yet (AppBoundry's
+ * own admin commands), then issued a session. The token is returned to the caller and never stored by SI.
+ */
+export function issueSession(stateDir: string, user: string, role = "owner"): { token: string; evidence: StepEvidence[] } {
+  const cwd = dirname(stateDir);
+  const evidence: StepEvidence[] = [];
+  const list = spawnSync(process.execPath, [appboundryBin(), "admin", "users", "list", "--state", stateDir, "--json"], { cwd, env: childEnv(), encoding: "utf8" });
+  const known = list.status === 0 && JSON.stringify(JSON.parse(list.stdout)).includes(`"${user}"`);
+  if (!known) {
+    const add = ab(["admin", "users", "add", user, "--role", role, "--state", stateDir], cwd, `user:${user}`);
+    evidence.push(add);
+    if (add.exitCode !== 0) throw Object.assign(new Error(`Adding ${user} to the application failed`), { evidence });
+  }
+  const r = spawnSync(process.execPath, [appboundryBin(), "admin", "sessions", "issue", "--user", user, "--ttl", "30d", "--state", stateDir, "--json"], { cwd, env: childEnv(), encoding: "utf8" });
+  evidence.push({ step: `session:${user}`, command: `appboundry admin sessions issue --user ${user}`, exitCode: r.status ?? 1, ms: 0, output: (r.stderr ?? "").slice(-2000) });
+  if (r.status !== 0) throw Object.assign(new Error(`Issuing a session for ${user} failed`), { evidence });
+  return { token: JSON.parse(r.stdout).token as string, evidence };
 }
 
 export { generate };

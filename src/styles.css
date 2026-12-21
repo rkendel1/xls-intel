@@ -295,3 +295,24 @@ label.btn { cursor: pointer; }
 .stages { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
 .stage { font-size: 11px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 .stage.on { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+
+/* Spreadsheet Intelligence */
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px 20px; }
+.fact > div:last-child { font-weight: 600; overflow-wrap: anywhere; }
+.mono, pre { font: 12.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre { background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px; overflow: auto; max-height: 320px; white-space: pre-wrap; }
+.badge.danger { background: var(--danger-soft); color: var(--danger); }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 18px; }
+.steps button { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+.steps button[aria-current="page"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.steps button .n { opacity: .6; margin-right: 6px; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.t th, table.t td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.t th { font-weight: 600; color: var(--ink-2); font-size: 12.5px; }
+.finding { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.finding:last-child { border-bottom: 0; }
+.dropzone { border: 2px dashed var(--line-strong); border-radius: var(--radius); padding: 28px; text-align: center; background: var(--panel-2); }
+.dropzone.over { border-color: var(--accent); background: var(--accent-soft); }
+.secret { word-break: break-all; background: var(--warn-soft); padding: 8px; border-radius: var(--radius-sm); }
+.section { display: grid; gap: 14px; margin-bottom: 18px; }
+label.field > span:first-child { font-size: 13px; font-weight: 600; color: var(--ink-2); }

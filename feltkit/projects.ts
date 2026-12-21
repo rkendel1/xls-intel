@@ -1,8 +1,10 @@
 /** Projects: create, list, read, delete (with everything Spreadsheet Intelligence holds for it), and fork. */
 import { fail, s } from "@feltdb/feltkit";
-import { analyses, approvals, blobs, changes, deployments, evidence, findings, generations, projects, questions, specs, trail, workbooks } from "./app.js";
-import { app } from "./app.js";
-import { actorOf, latestSpec, must, refreshSpec, remember, requireProject } from "./_si.js";
+import { ref } from "@feltdb/feltkit/client";
+import { existsSync, rmSync } from "node:fs";
+import { resolve, sep } from "node:path";
+import { analyses, app, approvals, blobs, changes, deployments, evidence, findings, generations, projects, questions, specs, trail, workbooks } from "./app.js";
+import { actorOf, hostRoot, latestSpec, must, refreshSpec, remember, requireProject } from "./_si.js";
 
 export const create = app.mutation({
   access: "si.write",
@@ -108,5 +110,23 @@ export const fork = app.mutation({
     await remember(ctx, id, "project.fork-created", { fork: pid, name });
     await refreshSpec(ctx, pid);
     return pid;
+  },
+});
+
+/**
+ * Delete a project and everything Spreadsheet Intelligence holds for it, including its files on this host (generated
+ * sources, which carry the migrated records, and a stopped application's state). Refused while it runs.
+ */
+export const destroy = app.action({
+  access: "si.delete",
+  args: { id: s.string(), confirm: s.string() },
+  handler: async (ctx, { id, confirm }) => {
+    await ctx.runMutation(ref<"mutation">("projects:remove"), { id, confirm });
+    const root = resolve(hostRoot());
+    const dir = resolve(root, id);
+    if (!dir.startsWith(root + sep) || !/^[A-Za-z0-9_-]+$/.test(id)) fail("INVALID_ARGUMENT", "Bad project id.");
+    const had = existsSync(dir);
+    rmSync(dir, { recursive: true, force: true });
+    return { removed: true, hostFiles: had };
   },
 });

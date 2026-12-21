@@ -99,3 +99,7 @@ export function must<T>(value: T | null | undefined, what: string): T {
   if (value === null || value === undefined) fail("NOT_FOUND", `${what} not found.`);
   return value as T;
 }
+
+const env: Record<string, string | undefined> = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
+/** Where this host keeps generated sources, artifacts and the generated applications' own state. */
+export const hostRoot = () => env.SI_DEPLOY_ROOT ?? ".feltkit/si-apps";

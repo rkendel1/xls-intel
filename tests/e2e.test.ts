@@ -81,6 +81,8 @@ test("workbook → approved spec → generated app live on AppBoundry → verifi
     const d2 = view2.deployments.find((d: any) => d.id === r2.deploymentId);
     pids.push(d2.pid);
     assert.ok(gen2.steps.some((s: any) => /export|restore/.test(s.step)), "the upgrade was rehearsed on a copy of the live data");
+    assert.equal(gen2.steps.filter((s: any) => s.step === "rehearsal:export").length, 1, "each step is recorded once");
+    assert.equal(gen2.steps.filter((s: any) => s.step === "run").length, 1, "one production start");
     assert.equal(view2.deployments.find((d: any) => d.id === d1.id).status, "superseded");
     assert.equal(alive(d1.pid), false, "the previous version was stopped");
     const about2 = await call(d2.url, r2.ownerSession, "query", "meta:about");
@@ -90,6 +92,15 @@ test("workbook → approved spec → generated app live on AppBoundry → verifi
     const one = rows2[0];
     await call(d2.url, r2.ownerSession, "mutation", `${orders.collection}:update`, { id: one.id, revision: one.revision, values: { poNumber: "PO-77" } });
     assert.equal((await call(d2.url, r2.ownerSession, "query", `${orders.collection}:get`, { id: one.id })).poNumber, "PO-77", "the approved new field works");
+
+    // An owner or admin of the organization can open the application later: AppBoundry issues them a session.
+    const opened = (await ada.action(api.generations.openSession, { deploymentId: d2.id })) as any;
+    assert.equal(opened.url, d2.url);
+    assert.equal((await call(d2.url, opened.token, "query", `${orders.collection}:list`)).length, 14);
+    const hist = (await ada.query(api.projects.history, { id: projectId })) as any;
+    const types = (hist.events ?? hist).map((e: any) => e.type);
+    for (const ty of ["spec.approved", "generation.requested", "deployment.running", "generation.live", "deployment.session"]) assert.ok(types.includes(ty), `history records ${ty}`);
+    assert.ok(!JSON.stringify(hist).includes(opened.token) && !JSON.stringify(view2).includes(r2.ownerSession), "session tokens are never stored in SI's records");
 
     // Independence: SI closes; the application keeps answering.
     await t.close(); closed = true;

@@ -10,19 +10,18 @@
  */
 import { fail, s } from "@feltdb/feltkit";
 import { ref } from "@feltdb/feltkit/client";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { planMigration } from "../engine/migrate.ts";
 import type { Reconstruction } from "../engine/model.ts";
 import type { ProcessSpec } from "../engine/spec.ts";
 import type { Inventory } from "../engine/types.ts";
-import { alive, build, call, deploy, generate, GENERATOR, migrate, stage, stop, testArtifact, verify, writeProject, type StepEvidence } from "../factory/pipeline.ts";
+import { alive, build, call, deploy, generate, GENERATOR, issueSession, migrate, stage, stop, testArtifact, verify, writeProject, type StepEvidence } from "../factory/pipeline.ts";
 import { analyses, app, approvals, deployments, generations, projects, specs } from "./app.js";
-import { actorOf, getBlob, must, remember, requireProject } from "./_si.js";
+import { actorOf, getBlob, hostRoot, must, remember, requireProject } from "./_si.js";
 
 const env: Record<string, string | undefined> = (globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env ?? {};
-/** Where this host keeps generated sources, artifacts and the applications' own state. */
-export const DEPLOY_ROOT = () => resolve(env.SI_DEPLOY_ROOT ?? ".feltkit/si-apps");
+export const DEPLOY_ROOT = () => resolve(hostRoot());
 const HOST = () => env.SI_APPBOUNDRY_HOST ?? "local AppBoundry runtime (this host)";
 
 export const request = app.mutation({
@@ -135,9 +134,11 @@ export const run = app.action({
         if (steps.some((x) => x.exitCode !== 0)) { await progress("failed", steps, undefined, "Could not copy the live data to rehearse the new version."); return { status: "failed", reason: "staging" }; }
         const staging = await deploy(b.artifact!, stagingDir, { owner: input.approvedBy });
         steps.push(...staging.evidence);
-        await progress("verifying", steps);
+        await progress("verifying", steps.splice(0).map((e) => ({ ...e, step: `rehearsal:${e.step}` })));
         const rehearsal = await verify(staging, spec, plan, t);
         stop(staging.pid);
+        for (let i = 0; i < 50 && alive(staging.pid); i++) await new Promise((r) => setTimeout(r, 100));
+        rmSync(stagingDir, { recursive: true, force: true }); // the rehearsal's copy of the live data
         if (!rehearsal.ok) {
           await ctx.runMutation(ref<"mutation">("generations:recordDeployment"), { generationId, deployment: { status: "rejected", url: staging.url, pid: staging.pid, host: HOST(), environment: "production (rehearsal)", runtime: staging.status, verification: rehearsal, verified: false } });
           await progress("rejected", [], undefined, `The new version failed verification on a copy of the live data: ${rehearsal.critical.slice(0, 5).join(" · ")}. The running version is unchanged.`);
@@ -255,5 +256,33 @@ export const source = app.query({
     const f = (g.files ?? []).find((x: any) => x.path === path);
     if (!f) fail("NOT_FOUND", "No such file in this generation.");
     return { path, sha256: f.sha256, content: readFileSync(join(dir, path), "utf8") };
+  },
+});
+
+/**
+ * A session for the caller in their organization's running application, as its owner (SI's owners and admins hold
+ * si.deploy). The application's own AppBoundry admin issues it; the token goes to the caller and is not stored here.
+ */
+export const openSession = app.action({
+  access: "si.deploy",
+  args: { deploymentId: s.string() },
+  handler: async (ctx, { deploymentId }) => {
+    const d: any = await ctx.runQuery(ref<"query">("generations:deployment"), { deploymentId });
+    if (d.status !== "running") fail("FAILED_PRECONDITION", "This version is not running.");
+    const me = ctx.auth.requirePrincipal();
+    if (me.type !== "user") fail("FORBIDDEN", "Only a person can open the application.");
+    const { token } = issueSession(join(DEPLOY_ROOT(), d.projectId, "state"), me.id, "owner");
+    await ctx.runMutation(ref<"mutation">("generations:noteSession"), { deploymentId });
+    return { url: d.url, token };
+  },
+});
+
+export const noteSession = app.mutation({
+  access: "si.deploy",
+  visibility: "internal",
+  args: { deploymentId: s.string() },
+  handler: async (ctx, { deploymentId }) => {
+    const d = must(await ctx.db.get(deployments, deploymentId), "Deployment");
+    await remember(ctx, d.projectId, "deployment.session", { deploymentId });
   },
 });
