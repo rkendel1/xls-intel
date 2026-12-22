@@ -85,7 +85,7 @@ function readZip(bytes: Uint8Array): Record<string, Uint8Array> {
         if (f.originalSize > 0 && f.size > 0 && f.originalSize / f.size > 1000) throw new WorkbookRejected("SUSPICIOUS", "A workbook part has an implausible compression ratio.");
         // Only parts we read. The macro project is read as data (its source text), never run; other binary payloads
         // (embeddings, ActiveX) are noted, never inflated.
-        return /^(\[Content_Types\]\.xml|xl\/[^/]+\.xml|xl\/_rels\/.*|xl\/worksheets\/[^/]+\.xml|xl\/worksheets\/_rels\/.*|xl\/tables\/[^/]+\.xml|docProps\/core\.xml|xl\/vbaProject\.bin|xl\/drawings\/[^/]+\.(vml|xml)|xl\/drawings\/_rels\/.*|xl\/ctrlProps\/[^/]+\.xml)$/.test(slashes(f.name));
+        return /^(\[Content_Types\]\.xml|xl\/[^/]+\.xml|xl\/_rels\/.*|xl\/worksheets\/[^/]+\.xml|xl\/worksheets\/_rels\/.*|xl\/tables\/[^/]+\.xml|docProps\/core\.xml|xl\/vbaProject\.bin|xl\/drawings\/[^/]+\.(vml|xml)|xl\/charts\/chart[^/]*\.xml|xl\/drawings\/_rels\/.*|xl\/ctrlProps\/[^/]+\.xml)$/.test(slashes(f.name));
       },
     });
   } catch (e) {
@@ -279,7 +279,20 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
   const signature = lowerFn > 0 && /xmlns:mv="urn:schemas-microsoft-com:mac:vml"/.test(dec.decode(files[wbPath] ?? new Uint8Array())) && !all.includes("docProps/app.xml");
   if (signature && !anchors.length && !spills) warnings.push(`Exported from Google Sheets: recognised by Google's export signature (${lowerFn} formula(s) keep lower-case function names, which Excel never writes; Google's workbook namespaces; no application properties). Google's function semantics are used where they differ from Excel's.`);
   resolveListRanges(sheets, names);
-  return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, ...(anchors.length || spills || signature ? { producer: "google-sheets" as const } : {}), macros, definedNames, externalLinks, warnings, ...(savedAt ? { savedAt } : {}) }, sheets, opts);
+  // What a chart shows may be worked out on another sheet, often a hidden one.
+  const charts = new Map<string, { on: string; sheet: string; range: string }>();
+  for (const def of sheetDefs) {
+    const rid = def.attrs["r:id"] ?? Object.entries(def.attrs).find(([k]) => local(k) === "id")?.[1], target = rid ? wbRels[rid]?.target : undefined, on = def.attrs.name;
+    const drawings = Object.values(target ? rels(files, target) : {}).filter((x) => /\/drawings\/[^/]+\.xml$/.test(x.target));
+    for (const chart of drawings.flatMap((x) => Object.values(rels(files, x.target))).filter((x) => /\/charts\/chart\w*\.xml$/.test(x.target))) {
+      for (const [, text] of dec.decode(files[chart.target] ?? new Uint8Array()).matchAll(/<(?:\w+:)?f(?:\s[^>]*)?>([^<]+)<\//g)) {
+        const plain = text.replace(/&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+        let e: Expr; try { e = parseFormula(plain); } catch { continue; }
+        for (const x of [e, ...names.through(e, { sheet: on, row: 1, col: 1 }).exprs.map((y) => y.expr)]) for (const ref of facts(x).refs) { const c = { on, sheet: canonicalSheet(sheets, ref.sheet ?? on), range: ref.range }; charts.set(JSON.stringify(c), c); }
+      }
+    }
+  }
+  return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, ...(anchors.length || spills || signature ? { producer: "google-sheets" as const } : {}), macros, definedNames, externalLinks, warnings, ...(savedAt ? { savedAt } : {}) }, sheets, opts, [...charts.values()]);
 }
 
 /**
@@ -474,7 +487,7 @@ function sameValue(a: Scalar, b: Scalar): boolean {
   return a === b || (typeof a === "string" && typeof b === "string" && a === b);
 }
 
-function finish(source: Inventory["source"], workbook: Inventory["workbook"], sheets: SheetInv[], opts: { now?: number }): Inventory {
+function finish(source: Inventory["source"], workbook: Inventory["workbook"], sheets: SheetInv[], opts: { now?: number }, charts: NonNullable<Inventory["charts"]> = []): Inventory {
   const grid = new Grid(sheets);
   const formulas: Inventory["formulas"] = [];
   const recompute: Inventory["recompute"] = { checked: 0, matched: 0, mismatched: [], volatile: [], unsupported: [] };
@@ -540,7 +553,7 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
     detectRegions(s);
   }
   const dependencies = [...deps].map(([k, n]) => { const [from, to] = k.split("\u0000"); return { from, to, formulas: n }; });
-  return { version: 1, source, workbook, sheets, formulas, dependencies, recompute };
+  return { version: 1, source, workbook, sheets, ...(charts.length ? { charts } : {}), formulas, dependencies, recompute };
 }
 
 function checkSpill(recompute: Inventory["recompute"], grid: Grid, sheet: string, anchor: CellInv, out: Scalar[][]) {

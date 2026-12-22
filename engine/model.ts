@@ -65,6 +65,22 @@ export interface Unknown {
 /** Spec expressions: calc.ts nodes plus field / param / lookup / agg / column. */
 export type SpecExpr = { k: string; [key: string]: any };
 
+/**
+ * How a result is worked out, step by step, recorded while SI translates the formula, never written afterwards: what
+ * the owner is told about a calculation is what the application calculates.
+ */
+export type TraceStep =
+  /** A defined name: what it stands for, and the sheet it belongs to (none: the whole workbook). */
+  | { kind: "name"; name: string; scope?: string; definition: string }
+  /** A cell with its own formula, worked out in place. */
+  | { kind: "cell"; sheet: string; ref: string; formula: string; saved: Scalar; /** On a sheet the workbook hides (as below). */ hidden?: true }
+  /** A column of records. */
+  | { kind: "records"; label: string; field: string; sheet: string; range: string; hidden?: true }
+  | { kind: "setting"; label: string; sheet: string; ref: string; saved: Scalar; hidden?: true }
+  /** What a function means here, or what the workbook's version of it does that the application's does not. */
+  | { kind: "meaning"; text: string };
+export interface Trace { sheet: string; ref: string; formula: string; steps: TraceStep[]; saved: Scalar }
+
 export interface FieldModel {
   name: string;
   label: string;
@@ -73,10 +89,12 @@ export interface FieldModel {
   required: boolean;
   identifier?: boolean;
   reference?: { entity: string; field: string };
-  calc?: { expr: SpecExpr; formula: string; exampleRef: string; volatile: boolean; explain: string; /** Cells of the column that hold a different rule. */ except?: string[] };
+  calc?: { expr: SpecExpr; formula: string; exampleRef: string; volatile: boolean; explain: string; trace?: Trace; /** Cells of the column that hold a different rule. */ except?: string[] };
   overrides?: string[];
   source: {
     sheet: string; column: string; header: string; range: string;
+    /** Its column is hidden in the workbook. */
+    hidden?: true;
     /** A form field: one fixed cell (or, `inline`, the text after the label's colon in that cell). */
     cell?: string; inline?: boolean;
     /** Values no cell holds: the document's reference (the workbook's name), the document a line belongs to, or a status
@@ -87,6 +105,8 @@ export interface FieldModel {
 }
 export interface EntityModel {
   name: string;
+  /** Kept on a sheet the workbook hides: the application uses it and does not show it to everyone. */
+  hidden?: true;
   collection: string;
   label: string;
   source: { sheet: string; range: string; headerRow: number; firstDataRow: number; lastDataRow: number };
@@ -101,7 +121,7 @@ export interface EntityModel {
   /** Lines of a form: each belongs to one document, named in `field`. */
   partOf?: { entity: string; field: string };
 }
-export interface ParameterModel { name: string; label: string; value: Scalar; source: { sheet: string; ref: string; definedName?: string } }
+export interface ParameterModel { name: string; label: string; value: Scalar; source: { sheet: string; ref: string; definedName?: string; /** On a sheet the workbook hides. */ hidden?: true } }
 export interface WorkflowModel {
   entity: string;
   field: string;
@@ -113,7 +133,7 @@ export interface ReportModel {
   label: string;
   source: { sheet: string; range: string };
   rows: { label: string; metrics: { name: string; label: string; expr: SpecExpr; ref: string; cached: Scalar }[] }[];
-  outputs: { label: string; expr: SpecExpr; ref: string; cached: Scalar }[];
+  outputs: { label: string; expr: SpecExpr; ref: string; cached: Scalar; trace?: Trace }[];
 }
 export interface BusinessModel {
   purpose: string;

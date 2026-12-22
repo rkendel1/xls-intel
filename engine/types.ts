@@ -147,6 +147,8 @@ export interface Inventory {
     producer?: "google-sheets";
   };
   sheets: SheetInv[];
+  /** Cells the charts read, and the sheet each chart is on. The charts themselves are not rebuilt. */
+  charts?: { on: string; sheet: string; range: string }[];
   formulas: FormulaInv[];
   dependencies: { from: string; to: string; formulas: number }[];
   recompute: {

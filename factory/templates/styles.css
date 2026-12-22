@@ -121,6 +121,8 @@ details.how > summary { cursor: pointer; color: var(--muted); font-size: 0.8rem;
 details.how > summary::-webkit-details-marker { display: none; }
 details.how > summary::before { content: "ⓘ "; }
 .explain { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
+.steps { margin: 6px 0 0; padding-left: 16px; overflow-wrap: anywhere; }
+.steps li + li { margin-top: 3px; }
 details.more { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 18px; }
 details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted); }
 details.more[open] > summary { margin-bottom: 10px; }

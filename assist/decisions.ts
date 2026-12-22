@@ -306,6 +306,57 @@ const KINDS: Kind[] = [
     },
   },
   {
+    kind: "hidden-results", match: /^(.+) is hidden, and (.+) depends? on (\d+) calculations? there that the application would not work out\./s,
+    key: (u) => u.id,
+    write: ([q]) => {
+      const n = Number(q.m[3]), one = n === 1;
+      return {
+        level: "blocks", about: [q.m[1]],
+        observed: `${q.m[2]} ${/,| and /.test(q.m[2]) ? "are" : "is"} worked out from the hidden sheet ${q.m[1]}, and SI could not bring ${s(n, "calculation")} from there into the application.`,
+        ask: `Can the application go ahead without ${one ? "it" : "them"}?`,
+        matters: "What people see would no longer follow from the entries behind it, and the reason would be on a sheet nobody looks at.",
+        choices: [
+          { id: "without", label: `Go ahead without ${one ? "it" : "them"}`, consequence: `The application is built and does not work ${one ? "this" : "these"} out. Your spreadsheet still does.`, effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
+          { id: "hold", label: "Wait until they can be included", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
+        ],
+      };
+    },
+  },
+  {
+    kind: "hidden-unused", match: /^(?:The hidden sheet (.+) is|\d+ hidden sheets \((.+)\) are) not used by anything people see\./s,
+    key: (u) => u.id,
+    write: ([q]) => {
+      const names = q.m[1] ? [q.m[1]] : q.m[2].split(", "), one = names.length === 1;
+      return {
+        level: "confirm", about: names.slice(0, 4),
+        observed: `${one ? `The hidden sheet ${names[0]} is` : `The hidden sheets ${list(names)} are`} not read by any formula, list or chart on the sheets people see.`,
+        ask: `Can ${one ? "it" : "they"} stay behind in the spreadsheet?`,
+        matters: "Records kept there would not be in the application.",
+        choices: [
+          { id: "leave", label: `Yes, leave ${one ? "it" : "them"}`, consequence: `The application is built without ${one ? "it" : "them"}. Your spreadsheet keeps ${one ? "it" : "them"}.`, effect: "default", answers: asAssumed([q]) },
+          { id: "needed", label: one ? "It is needed" : "Some are needed", note: "What is it for?", consequence: "SI records this, but does not bring it in. Unhide the sheet and upload the spreadsheet again.", effect: "recorded", answers: noted([q], "Needed in the application: ") },
+        ],
+      };
+    },
+  },
+  {
+    kind: "follows-filter", match: /^(?:One total is|(\d+) totals are) written to follow the filter in the spreadsheet \((.+)\)\. /s,
+    key: (u) => u.id,
+    write: ([q], x) => {
+      const n = Number(q.m[1] ?? 1), sheets = uniq(q.evidence.map((id) => x.rec.evidence.find((e) => e.id === id)?.sheet ?? "").filter(Boolean));
+      return {
+        level: "confirm", about: sheets.slice(0, 4),
+        observed: `${s(n, "total")} on ${list(sheets)} ${n === 1 ? "changes" : "change"} in the spreadsheet while a filter hides rows. No rows are hidden in this file.`,
+        ask: `Should the application always total every record here?`,
+        matters: "The figures are the same as today's. They would no longer change with what is on screen.",
+        choices: [
+          { id: "all", label: "Yes, total every record", consequence: "The totals cover every record, whatever is being looked at.", effect: "default", answers: asAssumed([q]) },
+          { id: "filtered", label: "They must follow a filter", note: "Which ones?", consequence: "SI records this, but this version still totals every record.", effect: "recorded", answers: noted([q], "This version totals every record. Owner's note: ") },
+        ],
+      };
+    },
+  },
+  {
     kind: "loose-text", match: /^(\d+) texts? on (.+) \(titles, addresses, notes\) would stay in the spreadsheet: /s,
     key: (u) => u.id,
     write: ([q], x) => {
@@ -603,7 +654,7 @@ const KINDS: Kind[] = [
 /** Which kind an SI question is; null when the engine asks something this module does not know (shown in SI's words). */
 export function kindOf(u: Unknown): string | null { return KINDS.find((k) => k.match.test(u.question))?.kind ?? null; }
 
-const RANK = ["insufficient", "not-records", "unread-table", "merged-rows", "mixed-rule", "left-behind", "left-rows", "missing-results", "ordered", "macro-function", "macros", "not-calculated", "saved-differs", "google-formula", "unsupported", "duplicate-id", "typed-over", "unlinked", "needs-value", "repeated-row", "spelling", "read-as", "list-or-settings", "across", "fixed-number", "live-dates", "no-identifier", "form-name", "loose-text", "roles"];
+const RANK = ["insufficient", "not-records", "unread-table", "merged-rows", "mixed-rule", "left-behind", "left-rows", "missing-results", "hidden-results", "ordered", "macro-function", "macros", "not-calculated", "saved-differs", "google-formula", "unsupported", "duplicate-id", "typed-over", "unlinked", "needs-value", "repeated-row", "spelling", "read-as", "list-or-settings", "across", "fixed-number", "live-dates", "no-identifier", "form-name", "follows-filter", "hidden-unused", "loose-text", "roles"];
 const LEVEL: Level[] = ["blocks", "decide", "confirm"];
 
 /** SI's open questions as the owner's decisions, most consequential first. */

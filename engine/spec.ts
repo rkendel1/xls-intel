@@ -3,7 +3,7 @@
  * reconstruction, the customer's decisions on proposals, their answers, and explicit change requests; nothing is
  * invented. It is versioned by content: `digest` is the SHA-256 of its canonical JSON.
  */
-import type { EntityModel, FieldModel, Reconstruction, SpecExpr, Unknown } from "./model.ts";
+import type { EntityModel, FieldModel, Reconstruction, SpecExpr, Trace, Unknown } from "./model.ts";
 import { explain, TYPED } from "./reconstruct.ts";
 import { canonicalJson, sha256 } from "./sha256.ts";
 import type { Scalar } from "./calc.ts";
@@ -20,20 +20,20 @@ export interface SpecField {
   required: boolean;
   identifier?: boolean;
   reference?: { entity: string; field: string; enforce: boolean };
-  calc?: { expr: SpecExpr; formula: string; explain: string; volatile: boolean };
+  calc?: { expr: SpecExpr; formula: string; explain: string; volatile: boolean; trace?: Trace };
   overridable?: boolean;
   source?: FieldModel["source"];
   addedBy?: string;
 }
-export interface SpecEntity { name: string; collection: string; label: string; idField?: string; uniqueId: boolean; fields: SpecField[]; source: EntityModel["source"]; copies?: EntityModel["copies"]; form?: true; partOf?: EntityModel["partOf"] }
+export interface SpecEntity { name: string; collection: string; label: string; idField?: string; uniqueId: boolean; fields: SpecField[]; source: EntityModel["source"]; hidden?: true; copies?: EntityModel["copies"]; form?: true; partOf?: EntityModel["partOf"] }
 export interface ProcessSpec {
   format: "si.process-spec/1";
   app: { name: string; title: string; purpose: string };
   source: { workbook: string; sha256: string };
   entities: SpecEntity[];
-  parameters: { name: string; label: string; value: Scalar; source?: { sheet: string; ref: string } }[];
+  parameters: { name: string; label: string; value: Scalar; source?: { sheet: string; ref: string }; hidden?: true }[];
   workflows: { entity: string; field: string; states: string[]; transitions: "forward-one" | "any"; stamps: { field: string; state: string }[]; steps?: Step[]; lockedIn?: string[]; actors?: { submit?: string; approve?: string } }[];
-  reports: { name: string; label: string; rows: { label: string; metrics: { name: string; label: string; expr: SpecExpr }[] }[]; outputs: { label: string; expr: SpecExpr }[] }[];
+  reports: { name: string; label: string; rows: { label: string; metrics: { name: string; label: string; expr: SpecExpr }[] }[]; outputs: { label: string; expr: SpecExpr; explain?: string; trace?: Trace }[] }[];
   roles: { name: string; label: string; may: string[] }[];
   rules: { text: string; kind: string; findings: string[] }[];
   preserved: string[];
@@ -97,15 +97,19 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
   const title = d.title ?? `${rec.inventory.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}`;
 
   const entities: SpecEntity[] = rec.model.entities.map((e) => ({
-    name: e.name, collection: e.collection, label: e.label, ...(e.idField ? { idField: e.idField } : {}), uniqueId: Boolean(e.idField) && isOn(`unique:${e.name}`), source: e.source, ...(e.copies ? { copies: e.copies.map((c) => ({ ...c })) } : {}), ...(e.form ? { form: true as const } : {}), ...(e.partOf ? { partOf: { ...e.partOf } } : {}),
+    name: e.name, collection: e.collection, label: e.label, ...(e.idField ? { idField: e.idField } : {}), uniqueId: Boolean(e.idField) && isOn(`unique:${e.name}`), source: e.source, ...(e.hidden ? { hidden: true as const } : {}), ...(e.copies ? { copies: e.copies.map((c) => ({ ...c })) } : {}), ...(e.form ? { form: true as const } : {}), ...(e.partOf ? { partOf: { ...e.partOf } } : {}),
     fields: e.fields.map((f) => {
       const overrideKey = `override:${e.name}.${f.name}`;
-      let expr = f.calc?.expr;
+      let expr = f.calc?.expr, trace = f.calc?.trace;
       if (expr) for (const p of proposals) {
         const m = /^parameterize:([^.]+)\.([^:]+):(.+)$/.exec(p.key);
         if (p.accepted && m && m[1] === e.name && m[2] === f.name) {
           const param = rec.model.parameters.find((x) => x.value === Number(m[3]));
-          if (param) expr = replaceNum(expr, Number(m[3]), param.name);
+          if (param) {
+            expr = replaceNum(expr, Number(m[3]), param.name);
+            // The rule is no longer only the workbook's formula, and its explanation says what was changed.
+            if (trace) trace = { ...trace, steps: [...trace.steps, { kind: "meaning", text: `The typed ${m[3]} in the formula is now the setting "${param.label}", as approved.` }] };
+          }
         }
       }
       const sf: SpecField = {
@@ -113,7 +117,7 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
         ...(f.enum ? { enum: f.enum, enforceEnum: isOn(`enum:${e.name}.${f.name}`) } : {}),
         ...(f.identifier ? { identifier: true } : {}),
         ...(f.reference ? { reference: { ...f.reference, enforce: isOn(`ref:${e.name}.${f.name}`) } } : {}),
-        ...(f.calc && expr ? { calc: { expr, formula: f.calc.formula, explain: explain(expr, e, rec.model.entities), volatile: f.calc.volatile } } : {}),
+        ...(f.calc && expr ? { calc: { expr, formula: f.calc.formula, explain: explain(expr, e, rec.model.entities), volatile: f.calc.volatile, ...(trace ? { trace } : {}) } } : {}),
         ...(f.overrides?.length && isOn(overrideKey) ? { overridable: true } : {}),
       };
       return sf;
@@ -128,8 +132,8 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
     const base = { entity: w.entity, field: w.field, states: [...w.states], transitions: (isOn(`workflow:${w.entity}`) ? "forward-one" : "any") as "forward-one" | "any", stamps: isOn(`workflow:${w.entity}`) ? w.stamps.filter((s) => s.consistent).map((s) => ({ field: s.field, state: s.state })) : [], ...(Object.keys(actors).length ? { actors } : {}) };
     return { ...base, ...approvalSteps(base, entities, { approver: isOn(`approver:${w.entity}`), returns: isOn(`return:${w.entity}`), complete: isOn(`complete:${w.entity}`), lock: isOn(`lock:${w.entity}`) }) };
   });
-  const parameters = rec.model.parameters.map((p) => ({ name: p.name, label: p.label, value: p.value, source: { sheet: p.source.sheet, ref: p.source.ref } }));
-  const reports = rec.model.reports.map((r) => ({ name: r.name, label: r.label, rows: r.rows.map((row) => ({ label: row.label, metrics: row.metrics.map((m) => ({ name: m.name, label: m.label, expr: m.expr })) })), outputs: r.outputs.map((o) => ({ label: o.label, expr: o.expr })) }));
+  const parameters = rec.model.parameters.map((p) => ({ name: p.name, label: p.label, value: p.value, source: { sheet: p.source.sheet, ref: p.source.ref }, ...(p.source.hidden ? { hidden: true as const } : {}) }));
+  const reports = rec.model.reports.map((r) => ({ name: r.name, label: r.label, rows: r.rows.map((row) => ({ label: row.label, metrics: row.metrics.map((m) => ({ name: m.name, label: m.label, expr: m.expr })) })), outputs: r.outputs.map((o) => ({ label: o.label, expr: o.expr, explain: explain(o.expr, undefined, rec.model.entities), ...(o.trace ? { trace: o.trace } : {}) })) }));
 
   const assumptions: ProcessSpec["assumptions"] = [];
   const unresolved: ProcessSpec["unresolved"] = [];
@@ -346,4 +350,24 @@ export function materialDiff(a: ProcessSpec, b: ProcessSpec): string[] {
   const ja = (x: unknown) => canonicalJson(x);
   for (const k of ["entities", "parameters", "workflows", "reports", "roles", "migration", "assumptions", "unresolved", "proposals", "changeRequests"] as const) if (ja(a[k]) !== ja(b[k])) out.push(k);
   return out;
+}
+
+/**
+ * The steps of a calculation in the owner's words, read off its trace. Where a step lies on a sheet the workbook hides,
+ * it is named and its contents are left out: knowing that a result depends on it does not mean showing it.
+ */
+export function traceSteps(t: Trace): string[] {
+  const hides = (x: { hidden?: true }) => (x.hidden ? ", a hidden sheet" : ""), value = (v: Scalar) => (v === null || v === "" ? "nothing" : typeof v === "object" ? v.err : typeof v === "string" ? `"${v}"` : String(typeof v === "number" ? Number(v.toPrecision(12)) : v));
+  return [
+    `In the spreadsheet: ${t.sheet}!${t.ref} =${t.formula}`,
+    ...t.steps.map((s) => {
+      switch (s.kind) {
+        case "name": return `${s.name} is a name the spreadsheet defines${s.scope ? ` on ${s.scope}` : ""}: =${s.definition}`;
+        case "cell": return s.hidden ? `${s.sheet}!${s.ref}${hides(s)}, is worked out as part of this` : `${s.sheet}!${s.ref} is worked out as part of this: =${s.formula} (the spreadsheet showed ${value(s.saved)})`;
+        case "records": return `${s.field}: every record of ${s.label} (${s.sheet}!${s.range}${hides(s)})`;
+        case "setting": return `${s.label} is a setting (${s.sheet}!${s.ref}${hides(s)})`;
+        case "meaning": return s.text;
+      }
+    }),
+  ];
 }

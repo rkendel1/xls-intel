@@ -85,13 +85,19 @@ export class Computer {
             const tests = (node.where as { field: string; test: Node }[]).map((w) => ({ field: w.field, test: criteria(scalarOf(ev(w.test))) }));
             const rows = (this.data[node.entity] ?? []).filter((r) => tests.every((t) => t.test(this.value(node.entity, r, t.field))));
             if (node.fn === "count") return rows.length;
-            const nums = rows.map((r) => this.value(node.entity, r, node.field)).filter((x): x is number => typeof x === "number");
+            let values = rows.map((r) => this.value(node.entity, r, node.field));
+            if (node.fn === "countFilled") return values.filter((x) => x !== null && x !== undefined).length;
+            // As in the workbook: a value that could not be worked out makes a total of it one that cannot either.
+            if (node.skipErrors) values = values.filter((x) => !isErr(x));
+            else if (node.fn !== "countNumbers") { const failed = values.find(isErr); if (failed) return failed; }
+            const nums = values.filter((x): x is number => typeof x === "number");
             if (node.fn === "countNumbers") return nums.length;
             if (node.fn === "sum") return nums.reduce((a, b) => a + b, 0);
             if (node.fn === "average") return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : { err: "#DIV/0!" };
             if (node.fn === "max") return nums.length ? Math.max(...nums) : 0;
             if (node.fn === "min") return nums.length ? Math.min(...nums) : 0;
-            return { err: "#VALUE!" };
+            // The other statistics are the spreadsheet functions themselves, over this column of records.
+            return ev({ k: "fn", name: node.fn, args: [{ k: "array", v: values.map((v) => [v]) }, ...(node.arg ? [node.arg] : [])] });
           }
           default: return { err: "#VALUE!" };
         }

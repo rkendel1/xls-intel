@@ -21,15 +21,15 @@ test("a workbook whose calculations are all reproduced is asked nothing more", (
   assert.ok(!rec.unknowns.some((u) => /^(uncalculated|rows):/.test(u.affects)));
 });
 
-test("a named result is not turned into a setting someone can type over without the owner being asked", () => {
+test("a named result is never a setting someone can type over, and is asked about when it is not calculated", () => {
   const { rec, built, inv } = read(book({ Orders: orders, Summary: [["Income", 500], ["Costs", 120], ["Net income", { f: "B1-B2", v: 380 }]] }, { NetIncome: "Summary!$B$3" }));
-  assert.ok(rec.model.parameters.some((p) => p.source.ref.replace(/\$/g, "") === "B3"), "SI reads the named cell as a setting");
-  const u = rec.unknowns.find((x) => x.affects === "uncalculated:Summary")!;
+  assert.ok(!rec.model.parameters.some((p) => p.source.ref.replace(/\$/g, "") === "B3"), "a formula is not a setting, whatever its name");
+  const u = rec.unknowns.find((x) => /^Summary shows results the application would not calculate: B3/.test(x.question))!;
   assert.equal(u.impact, "critical");
   assert.equal(u.assumption, undefined, "nothing is assumed for the owner");
   assert.ok(built.blocking.includes(u.question));
   const answer = (choice: string) => buildSpec(rec, { answers: { [u.id]: { choice } } }).blocking.includes(u.question);
-  assert.equal(answer(COVERAGE_HOLD), true, "waiting keeps it blocked");
+  assert.equal(answer(u.holds![0]), true, "waiting keeps it blocked");
   assert.equal(answer(u.options![0]), false, "the owner can decide to go without it");
   assert.ok(formulaFates(inv, rec).every((f) => f.fate === "calculated" || f.fate === "blocking"), "every formula is calculated or blocks");
   assert.equal(decisions(rec).filter((d) => d.about.includes("Summary") && d.kind === "missing-results").length, 1, "one decision about the sheet");
