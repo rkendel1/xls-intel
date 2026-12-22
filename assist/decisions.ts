@@ -340,6 +340,23 @@ const KINDS: Kind[] = [
     },
   },
   {
+    kind: "hidden-rest", match: /^(\d+) calculations? on hidden sheets \((.+)\) (?:is|are) not read by anything people see\./s,
+    key: (u) => u.id,
+    write: ([q]) => {
+      const n = Number(q.m[1]), one = n === 1, names = q.m[2].split(", ");
+      return {
+        level: "confirm", about: names.slice(0, 4),
+        observed: `${s(n, "calculation")} on ${list(names)}, which ${names.length === 1 ? "is" : "are"} hidden, ${one ? "is" : "are"} not read by anything on the sheets people see.`,
+        ask: `Can ${one ? "it" : "they"} stay behind in the spreadsheet?`,
+        matters: "If someone unhides the sheet to look at them, the application would not have them.",
+        choices: [
+          { id: "leave", label: `Yes, leave ${one ? "it" : "them"}`, consequence: `The application is built without ${one ? "it" : "them"}. Your spreadsheet keeps ${one ? "it" : "them"}.`, effect: "default", answers: asAssumed([q]) },
+          { id: "needed", label: one ? "It is needed" : "Some are needed", note: "Which ones?", consequence: "SI records this, but does not bring them in. Unhide the sheet and upload the spreadsheet again.", effect: "recorded", answers: noted([q], "Needed in the application: ") },
+        ],
+      };
+    },
+  },
+  {
     kind: "follows-filter", match: /^(?:One total is|(\d+) totals are) written to follow the filter in the spreadsheet \((.+)\)\. /s,
     key: (u) => u.id,
     write: ([q], x) => {
@@ -654,7 +671,7 @@ const KINDS: Kind[] = [
 /** Which kind an SI question is; null when the engine asks something this module does not know (shown in SI's words). */
 export function kindOf(u: Unknown): string | null { return KINDS.find((k) => k.match.test(u.question))?.kind ?? null; }
 
-const RANK = ["insufficient", "not-records", "unread-table", "merged-rows", "mixed-rule", "left-behind", "left-rows", "missing-results", "hidden-results", "ordered", "macro-function", "macros", "not-calculated", "saved-differs", "google-formula", "unsupported", "duplicate-id", "typed-over", "unlinked", "needs-value", "repeated-row", "spelling", "read-as", "list-or-settings", "across", "fixed-number", "live-dates", "no-identifier", "form-name", "follows-filter", "hidden-unused", "loose-text", "roles"];
+const RANK = ["insufficient", "not-records", "unread-table", "merged-rows", "mixed-rule", "left-behind", "left-rows", "missing-results", "hidden-results", "ordered", "macro-function", "macros", "not-calculated", "saved-differs", "google-formula", "unsupported", "duplicate-id", "typed-over", "unlinked", "needs-value", "repeated-row", "spelling", "read-as", "list-or-settings", "across", "fixed-number", "live-dates", "no-identifier", "form-name", "follows-filter", "hidden-unused", "hidden-rest", "loose-text", "roles"];
 const LEVEL: Level[] = ["blocks", "decide", "confirm"];
 
 /** SI's open questions as the owner's decisions, most consequential first. */

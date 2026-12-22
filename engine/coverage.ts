@@ -237,7 +237,7 @@ export function withCoverage(rec: Reconstruction, inv: Inventory): Reconstructio
   for (const h of hiddenNeeds(inv, checked)) {
     if (!h.missing.length) continue;
     const kind = h.state === "veryHidden" ? "a sheet hidden so that Excel's menu does not list it" : "a hidden sheet";
-    const by = h.readBy.filter((x) => !x.startsWith(LIST)), cite = ev(`hidden:${h.sheet}`, { kind: "formula", sheet: h.sheet, range: h.missing.slice(0, 400).join(","), detail: `${plural(h.missing.length, "formula cell")} on ${h.sheet}, ${kind}, ${h.missing.length === 1 ? "is" : "are"} read by ${by.slice(0, 8).join(", ")}${by.length > 8 ? ` and ${by.length - 8} more` : ""}` });
+    const cellsAndCharts = h.readBy.filter((x) => !x.startsWith(LIST)), by = cellsAndCharts.length ? cellsAndCharts : h.readBy, cite = ev(`hidden:${h.sheet}`, { kind: "formula", sheet: h.sheet, range: h.missing.slice(0, 400).join(","), detail: `${plural(h.missing.length, "formula cell")} on ${h.sheet}, ${kind}, ${h.missing.length === 1 ? "is" : "are"} read by ${by.slice(0, 8).join(", ")}${by.length > 8 ? ` and ${by.length - 8} more` : ""}` });
     findings.push({ id: id("fd", `hidden:${h.sheet}`), classification: "OBSERVED", category: "missing", title: `What people see depends on the hidden sheet ${h.sheet}`, statement: `${plural(h.missing.length, "calculation")} there ${h.missing.length === 1 ? "feeds" : "feed"} ${by.slice(0, 8).join(", ")}${by.length > 8 ? ", …" : ""}.`, evidence: [cite], source: "deterministic:coverage" });
     unknowns.push({
       id: id("uq", `hidden:${h.sheet}`), question: `${h.sheet} is hidden, and ${by.slice(0, 3).join(", ")}${by.length > 3 ? `, and ${by.length - 3} more` : ""} ${by.length === 1 ? "depends" : "depend"} on ${plural(h.missing.length, "calculation")} there that the application would not work out. Build the application without them, or hold it?`,
@@ -246,6 +246,15 @@ export function withCoverage(rec: Reconstruction, inv: Inventory): Reconstructio
     });
   }
   const unused = unusedHidden(inv);
+  // Beside what is read, a hidden sheet can hold calculations nothing visible reads. They are not needed, and not hidden from the owner.
+  if (!rec.model.insufficient) {
+    const said = new Set([...unused, ...hiddenNeeds(inv, checked).flatMap((h) => h.missing.map((ref) => `${h.sheet}!${ref}`))]);
+    const rest = formulaFates(inv, checked).filter((f) => f.hidden && f.fate !== "calculated" && f.fate !== "blocking" && !said.has(f.sheet) && !said.has(`${f.sheet}!${f.ref}`)), on = [...new Set(rest.map((f) => f.sheet))];
+    if (rest.length) unknowns.push({
+      id: id("uq", "hidden-rest"), question: `${plural(rest.length, "calculation")} on hidden sheets (${on.join(", ")}) ${rest.length === 1 ? "is" : "are"} not read by anything people see. ${rest.length === 1 ? "It" : "They"} would stay in the spreadsheet. Is that right?`,
+      why: "SI found no formula, list or chart on a visible sheet that leads to them.", impact: "minor", evidence: on.map((sheet) => ev(`rest:${sheet}`, { kind: "formula", sheet, range: rest.filter((f) => f.sheet === sheet).map((f) => f.ref).join(","), detail: `${plural(rest.filter((f) => f.sheet === sheet).length, "formula cell")} on ${sheet}, which is hidden, that nothing on a visible sheet reads` })), assumption: "Left out of the application; the spreadsheet keeps them.", affects: "hidden-rest",
+    });
+  }
   if (unused.length && !rec.model.insufficient) unknowns.push({
     id: id("uq", "hidden-unused"), question: `${unused.length === 1 ? `The hidden sheet ${unused[0]} is` : `${unused.length} hidden sheets (${unused.join(", ")}) are`} not used by anything people see. ${unused.length === 1 ? "It" : "They"} would stay in the spreadsheet. Is that right?`,
     why: "No formula, list or chart on a visible sheet reads it, directly or through other cells.", impact: "minor", evidence: unused.map((sheet) => ev(`unused:${sheet}`, { kind: "structure", sheet, range: inv.sheets.find((s) => s.name === sheet)!.usedRange, detail: `${sheet} is hidden, and nothing on a visible sheet reads it` })), assumption: "Left out of the application; the spreadsheet keeps it.", affects: "hidden-unused",

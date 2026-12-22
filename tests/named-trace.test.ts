@@ -155,3 +155,10 @@ test("a single result keeps the way the workbook shows it", () => {
   files[at] = strToU8(new TextDecoder().decode(files[at]).replace('<c r="B1"', '<c r="B1" s="1"'));
   assert.equal(read(zipSync(files)).outputs[0].type, "percent");
 });
+
+test("calculations beside the ones that are needed on a hidden sheet are mentioned", () => {
+  const x = read(book({ Orders: orders(), Summary: [["Grand total", { f: "Calc!B1*2", v: 88 }]], Calc: [["Sum", { f: "SUM(Orders!D2:D5)", v: 44 }], ["Spare", { f: "SUM(Orders!C2:C5)", v: 11 }]] }, {}, {}, {}, { Calc: HIDDEN }));
+  assert.deepEqual(x.built.blocking, []);
+  assert.equal(x.fates.find((f) => f.ref === "B2" && f.sheet === "Calc")!.fate, "asked");
+  assert.equal(kindOf(x.asked[0]), "hidden-rest");
+});
