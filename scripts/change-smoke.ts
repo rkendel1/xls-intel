@@ -4,15 +4,13 @@
 //   node scripts/change-smoke.ts <outdir>
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { inspect } from "../engine/inspect.ts";
-import { reconstruct } from "../engine/reconstruct.ts";
+import { understand } from "../engine/macro-evidence.ts";
 import { buildSpec } from "../engine/spec.ts";
 import { planMigration } from "../engine/migrate.ts";
 import { build, call, deploy, generate, GENERATOR, migrate, stop, testArtifact, verify, writeProject } from "../factory/pipeline.ts";
 const out = process.argv[2];
 const ops = JSON.parse(readFileSync("docs/evaluation/ai-change.json", "utf8")).find((c: any) => c.name === "mileage").checked.ops;
-const inv = inspect(new Uint8Array(readFileSync("fixtures/timesheet.xlsx")), "timesheet.xlsx");
-const rec = reconstruct(inv);
+const { inv, rec } = understand(new Uint8Array(readFileSync("fixtures/timesheet.xlsx")), "timesheet.xlsx");
 const { spec, digest } = buildSpec(rec, { changes: ops });
 const plan = planMigration(inv, rec, spec);
 const gen = generate(spec, plan, { specVersion: 2, specDigest: digest, generator: GENERATOR });

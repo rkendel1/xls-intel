@@ -1,0 +1,9 @@
+{
+ "note": "the default branch (1842f6d) with only the application-name fix, without which no file here can be built, and a migration crash fixed (workbook 49).",
+ "wouldBuild": 25,
+ "ownVerificationRefused": 14,
+ "ownVerificationAccepted": 11,
+ "acceptedButWrong": "at least 1 (ms-acct-27)",
+ "silent": 802,
+ "workbooksWithSilent": 17
+}

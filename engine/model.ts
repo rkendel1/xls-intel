@@ -4,11 +4,11 @@ import type { Scalar } from "./calc.ts";
 export type Classification = "OBSERVED" | "INFERRED" | "PROPOSED";
 export type Category =
   | "purpose" | "entity" | "field" | "identifier" | "relationship" | "calculation" | "rule" | "parameter" | "workflow"
-  | "report" | "input" | "output" | "manual-step" | "exception" | "duplicate" | "anomaly" | "assumption" | "missing" | "improvement" | "structure";
+  | "report" | "input" | "output" | "manual-step" | "exception" | "duplicate" | "anomaly" | "assumption" | "missing" | "improvement" | "structure" | "macro";
 
 export interface Evidence {
   id: string;
-  kind: "cell" | "range" | "formula" | "validation" | "conditional-format" | "named-range" | "column-profile" | "structure" | "recompute";
+  kind: "cell" | "range" | "formula" | "validation" | "conditional-format" | "named-range" | "column-profile" | "structure" | "recompute" | "macro";
   sheet?: string;
   range?: string;
   detail: string;

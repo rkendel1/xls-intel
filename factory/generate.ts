@@ -67,6 +67,9 @@ export function forPlatform(spec: ProcessSpec): ProcessSpec {
   return entities.every((e, i) => e === spec.entities[i]) ? spec : { ...spec, entities };
 }
 
+/** The application's id. FeltKit's start with a letter; a workbook called "2026 Jobs" does not. */
+export const appId = (name: string) => (/^[a-z]/.test(name) ? name : `app-${name}`);
+
 export function generate(approved: ProcessSpec, plan: MigrationPlan, opts: { specVersion: number; specDigest: string; generator: string }): Generated {
   // The stored composition describes the specification; one that no longer matches its content is refused.
   const uses = compose(approved);
@@ -74,7 +77,7 @@ export function generate(approved: ProcessSpec, plan: MigrationPlan, opts: { spe
   const spec = forPlatform(approved);
   const files: { path: string; content: string }[] = [];
   const add = (path: string, content: string) => files.push({ path, content });
-  const name = spec.app.name;
+  const name = appId(spec.app.name);
   const deps = dependencyVersions();
   const calcSrc = readFileSync(join(ENGINE, "calc.ts"), "utf8");
   const runtimeSrc = readFileSync(join(ENGINE, "runtime.ts"), "utf8");

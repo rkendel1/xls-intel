@@ -6,8 +6,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { inspect } from "../engine/inspect.ts";
-import { reconstruct } from "../engine/reconstruct.ts";
+import { understand } from "../engine/macro-evidence.ts";
 import { buildSpec, type ProcessSpec } from "../engine/spec.ts";
 import { planMigration, type MigrationPlan } from "../engine/migrate.ts";
 import type { Reconstruction } from "../engine/model.ts";
@@ -93,8 +92,7 @@ const only = args.filter((a) => !a.startsWith("--"));
 const results: unknown[] = [];
 for (const shape of SHAPES.filter((s) => !only.length || only.includes(s.name))) {
   const file = `fixtures/shapes/${shape.name}.xlsx`;
-  const inv = inspect(new Uint8Array(readFileSync(file)), `${shape.name}.xlsx`);
-  const rec = reconstruct(inv, { now: 0 });
+  const { inv, rec } = understand(new Uint8Array(readFileSync(file)), `${shape.name}.xlsx`);
   const { spec, digest, blocking } = buildSpec(rec);
   const plan = planMigration(inv, rec, spec);
   const failed = shape.checks.map((c) => c({ rec, spec, plan, blocking })).filter((x): x is string => x !== true);

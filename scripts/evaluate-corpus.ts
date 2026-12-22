@@ -10,8 +10,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { inspect } from "../engine/inspect.ts";
-import { reconstruct } from "../engine/reconstruct.ts";
+import { understand } from "../engine/macro-evidence.ts";
 import { buildSpec } from "../engine/spec.ts";
 import { planMigration } from "../engine/migrate.ts";
 import type { Inventory } from "../engine/types.ts";
@@ -370,8 +369,7 @@ for (const slug of SLUGS.length ? SLUGS : ALL) {
   const key = JSON.parse(readFileSync(join(ROOT, "corpus", `${slug}.expected.json`), "utf8"));
   const bytes = new Uint8Array(readFileSync(join(ROOT, "corpus", `${slug}.xlsx`)));
   const t0 = Date.now();
-  const inv = inspect(bytes, `${slug}.xlsx`);
-  const rec = reconstruct(inv);
+  const { inv, rec } = understand(bytes, `${slug}.xlsx`);
   const analysisMs = Date.now() - t0;
   const c = compatibility(inv, rec);
   const s = score(key, inv, rec);

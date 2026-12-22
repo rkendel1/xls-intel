@@ -1,5 +1,10 @@
 # Coordinating the calculation-model work
 
+> **Decided by the owner, 2026-12-22.** `claude/nifty-sagan-tu5qws` owns all six engine files: `reconstruct.ts`,
+> `spec.ts`, `runtime.ts`, `calc.ts`, `inspect.ts` and `types.ts`. No other line of work changes them. The priority on
+> ordered calculations is dropped; the [accounting benchmark](ACCOUNTING-BENCHMARK.md) decides the order. Everything
+> below is the earlier proposal, kept as a record.
+
 Status: **proposed; the owner decides ownership**. Recorded 2026-12-21; corrected the same day (see "Correction").
 
 Two lines of work change the same engine files. This document records who owns which files for the next increment,

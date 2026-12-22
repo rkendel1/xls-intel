@@ -6,7 +6,7 @@
  */
 
 export class VbaUnreadable extends Error {}
-const LIMIT = { bytes: 16 * 1024 * 1024, streams: 2000, chain: 1 << 16, decompressed: 8 * 1024 * 1024, modules: 500 };
+const LIMIT = { bytes: 16 * 1024 * 1024, streams: 2000, chain: 1 << 16, decompressed: 8 * 1024 * 1024, modules: 500, read: 64 * 1024 * 1024 };
 
 const u16 = (b: Uint8Array, o: number) => b[o] | (b[o + 1] << 8);
 const u32 = (b: Uint8Array, o: number) => (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0;
@@ -24,6 +24,8 @@ export function readCfb(b: Uint8Array): Map<string, Uint8Array> {
   const nFat = u32(b, 44), dirStart = u32(b, 48), miniCutoff = u32(b, 56), miniFatStart = u32(b, 60), nMiniFat = u32(b, 64);
   let difatStart = u32(b, 68);
   const nDifat = u32(b, 72);
+  // More table sectors than the file has room for would read the same ones over and over.
+  if ((nFat + nDifat + nMiniFat) * ss > b.length) throw new VbaUnreadable("The macro project's tables are larger than the file.");
   const sector = (n: number) => {
     const off = (n + 1) * ss;
     if (n >= ENDOFCHAIN - 16 || off + ss > b.length + (ss - 1)) throw new VbaUnreadable("A sector points outside the file.");
@@ -77,6 +79,7 @@ export function readCfb(b: Uint8Array): Map<string, Uint8Array> {
   };
   const streams = new Map<string, Uint8Array>();
   const visited = new Set<number>();
+  let read = 0; // entries may share sectors, so the total is bounded as well as each stream
   const walk = (i: number, prefix: string) => {
     if (i === FREESECT || i >= entries.length || visited.has(i)) return;
     visited.add(i);
@@ -85,6 +88,7 @@ export function readCfb(b: Uint8Array): Map<string, Uint8Array> {
     const path = prefix ? `${prefix}/${e.name}` : e.name;
     if (e.type === 2) {
       if (e.size > LIMIT.bytes) throw new VbaUnreadable("A stream is larger than allowed.");
+      if ((read += e.size) > LIMIT.read) throw new VbaUnreadable("The macro project's streams add up to more than allowed.");
       streams.set(path, e.size < miniCutoff ? readMini(e.start, e.size) : readChain(e.start, e.size));
     } else if (e.type === 1) walk(e.child, path);
   };
@@ -136,7 +140,7 @@ export interface VbaModule { name: string; stream: string; type: "procedural" | 
 export interface VbaProject { codePage: number; modules: VbaModule[] }
 
 function decode(bytes: Uint8Array, codePage: number): string {
-  const label = codePage === 65001 ? "utf-8" : codePage === 1252 || codePage === 0 ? "windows-1252" : `windows-${codePage}`;
+  const label = codePage === 65001 ? "utf-8" : codePage === 10000 ? "macintosh" : codePage === 1252 || codePage === 0 ? "windows-1252" : `windows-${codePage}`;
   try { return new TextDecoder(label).decode(bytes); } catch { return new TextDecoder("windows-1252").decode(bytes); }
 }
 
@@ -160,17 +164,21 @@ export function readVbaProject(bin: Uint8Array): VbaProject {
     if (id === 0x0003 && size >= 2) codePage = u16(data, 0);
     else if (id === 0x0019) { cur = { name: decode(data, codePage) }; modules.push(cur); if (modules.length > LIMIT.modules) throw new VbaUnreadable("Too many modules."); }
     else if (id === 0x001a && cur) cur.stream = decode(data, codePage);
+    else if (id === 0x0032 && cur && size) cur.stream = new TextDecoder("utf-16le").decode(data); // the same name, in Unicode
     else if (id === 0x0031 && cur && size >= 4) cur.offset = u32(data, 0);
     else if (id === 0x0021 && cur) cur.type = "procedural";
     else if (id === 0x0022 && cur) cur.type = "document";
     else if (id === 0x0010) break; // dir stream terminator
   }
   const out: VbaModule[] = [];
+  let total = 0;
   for (const m of modules) {
-    if (!m.name || !m.stream || m.offset === undefined) continue;
-    const s = find(`VBA/${m.stream}`);
-    if (!s) continue;
-    const source = decode(decompress(s.v.subarray(m.offset)), codePage).replace(/\r\n?/g, "\n");
+    // A module that cannot be read may hold anything, so the project is not reported as read without it.
+    const s = m.stream ? find(`VBA/${m.stream}`) : undefined;
+    if (!m.name || !m.stream || m.offset === undefined || !s) throw new VbaUnreadable(`The source of module ${m.name ?? "(unnamed)"} is missing.`);
+    const raw = decompress(s.v.subarray(m.offset));
+    if ((total += raw.length) > LIMIT.decompressed) throw new VbaUnreadable("The macro source adds up to more than allowed.");
+    const source = decode(raw, codePage).replace(/\r\n?/g, "\n");
     const predeclared = /Attribute VB_PredeclaredId = True/i.test(source);
     out.push({ name: m.name, stream: m.stream, type: m.type === "procedural" ? "procedural" : predeclared && /VB_Base = "0\{000208/i.test(source) ? "document" : "class", source });
   }

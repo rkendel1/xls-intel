@@ -67,9 +67,11 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
         const overridden = Boolean(mf?.overrides?.includes(`${f.source.column}${row}`));
         if (f.calc) {
           expectations.push({ entity: ent.name, key: "", sourceRow: `${sheet.name}!${row}`, field: f.name, ref, workbook: c?.value ?? null, volatile: f.calc.volatile, overridden, formula: c?.formula });
-          if (overridden && f.overridable) {
+          if (overridden && f.overridable && typeof c?.value !== "number" && c?.value !== null && c?.value !== undefined) {
+            flags.push(`"${String(c.value)}" at ${ref} was typed over the calculated ${f.label} and is not a number; the application calculates it instead`);
+          } else if (overridden && f.overridable) {
             values[`${f.name}Override`] = c?.value ?? null;
-            const note = ent.fields.find((x) => /note|comment|remark/i.test(x.label));
+            const note = ent.fields.find((x) => x.source?.column && /note|comment|remark/i.test(x.label)); // one a column holds, not a filled-in reference to a "Credit note"
             const reason = note?.source ? cell(note.source.column)?.value : null;
             values[`${f.name}OverrideReason`] = typeof reason === "string" && reason ? `Migrated from ${ref}: ${reason}` : `Migrated from ${ref}: typed over the formula`;
             flags.push(`${f.label} override kept from ${ref}`);
@@ -93,6 +95,7 @@ export function planMigration(inv: Inventory, rec: Reconstruction, spec: Process
           else { flags.push(`${f.label} "${String(v)}" at ${ref} is not a number; left blank for review`); v = null; }
         }
         if (v !== null && f.type === "integer" && typeof v === "number" && !Number.isInteger(v)) { flags.push(`${f.label} ${v} at ${ref} is not a whole number; kept as ${v}`); }
+        if (typeof v === "number" && f.type === "string") v = String(v); // a column of both: the field holds text
         if (v === null && f.required) flags.push(`${f.label} missing at ${ref}`);
         if (v === null && f.type === "enum") flags.push(`${f.label} blank at ${ref}: review`);
         if (v !== null) values[f.name] = v;

@@ -1,0 +1,7057 @@
+{
+ "at": "2026-12-22",
+ "si": "653686f plus records told apart from totals",
+ "workbooks": [
+  {
+   "name": "01-disbursement-journal.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 23734,
+    "ms": 244,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 0,
+    "tables": 2,
+    "names": 4,
+    "namesHoldingFormulas": 3,
+    "namedFormulasUsed": 0,
+    "formulas": 175,
+    "families": {
+     "aggregation": 10,
+     "lookup": 15,
+     "logic": 150,
+     "date": 15,
+     "position": 150
+    },
+    "crossSheet": 15,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 13,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 15,
+    "matched": 15,
+    "differ": 0,
+    "volatile": 150,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 10,
+    "ordered": 15,
+    "savedErrors": 0,
+    "calculated": 15,
+    "blocking": 160,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "running balance or ordered steps": 15,
+     "arithmetic between single results": 135,
+     "SUBTOTAL": 10
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 0,
+    "inputs": 14,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 1,
+    "observed": 18,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 28,
+    "critical": 12,
+    "decisions": {
+     "blocks": 3,
+     "decide": 10,
+     "confirm": 5
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "02-fixed-asset-record-with-depreciation.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 559725,
+    "ms": 119,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 0,
+    "tables": 2,
+    "names": 4,
+    "namesHoldingFormulas": 3,
+    "namedFormulasUsed": 0,
+    "formulas": 9,
+    "families": {
+     "aggregation": 14,
+     "logic": 10
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 22,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 5,
+    "matched": 5,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 4,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 9,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total across a row": 5,
+     "SUBTOTAL": 4
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 2,
+    "settings": 5,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 11,
+    "inferred": 2,
+    "proposed": 1,
+    "numbersLost": 24,
+    "questions": 7,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 4,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "03-profit-and-loss-income-statement.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 42876,
+    "ms": 394,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 3,
+    "hidden": 0,
+    "tables": 3,
+    "names": 9,
+    "namesHoldingFormulas": 7,
+    "namedFormulasUsed": 0,
+    "formulas": 573,
+    "families": {
+     "aggregation": 88,
+     "logic": 91
+    },
+    "crossSheet": 30,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 27,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 546,
+    "matched": 546,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 27,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 33,
+    "blocking": 540,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "arithmetic between single results": 481,
+     "SUBTOTAL": 27,
+     "a value shown again elsewhere": 4,
+     "total of a column or section": 26,
+     "total across a row": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 3,
+    "forms": 0,
+    "inputs": 84,
+    "settings": 2,
+    "outputs": 3,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 3,
+    "observed": 54,
+    "inferred": 6,
+    "proposed": 2,
+    "numbersLost": 0,
+    "questions": 74,
+    "critical": 42,
+    "decisions": {
+     "blocks": 6,
+     "decide": 27,
+     "confirm": 5
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "04-profit-and-loss-statement-with-logo.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 49186,
+    "ms": 266,
+    "warnings": 0,
+    "parseErrors": 166
+   },
+   "structure": {
+    "sheets": 6,
+    "hidden": 0,
+    "tables": 7,
+    "names": 28,
+    "namesHoldingFormulas": 7,
+    "namedFormulasUsed": 1,
+    "formulas": 215,
+    "families": {
+     "aggregation": 6,
+     "conditional aggregation": 5,
+     "logic": 44
+    },
+    "crossSheet": 19,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 79,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 44,
+    "matched": 43,
+    "differ": 1,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 5,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 17,
+    "blocking": 198,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "arithmetic between single results": 178,
+     "total of a column or section": 1,
+     "a value shown again elsewhere": 13,
+     "names that hold a formula": 1,
+     "SUBTOTAL": 5
+    },
+    "differ_by": {
+     "names that hold a formula": 1
+    },
+    "differs": [
+     "Sales!J4"
+    ]
+   },
+   "process": {
+    "records": 6,
+    "forms": 0,
+    "inputs": 41,
+    "settings": 19,
+    "outputs": 5,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 9,
+    "observed": 53,
+    "inferred": 8,
+    "proposed": 1,
+    "numbersLost": 0,
+    "questions": 28,
+    "critical": 13,
+    "decisions": {
+     "blocks": 7,
+     "decide": 6,
+     "confirm": 4
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "05-allowance-tracker.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 303226,
+    "ms": 239,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 6,
+    "hidden": 0,
+    "tables": 6,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 48,
+    "families": {
+     "aggregation": 6,
+     "conditional aggregation": 42,
+     "logic": 42
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 36,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 48,
+    "matched": 48,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 48,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "grouped total": 42,
+     "total of a column or section": 6
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 6,
+    "forms": 0,
+    "inputs": 60,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 26,
+    "inferred": 7,
+    "proposed": 6,
+    "numbersLost": 6,
+    "questions": 20,
+    "critical": 13,
+    "decisions": {
+     "blocks": 13,
+     "decide": 0,
+     "confirm": 7
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "06-simple-corporate-gray-red-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 20757,
+    "ms": 143,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 3,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 16,
+    "families": {
+     "aggregation": 1,
+     "logic": 40
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 8,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 16,
+    "matched": 16,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 12,
+    "blocking": 4,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 3
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 3,
+    "forms": 0,
+    "inputs": 9,
+    "settings": 0,
+    "outputs": 3,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 9,
+    "inferred": 4,
+    "proposed": 0,
+    "numbersLost": 2,
+    "questions": 6,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "07-simple-corporate-green-yellow-standard-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18205,
+    "ms": 73,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 29,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 6,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 11,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 11,
+    "settings": 0,
+    "outputs": 3,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 6,
+    "inferred": 8,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "08-simple-basic-pink-blue-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 720266,
+    "ms": 113,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 3,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 23,
+    "families": {
+     "aggregation": 3,
+     "logic": 51,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 9,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 21,
+    "matched": 21,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 17,
+    "blocking": 6,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 3,
+     "arithmetic between single results": 3
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 5,
+    "forms": 1,
+    "inputs": 19,
+    "settings": 0,
+    "outputs": 5,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 13,
+    "inferred": 16,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 6,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "09-finance-charge-invoice-basic.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 12895,
+    "ms": 120,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 6,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 11,
+    "families": {
+     "aggregation": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 25,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 10,
+    "matched": 10,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 1,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 9,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "SUBTOTAL": 1,
+     "arithmetic between single results": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 4,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 8,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 4,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 1,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "10-simple-basic-yellow-brown-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 20422,
+    "ms": 148,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 3,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 21,
+    "families": {
+     "aggregation": 1,
+     "logic": 49,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 8,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 19,
+    "matched": 19,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 17,
+    "blocking": 4,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 3
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 4,
+    "forms": 0,
+    "inputs": 11,
+    "settings": 0,
+    "outputs": 5,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 12,
+    "inferred": 7,
+    "proposed": 1,
+    "numbersLost": 2,
+    "questions": 8,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "11-modern-corporate-blue-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18744,
+    "ms": 101,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 25,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 6,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 7,
+    "blocking": 6,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2,
+     "total of a column or section": 1,
+     "arithmetic between single results": 3
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 5,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 3,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "12-finance-charge-invoice-simple.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 20274,
+    "ms": 94,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 6,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 12,
+    "families": {
+     "aggregation": 1,
+     "logic": 9,
+     "date": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 36,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 10,
+    "matched": 10,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 1,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 9,
+    "blocking": 3,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "SUBTOTAL": 1,
+     "arithmetic between single results": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 5,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 10,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 1,
+    "questions": 5,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 1,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "13-profit-loss-statement.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 46704,
+    "ms": 521,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 3,
+    "hidden": 0,
+    "tables": 3,
+    "names": 9,
+    "namesHoldingFormulas": 4,
+    "namedFormulasUsed": 1,
+    "formulas": 678,
+    "families": {
+     "aggregation": 115,
+     "logic": 182,
+     "date": 38,
+     "text": 108
+    },
+    "crossSheet": 59,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 52,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 596,
+    "matched": 596,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 81,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 33,
+    "blocking": 645,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "names that hold a formula": 36,
+     "arithmetic between single results": 516,
+     "SUBTOTAL": 81,
+     "today and calendar dates": 1,
+     "a value shown again elsewhere": 10,
+     "total across a row": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 3,
+    "forms": 0,
+    "inputs": 84,
+    "settings": 5,
+    "outputs": 3,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 3,
+    "observed": 58,
+    "inferred": 6,
+    "proposed": 2,
+    "numbersLost": 0,
+    "questions": 129,
+    "critical": 43,
+    "decisions": {
+     "blocks": 6,
+     "decide": 81,
+     "confirm": 5
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "14-small-business-profit-and-loss-statement.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 78817,
+    "ms": 276,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 6,
+    "names": 1,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 1,
+    "formulas": 153,
+    "families": {
+     "aggregation": 18,
+     "logic": 124,
+     "date": 4,
+     "text": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 9,
+    "conditionalFormats": 1,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 152,
+    "matched": 119,
+    "differ": 33,
+    "volatile": 1,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 40,
+    "blocking": 113,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "arithmetic between single results": 61,
+     "names that hold a formula": 33,
+     "total of a column or section": 18
+    },
+    "differ_by": {
+     "names that hold a formula": 33
+    },
+    "differs": [
+     "Profit and loss statement!F13",
+     "Profit and loss statement!F14",
+     "Profit and loss statement!F15",
+     "Profit and loss statement!F16",
+     "Profit and loss statement!F22"
+    ]
+   },
+   "process": {
+    "records": 3,
+    "forms": 0,
+    "inputs": 15,
+    "settings": 0,
+    "outputs": 6,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 17,
+    "inferred": 10,
+    "proposed": 3,
+    "numbersLost": 42,
+    "questions": 8,
+    "critical": 5,
+    "decisions": {
+     "blocks": 5,
+     "decide": 2,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "15-simple-basic-orange-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 21127,
+    "ms": 122,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 3,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 18,
+    "families": {
+     "aggregation": 1,
+     "logic": 40,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 8,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 16,
+    "matched": 16,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 14,
+    "blocking": 4,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 3
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 5,
+    "forms": 0,
+    "inputs": 12,
+    "settings": 0,
+    "outputs": 4,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 12,
+    "inferred": 7,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 7,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "16-balance-sheet.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 29167,
+    "ms": 114,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 4,
+    "hidden": 0,
+    "tables": 4,
+    "names": 5,
+    "namesHoldingFormulas": 2,
+    "namedFormulasUsed": 0,
+    "formulas": 28,
+    "families": {
+     "aggregation": 4,
+     "conditional aggregation": 12,
+     "date": 4
+    },
+    "crossSheet": 20,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 30,
+    "conditionalFormats": 2,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 22,
+    "matched": 22,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 4,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 28,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2,
+     "grouped total": 12,
+     "a value shown again elsewhere": 8,
+     "arithmetic between single results": 2,
+     "SUBTOTAL": 4
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 0,
+    "inputs": 8,
+    "settings": 12,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 4,
+    "observed": 23,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 11,
+    "critical": 4,
+    "decisions": {
+     "blocks": 3,
+     "decide": 4,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "17-quickstart-guide-to-copilot-in-excel.xlsx",
+   "stage": "would build",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 99641,
+    "ms": 60,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 0,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 0,
+    "families": {},
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 0,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 0,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {},
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 1,
+    "inputs": 2,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 3,
+    "inferred": 4,
+    "proposed": 1,
+    "numbersLost": 0,
+    "questions": 2,
+    "critical": 0,
+    "decisions": {
+     "blocks": 0,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": []
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "may be approved"
+   },
+   "application": {
+    "generated": true,
+    "verified": true,
+    "tests": {
+     "passed": 5,
+     "failed": 0,
+     "failing": []
+    },
+    "records": 4,
+    "saved": {
+     "ok": true,
+     "values": 0,
+     "verified": 8,
+     "partial": 0,
+     "unverified": 1,
+     "difference": 0,
+     "approved-change": 0,
+     "critical": 0,
+     "refs": []
+    },
+    "why": [],
+    "changed": {
+     "inputs": 0,
+     "compared": 0,
+     "notComparable": 0,
+     "ok": null
+    },
+    "outcome": "records only"
+   }
+  },
+  {
+   "name": "18-check-register-ledger.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 19793,
+    "ms": 83,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 3,
+    "namesHoldingFormulas": 2,
+    "namedFormulasUsed": 1,
+    "formulas": 17,
+    "families": {
+     "aggregation": 3,
+     "logic": 16,
+     "date": 6,
+     "text": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 13,
+    "conditionalFormats": 1,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 8,
+    "matched": 7,
+    "differ": 1,
+    "volatile": 6,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 3,
+    "ordered": 5,
+    "savedErrors": 0,
+    "calculated": 6,
+    "blocking": 11,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "names that hold a formula": 1,
+     "arithmetic between single results": 2,
+     "running balance or ordered steps": 5,
+     "SUBTOTAL": 3
+    },
+    "differ_by": {
+     "names that hold a formula": 1
+    },
+    "differs": [
+     "Check register!G5"
+    ]
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 6,
+    "settings": 1,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 8,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 10,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 4,
+     "confirm": 4
+    },
+    "blockedBy": [
+     "missing-results",
+     "ordered"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "19-statement-of-account.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 12505,
+    "ms": 152,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 3,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 9,
+    "families": {
+     "logic": 16,
+     "date": 5
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 21,
+    "conditionalFormats": 1,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 4,
+    "matched": 4,
+    "differ": 0,
+    "volatile": 5,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 3,
+    "savedErrors": 0,
+    "calculated": 7,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 2,
+    "outputs": 2,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 8,
+    "inferred": 3,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 4,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "20-balance-sheet-simple.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 32688,
+    "ms": 80,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 3,
+    "hidden": 0,
+    "tables": 6,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 18,
+    "families": {
+     "aggregation": 14
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 13,
+    "conditionalFormats": 1,
+    "charts": 1,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 6,
+    "matched": 6,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 12,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 18,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "SUBTOTAL": 12,
+     "arithmetic between single results": 4,
+     "total of a column or section": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 6,
+    "forms": 0,
+    "inputs": 18,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 9,
+    "inferred": 7,
+    "proposed": 6,
+    "numbersLost": 0,
+    "questions": 14,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 12,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "21-sales-receipt-with-logo.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 30509,
+    "ms": 154,
+    "warnings": 0,
+    "parseErrors": 1
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 1,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 27,
+    "families": {
+     "aggregation": 25,
+     "logic": 25,
+     "date": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 0,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 25,
+    "matched": 25,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 27,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "total across a row": 23,
+     "arithmetic between single results": 1,
+     "total of a column or section": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 2,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 4,
+    "inferred": 2,
+    "proposed": 1,
+    "numbersLost": 5,
+    "questions": 3,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "22-check-register-with-spending-summary.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 136304,
+    "ms": 82,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 2,
+    "names": 4,
+    "namesHoldingFormulas": 3,
+    "namedFormulasUsed": 0,
+    "formulas": 12,
+    "families": {
+     "conditional aggregation": 6,
+     "logic": 6
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 12,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 12,
+    "matched": 12,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 6,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 12,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "grouped total": 6,
+     "running balance or ordered steps": 6
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 7,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 4,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "missing-results",
+     "ordered"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "23-back-to-school-checklist.xlsx",
+   "stage": "would build",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18491,
+    "ms": 87,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 2,
+    "names": 1,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 0,
+    "families": {},
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 8,
+    "conditionalFormats": 2,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 0,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {},
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 2,
+    "settings": 3,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 7,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 2,
+    "critical": 0,
+    "decisions": {
+     "blocks": 0,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": []
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "may be approved"
+   },
+   "application": {
+    "generated": true,
+    "verified": true,
+    "tests": {
+     "passed": 5,
+     "failed": 0,
+     "failing": []
+    },
+    "records": 14,
+    "saved": {
+     "ok": true,
+     "values": 0,
+     "verified": 8,
+     "partial": 0,
+     "unverified": 1,
+     "difference": 0,
+     "approved-change": 0,
+     "critical": 0,
+     "refs": []
+    },
+    "why": [],
+    "changed": {
+     "inputs": 0,
+     "compared": 0,
+     "notComparable": 0,
+     "ok": null
+    },
+    "outcome": "records only"
+   }
+  },
+  {
+   "name": "24-monthly-bank-reconciliation.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 21541,
+    "ms": 158,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 0,
+    "tables": 2,
+    "names": 11,
+    "namesHoldingFormulas": 6,
+    "namedFormulasUsed": 2,
+    "formulas": 20,
+    "families": {
+     "aggregation": 2,
+     "logic": 1,
+     "date": 12,
+     "text": 2,
+     "position": 4
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 31,
+    "conditionalFormats": 2,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 3,
+    "matched": 0,
+    "differ": 3,
+    "volatile": 11,
+    "unsupported": [
+     "ROW",
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 6,
+    "ordered": 4,
+    "savedErrors": 0,
+    "calculated": 9,
+    "blocking": 11,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2,
+     "names that hold a formula": 3,
+     "running balance or ordered steps": 4,
+     "SUBTOTAL": 2
+    },
+    "differ_by": {
+     "names that hold a formula": 3
+    },
+    "differs": [
+     "Deposits!F3",
+     "Deposits!E5",
+     "Deposits!F5"
+    ]
+   },
+   "process": {
+    "records": 2,
+    "forms": 0,
+    "inputs": 8,
+    "settings": 7,
+    "outputs": 2,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 20,
+    "inferred": 5,
+    "proposed": 3,
+    "numbersLost": 0,
+    "questions": 15,
+    "critical": 4,
+    "decisions": {
+     "blocks": 3,
+     "decide": 6,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "25-modern-corporate-green-standard-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 19406,
+    "ms": 170,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 29,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 6,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 11,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 11,
+    "settings": 0,
+    "outputs": 3,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 6,
+    "inferred": 8,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "26-simple-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 36860,
+    "ms": 166,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 2,
+     "logic": 18,
+     "date": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 36,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 12,
+    "matched": 12,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 8,
+    "blocking": 5,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "total of a column or section": 2,
+     "arithmetic between single results": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 0,
+    "inputs": 7,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 8,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 3,
+    "questions": 5,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "27-simple-corporate-yellow-standard-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 19036,
+    "ms": 144,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 29,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 6,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 13,
+    "blocking": 0,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {},
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 11,
+    "settings": 0,
+    "outputs": 5,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 5,
+    "inferred": 10,
+    "proposed": 2,
+    "numbersLost": 1,
+    "questions": 3,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "28-back-to-school-planner.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 142621,
+    "ms": 167,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 4,
+    "hidden": 0,
+    "tables": 4,
+    "names": 9,
+    "namesHoldingFormulas": 8,
+    "namedFormulasUsed": 2,
+    "formulas": 23,
+    "families": {
+     "aggregation": 1,
+     "conditional aggregation": 5,
+     "logic": 22
+    },
+    "crossSheet": 3,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 36,
+    "conditionalFormats": 2,
+    "charts": 2,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 23,
+    "matched": 21,
+    "differ": 2,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 19,
+    "blocking": 4,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "grouped total": 1,
+     "names that hold a formula": 2,
+     "arithmetic between single results": 1
+    },
+    "differ_by": {
+     "names that hold a formula": 2
+    },
+    "differs": [
+     "Shopping list!E5",
+     "Shopping list!C6"
+    ]
+   },
+   "process": {
+    "records": 3,
+    "forms": 0,
+    "inputs": 11,
+    "settings": 1,
+    "outputs": 4,
+    "reports": 1,
+    "workflows": 0,
+    "dependencies": 1,
+    "observed": 13,
+    "inferred": 5,
+    "proposed": 4,
+    "numbersLost": 1,
+    "questions": 6,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 2,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "29-petty-cash-log.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18653,
+    "ms": 113,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 2,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 8,
+    "families": {
+     "aggregation": 5,
+     "logic": 2,
+     "date": 8,
+     "text": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 13,
+    "conditionalFormats": 2,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 3,
+    "matched": 3,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 3,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 2,
+    "blocking": 6,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 2,
+     "SUBTOTAL": 3
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 7,
+    "settings": 1,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 7,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 7,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 3,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "30-simple-corporate-purple-black-standard-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18080,
+    "ms": 116,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 29,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 6,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 11,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 11,
+    "settings": 0,
+    "outputs": 3,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 6,
+    "inferred": 8,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "31-billing-statement-of-account.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 17967,
+    "ms": 131,
+    "warnings": 0,
+    "parseErrors": 4
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 3,
+    "namesHoldingFormulas": 3,
+    "namedFormulasUsed": 0,
+    "formulas": 10,
+    "families": {
+     "date": 6
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 16,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 6,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 4,
+    "blocking": 6,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "arithmetic between single results": 4,
+     "today and calendar dates": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 4,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 5,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 5,
+    "critical": 2,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "32-event-planner-and-timeline.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 107846,
+    "ms": 260,
+    "warnings": 0,
+    "parseErrors": 24
+   },
+   "structure": {
+    "sheets": 4,
+    "hidden": 0,
+    "tables": 11,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 67,
+    "families": {
+     "aggregation": 26
+    },
+    "crossSheet": 15,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 12,
+    "conditionalFormats": 3,
+    "charts": 1,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 21,
+    "matched": 18,
+    "differ": 3,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 22,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 67,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "a value shown again elsewhere": 15,
+     "total of a column or section": 4,
+     "SUBTOTAL": 22,
+     "arithmetic between single results": 26
+    },
+    "differ_by": {
+     "a value shown again elsewhere": 1,
+     "total of a column or section": 2
+    },
+    "differs": [
+     "Event planner!AH36",
+     "Income!F10",
+     "Income!G10"
+    ]
+   },
+   "process": {
+    "records": 5,
+    "forms": 0,
+    "inputs": 14,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 2,
+    "workflows": 0,
+    "dependencies": 4,
+    "observed": 19,
+    "inferred": 8,
+    "proposed": 7,
+    "numbersLost": 16,
+    "questions": 34,
+    "critical": 8,
+    "decisions": {
+     "blocks": 5,
+     "decide": 25,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "33-semester-at-a-glance.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 37201,
+    "ms": 303,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 4,
+    "hidden": 0,
+    "tables": 2,
+    "names": 6,
+    "namesHoldingFormulas": 3,
+    "namedFormulasUsed": 0,
+    "formulas": 218,
+    "families": {
+     "lookup": 7,
+     "logic": 192,
+     "date": 95,
+     "text": 8,
+     "position": 28
+    },
+    "crossSheet": 7,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 37,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 1
+   },
+   "calculation": {
+    "compared": 194,
+    "matched": 164,
+    "differ": 30,
+    "volatile": 24,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 107,
+    "blocking": 111,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "arithmetic between single results": 97,
+     "today and calendar dates": 14
+    },
+    "differ_by": {
+     "arithmetic between single results": 30
+    },
+    "differs": [
+     "Semester calendar!F10",
+     "Semester calendar!G10",
+     "Semester calendar!H10",
+     "Semester calendar!N10",
+     "Semester calendar!P10"
+    ]
+   },
+   "process": {
+    "records": 5,
+    "forms": 0,
+    "inputs": 15,
+    "settings": 3,
+    "outputs": 17,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 1,
+    "observed": 36,
+    "inferred": 18,
+    "proposed": 1,
+    "numbersLost": 0,
+    "questions": 21,
+    "critical": 4,
+    "decisions": {
+     "blocks": 3,
+     "decide": 4,
+     "confirm": 7
+    },
+    "blockedBy": [
+     "missing-results",
+     "ordered"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "34-billing-statement-simple.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 21082,
+    "ms": 122,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 9,
+    "namesHoldingFormulas": 2,
+    "namedFormulasUsed": 1,
+    "formulas": 12,
+    "families": {
+     "aggregation": 1,
+     "logic": 10
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 48,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 10,
+    "differ": 1,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 1,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 10,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "SUBTOTAL": 1,
+     "names that hold a formula": 1
+    },
+    "differ_by": {
+     "names that hold a formula": 1
+    },
+    "differs": [
+     "Statement!D31"
+    ]
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 16,
+    "settings": 7,
+    "outputs": 6,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 12,
+    "inferred": 11,
+    "proposed": 2,
+    "numbersLost": 0,
+    "questions": 6,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 2,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "35-modern-corporate-purple-black-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18931,
+    "ms": 140,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 27,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 5,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 8,
+    "blocking": 5,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2,
+     "total of a column or section": 1,
+     "arithmetic between single results": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 5,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "36-basic-balance-sheet.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 36040,
+    "ms": 160,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 3,
+    "hidden": 0,
+    "tables": 7,
+    "names": 2,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 24,
+    "families": {
+     "aggregation": 12,
+     "date": 4
+    },
+    "crossSheet": 8,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 9,
+    "conditionalFormats": 0,
+    "charts": 2,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 10,
+    "matched": 10,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 12,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 24,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2,
+     "arithmetic between single results": 6,
+     "a value shown again elsewhere": 4,
+     "SUBTOTAL": 12
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 7,
+    "forms": 0,
+    "inputs": 21,
+    "settings": 2,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 4,
+    "observed": 16,
+    "inferred": 8,
+    "proposed": 7,
+    "numbersLost": 0,
+    "questions": 19,
+    "critical": 6,
+    "decisions": {
+     "blocks": 4,
+     "decide": 12,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "37-simple-green-debit-note.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 21711,
+    "ms": 133,
+    "warnings": 0,
+    "parseErrors": 10
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 2,
+     "logic": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 7,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 3,
+    "matched": 3,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 13,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "a value shown again elsewhere": 1,
+     "arithmetic between single results": 10,
+     "total of a column or section": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 6,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 5,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 1,
+    "questions": 5,
+    "critical": 3,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "38-check-register-with-transaction-codes.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 19311,
+    "ms": 91,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 3,
+    "namesHoldingFormulas": 2,
+    "namedFormulasUsed": 1,
+    "formulas": 20,
+    "families": {
+     "aggregation": 3,
+     "logic": 25,
+     "date": 6,
+     "text": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 13,
+    "conditionalFormats": 1,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 7,
+    "differ": 4,
+    "volatile": 6,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 3,
+    "ordered": 7,
+    "savedErrors": 0,
+    "calculated": 6,
+    "blocking": 14,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "names that hold a formula": 1,
+     "arithmetic between single results": 3,
+     "running balance or ordered steps": 7,
+     "SUBTOTAL": 3
+    },
+    "differ_by": {
+     "names that hold a formula": 1,
+     "arithmetic between single results": 1,
+     "running balance or ordered steps": 2
+    },
+    "differs": [
+     "Check register!H5",
+     "Check register!H16",
+     "Check register!H17",
+     "Check register!H18"
+    ]
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 6,
+    "settings": 1,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 8,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 11,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 5,
+     "confirm": 4
+    },
+    "blockedBy": [
+     "missing-results",
+     "ordered"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "39-modern-basic-purple-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 17520,
+    "ms": 121,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 10,
+    "families": {
+     "aggregation": 1,
+     "logic": 24
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 5,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 10,
+    "matched": 10,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 7,
+    "blocking": 3,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 6,
+    "inferred": 3,
+    "proposed": 1,
+    "numbersLost": 1,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "40-simple-corporate-purple-standard-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 19277,
+    "ms": 146,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 29,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 7,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 12,
+    "blocking": 1,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 12,
+    "settings": 0,
+    "outputs": 4,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 5,
+    "inferred": 9,
+    "proposed": 2,
+    "numbersLost": 0,
+    "questions": 3,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "41-invoice-with-finance-charge.xlsx",
+   "stage": "no records found",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 286589,
+    "ms": 116,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 4,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 2,
+    "families": {
+     "aggregation": 1,
+     "date": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 31,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 1,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "SUBTOTAL": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 0,
+    "forms": 0,
+    "inputs": 0,
+    "settings": 10,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 13,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 3,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 1,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "insufficient",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": false,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "42-expenses-calculator.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 37968,
+    "ms": 133,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 3,
+    "hidden": 0,
+    "tables": 1,
+    "names": 4,
+    "namesHoldingFormulas": 3,
+    "namedFormulasUsed": 0,
+    "formulas": 20,
+    "families": {
+     "date": 60
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 19,
+    "conditionalFormats": 0,
+    "charts": 1,
+    "pivots": 1
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 20,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 20,
+    "blocking": 0,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {},
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 0,
+    "inputs": 6,
+    "settings": 1,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 14,
+    "inferred": 3,
+    "proposed": 1,
+    "numbersLost": 20,
+    "questions": 12,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 5
+    },
+    "blockedBy": [
+     "left-behind"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "43-simple-gantt-chart.xlsx",
+   "stage": "no records found",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 36798,
+    "ms": 186,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 0,
+    "tables": 0,
+    "names": 6,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 188,
+    "families": {
+     "logic": 81,
+     "date": 2,
+     "text": 112
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 13,
+    "conditionalFormats": 6,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 187,
+    "matched": 167,
+    "differ": 20,
+    "volatile": 1,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 2,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 188,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2,
+     "a value shown again elsewhere": 15,
+     "arithmetic between single results": 169,
+     "running balance or ordered steps": 2
+    },
+    "differ_by": {
+     "arithmetic between single results": 20
+    },
+    "differs": [
+     "Project schedule!H9",
+     "Project schedule!H10",
+     "Project schedule!H11",
+     "Project schedule!H12",
+     "Project schedule!H13"
+    ]
+   },
+   "process": {
+    "records": 0,
+    "forms": 0,
+    "inputs": 0,
+    "settings": 2,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 12,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 16,
+    "questions": 5,
+    "critical": 3,
+    "decisions": {
+     "blocks": 2,
+     "decide": 1,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "insufficient",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": false,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "44-check-register-simple-design.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 512216,
+    "ms": 158,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 1,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 15,
+    "families": {
+     "logic": 44,
+     "date": 4
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 9,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 4,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 10,
+    "savedErrors": 0,
+    "calculated": 4,
+    "blocking": 11,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "arithmetic between single results": 1,
+     "running balance or ordered steps": 10
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 6,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 4,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 4,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "ordered"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "45-tax-expense-journal.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 30053,
+    "ms": 207,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 6,
+    "families": {
+     "aggregation": 1,
+     "date": 7
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 12,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 4,
+    "matched": 4,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 1,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 6,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2,
+     "a value shown again elsewhere": 1,
+     "arithmetic between single results": 2,
+     "SUBTOTAL": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 5,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 4,
+    "inferred": 2,
+    "proposed": 1,
+    "numbersLost": 0,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 1,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "46-simple-yellow-standard-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 17042,
+    "ms": 96,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 10,
+    "families": {
+     "aggregation": 1,
+     "logic": 28
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 6,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 10,
+    "matched": 10,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 9,
+    "blocking": 1,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 4,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 3,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "47-simple-olive-green-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 17714,
+    "ms": 99,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 33
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 6,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 13,
+    "matched": 13,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 10,
+    "blocking": 3,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 10,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 6,
+    "inferred": 6,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "48-gantt-project-planner.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 12044,
+    "ms": 67,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 0,
+    "names": 9,
+    "namesHoldingFormulas": 7,
+    "namedFormulasUsed": 0,
+    "formulas": 0,
+    "families": {},
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 16,
+    "conditionalFormats": 3,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 0,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {},
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 7,
+    "settings": 1,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 14,
+    "inferred": 2,
+    "proposed": 1,
+    "numbersLost": 59,
+    "questions": 3,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "49-simple-purple-credit-note.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 21175,
+    "ms": 133,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 9,
+    "families": {
+     "aggregation": 1,
+     "logic": 21
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 5,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 9,
+    "matched": 9,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 6,
+    "blocking": 3,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 8,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 6,
+    "inferred": 6,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "50-basic-invoice.xlsx",
+   "stage": "no records found",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18846,
+    "ms": 107,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 4,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 2,
+    "families": {
+     "aggregation": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 29,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 2,
+    "matched": 2,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 0,
+    "forms": 0,
+    "inputs": 0,
+    "settings": 15,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 18,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 1,
+    "questions": 3,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "insufficient",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": false,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "51-check-register.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 264349,
+    "ms": 115,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 1,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 8,
+    "families": {
+     "logic": 8,
+     "date": 4,
+     "position": 4
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 10,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 4,
+    "unsupported": [
+     "ROW"
+    ],
+    "unsupportedCells": 4,
+    "ordered": 4,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 8,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 4,
+     "running balance or ordered steps": 4
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 2,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 5,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 6,
+    "questions": 5,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 1,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "52-brainstorming-worksheet.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 225978,
+    "ms": 92,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 0,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 0,
+    "families": {},
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 9,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 0,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {},
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 1,
+    "inputs": 3,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 3,
+    "inferred": 3,
+    "proposed": 1,
+    "numbersLost": 7,
+    "questions": 3,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "53-invoices-tracker.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18428,
+    "ms": 112,
+    "warnings": 0,
+    "parseErrors": 7
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 1,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 33,
+    "families": {
+     "aggregation": 2,
+     "logic": 12,
+     "date": 54
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 11,
+    "conditionalFormats": 1,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 6,
+    "matched": 6,
+    "differ": 0,
+    "volatile": 18,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 2,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 24,
+    "blocking": 9,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "arithmetic between single results": 7,
+     "SUBTOTAL": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 5,
+    "settings": 0,
+    "outputs": 4,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 9,
+    "inferred": 6,
+    "proposed": 1,
+    "numbersLost": 0,
+    "questions": 12,
+    "critical": 2,
+    "decisions": {
+     "blocks": 1,
+     "decide": 2,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "54-business-expense-budget.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 97184,
+    "ms": 805,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 5,
+    "hidden": 0,
+    "tables": 16,
+    "names": 1,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 554,
+    "families": {
+     "aggregation": 246,
+     "lookup": 432,
+     "position": 216
+    },
+    "crossSheet": 235,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 23,
+    "conditionalFormats": 5,
+    "charts": 2,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 182,
+    "matched": 182,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [
+     "ROW",
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 372,
+    "ordered": 216,
+    "savedErrors": 0,
+    "calculated": 64,
+    "blocking": 490,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "arithmetic between single results": 63,
+     "SUBTOTAL": 156,
+     "total of a column or section": 36,
+     "a value shown again elsewhere": 19,
+     "running balance or ordered steps": 216
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 16,
+    "forms": 0,
+    "inputs": 201,
+    "settings": 1,
+    "outputs": 14,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 5,
+    "observed": 170,
+    "inferred": 30,
+    "proposed": 15,
+    "numbersLost": 0,
+    "questions": 339,
+    "critical": 118,
+    "decisions": {
+     "blocks": 36,
+     "decide": 204,
+     "confirm": 17
+    },
+    "blockedBy": [
+     "missing-results",
+     "ordered",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "55-income-statement-1-year.xlsx",
+   "stage": "no records found",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 21617,
+    "ms": 122,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 1,
+    "tables": 0,
+    "names": 15,
+    "namesHoldingFormulas": 5,
+    "namedFormulasUsed": 0,
+    "formulas": 8,
+    "families": {
+     "aggregation": 3,
+     "logic": 14
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 10,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 8,
+    "matched": 8,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 8,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 3,
+     "arithmetic between single results": 5
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 0,
+    "forms": 0,
+    "inputs": 0,
+    "settings": 14,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 18,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 36,
+    "questions": 3,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "insufficient",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": false,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "56-simple-blue-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 17332,
+    "ms": 154,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 11,
+    "families": {
+     "aggregation": 1,
+     "logic": 26
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 6,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 8,
+    "blocking": 3,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 4,
+    "settings": 0,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 5,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "57-simple-basic-blue-standard-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18675,
+    "ms": 108,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 29,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 6,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 11,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 10,
+    "settings": 0,
+    "outputs": 3,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 6,
+    "inferred": 8,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "58-monthly-company-budget.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 37434,
+    "ms": 272,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 4,
+    "hidden": 0,
+    "tables": 5,
+    "names": 7,
+    "namesHoldingFormulas": 5,
+    "namedFormulasUsed": 0,
+    "formulas": 96,
+    "families": {
+     "aggregation": 17,
+     "lookup": 10,
+     "position": 26
+    },
+    "crossSheet": 17,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 33,
+    "conditionalFormats": 0,
+    "charts": 1,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 84,
+    "matched": 84,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 12,
+    "ordered": 26,
+    "savedErrors": 0,
+    "calculated": 59,
+    "blocking": 37,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "a value shown again elsewhere": 5,
+     "arithmetic between single results": 10,
+     "lookup": 5,
+     "total of a column or section": 5,
+     "SUBTOTAL": 12
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 5,
+    "forms": 0,
+    "inputs": 15,
+    "settings": 2,
+    "outputs": 8,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 6,
+    "observed": 26,
+    "inferred": 14,
+    "proposed": 5,
+    "numbersLost": 0,
+    "questions": 30,
+    "critical": 9,
+    "decisions": {
+     "blocks": 6,
+     "decide": 12,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "59-loan-amortization-schedule.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 36181,
+    "ms": 619,
+    "warnings": 0,
+    "parseErrors": 609
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 22,
+    "namesHoldingFormulas": 9,
+    "namedFormulasUsed": 4,
+    "formulas": 876,
+    "families": {
+     "logic": 263,
+     "date": 175,
+     "financial": 1,
+     "position": 174
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 25,
+    "conditionalFormats": 1,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 178,
+    "matched": 175,
+    "differ": 3,
+    "volatile": 1,
+    "unsupported": [
+     "PMT",
+     "ROW"
+    ],
+    "unsupportedCells": 88,
+    "ordered": 174,
+    "savedErrors": 0,
+    "calculated": 87,
+    "blocking": 789,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "other functions SI lacks": 1,
+     "names that hold a formula": 91,
+     "today and calendar dates": 1,
+     "running balance or ordered steps": 87,
+     "arithmetic between single results": 609
+    },
+    "differ_by": {
+     "names that hold a formula": 3
+    },
+    "differs": [
+     "Loan schedule!I7",
+     "Loan schedule!I8",
+     "Loan schedule!I9"
+    ]
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 9,
+    "settings": 10,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 18,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 12,
+    "critical": 4,
+    "decisions": {
+     "blocks": 2,
+     "decide": 6,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "60-simple-business-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 19838,
+    "ms": 67,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 5,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 5,
+    "families": {
+     "aggregation": 1,
+     "logic": 2,
+     "date": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 30,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 4,
+    "matched": 4,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 5,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "total of a column or section": 1,
+     "arithmetic between single results": 3
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 2,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 8,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 8,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "61-tournament-bracket-16-teams.xlsx",
+   "stage": "no records found",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 28521,
+    "ms": 94,
+    "warnings": 1,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 0,
+    "tables": 0,
+    "names": 4,
+    "namesHoldingFormulas": 4,
+    "namedFormulasUsed": 0,
+    "formulas": 0,
+    "families": {},
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 2,
+    "validations": 0,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 0,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {},
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 0,
+    "forms": 0,
+    "inputs": 0,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 3,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 2,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "insufficient"
+    ]
+   },
+   "reconstruction": {
+    "specification": false,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "62-bill-paid-tracker.xlsx",
+   "stage": "would build",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 19378,
+    "ms": 63,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 0,
+    "families": {},
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 2,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 0,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {},
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 12,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 2,
+    "inferred": 2,
+    "proposed": 1,
+    "numbersLost": 0,
+    "questions": 1,
+    "critical": 0,
+    "decisions": {
+     "blocks": 0,
+     "decide": 0,
+     "confirm": 1
+    },
+    "blockedBy": []
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "may be approved"
+   },
+   "application": {
+    "generated": true,
+    "verified": true,
+    "tests": {
+     "passed": 5,
+     "failed": 0,
+     "failing": []
+    },
+    "records": 1,
+    "saved": {
+     "ok": true,
+     "values": 0,
+     "verified": 8,
+     "partial": 0,
+     "unverified": 1,
+     "difference": 0,
+     "approved-change": 0,
+     "critical": 0,
+     "refs": []
+    },
+    "why": [],
+    "changed": {
+     "inputs": 2,
+     "compared": 0,
+     "notComparable": 0,
+     "ok": null
+    },
+    "outcome": "records only"
+   }
+  },
+  {
+   "name": "63-modern-basic-black-yellow-standard-invoice.xlsx",
+   "stage": "would build",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18834,
+    "ms": 111,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "aggregation": 1,
+     "logic": 29,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 7,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 13,
+    "blocking": 0,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {},
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 12,
+    "settings": 0,
+    "outputs": 5,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 4,
+    "inferred": 10,
+    "proposed": 2,
+    "numbersLost": 0,
+    "questions": 2,
+    "critical": 0,
+    "decisions": {
+     "blocks": 0,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": []
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "may be approved"
+   },
+   "application": {
+    "generated": true,
+    "verified": true,
+    "tests": {
+     "passed": 5,
+     "failed": 0,
+     "failing": []
+    },
+    "records": 10,
+    "saved": {
+     "ok": true,
+     "values": 13,
+     "verified": 21,
+     "partial": 2,
+     "unverified": 1,
+     "difference": 0,
+     "approved-change": 0,
+     "critical": 0,
+     "refs": []
+    },
+    "why": [],
+    "changed": {
+     "inputs": 12,
+     "compared": 11,
+     "moved": 7,
+     "wrong": 0,
+     "notComparable": 2,
+     "ok": true,
+     "refs": []
+    },
+    "outcome": "verified with changed inputs"
+   }
+  },
+  {
+   "name": "64-idea-planner-tasks.xlsx",
+   "stage": "no records found",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 21509,
+    "ms": 96,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 1,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 13,
+    "families": {
+     "logic": 16,
+     "date": 5
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 18,
+    "conditionalFormats": 1,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 8,
+    "matched": 8,
+    "differ": 0,
+    "volatile": 5,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 13,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 5,
+     "a value shown again elsewhere": 4,
+     "arithmetic between single results": 4
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 0,
+    "forms": 0,
+    "inputs": 0,
+    "settings": 1,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 6,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 4,
+    "critical": 3,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "insufficient",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": false,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "65-simple-black-purple-commercial-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 19287,
+    "ms": 154,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 2,
+    "names": 4,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 12,
+    "families": {
+     "aggregation": 1,
+     "logic": 28,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 8,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 10,
+    "matched": 10,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 9,
+    "blocking": 3,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 2,
+     "total of a column or section": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 3,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 8,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "66-service-invoice-simple.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 29396,
+    "ms": 143,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 0,
+    "tables": 2,
+    "names": 12,
+    "namesHoldingFormulas": 4,
+    "namedFormulasUsed": 0,
+    "formulas": 21,
+    "families": {
+     "aggregation": 1,
+     "lookup": 7,
+     "logic": 20,
+     "date": 5,
+     "text": 2
+    },
+    "crossSheet": 7,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 61,
+    "conditionalFormats": 3,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 16,
+    "matched": 16,
+    "differ": 0,
+    "volatile": 5,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 13,
+    "blocking": 8,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "lookup": 5,
+     "total of a column or section": 1,
+     "arithmetic between single results": 2
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 4,
+    "forms": 1,
+    "inputs": 21,
+    "settings": 7,
+    "outputs": 6,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 1,
+    "observed": 22,
+    "inferred": 14,
+    "proposed": 3,
+    "numbersLost": 0,
+    "questions": 6,
+    "critical": 2,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 4
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "67-colorful-sales-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 28916,
+    "ms": 112,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 13,
+    "namesHoldingFormulas": 5,
+    "namedFormulasUsed": 3,
+    "formulas": 25,
+    "families": {
+     "aggregation": 1,
+     "date": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 38,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 23,
+    "matched": 0,
+    "differ": 23,
+    "volatile": 1,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 1,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 25,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "names that hold a formula": 23,
+     "SUBTOTAL": 1
+    },
+    "differ_by": {
+     "names that hold a formula": 23
+    },
+    "differs": [
+     "Invoice!E18",
+     "Invoice!F18",
+     "Invoice!E19",
+     "Invoice!F19",
+     "Invoice!E20"
+    ]
+   },
+   "process": {
+    "records": 2,
+    "forms": 1,
+    "inputs": 9,
+    "settings": 8,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 15,
+    "inferred": 5,
+    "proposed": 2,
+    "numbersLost": 1,
+    "questions": 10,
+    "critical": 4,
+    "decisions": {
+     "blocks": 3,
+     "decide": 4,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "68-simple-green-black-timesheet-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 23777,
+    "ms": 134,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 2,
+    "names": 4,
+    "namesHoldingFormulas": 4,
+    "namedFormulasUsed": 0,
+    "formulas": 20,
+    "families": {
+     "aggregation": 4,
+     "logic": 41
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 12,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 20,
+    "matched": 20,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 14,
+    "blocking": 6,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "a value shown again elsewhere": 3,
+     "total of a column or section": 3
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 3,
+    "forms": 1,
+    "inputs": 21,
+    "settings": 0,
+    "outputs": 4,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 7,
+    "inferred": 11,
+    "proposed": 2,
+    "numbersLost": 0,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "69-expense-tracker.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 26828,
+    "ms": 136,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 2,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 24,
+    "families": {
+     "aggregation": 1,
+     "conditional aggregation": 11,
+     "logic": 22,
+     "date": 12
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 1,
+    "conditionalFormats": 0,
+    "charts": 1,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 12,
+    "matched": 12,
+    "differ": 0,
+    "volatile": 12,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 23,
+    "blocking": 1,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 3,
+    "settings": 0,
+    "outputs": 12,
+    "reports": 1,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 6,
+    "inferred": 3,
+    "proposed": 2,
+    "numbersLost": 0,
+    "questions": 5,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 4
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "70-check-register-with-chart.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 347253,
+    "ms": 153,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 3,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 1,
+    "formulas": 52,
+    "families": {
+     "aggregation": 8,
+     "conditional aggregation": 7,
+     "lookup": 14,
+     "date": 12,
+     "text": 1,
+     "position": 8
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 1,
+    "conditionalFormats": 0,
+    "charts": 1,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 32,
+    "matched": 21,
+    "differ": 11,
+    "volatile": 13,
+    "unsupported": [
+     "RANK.EQ",
+     "TEXT FORMAT \"$ #,##0.00\""
+    ],
+    "unsupportedCells": 8,
+    "ordered": 7,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 52,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "other functions SI lacks": 7,
+     "running balance or ordered steps": 7,
+     "total of a column or section": 1,
+     "today and calendar dates": 12,
+     "names that hold a formula": 11,
+     "lookup": 14
+    },
+    "differ_by": {
+     "names that hold a formula": 11
+    },
+    "differs": [
+     "Check register!I12",
+     "Check register!I13",
+     "Check register!I14",
+     "Check register!I15",
+     "Check register!I16"
+    ]
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 7,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 9,
+    "inferred": 1,
+    "proposed": 1,
+    "numbersLost": 12,
+    "questions": 10,
+    "critical": 4,
+    "decisions": {
+     "blocks": 3,
+     "decide": 3,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "71-basic-business-invoice.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 11828,
+    "ms": 73,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 2,
+    "families": {
+     "aggregation": 1,
+     "logic": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 17,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 2,
+    "matched": 2,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 2,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "total of a column or section": 1,
+     "arithmetic between single results": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 2,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 3,
+    "inferred": 2,
+    "proposed": 1,
+    "numbersLost": 0,
+    "questions": 2,
+    "critical": 1,
+    "decisions": {
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "72-cash-flow-statement.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 149135,
+    "ms": 360,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 8,
+    "hidden": 0,
+    "tables": 7,
+    "names": 28,
+    "namesHoldingFormulas": 16,
+    "namedFormulasUsed": 3,
+    "formulas": 220,
+    "families": {
+     "aggregation": 51,
+     "conditional aggregation": 28
+    },
+    "crossSheet": 8,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 9,
+    "conditionalFormats": 0,
+    "charts": 4,
+    "pivots": 4
+   },
+   "calculation": {
+    "compared": 212,
+    "matched": 206,
+    "differ": 6,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 8,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 182,
+    "blocking": 38,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "names that hold a formula": 7,
+     "grouped total": 15,
+     "a value shown again elsewhere": 8,
+     "SUBTOTAL": 8
+    },
+    "differ_by": {
+     "names that hold a formula": 6
+    },
+    "differs": [
+     "Monthly cash flow!D2",
+     "Annual cash flow!D2",
+     "Income!D2",
+     "Expenses!D2",
+     "Discretionary!D2"
+    ]
+   },
+   "process": {
+    "records": 10,
+    "forms": 0,
+    "inputs": 33,
+    "settings": 12,
+    "outputs": 20,
+    "reports": 1,
+    "workflows": 0,
+    "dependencies": 4,
+    "observed": 39,
+    "inferred": 17,
+    "proposed": 6,
+    "numbersLost": 0,
+    "questions": 31,
+    "critical": 7,
+    "decisions": {
+     "blocks": 7,
+     "decide": 14,
+     "confirm": 4
+    },
+    "blockedBy": [
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "73-probate-inventory.xlsx",
+   "stage": "no records found",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 72832,
+    "ms": 223,
+    "warnings": 0,
+    "parseErrors": 14
+   },
+   "structure": {
+    "sheets": 3,
+    "hidden": 0,
+    "tables": 14,
+    "names": 1,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 51,
+    "families": {
+     "aggregation": 7,
+     "date": 1
+    },
+    "crossSheet": 29,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 8,
+    "conditionalFormats": 31,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 31,
+    "matched": 31,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 5,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 51,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "a value shown again elsewhere": 29,
+     "total of a column or section": 2,
+     "arithmetic between single results": 14,
+     "SUBTOTAL": 5
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 0,
+    "forms": 0,
+    "inputs": 0,
+    "settings": 0,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 2,
+    "observed": 36,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 5,
+    "questions": 10,
+    "critical": 4,
+    "decisions": {
+     "blocks": 4,
+     "decide": 5,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "insufficient",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": false,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "74-small-business-cash-flow-projection.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 36776,
+    "ms": 252,
+    "warnings": 0,
+    "parseErrors": 6
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 0,
+    "tables": 5,
+    "names": 4,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 133,
+    "families": {
+     "aggregation": 77,
+     "date": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 9,
+    "conditionalFormats": 1,
+    "charts": 1,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 100,
+    "matched": 100,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 26,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 133,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "a value shown again elsewhere": 25,
+     "total across a row": 39,
+     "total of a column or section": 12,
+     "SUBTOTAL": 26,
+     "arithmetic between single results": 30
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 14,
+    "settings": 1,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 19,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 0,
+    "questions": 43,
+    "critical": 15,
+    "decisions": {
+     "blocks": 3,
+     "decide": 26,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "missing-results",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "75-expense-report-basic.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 20193,
+    "ms": 103,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 4,
+    "namesHoldingFormulas": 2,
+    "namedFormulasUsed": 0,
+    "formulas": 19,
+    "families": {
+     "aggregation": 17
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 42,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 11,
+    "matched": 11,
+    "differ": 0,
+    "volatile": 0,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 8,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 9,
+    "blocking": 10,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "SUBTOTAL": 8,
+     "a value shown again elsewhere": 1,
+     "arithmetic between single results": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 1,
+    "forms": 0,
+    "inputs": 10,
+    "settings": 2,
+    "outputs": 1,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 8,
+    "inferred": 2,
+    "proposed": 0,
+    "numbersLost": 2,
+    "questions": 13,
+    "critical": 3,
+    "decisions": {
+     "blocks": 2,
+     "decide": 8,
+     "confirm": 2
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "76-simple-invoice-that-calculates-total.xlsx",
+   "stage": "no records found",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 18861,
+    "ms": 85,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 4,
+    "namesHoldingFormulas": 1,
+    "namedFormulasUsed": 0,
+    "formulas": 3,
+    "families": {
+     "aggregation": 1,
+     "date": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 24,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 1,
+    "matched": 1,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 1,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 3,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "SUBTOTAL": 1,
+     "arithmetic between single results": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 0,
+    "forms": 0,
+    "inputs": 0,
+    "settings": 6,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 9,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 1,
+    "questions": 4,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 1,
+     "confirm": 1
+    },
+    "blockedBy": [
+     "insufficient",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": false,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "77-project-tracker.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 25837,
+    "ms": 174,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 2,
+    "hidden": 0,
+    "tables": 2,
+    "names": 3,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 54,
+    "families": {
+     "aggregation": 18,
+     "logic": 18,
+     "date": 54
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 18,
+    "conditionalFormats": 2,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 0,
+    "matched": 0,
+    "differ": 0,
+    "volatile": 36,
+    "unsupported": [
+     "DAYS360"
+    ],
+    "unsupportedCells": 18,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 36,
+    "blocking": 18,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "other functions SI lacks": 18
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 0,
+    "inputs": 10,
+    "settings": 1,
+    "outputs": 4,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 15,
+    "inferred": 8,
+    "proposed": 5,
+    "numbersLost": 0,
+    "questions": 12,
+    "critical": 2,
+    "decisions": {
+     "blocks": 1,
+     "decide": 2,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "78-personal-money-tracker.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 47486,
+    "ms": 154,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 4,
+    "hidden": 0,
+    "tables": 2,
+    "names": 6,
+    "namesHoldingFormulas": 5,
+    "namedFormulasUsed": 0,
+    "formulas": 22,
+    "families": {
+     "aggregation": 3,
+     "conditional aggregation": 3,
+     "date": 12
+    },
+    "crossSheet": 3,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 27,
+    "conditionalFormats": 1,
+    "charts": 2,
+    "pivots": 2
+   },
+   "calculation": {
+    "compared": 7,
+    "matched": 7,
+    "differ": 0,
+    "volatile": 12,
+    "unsupported": [
+     "SUBTOTAL"
+    ],
+    "unsupportedCells": 3,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 18,
+    "blocking": 4,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "SUBTOTAL": 3,
+     "arithmetic between single results": 1
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 4,
+    "forms": 0,
+    "inputs": 12,
+    "settings": 1,
+    "outputs": 3,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 1,
+    "observed": 18,
+    "inferred": 7,
+    "proposed": 3,
+    "numbersLost": 14,
+    "questions": 14,
+    "critical": 3,
+    "decisions": {
+     "blocks": 2,
+     "decide": 3,
+     "confirm": 5
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "79-weekly-timesheet.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 23878,
+    "ms": 123,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 5,
+    "names": 1,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 46,
+    "families": {
+     "aggregation": 11,
+     "logic": 28,
+     "rounding": 19,
+     "date": 1
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 33,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 31,
+    "matched": 31,
+    "differ": 0,
+    "volatile": 1,
+    "unsupported": [
+     "MROUND"
+    ],
+    "unsupportedCells": 14,
+    "ordered": 12,
+    "savedErrors": 0,
+    "calculated": 0,
+    "blocking": 46,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "a value shown again elsewhere": 1,
+     "other functions SI lacks": 14,
+     "running balance or ordered steps": 12,
+     "total of a column or section": 11,
+     "arithmetic between single results": 7
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 0,
+    "inputs": 10,
+    "settings": 1,
+    "outputs": 0,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 19,
+    "inferred": 1,
+    "proposed": 0,
+    "numbersLost": 4,
+    "questions": 10,
+    "critical": 5,
+    "decisions": {
+     "blocks": 4,
+     "decide": 1,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results",
+     "ordered",
+     "not-calculated"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  },
+  {
+   "name": "80-sales-invoice-simple-design.xlsx",
+   "stage": "waits for an owner",
+   "ingestion": {
+    "accepted": true,
+    "format": "xlsx",
+    "bytes": 20619,
+    "ms": 80,
+    "warnings": 0,
+    "parseErrors": 0
+   },
+   "structure": {
+    "sheets": 1,
+    "hidden": 0,
+    "tables": 1,
+    "names": 0,
+    "namesHoldingFormulas": 0,
+    "namedFormulasUsed": 0,
+    "formulas": 10,
+    "families": {
+     "aggregation": 3,
+     "logic": 7,
+     "date": 2
+    },
+    "crossSheet": 0,
+    "dynamicArrays": 0,
+    "arrayFormulas": 0,
+    "macros": false,
+    "externalLinks": 0,
+    "validations": 8,
+    "conditionalFormats": 0,
+    "charts": 0,
+    "pivots": 0
+   },
+   "calculation": {
+    "compared": 8,
+    "matched": 8,
+    "differ": 0,
+    "volatile": 2,
+    "unsupported": [],
+    "unsupportedCells": 0,
+    "ordered": 0,
+    "savedErrors": 0,
+    "calculated": 6,
+    "blocking": 4,
+    "asked": 0,
+    "silent": 0,
+    "hiddenNotCalculated": 0,
+    "needs": {
+     "today and calendar dates": 1,
+     "total of a column or section": 3
+    },
+    "differ_by": {},
+    "differs": []
+   },
+   "process": {
+    "records": 2,
+    "forms": 0,
+    "inputs": 11,
+    "settings": 0,
+    "outputs": 3,
+    "reports": 0,
+    "workflows": 0,
+    "dependencies": 0,
+    "observed": 8,
+    "inferred": 6,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 5,
+    "critical": 2,
+    "decisions": {
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 3
+    },
+    "blockedBy": [
+     "left-behind",
+     "missing-results"
+    ]
+   },
+   "reconstruction": {
+    "specification": true,
+    "approval": "blocked"
+   }
+  }
+ ]
+}

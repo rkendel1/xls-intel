@@ -82,23 +82,23 @@ const noted = (qs: Unknown[], prefix = "") => each(qs, () => ({ text: `${prefix}
 
 const KINDS: Kind[] = [
   {
-    kind: "missing-results", match: /^(.+?) shows results the application would not calculate: (.+?)\.(?: They depend on (.+?), which SI| SI could)/s,
-    key: (u) => u.id,
-    write: ([q], x) => {
-      const sheet = q.m[1];
-      const ev = x.rec.evidence.find((e) => e.id === q.evidence[0]);
-      const n = ev?.range?.split(",").length ?? 1;
-      const names = uniq([...q.m[2].matchAll(/\b[A-Z]{1,3}\d+ \((.+?)\)(?=, |$)/g)].map((m) => m[1]));
-      const why = q.m[3];
-      const because = !why ? "SI could not connect them to the records it found" : /row to row|running/.test(why) ? "they build up from one row to the next, which SI cannot reproduce yet" : "they depend on putting values in order, which SI cannot reproduce yet";
+    // Two of SI's checks can each find results a sheet would lose. For the owner that is one decision about the sheet.
+    kind: "missing-results", match: /^(.+?) (?:shows results the application would not calculate: (.+?)\.(?: They depend on (.+?), which SI| SI could)|works out (\d+) results? the application would leave out or keep as a fixed value: )/s,
+    key: (_u, m) => m[1],
+    write: (qs, x) => {
+      const sheet = qs[0].m[1], ev = qs.map((q) => x.rec.evidence.find((e) => e.id === q.evidence[0]));
+      const n = qs.reduce((a, q, i) => a + (Number(q.m[4]) || (ev[i]?.range?.split(",").length ?? 1)), 0);
+      const names = uniq(qs.flatMap((q, i) => (q.m[4] ? (ev[i]?.values ?? []).map(String) : [...q.m[2].matchAll(/\b[A-Z]{1,3}\d+ \((.+?)\)(?=, |$)/g)].map((m) => m[1]))));
+      const why = qs.map((q) => q.m[3]).find(Boolean);
+      const because = !why ? "SI could not turn them into calculations over the records it found" : /row to row|running/.test(why) ? "they build up from one row to the next, which SI cannot reproduce yet" : "they depend on putting values in order, which SI cannot reproduce yet";
       return {
         level: "blocks", about: [sheet],
-        observed: `${sheet} shows ${s(n, "result")} the new application would leave out${names.length ? `, including ${list(names, 3)}` : ""}: ${because}.`,
-        ask: `Can the application go ahead without ${n === 1 ? "this result" : "these results"} from ${sheet}?`,
-        matters: "Without them the application would look finished while missing figures people open the spreadsheet for.",
+        observed: `${sheet} works out ${s(n, "result")} the new application would not${names.length ? `, including ${list(names, 3)}` : ""}: ${because}.`,
+        ask: `Can the application go ahead without working out ${n === 1 ? "this result" : "these results"} from ${sheet}?`,
+        matters: "They would be missing, or stay at today's value, while the application looks finished.",
         choices: [
-          { id: "without", label: "Go ahead without them", consequence: `The application is built and does not show ${n === 1 ? "this result" : "these results"}. Your spreadsheet still has ${n === 1 ? "it" : "them"}.`, effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
-          { id: "hold", label: "Wait until they can be included", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
+          { id: "without", label: "Go ahead without them", consequence: `The application is built and does not work ${n === 1 ? "this result" : "these results"} out. Your spreadsheet still does.`, effect: "changes", answers: each(qs, (u) => ({ choice: u.options![0] })) },
+          { id: "hold", label: "Wait until they can be included", consequence: HOLD_TEXT, effect: "holds", answers: each(qs, (u) => ({ choice: u.holds![0] })) },
         ],
       };
     },
@@ -116,6 +116,43 @@ const KINDS: Kind[] = [
         choices: [
           { id: "keep", label: "Keep today's values, not recalculated", consequence: `The application is built. ${q.m[1]} holds the numbers from your spreadsheet and does not change when other entries do.`, effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
           { id: "hold", label: "Wait until it can be calculated", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
+        ],
+      };
+    },
+  },
+  {
+    kind: "macro-function", match: /^(\d+) formulas? on (.+?) uses? (\w+), a calculation written in the workbook's macros\./,
+    key: (u) => u.id,
+    write: ([q], x) => {
+      const [name, ...sheets] = (x.rec.evidence.find((e) => e.id === q.evidence[0])?.values ?? []).map(String);
+      const n = Number(q.m[1]);
+      return {
+        level: "blocks", about: sheets.slice(0, 4),
+        observed: `${s(n, "result")}${sheets.length ? ` on ${list(sheets)}` : ""} ${n === 1 ? "comes" : "come"} from “${name}”, a calculation someone wrote in this spreadsheet's macros. SI does not reproduce it.`,
+        ask: `Can the application keep today's ${n === 1 ? "result" : "results"} without recalculating ${n === 1 ? "it" : "them"}?`,
+        matters: "They would stop following from the entries behind them, and nothing on screen would say so.",
+        choices: [
+          { id: "keep", label: "Keep today's values, not recalculated", consequence: "The application is built with the numbers from your spreadsheet, and nothing works them out for new entries.", effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
+          { id: "hold", label: "Wait until it can be calculated", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
+        ],
+      };
+    },
+  },
+  {
+    kind: "macros", match: /^The workbook(?:'s macros do \d+ things? the application would not do| has macros SI could not read)/,
+    key: (u) => u.id,
+    write: ([q], x) => {
+      const steps = (x.rec.evidence.find((e) => e.id === q.evidence[0])?.values ?? []).map(String);
+      return {
+        level: "blocks", about: [],
+        observed: steps.length
+          ? `This spreadsheet's macros do part of the work: ${list(steps, 5)}. SI read them without running them, and does not rebuild them.`
+          : "This spreadsheet has macros SI could not read, so it does not know what they do. It did not run them.",
+        ask: `Can the application go ahead without what ${steps.length === 1 ? "this macro does" : "these macros do"}?`,
+        matters: "Checks, calculations or steps they do today would no longer happen unless people do them by hand.",
+        choices: [
+          { id: "without", label: "Go ahead without them", consequence: "The application is built without the macros. People do by hand whatever is still needed.", effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
+          { id: "hold", label: "Wait until they can be included", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
         ],
       };
     },
@@ -222,13 +259,49 @@ const KINDS: Kind[] = [
     write: (qs, x) => {
       const names = qs.map((q) => q.m[1]), { entity } = x.field(qs[0].affects), one = qs.length === 1;
       return {
-        level: "decide", about: [entity],
+        level: "blocks", about: [entity],
         observed: `The spreadsheet works out ${list(names, 6)} in ${entity} by itself. SI can read ${one ? "that formula" : "those formulas"} but could not turn ${one ? "it" : "them"} into ${one ? "a rule" : "rules"} for the application.`,
         ask: `Is it acceptable for people to fill in ${one ? names[0] : `these ${qs.length} values in ${entity}`} by hand?`,
         matters: `The application would keep today's ${one ? "value" : "values"} and stop working ${one ? "it" : "them"} out, so ${one ? "it" : "they"} can go out of date.`,
         choices: [
-          { id: "by-hand", label: "Yes, by hand is fine", consequence: `Today's values are brought over. After that, people type ${one ? names[0] : "them"} in; the application does not calculate ${one ? "it" : "them"}.`, effect: "default", answers: asAssumed(qs) },
-          { id: "explain", label: "No, it must be calculated", note: `How is ${one ? names[0] : "each one"} worked out?`, consequence: `SI records your rule with the specification, but does not build it yet: ${one ? "it is" : "they are"} still typed by hand in this version. Do not approve it if that will not do.`, effect: "recorded", answers: noted(qs, "Must be calculated: ") },
+          { id: "by-hand", label: "Yes, by hand is fine", consequence: `Today's values are brought over. After that, people type ${one ? names[0] : "them"} in; the application does not calculate ${one ? "it" : "them"}.`, effect: "changes", answers: each(qs, (u) => ({ choice: u.options![0] })) },
+          { id: "explain", label: "No, it must be calculated", note: `How is ${one ? names[0] : "each one"} worked out?`, consequence: `SI keeps your explanation with the question. ${HOLD_TEXT}`, effect: "holds", answers: each(qs, (u) => ({ choice: u.holds![0], text: `Must be calculated: ${NOTE}` })) },
+        ],
+      };
+    },
+  },
+  {
+    kind: "left-behind", match: /^(\d+) numbers? typed on (.+) would not be brought into the application: /s,
+    key: (u) => u.id,
+    write: ([q], x) => {
+      const n = Number(q.m[1]), one = n === 1, sheets = uniq(q.evidence.map((id) => x.rec.evidence.find((e) => e.id === id)?.sheet ?? "").filter(Boolean));
+      const names = uniq(q.evidence.flatMap((id) => (x.rec.evidence.find((e) => e.id === id)?.values ?? []).map(String)));
+      return {
+        level: "blocks", about: sheets.slice(0, 4),
+        observed: `${list(sheets)} ${sheets.length === 1 ? "holds" : "hold"} ${s(n, "number")} someone typed that SI could not connect to any record, form or setting${names.length ? `, beside ${list(names.map((v) => `“${v}”`), 3)}` : ""}.`,
+        ask: `Can the application go ahead without ${one ? "this number" : "these numbers"}?`,
+        matters: `${one ? "It" : "They"} would not be in the application. ${one ? "It" : "They"} may be part of a table SI did not recognise.`,
+        choices: [
+          { id: "without", label: "Go ahead without them", consequence: `The application is built without ${one ? "it" : "them"}. Your spreadsheet still has ${one ? "it" : "them"}.`, effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
+          { id: "hold", label: "Wait until they can be included", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
+        ],
+      };
+    },
+  },
+  {
+    // However many tables have a totals row, whether totals are records is one question about how SI read this workbook.
+    kind: "not-records", match: /^(.+?) rows ([\d–, ]+) look like totals or repeated headings, /s,
+    key: () => "workbook",
+    write: (qs) => {
+      const sheets = uniq(qs.map((q) => q.m[1]));
+      return {
+        level: "blocks", about: sheets.slice(0, 4),
+        observed: `Some rows in ${list(sheets)} look like totals or repeated headings, but SI read them as records: ${list(qs.map((q) => `${/[–,]/.test(q.m[2]) ? "rows" : "row"} ${q.m[2]} of ${q.m[1]}`), 6)}.`,
+        ask: "Are all of those rows really records of their own?",
+        matters: "If they are totals, the application would count them again in every new total, and would not work them out.",
+        choices: [
+          { id: "records", label: "Yes, bring them over", consequence: "Every row is brought over as a record, including these.", effect: "changes", answers: each(qs, (u) => ({ choice: u.options![0] })) },
+          { id: "hold", label: "No, they are totals or headings", consequence: `SI cannot set them apart by itself yet. ${HOLD_TEXT}`, effect: "holds", answers: each(qs, (u) => ({ choice: u.holds![0] })) },
         ],
       };
     },
@@ -442,7 +515,7 @@ const KINDS: Kind[] = [
 /** Which kind an SI question is; null when the engine asks something this module does not know (shown in SI's words). */
 export function kindOf(u: Unknown): string | null { return KINDS.find((k) => k.match.test(u.question))?.kind ?? null; }
 
-const RANK = ["insufficient", "missing-results", "ordered", "saved-differs", "not-calculated", "google-formula", "unsupported", "duplicate-id", "typed-over", "unlinked", "needs-value", "repeated-row", "spelling", "read-as", "list-or-settings", "across", "fixed-number", "live-dates", "no-identifier", "form-name", "roles"];
+const RANK = ["insufficient", "not-records", "left-behind", "missing-results", "ordered", "macro-function", "macros", "not-calculated", "saved-differs", "google-formula", "unsupported", "duplicate-id", "typed-over", "unlinked", "needs-value", "repeated-row", "spelling", "read-as", "list-or-settings", "across", "fixed-number", "live-dates", "no-identifier", "form-name", "roles"];
 const LEVEL: Level[] = ["blocks", "decide", "confirm"];
 
 /** SI's open questions as the owner's decisions, most consequential first. */

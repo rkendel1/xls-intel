@@ -1,14 +1,12 @@
 // End-to-end factory run without the SI server: node scripts/factory-smoke.ts <workbook> <outdir>
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { inspect } from "../engine/inspect.ts";
-import { reconstruct } from "../engine/reconstruct.ts";
+import { understand } from "../engine/macro-evidence.ts";
 import { buildSpec } from "../engine/spec.ts";
 import { planMigration } from "../engine/migrate.ts";
 import { build, deploy, generate, GENERATOR, migrate, stop, testArtifact, verify, writeProject } from "../factory/pipeline.ts";
 const [file, out] = process.argv.slice(2);
-const inv = inspect(new Uint8Array(readFileSync(file)), file.split("/").pop()!);
-const rec = reconstruct(inv);
+const { inv, rec } = understand(new Uint8Array(readFileSync(file)), file.split("/").pop()!);
 const { spec, digest } = buildSpec(rec);
 const plan = planMigration(inv, rec, spec);
 const gen = generate(spec, plan, { specVersion: 1, specDigest: digest, generator: GENERATOR });
