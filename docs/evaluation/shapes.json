@@ -47,7 +47,7 @@
       "observed": 2,
       "inferred": 4,
       "proposed": 7,
-      "unknowns": 2
+      "unknowns": 3
     },
     "entities": [
       "Expense Claim (document): 7 fields"
@@ -58,7 +58,8 @@
     "reports": [],
     "unknowns": [
       "minor: How are expense claims told apart? The form has no number; the one in this workbook is called \"form\" after its file.",
-      "material: Who works with this workbook, and who may change what?"
+      "material: Who works with this workbook, and who may change what?",
+      "minor: 1 text on Expense Claim (titles, addresses, notes) would stay in the spreadsheet: \"Expense Claim\". Is anything among them needed in the application?"
     ],
     "blocking": [],
     "migrated": 1,
@@ -87,7 +88,7 @@
       "observed": 5,
       "inferred": 9,
       "proposed": 10,
-      "unknowns": 2
+      "unknowns": 3
     },
     "entities": [
       "Timesheet (document): 5 fields, 1 calculated",
@@ -100,7 +101,8 @@
     "reports": [],
     "unknowns": [
       "minor: How are timesheets told apart? The form has no number; the one in this workbook is called \"form-grid\" after its file.",
-      "material: Who works with this workbook, and who may change what?"
+      "material: Who works with this workbook, and who may change what?",
+      "minor: 2 texts on Timesheet (titles, addresses, notes) would stay in the spreadsheet: \"Weekly Timesheet\", \"Total Hours\". Is anything among them needed in the application?"
     ],
     "blocking": [],
     "migrated": 9,
@@ -167,7 +169,7 @@
       "observed": 4,
       "inferred": 9,
       "proposed": 2,
-      "unknowns": 3
+      "unknowns": 4
     },
     "entities": [
       "Invoice (document): 8 fields, 3 calculated",
@@ -178,7 +180,8 @@
     "unknowns": [
       "minor: How are invoices told apart? The form has no number; the one in this workbook is called \"header-detail\" after its file.",
       "minor: Why 0.2 in Tax (=D12*0.2)? Is it a fixed business rule or a setting someone should be able to change?",
-      "material: Who works with this workbook, and who may change what?"
+      "material: Who works with this workbook, and who may change what?",
+      "minor: 2 texts on Invoice (titles, addresses, notes) would stay in the spreadsheet: \"INVOICE\", \"Subtotal\". Is anything among them needed in the application?"
     ],
     "blocking": [],
     "migrated": 4,
@@ -285,7 +288,7 @@
       "observed": 6,
       "inferred": 7,
       "proposed": 2,
-      "unknowns": 2
+      "unknowns": 3
     },
     "entities": [
       "Week (document): 4 fields, 1 calculated",
@@ -295,7 +298,8 @@
     "reports": [],
     "unknowns": [
       "minor: How are weeks told apart? The form has no number; the ones in this workbook are called \"Week 1\", \"Week 2\", \"Week 3\" after their sheet names.",
-      "material: Who works with this workbook, and who may change what?"
+      "material: Who works with this workbook, and who may change what?",
+      "minor: 3 texts on Week 1, Week 2, Week 3 (titles, addresses, notes) would stay in the spreadsheet: \"Total\", \"Total\", \"Total\". Is anything among them needed in the application?"
     ],
     "blocking": [],
     "migrated": 18,
@@ -324,7 +328,7 @@
       "observed": 5,
       "inferred": 7,
       "proposed": 2,
-      "unknowns": 2
+      "unknowns": 3
     },
     "entities": [
       "Timesheets (document): 4 fields, 1 calculated",
@@ -334,7 +338,8 @@
     "reports": [],
     "unknowns": [
       "minor: How are timesheets told apart? The form has no number; the ones in this workbook are called \"repeated-forms-one-sheet 1\", \"repeated-forms-one-sheet 2\" after the file name, numbered down the sheet.",
-      "material: Who works with this workbook, and who may change what?"
+      "material: Who works with this workbook, and who may change what?",
+      "minor: 2 texts on Timesheets (titles, addresses, notes) would stay in the spreadsheet: \"Total\", \"Total\". Is anything among them needed in the application?"
     ],
     "blocking": [],
     "migrated": 8,
@@ -363,7 +368,7 @@
       "observed": 5,
       "inferred": 14,
       "proposed": 2,
-      "unknowns": 3
+      "unknowns": 4
     },
     "entities": [
       "Timesheet (document): 11 fields, 8 calculated",
@@ -374,7 +379,8 @@
     "unknowns": [
       "minor: Timesheet puts Mon, Tue, Wed, Thu, Fri, Sat, Sun across the columns. Keep one line per project with a value for each, as laid out?",
       "minor: How are timesheets told apart? The form has no number; the one in this workbook is called \"horizontal-grid\" after its file.",
-      "material: Who works with this workbook, and who may change what?"
+      "material: Who works with this workbook, and who may change what?",
+      "minor: 1 text on Timesheet (titles, addresses, notes) would stay in the spreadsheet: \"Total\". Is anything among them needed in the application?"
     ],
     "blocking": [],
     "migrated": 4,
@@ -441,7 +447,7 @@
       "observed": 9,
       "inferred": 14,
       "proposed": 12,
-      "unknowns": 2
+      "unknowns": 3
     },
     "entities": [
       "Timesheet (document): 6 fields, 2 calculated",
@@ -457,7 +463,8 @@
     ],
     "unknowns": [
       "minor: How are timesheets told apart? The form has no number; the one in this workbook is called \"mixed\" after its file.",
-      "material: Who works with this workbook, and who may change what?"
+      "material: Who works with this workbook, and who may change what?",
+      "minor: 2 texts on Timesheet (titles, addresses, notes) would stay in the spreadsheet: \"Weekly Timesheet\", \"Total Hours\". Is anything among them needed in the application?"
     ],
     "blocking": [],
     "migrated": 12,
@@ -540,7 +547,7 @@
       "observed": 2,
       "inferred": 2,
       "proposed": 1,
-      "unknowns": 1
+      "unknowns": 2
     },
     "entities": [
       "Stock: 4 fields"
@@ -548,7 +555,8 @@
     "workflows": [],
     "reports": [],
     "unknowns": [
-      "material: Who works with this workbook, and who may change what?"
+      "material: Who works with this workbook, and who may change what?",
+      "minor: 1 text on Stock (titles, addresses, notes) would stay in the spreadsheet: \"Note: counts are taken on Monday morning\". Is anything among them needed in the application?"
     ],
     "blocking": [],
     "migrated": 4,

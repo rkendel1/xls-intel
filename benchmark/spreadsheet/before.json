@@ -1,0 +1,945 @@
+{
+ "note": "SI at 340ace1, before labelled values and merged cells, on the same 298 files.",
+ "wouldBuild": 40,
+ "ownVerificationRefused": 4,
+ "ownVerificationAccepted": 36,
+ "acceptedButWrong": 0,
+ "silent": 3,
+ "workbooksWithSilent": 1,
+ "workbooks": {
+  "001": [
+   "no records found"
+  ],
+  "002": [
+   "waits for an owner"
+  ],
+  "003": [
+   "waits for an owner"
+  ],
+  "004": [
+   "waits for an owner"
+  ],
+  "005": [
+   "waits for an owner"
+  ],
+  "006": [
+   "waits for an owner"
+  ],
+  "007": [
+   "waits for an owner"
+  ],
+  "008": [
+   "would build",
+   "differs from the workbook"
+  ],
+  "009": [
+   "waits for an owner"
+  ],
+  "010": [
+   "would build",
+   "calculations could not be tested"
+  ],
+  "011": [
+   "no records found"
+  ],
+  "012": [
+   "waits for an owner"
+  ],
+  "013": [
+   "waits for an owner"
+  ],
+  "014": [
+   "no records found"
+  ],
+  "015": [
+   "no records found"
+  ],
+  "016": [
+   "waits for an owner"
+  ],
+  "017": [
+   "would build",
+   "verified with changed inputs"
+  ],
+  "018": [
+   "waits for an owner"
+  ],
+  "019": [
+   "would build",
+   "failed at import"
+  ],
+  "020": [
+   "would build",
+   "records only"
+  ],
+  "021": [
+   "waits for an owner"
+  ],
+  "022": [
+   "waits for an owner"
+  ],
+  "023": [
+   "waits for an owner"
+  ],
+  "024": [
+   "waits for an owner"
+  ],
+  "025": [
+   "waits for an owner"
+  ],
+  "026": [
+   "waits for an owner"
+  ],
+  "027": [
+   "waits for an owner"
+  ],
+  "028": [
+   "misread"
+  ],
+  "029": [
+   "waits for an owner"
+  ],
+  "030": [
+   "waits for an owner"
+  ],
+  "031": [
+   "not read"
+  ],
+  "032": [
+   "waits for an owner"
+  ],
+  "033": [
+   "would build",
+   "records only"
+  ],
+  "034": [
+   "would build",
+   "calculations could not be tested"
+  ],
+  "035": [
+   "waits for an owner"
+  ],
+  "036": [
+   "no records found"
+  ],
+  "037": [
+   "would build",
+   "records only"
+  ],
+  "038": [
+   "would build",
+   "verified with changed inputs"
+  ],
+  "039": [
+   "would build",
+   "records only"
+  ],
+  "040": [
+   "misread"
+  ],
+  "041": [
+   "waits for an owner"
+  ],
+  "042": [
+   "would build",
+   "records only"
+  ],
+  "043": [
+   "waits for an owner"
+  ],
+  "044": [
+   "waits for an owner"
+  ],
+  "045": [
+   "waits for an owner"
+  ],
+  "046": [
+   "waits for an owner"
+  ],
+  "047": [
+   "waits for an owner"
+  ],
+  "048": [
+   "waits for an owner"
+  ],
+  "049": [
+   "waits for an owner"
+  ],
+  "050": [
+   "would build",
+   "records only"
+  ],
+  "051": [
+   "no records found"
+  ],
+  "052": [
+   "no records found"
+  ],
+  "053": [
+   "misread"
+  ],
+  "054": [
+   "misread"
+  ],
+  "055": [
+   "waits for an owner"
+  ],
+  "056": [
+   "no records found"
+  ],
+  "057": [
+   "waits for an owner"
+  ],
+  "058": [
+   "waits for an owner"
+  ],
+  "059": [
+   "waits for an owner"
+  ],
+  "060": [
+   "waits for an owner"
+  ],
+  "061": [
+   "waits for an owner"
+  ],
+  "062": [
+   "waits for an owner"
+  ],
+  "063": [
+   "waits for an owner"
+  ],
+  "064": [
+   "waits for an owner"
+  ],
+  "065": [
+   "waits for an owner"
+  ],
+  "066": [
+   "would build",
+   "records only"
+  ],
+  "067": [
+   "waits for an owner"
+  ],
+  "068": [
+   "waits for an owner"
+  ],
+  "069": [
+   "no records found"
+  ],
+  "070": [
+   "would build",
+   "calculations could not be tested"
+  ],
+  "071": [
+   "waits for an owner"
+  ],
+  "072": [
+   "waits for an owner"
+  ],
+  "073": [
+   "waits for an owner"
+  ],
+  "074": [
+   "waits for an owner"
+  ],
+  "075": [
+   "no records found"
+  ],
+  "076": [
+   "waits for an owner"
+  ],
+  "077": [
+   "waits for an owner"
+  ],
+  "078": [
+   "waits for an owner"
+  ],
+  "079": [
+   "would build",
+   "records only"
+  ],
+  "080": [
+   "would build",
+   "calculations could not be tested"
+  ],
+  "081": [
+   "would build",
+   "records only"
+  ],
+  "082": [
+   "waits for an owner"
+  ],
+  "083": [
+   "waits for an owner"
+  ],
+  "084": [
+   "waits for an owner"
+  ],
+  "085": [
+   "waits for an owner"
+  ],
+  "086": [
+   "waits for an owner"
+  ],
+  "087": [
+   "waits for an owner"
+  ],
+  "088": [
+   "waits for an owner"
+  ],
+  "089": [
+   "waits for an owner"
+  ],
+  "090": [
+   "no records found"
+  ],
+  "091": [
+   "waits for an owner"
+  ],
+  "092": [
+   "waits for an owner"
+  ],
+  "093": [
+   "waits for an owner"
+  ],
+  "094": [
+   "no records found"
+  ],
+  "095": [
+   "waits for an owner"
+  ],
+  "096": [
+   "waits for an owner"
+  ],
+  "097": [
+   "no records found"
+  ],
+  "098": [
+   "waits for an owner"
+  ],
+  "099": [
+   "waits for an owner"
+  ],
+  "100": [
+   "waits for an owner"
+  ],
+  "101": [
+   "no records found"
+  ],
+  "102": [
+   "waits for an owner"
+  ],
+  "103": [
+   "waits for an owner"
+  ],
+  "104": [
+   "no records found"
+  ],
+  "105": [
+   "waits for an owner"
+  ],
+  "106": [
+   "waits for an owner"
+  ],
+  "107": [
+   "waits for an owner"
+  ],
+  "108": [
+   "waits for an owner"
+  ],
+  "109": [
+   "waits for an owner"
+  ],
+  "110": [
+   "no records found"
+  ],
+  "111": [
+   "no records found"
+  ],
+  "112": [
+   "no records found"
+  ],
+  "113": [
+   "waits for an owner"
+  ],
+  "114": [
+   "no records found"
+  ],
+  "115": [
+   "would build",
+   "records only"
+  ],
+  "116": [
+   "no records found"
+  ],
+  "117": [
+   "waits for an owner"
+  ],
+  "118": [
+   "waits for an owner"
+  ],
+  "119": [
+   "waits for an owner"
+  ],
+  "120": [
+   "waits for an owner"
+  ],
+  "121": [
+   "misread"
+  ],
+  "122": [
+   "waits for an owner"
+  ],
+  "123": [
+   "waits for an owner"
+  ],
+  "124": [
+   "waits for an owner"
+  ],
+  "125": [
+   "waits for an owner"
+  ],
+  "126": [
+   "no records found"
+  ],
+  "127": [
+   "waits for an owner"
+  ],
+  "128": [
+   "would build",
+   "records only"
+  ],
+  "129": [
+   "no records found"
+  ],
+  "130": [
+   "waits for an owner"
+  ],
+  "131": [
+   "waits for an owner"
+  ],
+  "132": [
+   "waits for an owner"
+  ],
+  "133": [
+   "waits for an owner"
+  ],
+  "134": [
+   "waits for an owner"
+  ],
+  "135": [
+   "would build",
+   "calculations could not be tested"
+  ],
+  "136": [
+   "waits for an owner"
+  ],
+  "137": [
+   "waits for an owner"
+  ],
+  "138": [
+   "waits for an owner"
+  ],
+  "139": [
+   "crashed"
+  ],
+  "140": [
+   "waits for an owner"
+  ],
+  "141": [
+   "waits for an owner"
+  ],
+  "142": [
+   "waits for an owner"
+  ],
+  "143": [
+   "waits for an owner"
+  ],
+  "144": [
+   "waits for an owner"
+  ],
+  "145": [
+   "waits for an owner"
+  ],
+  "146": [
+   "waits for an owner"
+  ],
+  "147": [
+   "waits for an owner"
+  ],
+  "148": [
+   "would build",
+   "records only"
+  ],
+  "149": [
+   "waits for an owner"
+  ],
+  "150": [
+   "no records found"
+  ],
+  "151": [
+   "would build",
+   "records only"
+  ],
+  "152": [
+   "would build",
+   "records only"
+  ],
+  "153": [
+   "would build",
+   "records only"
+  ],
+  "154": [
+   "waits for an owner"
+  ],
+  "155": [
+   "waits for an owner"
+  ],
+  "156": [
+   "no records found"
+  ],
+  "157": [
+   "waits for an owner"
+  ],
+  "158": [
+   "would build",
+   "records only"
+  ],
+  "159": [
+   "waits for an owner"
+  ],
+  "160": [
+   "waits for an owner"
+  ],
+  "161": [
+   "waits for an owner"
+  ],
+  "162": [
+   "would build",
+   "records only"
+  ],
+  "163": [
+   "waits for an owner"
+  ],
+  "164": [
+   "no records found"
+  ],
+  "165": [
+   "waits for an owner"
+  ],
+  "166": [
+   "waits for an owner"
+  ],
+  "167": [
+   "waits for an owner"
+  ],
+  "168": [
+   "waits for an owner"
+  ],
+  "169": [
+   "would build",
+   "records only"
+  ],
+  "170": [
+   "waits for an owner"
+  ],
+  "171": [
+   "no records found"
+  ],
+  "172": [
+   "would build",
+   "calculations could not be tested"
+  ],
+  "173": [
+   "waits for an owner"
+  ],
+  "174": [
+   "waits for an owner"
+  ],
+  "175": [
+   "waits for an owner"
+  ],
+  "176": [
+   "waits for an owner"
+  ],
+  "177": [
+   "waits for an owner"
+  ],
+  "178": [
+   "no records found"
+  ],
+  "179": [
+   "waits for an owner"
+  ],
+  "180": [
+   "would build",
+   "records only"
+  ],
+  "181": [
+   "waits for an owner"
+  ],
+  "182": [
+   "no records found"
+  ],
+  "183": [
+   "would build",
+   "records only"
+  ],
+  "184": [
+   "waits for an owner"
+  ],
+  "185": [
+   "no records found"
+  ],
+  "186": [
+   "waits for an owner"
+  ],
+  "187": [
+   "waits for an owner"
+  ],
+  "188": [
+   "waits for an owner"
+  ],
+  "189": [
+   "waits for an owner"
+  ],
+  "190": [
+   "waits for an owner"
+  ],
+  "191": [
+   "waits for an owner"
+  ],
+  "192": [
+   "waits for an owner"
+  ],
+  "193": [
+   "would build",
+   "records only"
+  ],
+  "194": [
+   "waits for an owner"
+  ],
+  "195": [
+   "no records found"
+  ],
+  "196": [
+   "waits for an owner"
+  ],
+  "197": [
+   "waits for an owner"
+  ],
+  "198": [
+   "no records found"
+  ],
+  "199": [
+   "waits for an owner"
+  ],
+  "200": [
+   "waits for an owner"
+  ],
+  "201": [
+   "waits for an owner"
+  ],
+  "202": [
+   "waits for an owner"
+  ],
+  "203": [
+   "no records found"
+  ],
+  "204": [
+   "waits for an owner"
+  ],
+  "205": [
+   "waits for an owner"
+  ],
+  "206": [
+   "waits for an owner"
+  ],
+  "207": [
+   "waits for an owner"
+  ],
+  "208": [
+   "no records found"
+  ],
+  "209": [
+   "not read"
+  ],
+  "210": [
+   "no records found"
+  ],
+  "211": [
+   "waits for an owner"
+  ],
+  "212": [
+   "waits for an owner"
+  ],
+  "213": [
+   "would build",
+   "records only"
+  ],
+  "214": [
+   "would build",
+   "calculations could not be tested"
+  ],
+  "215": [
+   "would build",
+   "records only"
+  ],
+  "216": [
+   "waits for an owner"
+  ],
+  "217": [
+   "waits for an owner"
+  ],
+  "218": [
+   "waits for an owner"
+  ],
+  "219": [
+   "waits for an owner"
+  ],
+  "220": [
+   "waits for an owner"
+  ],
+  "221": [
+   "waits for an owner"
+  ],
+  "222": [
+   "waits for an owner"
+  ],
+  "223": [
+   "waits for an owner"
+  ],
+  "224": [
+   "waits for an owner"
+  ],
+  "225": [
+   "would build",
+   "records only"
+  ],
+  "226": [
+   "waits for an owner"
+  ],
+  "227": [
+   "waits for an owner"
+  ],
+  "228": [
+   "waits for an owner"
+  ],
+  "229": [
+   "waits for an owner"
+  ],
+  "230": [
+   "waits for an owner"
+  ],
+  "231": [
+   "waits for an owner"
+  ],
+  "232": [
+   "waits for an owner"
+  ],
+  "233": [
+   "waits for an owner"
+  ],
+  "234": [
+   "waits for an owner"
+  ],
+  "235": [
+   "waits for an owner"
+  ],
+  "236": [
+   "waits for an owner"
+  ],
+  "237": [
+   "no records found"
+  ],
+  "238": [
+   "waits for an owner"
+  ],
+  "239": [
+   "waits for an owner"
+  ],
+  "240": [
+   "waits for an owner"
+  ],
+  "241": [
+   "no records found"
+  ],
+  "242": [
+   "no records found"
+  ],
+  "243": [
+   "waits for an owner"
+  ],
+  "244": [
+   "would build",
+   "records only"
+  ],
+  "245": [
+   "waits for an owner"
+  ],
+  "246": [
+   "waits for an owner"
+  ],
+  "247": [
+   "no records found"
+  ],
+  "248": [
+   "no records found"
+  ],
+  "249": [
+   "waits for an owner"
+  ],
+  "250": [
+   "waits for an owner"
+  ],
+  "251": [
+   "waits for an owner"
+  ],
+  "252": [
+   "no records found"
+  ],
+  "253": [
+   "waits for an owner"
+  ],
+  "254": [
+   "waits for an owner"
+  ],
+  "255": [
+   "no records found"
+  ],
+  "256": [
+   "no records found"
+  ],
+  "257": [
+   "waits for an owner"
+  ],
+  "258": [
+   "waits for an owner"
+  ],
+  "259": [
+   "no records found"
+  ],
+  "260": [
+   "would build",
+   "records only"
+  ],
+  "261": [
+   "would build",
+   "differs from the workbook"
+  ],
+  "262": [
+   "no records found"
+  ],
+  "263": [
+   "waits for an owner"
+  ],
+  "264": [
+   "no records found"
+  ],
+  "265": [
+   "waits for an owner"
+  ],
+  "266": [
+   "waits for an owner"
+  ],
+  "267": [
+   "waits for an owner"
+  ],
+  "268": [
+   "waits for an owner"
+  ],
+  "269": [
+   "waits for an owner"
+  ],
+  "270": [
+   "would build",
+   "differs from the workbook"
+  ],
+  "271": [
+   "waits for an owner"
+  ],
+  "272": [
+   "waits for an owner"
+  ],
+  "273": [
+   "would build",
+   "calculations could not be tested"
+  ],
+  "274": [
+   "no records found"
+  ],
+  "275": [
+   "waits for an owner"
+  ],
+  "276": [
+   "no records found"
+  ],
+  "277": [
+   "no records found"
+  ],
+  "278": [
+   "no records found"
+  ],
+  "279": [
+   "waits for an owner"
+  ],
+  "280": [
+   "waits for an owner"
+  ],
+  "281": [
+   "waits for an owner"
+  ],
+  "282": [
+   "waits for an owner"
+  ],
+  "283": [
+   "waits for an owner"
+  ],
+  "284": [
+   "waits for an owner"
+  ],
+  "285": [
+   "no records found"
+  ],
+  "286": [
+   "waits for an owner"
+  ],
+  "287": [
+   "waits for an owner"
+  ],
+  "288": [
+   "no records found"
+  ],
+  "289": [
+   "no records found"
+  ],
+  "290": [
+   "waits for an owner"
+  ],
+  "291": [
+   "waits for an owner"
+  ],
+  "292": [
+   "waits for an owner"
+  ],
+  "293": [
+   "waits for an owner"
+  ],
+  "294": [
+   "no records found"
+  ],
+  "295": [
+   "waits for an owner"
+  ],
+  "296": [
+   "no records found"
+  ],
+  "297": [
+   "no records found"
+  ],
+  "298": [
+   "waits for an owner"
+  ]
+ }
+}

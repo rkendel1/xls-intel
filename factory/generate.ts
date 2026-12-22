@@ -494,7 +494,7 @@ test("migrated records compute what the workbook computed", async () => {
       assert.equal(rows.length, M.records.filter((r: any) => r.entity === e.name).length, \`\${e.label}: every row migrated\`);
       // Values whose inputs migration converted from text, or whose saved value is an error the workbook itself does not
       // compute, are reported for review by verification, not asserted here.
-      for (const x of M.expectations.filter((x: any) => x.entity === e.name && !x.volatile && !x.inputConverted && !x.savedError)) {
+      for (const x of M.expectations.filter((x: any) => x.entity === e.name && !x.volatile && !x.decided && !x.inputConverted && !x.savedError)) {
         const r = rows.find((row) => String(row[e.idField ?? "sourceRow"]) === x.key);
         assert.ok(r, \`\${x.key} present\`);
         assert.ok(same(r[x.field], x.workbook), \`\${x.ref}: workbook \${JSON.stringify(x.workbook)}, application \${JSON.stringify(r[x.field])}\`);
@@ -502,7 +502,7 @@ test("migrated records compute what the workbook computed", async () => {
     }
     for (const r of SPEC.reports as unknown as any[]) {
       const out = (await t.as(viewer).query(q("reports:run"), { name: r.name })) as any;
-      for (const x of M.reportExpectations.filter((x: any) => x.report === r.name && !x.inputConverted && !x.savedError)) {
+      for (const x of M.reportExpectations.filter((x: any) => x.report === r.name && !x.volatile && !x.inputConverted && !x.savedError)) {
         const got = x.metric === "value" ? out.outputs.find((o: any) => o.label === x.label)?.value : out.rows.find((row: any) => row.label === x.label)?.metrics[x.metric];
         assert.ok(same(got, x.workbook), \`\${x.ref}: workbook \${JSON.stringify(x.workbook)}, application \${JSON.stringify(got)}\`);
       }

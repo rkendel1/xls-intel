@@ -61,9 +61,11 @@ const BUILTIN_FORMATS: Record<number, string> = {
 export function formatKind(fmt: string | undefined): FormatKind {
   if (!fmt || fmt === "General") return "general";
   if (fmt === "@") return "text";
-  const stripped = fmt.replace(/"[^"]*"/g, (m) => (/[$€£¥]/.test(m) ? "$" : "")).replace(/\\./g, "").replace(/\[(\$[^\]]*)\]/g, "$").replace(/\[[^\]]*\]/g, "");
+  const stripped = fmt.replace(/"[^"]*"/g, (m) => (/[$€£¥]/.test(m) ? "$" : "")).replace(/\\./g, "").replace(/\[\$([^\]-]*)[^\]]*\]/g, (_, symbol) => (symbol ? "$" : "")).replace(/\[[^\]]*\]/g, "");
   if (/[$€£¥]/.test(stripped)) return "currency";
   if (/%/.test(stripped)) return "percent";
+  // A time of day or a duration on its own ("h:mm", "[h]:mm") is no date: the number is kept, not read as a day in 1899.
+  if (/[hs]/i.test(fmt.replace(/"[^"]*"/g, "")) && !/[yd]/i.test(stripped) && !/m{3}/i.test(stripped)) return "general";
   if (/[ymdhs]/i.test(stripped.replace(/E[+-]/g, ""))) return "date";
   if (/[0#?]/.test(stripped)) return "number";
   return "general";
@@ -82,7 +84,7 @@ function readZip(bytes: Uint8Array): Record<string, Uint8Array> {
         if (f.originalSize > 0 && f.size > 0 && f.originalSize / f.size > 1000) throw new WorkbookRejected("SUSPICIOUS", "A workbook part has an implausible compression ratio.");
         // Only parts we read. The macro project is read as data (its source text), never run; other binary payloads
         // (embeddings, ActiveX) are noted, never inflated.
-        return /^(\[Content_Types\]\.xml|xl\/[^/]+\.xml|xl\/_rels\/.*|xl\/worksheets\/[^/]+\.xml|xl\/worksheets\/_rels\/.*|xl\/tables\/[^/]+\.xml|docProps\/core\.xml|xl\/vbaProject\.bin|xl\/drawings\/[^/]+\.(vml|xml)|xl\/drawings\/_rels\/.*|xl\/ctrlProps\/[^/]+\.xml)$/.test(f.name);
+        return /^(\[Content_Types\]\.xml|xl\/[^/]+\.xml|xl\/_rels\/.*|xl\/worksheets\/[^/]+\.xml|xl\/worksheets\/_rels\/.*|xl\/tables\/[^/]+\.xml|docProps\/core\.xml|xl\/vbaProject\.bin|xl\/drawings\/[^/]+\.(vml|xml)|xl\/drawings\/_rels\/.*|xl\/ctrlProps\/[^/]+\.xml)$/.test(slashes(f.name));
       },
     });
   } catch (e) {
@@ -90,6 +92,9 @@ function readZip(bytes: Uint8Array): Record<string, Uint8Array> {
     throw new WorkbookRejected("CORRUPT", `The workbook could not be opened as a zip package: ${(e as Error).message}`);
   }
 }
+
+/** Some programs write part names with "\\" for "/"; Excel opens those workbooks, so SI does. */
+const slashes = (name: string) => name.replace(/\\/g, "/");
 
 function listZipNames(bytes: Uint8Array): string[] {
   const names: string[] = [];
@@ -120,8 +125,8 @@ function normalizePath(p: string): string {
 }
 
 export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: number } = {}): Inventory {
-  const all = listZipNames(bytes);
-  const files = readZip(bytes);
+  const all = listZipNames(bytes).map(slashes);
+  const files = Object.fromEntries(Object.entries(readZip(bytes)).map(([n, b]) => [slashes(n), b]));
   const warnings: string[] = [];
   const macros = all.some((n) => /vbaProject\.bin$/i.test(n));
   if (macros) warnings.push("The workbook contains a VBA macro project. Its source was read as text and analysed; none of it was run.");
@@ -162,7 +167,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
       const id = Object.entries(tp.attrs).find(([k]) => local(k) === "id")?.[1];
       const tdoc = id && sheetRels[id] ? child(xmlOf(files, sheetRels[id].target), "table") : undefined;
       if (!tdoc) return [];
-      return [{ name: tdoc.attrs.displayName ?? tdoc.attrs.name ?? "Table", sheet: def.attrs.name, ref: tdoc.attrs.ref ?? "", columns: kids(child(tdoc, "tableColumns"), "tableColumn").map((c) => c.attrs.name), totalsRowCount: Number(tdoc.attrs.totalsRowCount ?? 0) }];
+      return [{ name: tdoc.attrs.displayName ?? tdoc.attrs.name ?? "Table", sheet: def.attrs.name, ref: tdoc.attrs.ref ?? "", columns: kids(child(tdoc, "tableColumns"), "tableColumn").map((c) => c.attrs.name), totalsRowCount: Number(tdoc.attrs.totalsRowCount ?? 0), ...(tdoc.attrs.headerRowCount === "0" ? { headless: true as const } : {}) }];
     });
   });
 
@@ -240,7 +245,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
     }));
     const merged = kids(child(doc, "mergeCells"), "mergeCell").map((m) => m.attrs.ref);
     const sheetRels = target ? rels(files, target) : {};
-    const tables = tableDefs.filter((t) => t.sheet === def.attrs.name).map(({ name, ref, columns, totalsRowCount }) => ({ name, ref, columns, ...(totalsRowCount ? { totalsRowCount } : {}) }));
+    const tables = tableDefs.filter((t) => t.sheet === def.attrs.name).map(({ name, ref, columns, totalsRowCount, headless }) => ({ name, ref, columns, ...(totalsRowCount ? { totalsRowCount } : {}), ...(headless ? { headless } : {}) }));
     cells.sort((a, b) => a.row - b.row || a.col - b.col);
     const used = cells.length ? rangeRef({ start: { row: Math.min(...cells.map((c) => c.row)), col: Math.min(...cells.map((c) => c.col)) }, end: { row: Math.max(...cells.map((c) => c.row)), col: Math.max(...cells.map((c) => c.col)) } }) : undefined;
     return {
@@ -455,7 +460,7 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
         else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: { err: (e as Error).message } });
       }
     }
-    detectRegions(s, workbook.definedNames);
+    detectRegions(s);
   }
   const dependencies = [...deps].map(([k, n]) => { const [from, to] = k.split("\u0000"); return { from, to, formulas: n }; });
   return { version: 1, source, workbook, sheets, formulas, dependencies, recompute };
@@ -594,7 +599,7 @@ export const formLabelText = (label: string) => label.replace(/\([^)]*\)/g, " ")
  * at most four cells, alternating label and value. Two such rows are needed before a sheet is read as a form: one
  * "Note: …" line is not a form. Such rows are never a table's header row.
  */
-function formRows(byRow: Map<number, CellInv[]>): Map<number, FormFieldInv[]> {
+function formRows(byRow: Map<number, CellInv[]>, edge: Edge): Map<number, FormFieldInv[]> {
   const out = new Map<number, FormFieldInv[]>();
   for (const [r, cells] of byRow) {
     const row = cells.filter((c) => c.value !== null && c.value !== "" || c.formula).sort((a, b) => a.col - b.col);
@@ -609,9 +614,9 @@ function formRows(byRow: Map<number, CellInv[]>): Map<number, FormFieldInv[]> {
       if (label) {
         const next = row[i + 1];
         const isLabel = next && typeof next.value === "string" && !next.formula && (FORM_LABEL.test(next.value) || (FORM_INLINE.test(next.value) && words(next.value)));
-        const value = next && next.col <= c.col + 3 && !isLabel ? next : undefined;
+        const value = next && next.col <= edge(c) + 3 && !isLabel ? next : undefined;
         if (value) i++;
-        fields.push({ label: formLabelText(label[1]), labelRef: c.ref, ref: value?.ref ?? cellRef({ row: c.row, col: c.col + 1 }), value: value?.value ?? null, ...(value?.formula ? { formula: value.formula } : {}), ...(SIGNOFF.test(label[1]) ? { signoff: true } : {}) });
+        fields.push({ label: formLabelText(label[1]), labelRef: c.ref, ref: value?.ref ?? cellRef({ row: c.row, col: edge(c) + 1 }), value: value?.value ?? null, ...(value?.formula ? { formula: value.formula } : {}), ...(SIGNOFF.test(label[1]) ? { signoff: true } : {}) });
       } else if (inline) {
         fields.push({ label: formLabelText(inline[1]), labelRef: c.ref, ref: c.ref, value: inline[2], inline: true, ...(SIGNOFF.test(inline[1]) ? { signoff: true } : {}) });
       } else { ok = false; break; }
@@ -620,27 +625,119 @@ function formRows(byRow: Map<number, CellInv[]>): Map<number, FormFieldInv[]> {
   }
   return out;
 }
+/** The last column a cell takes up on the sheet: its own, or that of the merged range it starts. */
+type Edge = (c: CellInv) => number;
+function edges(s: SheetInv): Edge {
+  const wide = new Map(s.merged.map((m) => parseRange(m)).filter((m) => m.end.col > m.start.col).map((m) => [`${m.start.row}:${m.start.col}`, m.end.col]));
+  for (const m of s.merged.map((x) => parseRange(x))) if (m.end.col > m.start.col) wide.set(`${m.end.row}:${m.start.col}`, m.end.col); // a tall heading, read on its last row
+  return (c) => wide.get(`${c.row}:${c.col}`) ?? c.col;
+}
+
+/**
+ * Labels with their value right beside them, whatever else is on the row: "TERMS | | DISCOUNT | 0". The value is a
+ * number, a formula, or a cell some formula reads by itself (a tax rate not filled in yet); beside "Label:" it may also
+ * be text, or nothing. Text beside text without a colon stays unread: either could be the label.
+ *
+ * They describe one document only when something says so: two labels with colons, or a labelled formula that adds up a
+ * table on the same sheet ("Subtotal | =SUM(F15:F23)"), with one label more.
+ */
+function besideLabels(s: SheetInv, byRow: Map<number, CellInv[]>, taken: (row: number, col: number) => boolean, edge: Edge): FormFieldInv[] {
+  const out: FormFieldInv[] = [], filled = (c: CellInv) => Boolean(c.formula) || (c.value !== null && c.value !== "");
+  const title = (t: string) => t.trim().toLowerCase() === s.name.trim().toLowerCase(); // the sheet's own heading, with a date beside it
+  const label = (c: CellInv) => typeof c.value === "string" && !c.formula && !title(c.value) && /[A-Za-z]/.test(c.value) && c.value.trim().split(/\s+/).length <= 8 && c.value.trim().length <= 60 && !/[.!?]$/.test(c.value.trim().replace(/\b(no|nos|ref|acct|dept|qty)\.$/i, "$1"));
+  const single = new Set<string>();
+  let sums = false;
+  const ranges: { row: number; col: number; to: number }[] = [];
+  for (const c of s.cells) if (c.formula) try { walk(parseFormula(c.formula), (x) => { if (x.k !== "ref" || (x.sheet && x.sheet !== s.name)) return; if (!x.end) single.add(`${x.start.row}:${x.start.col}`); }); } catch { /* reported with the formula */ }
+  for (const row of byRow.values()) {
+    const cells = row.filter(filled).sort((a, b) => a.col - b.col);
+    for (let i = 0; i < cells.length; i++) {
+      const c = cells[i];
+      if (!label(c) || taken(c.row, c.col)) continue;
+      const colon = FORM_LABEL.exec(String(c.value)), at = edge(c) + 1, next = cells[i + 1]?.col === at ? cells[i + 1] : undefined;
+      if (taken(c.row, at)) continue;
+      const number = next && (next.formula || typeof next.value === "number" || typeof next.value === "boolean");
+      if (!(number || (colon && (!next || !label(next) || !FORM_LABEL.test(String(next.value)))) || (!next && single.has(`${c.row}:${at}`)))) continue;
+      const text = formLabelText(colon ? colon[1] : String(c.value).trim());
+      if (!text) continue;
+      out.push({ label: text, labelRef: c.ref, ref: next?.ref ?? cellRef({ row: c.row, col: at }), value: next?.value ?? null, ...(next?.formula ? { formula: next.formula } : {}), ...(colon && SIGNOFF.test(text) ? { signoff: true } : {}) });
+      if (next) i++;
+      if (next?.formula) try { walk(parseFormula(next.formula), (x) => { if (x.k === "ref" && x.end && (!x.sheet || x.sheet === s.name)) ranges.push({ row: x.start.row, col: x.start.col, to: x.end.row }); }); } catch { /* reported with the formula */ }
+    }
+  }
+  sums = ranges.some((g) => s.regions.some((t) => g.row >= t.firstDataRow && g.to <= t.lastDataRow && g.col >= t.columns[0].col && g.col <= t.columns[t.columns.length - 1].col));
+  const colons = out.filter((f) => /:\s*$/.test(String(s.cells.find((c) => c.ref === f.labelRef)!.value))).length;
+  return colons >= 2 || (sums && out.length >= 2) || (s.form && out.length) ? out : [];
+}
 /** A label is a few words, not a sentence. */
 const words = (t: string) => (t.split(":")[0].trim().split(/\s+/).length <= 8);
 
-function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]) {
+const within = (c: CellInv, r: { start: { row: number; col: number }; end: { row: number; col: number } }) => c.row >= r.start.row && c.row <= r.end.row && c.col >= r.start.col && c.col <= r.end.col;
+/** Tables Excel marks on the sheet that hold entries and that SI did not read as they are marked: headings, first to last column. */
+export function unreadTables(s: SheetInv): SheetInv["tables"] {
+  return s.tables.filter((t) => {
+    const at = parseRange(t.ref);
+    if (!s.cells.some((c) => c.row > at.start.row && within(c, at) && !c.formula && c.value !== null && c.value !== "")) return false;
+    return !s.regions.some((r) => r.headerRow === at.start.row && r.columns[0].col <= at.start.col && r.columns[r.columns.length - 1].col >= at.end.col);
+  });
+}
+
+function detectRegions(s: SheetInv) {
+  scanRegions(s, []);
+  // Excel says where these tables are. The rest of the sheet is read again without them.
+  const headed = (t: SheetInv["tables"][number]) => { const at = parseRange(t.ref), heads = s.cells.filter((c) => c.row === at.start.row && within(c, at) && !c.formula && typeof c.value === "string" && c.value.trim()); return !t.headless && at.end.col > at.start.col && heads.length === at.end.col - at.start.col + 1; };
+  const marked = unreadTables(s).filter(headed);
+  if (!marked.length) return;
+  s.regions = []; s.labelled = []; s.blankRows = []; delete s.form; delete s.formCopies;
+  scanRegions(s, marked);
+}
+
+function scanRegions(s: SheetInv, marked: SheetInv["tables"]) {
+  const apart = marked.map((t) => parseRange(t.ref));
+  const all = new Set(s.cells.map((c) => c.row));
   const byRow = new Map<number, CellInv[]>();
-  for (const c of s.cells) { if (!byRow.has(c.row)) byRow.set(c.row, []); byRow.get(c.row)!.push(c); }
+  for (const c of s.cells) if (!apart.some((a) => within(c, a))) { if (!byRow.has(c.row)) byRow.set(c.row, []); byRow.get(c.row)!.push(c); }
   const maxRow = Math.max(0, ...byRow.keys());
   const consumed = new Set<number>();
+  // A heading merged across columns is one column when nothing sits under its covered part; otherwise it groups several.
+  const hollow = (h: CellInv) => [1, 2, 3].every((k) => !(byRow.get(h.row + k) ?? []).some((c) => c.col > h.col && c.col <= edge(h) && (c.formula || (c.value !== null && c.value !== ""))));
   const isHeaderCell = (c: CellInv) => c.type === "s" && !c.formula && typeof c.value === "string" && c.value.trim() !== "";
-  const formed = formRows(byRow);
+  const edge = edges(s);
+  for (const [i, a] of apart.entries()) {
+    const heads = s.cells.filter((c) => c.row === a.start.row && within(c, a)), totals = marked[i].totalsRowCount ?? 0;
+    // Rows left empty at the end of the table are room for more records.
+    const last = Math.max(...s.cells.filter((c) => c.row > a.start.row && c.row <= a.end.row - totals && within(c, a) && (c.formula || (c.value !== null && c.value !== ""))).map((c) => c.row));
+    if (!Number.isFinite(last)) continue;
+    const used = new Set<string>();
+    s.regions.push({ id: `${s.name}!${cellRef(a.start)}`, sheet: s.name, range: rangeRef({ start: a.start, end: { row: last, col: a.end.col } }), headerRow: a.start.row, firstDataRow: a.start.row + 1, lastDataRow: last, rowCount: last - a.start.row, columns: heads.sort((x, y) => x.col - y.col).map((h) => profileColumn(s, h, a.start.row + 1, last, used)), ...(totals ? { totalsRow: a.end.row } : {}) });
+  }
+  // Cells merged down over several rows. A heading is read on the last row it covers, beside the headings under a group.
+  const tall = s.merged.map((m) => parseRange(m)).filter((m) => m.end.row > m.start.row).map((m) => ({ ...m, cell: byRow.get(m.start.row)?.find((c) => c.col === m.start.col) })).filter((m) => m.cell && m.cell.value !== null && m.cell.value !== "");
+  const headsAt = (r: number) => {
+    const own = (byRow.get(r) ?? []).filter((c) => !tall.some((m) => m.start.row === r && m.start.col === c.col && isHeaderCell(c)));
+    return [...own, ...tall.filter((m) => m.end.row === r && isHeaderCell(m.cell!) && !consumed.has(m.start.row) && !own.some((c) => c.col === m.start.col)).map((m) => ({ ...m.cell!, row: r }))];
+  };
+  /** The heading merged over a column and its neighbours, one row up: "Q1" over "Plan" and "Actual". */
+  const group = (h: CellInv, heads: CellInv[]) => {
+    const g = (byRow.get(h.row - 1) ?? []).find((c) => isHeaderCell(c) && c.col <= h.col && edge(c) >= h.col && edge(c) > c.col);
+    return g && !heads.every((x) => x.col >= g.col && x.col <= edge(g)) ? String(g.value).trim() : null;
+  };
+  const formed = formRows(byRow, edge);
   const form = formed.size >= 2 ? formed : new Map<number, FormFieldInv[]>();
   for (let r = 1; r <= maxRow; r++) {
     if (form.has(r)) continue;
-    const row = (byRow.get(r) ?? []).filter((c) => !consumed.has(c.row));
+    if (consumed.has(r)) continue;
+    let row = headsAt(r);
+    // Headings two rows tall, with other cells (a timeline's day numbers) beside their lower half: the headings stand alone.
+    const high = row.filter((c) => tall.some((m) => m.end.row === r && m.start.col === c.col && m.cell!.value === c.value)).map((c) => c.col);
+    if (high.length > 1) row = row.filter((c) => isHeaderCell(c) || (c.col >= Math.min(...high) && c.col <= Math.max(...high)));
     const allHeads = row.filter(isHeaderCell);
     if (allHeads.length < 2 || allHeads.length < row.length) continue;
     // Each contiguous run of headers is a candidate: a calculator puts its input table and its results side by side
     // on one row, separated by an empty column. A run beside another must have at least two rows of data.
     const sorted = [...allHeads].sort((a, b) => a.col - b.col);
     const runs: CellInv[][] = [];
-    for (const h of sorted) { const last = runs[runs.length - 1]; if (last && h.col === last[last.length - 1].col + 1) last.push(h); else runs.push([h]); }
+    for (const h of sorted) { const last = runs[runs.length - 1]; if (last && (h.col === last[last.length - 1].col + 1 || (h.col === edge(last[last.length - 1]) + 1 && hollow(last[last.length - 1])))) last.push(h); else runs.push([h]); }
     let regionLast = r;
     for (const heads of runs) {
       if (heads.length < 2) continue;
@@ -654,7 +751,9 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
       let last = r;
       for (let rr = r + 1; rr <= maxRow; rr++) {
         const inSpan = (byRow.get(rr) ?? []).filter((c) => c.col >= start && c.col <= end);
-        if (!inSpan.length || form.get(rr)?.some((f) => f.signoff)) break;
+        if (form.get(rr)?.some((f) => f.signoff)) break;
+        // An empty row under cells merged down from a record above belongs to that record.
+        if (!inSpan.length) { if (tall.some((m) => m.start.row > r && m.start.row < rr && m.end.row >= rr && m.start.col >= start && m.start.col <= end)) continue; break; }
         last = rr;
       }
       if (runs.length > 1 && last - r < 2) continue;
@@ -664,14 +763,22 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
       const totalsRow = last - r >= 2 && isTotalsRow(byRow.get(last) ?? [], start, end, r + 1, last - 1) ? last : undefined;
       if (totalsRow) last -= 1;
       const used = new Set<string>();
-      const columns: ColumnProfile[] = heads.sort((a, b) => a.col - b.col).map((h) => profileColumn(s, h, r + 1, last, used));
-      s.regions.push({ id: `${s.name}!${cellRef({ row: r, col: start })}`, sheet: s.name, range: rangeRef({ start: { row: r, col: start }, end: { row: last, col: end } }), headerRow: r, firstDataRow: r + 1, lastDataRow: last, rowCount: last - r, columns, ...(totalsRow ? { totalsRow } : {}) });
+      // Two columns with one name under different group headings carry the group's name: "Q1 Actual", "Q2 Actual".
+      const plain = (h: CellInv) => String(h.value).trim().toLowerCase();
+      const named = heads.map((h) => { const g = heads.some((x) => x !== h && plain(x) === plain(h)) ? group(h, heads) : null; return g ? { ...h, value: `${g} ${String(h.value).trim()}` } : h; });
+      const spans = tall.filter((m) => m.start.row > r && m.start.row <= last && cols.includes(m.start.col) && s.cells.some((c) => c.row > m.start.row && c.row <= Math.min(m.end.row, last) && cols.includes(c.col) && (c.formula || (c.value !== null && c.value !== "")))).map((m) => ({ col: m.start.col, range: rangeRef({ start: m.start, end: m.end }), value: m.cell!.value }));
+      const columns: ColumnProfile[] = named.sort((a, b) => a.col - b.col).map((h) => profileColumn(s, h, r + 1, last, used));
+      s.regions.push({ id: `${s.name}!${cellRef({ row: r, col: start })}`, sheet: s.name, range: rangeRef({ start: { row: r, col: start }, end: { row: last, col: end } }), headerRow: r, firstDataRow: r + 1, lastDataRow: last, rowCount: last - r, columns, ...(totalsRow ? { totalsRow } : {}), ...(spans.length ? { spans } : {}) });
     }
     for (let rr = r; rr <= regionLast && regionLast > r; rr++) consumed.add(rr);
   }
   // Labelled values: a text label immediately left of a value or formula, outside every region.
   if (form.size) s.form = [...form].filter(([r]) => !consumed.has(r)).sort((a, b) => a[0] - b[0]).flatMap(([, f]) => f);
   if (s.form && s.form.length < 2) delete s.form;
+  const inTable = (row: number, col: number) => s.regions.some((t) => row >= t.headerRow && row <= (t.totalsRow ?? t.lastDataRow) && col >= t.columns[0].col && col <= t.columns[t.columns.length - 1].col);
+  const known = new Set((s.form ?? []).flatMap((f) => [f.labelRef, f.ref]));
+  const beside = besideLabels(s, byRow, (row, col) => inTable(row, col) || known.has(cellRef({ row, col })), edge);
+  if (beside.length) s.form = [...(s.form ?? []), ...beside].map((f) => ({ f, at: parseCell(f.labelRef) })).sort((a, b) => a.at.row - b.at.row || a.at.col - b.at.col).map((x) => x.f);
   // The same form filled in more than once down one sheet: every copy starts with the first label and repeats the
   // labels at the same offsets. Only then is it one form repeated; otherwise the labels stay one form.
   if (s.form) {
@@ -687,12 +794,24 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
     if (consumed.has(r) || (s.form && form.has(r))) continue;
     for (const c of row) {
       if (!isHeaderCell(c)) continue;
-      const right = row.filter((x) => x.col > c.col && x.col <= c.col + 3 && !isHeaderCell(x)).sort((a, b) => a.col - b.col)[0];
+      const right = row.filter((x) => x.col > c.col && x.col <= edge(c) + 3 && !isHeaderCell(x)).sort((a, b) => a.col - b.col)[0];
       if (right) s.labelled.push({ label: String(c.value), labelRef: c.ref, ref: right.ref, ...(right.formula ? { formula: right.formula } : {}), value: right.value });
     }
   }
-  for (let r = 1; r < maxRow; r++) if (!byRow.has(r)) s.blankRows.push(r);
-  void names;
+  for (let r = 1; r < Math.max(0, ...all); r++) if (!all.has(r)) s.blankRows.push(r);
+  // Several tables on one sheet: the text alone above each one says which is which.
+  if (s.regions.length > 1) for (const t of s.regions) {
+    const first = t.columns[0].col, last = t.columns[t.columns.length - 1].col;
+    for (const row of [t.headerRow - 1, t.headerRow - 2]) {
+      const over = s.cells.filter((c) => c.row === row && (c.formula || (c.value !== null && c.value !== "")) && c.col <= last && edge(c) >= first);
+      if (!over.length) continue;
+      const c = over[0], text = String(c.value).trim().replace(/\s+/g, " ");
+      const taken = s.regions.some((o) => o !== t && row >= o.headerRow && row <= (o.totalsRow ?? o.lastDataRow) && c.col >= o.columns[0].col && c.col <= o.columns[o.columns.length - 1].col);
+      if (over.length === 1 && !c.formula && typeof c.value === "string" && /[A-Za-z]/.test(text) && !/:\s*$/.test(text) && text.length <= 40 && words(text) && !taken && !s.form?.some((f) => f.labelRef === c.ref || f.ref === c.ref)) t.title = { ref: c.ref, text };
+      break;
+    }
+  }
+  if (marked.length) s.regions.sort((a, b) => a.headerRow - b.headerRow || a.columns[0].col - b.columns[0].col);
 }
 
 /**
@@ -728,7 +847,7 @@ function profileColumn(s: SheetInv, h: CellInv, first: number, last: number, use
   const byKey = new Map(s.cells.filter((c) => c.col === h.col).map((c) => [c.row, c]));
   for (let r = first; r <= last; r++) cells.push(byKey.get(r));
   const counts = { number: 0, string: 0, boolean: 0, date: 0, error: 0, blank: 0, formula: 0 };
-  const formulas = new Map<string, { count: number; example: string; ref: string }>();
+  const formulas = new Map<string, { count: number; example: string; ref: string; refs: string[] }>();
   const seen = new Map<string, string[]>();
   const original = new Map<string, string>();
   const nums: number[] = [];
@@ -740,8 +859,8 @@ function profileColumn(s: SheetInv, h: CellInv, first: number, last: number, use
       counts.formula++;
       try {
         const key = r1c1(parseFormula(c.formula), c);
-        const f = formulas.get(key) ?? { count: 0, example: c.formula, ref: c.ref };
-        f.count++; formulas.set(key, f);
+        const f = formulas.get(key) ?? { count: 0, example: c.formula, ref: c.ref, refs: [] };
+        f.count++; f.refs.push(c.ref); formulas.set(key, f);
       } catch { /* parse errors are reported with the formula */ }
     }
     if (c.value === null || c.value === "") continue;
@@ -790,6 +909,7 @@ function profileColumn(s: SheetInv, h: CellInv, first: number, last: number, use
     cells: { first: cellRef({ row: first, col: h.col }), last: cellRef({ row: last, col: h.col }) },
     counts, distinct: seen.size, duplicates,
     ...(dominant ? { dominantFormula: { r1c1: dominant[0], example: dominant[1].example, exampleRef: dominant[1].ref, count: dominant[1].count } } : {}),
+    ...(formulas.size > 1 ? { otherFormulas: [...formulas].filter(([k]) => k !== dominant[0]).map(([k, f]) => ({ r1c1: k, example: f.example, refs: f.refs })) } : {}),
     constantsInFormulaColumn, numericText, dateText, spellings, typeOutliers, format: fmt, ...(validation ? { validation } : {}),
     samples: populated.slice(0, 5).map((c) => c!.value),
     ...(nums.length ? { min: Math.min(...nums), max: Math.max(...nums) } : {}),

@@ -1,31 +1,31 @@
 # 80 accounting workbooks: what SI can turn into software, and what stops it
 
-Measured 2026-12-22, after records were told apart from totals; the first run (2026-12-21) is kept as
-`benchmark/accounting/results-653686f.json`. Every number is in [evaluation/accounting-results.md](evaluation/accounting-results.md), with one
-row per workbook; the files behind it are in `benchmark/accounting/`.
+Measured 2026-12-22, after labelled values became fields. Earlier runs are kept: `results-653686f.json` (first) and
+`results-340ace1.json` (after records were told apart from totals), in `benchmark/accounting/`. Every number is in
+[evaluation/accounting-results.md](evaluation/accounting-results.md), one row per workbook. A second, broader set of 298
+templates is in [SPREADSHEET-BENCHMARK.md](SPREADSHEET-BENCHMARK.md).
 
 ## The answer
 
-Of 80 real accounting templates published by Microsoft, SI turns **1** into an application that carries the whole
-process (a bill list, which calculates nothing). For **1** more, an invoice, it reproduces every calculation, checked
-with changed inputs, but loses the address lines. It builds 2 others that match their data and are not worth having.
-It refuses the other **76** and says why.
+Of 80 real accounting templates published by Microsoft, SI now builds **21** (was 4). **18** of them calculate, and all
+18 give the workbook's figures when their inputs are changed: none is wrong. The other 3 only keep records. SI refuses
+**59** and says why.
 
-SI is not ready to be offered for accounting spreadsheets in general. What it now does reliably is refuse. Before this
-work it would have built 25 of the 80; its own verification rejected 14 of those, and accepted at least one that was
-wrong.
+Seventeen of the 18 are invoices; the other is a credit note. SI built 17 of the 27 invoicing templates and none of the
+ledgers, statements, budgets or payroll sheets. Where it builds, the calculations are right but the application is not
+complete: names and addresses typed as plain text are not brought over. SI says so, in a question that does not block.
 
 | Step | Workbooks |
 |---|---:|
 | Discovered | 80 |
 | Accessible, each a different file | 80 (76 distinct designs) |
 | Read without error | 80 |
-| Structure read, with nothing SI knows it misread or left behind | 36 |
-| Reconstructable: no calculation lost, no blocking question | 4 |
-| Generated and passing their own tests | 4 |
-| Match the workbook by measurement | 4 |
-| …and calculate something | 1 |
-| Carry the whole process, by inspection | 1 |
+| Structure read, with nothing SI knows it misread or left behind | 50 |
+| Reconstructable: no calculation lost, no blocking question | 21 |
+| Generated and passing their own tests | 21 |
+| Match the workbook by measurement | 21 |
+| …and calculate something, right with changed inputs | 18 |
+| Carry everything, by inspection (5 inspected) | 2 |
 
 These are templates with sample data, by one publisher, that share a house style (74 of 80 use Excel tables, 28 use
 `SUBTOTAL`, none has macros). They are real workbooks but not customer workbooks, and no owner has judged the results.
@@ -40,7 +40,7 @@ The search also returned 12 that are not accounting at all; they are kept, and l
 - **Numbers people typed were dropped**, among them the invoice number on 13 invoices.
 - **An application passed SI's own verification and was wrong** (ms-acct-27). Its totals were blank, and verification
   excused the difference because migration had blanked a value they read. Only the changed-inputs test exposed it.
-  That workbook is refused, for its invoice number only; its totals are now right (below). But the excuse in `factory/pipeline.ts` is still too broad: it applies to a column, not
+  It now builds and is right with changed inputs. But the excuse in `factory/pipeline.ts` is still too broad: it applies to a column, not
   to the record that was converted.
 - No file whose name starts with a digit could be built, and a sheet with a column called "Credit note" crashed the
   migration. Calculated dates were shown as day numbers (46,377). All fixed.
@@ -64,55 +64,79 @@ definitions and formulas, never words such as "Total".
 - Questions that block fell from 709 to 427.
 - **ms-acct-27, checked with changed inputs** by answering its one question as an owner might. Before: 13 records, 2 of 11
   figures wrong (subtotal and total). After: 10 records, 0 of 11 wrong. It is not counted as built: without that answer
-  SI still refuses it, because the invoice number would be lost.
+  SI still refused it, because the invoice number would be lost. (The second fix resolved that.)
 - Still refused on purpose: a subtotal with more records below it, and two-column lists, where "Fuel, 90" after a
   subtotal looks just like "Tax, 5%".
 - One gate became stricter: amounts typed as text ("$550.00") now count as numbers that must not be lost.
 
+## Second fix: labelled values are fields of their document
+
+"Subtotal | 1,650" or "Tax rate | 5%" beside a table is now a field of the invoice, typed or calculated, when the sheet
+shows it is a document: a labelled formula there adds up one of its tables, or two labels end in a colon. No word list
+is used. The rule is `besideLabels` in `engine/inspect.ts`.
+
+What happened to the 22 workbooks this was meant for:
+
+| Result | Workbooks |
+|---|---|
+| Built, every figure right with changed inputs (16) | 06, 07, 08, 10, 11, 15, 25, 27, 30, 35, 39, 40, 47, 49, 57, 80 |
+| Refused: the total (F25) has no label | 46 |
+| Refused: a row of labels and entries SI finds no place for | 56, 65 |
+| Refused: the rows of a date or balance column hold different formulas | 19 |
+| The same, and a total SI cannot place (C4) | 69 |
+| Refused: subtotal and total cost over a table with no entries (C16, C19) | 71 |
+
+68, not one of the 22, now builds too. 41, 43, 50 and 73 moved from "no records found" to a specific question.
+
+Three checks were added, and they block. Each closes a way SI could have built something wrong without saying so:
+
+- **A column whose rows hold different formulas.** SI used to take one for all. It now asks which holds for a new record.
+- **An Excel table SI did not read as one**, and **rows of three or more texts with no place** in the application.
+- **A value merged over several rows**: does it belong to each? See the other benchmark.
+
+One or two loose texts are listed in a question that does not block. All 21 applications carry that question.
+
+Acceptance, checked: no test workbook scores lower. Two score higher, which is a change: job costing now has all 5 of
+its tables (was 4) and 31 of 33 calculations (was 29), and the new column check finds one more planted error in it and
+one in sales commission. "Nothing that is not a label beside a value becomes a field" is tested with fixtures; it has
+not been checked by eye across all the templates.
+
 ## What is missing
 
-Counted over the 76 not built; most need several.
+Counted over the 59 not built; most need several.
 
 | Capability | Workbooks |
 |---|---:|
-| Work out single results: totals, tax, balance due, dates, the same value shown again | 69 |
-| Find the tables, blocks and labelled values it misses | 44 |
+| Work out single results: totals, balance due, dates, the same value shown again | 51 |
 | Compute `SUBTOTAL`, and names that hold a formula | 32 |
+| Find the tables, blocks and labelled values it misses | 30 |
+| An owner's answer: which formula holds for a mixed column | 19 |
 | Running balances and other ordered steps | 12 |
-| Other functions (`PMT`, `RANK.EQ`, `MROUND`, `DAYS360`…) | 4 |
+| Other functions (`PMT`, `RANK.EQ`, `MROUND`, `DAYS360`) | 4 |
 | Lookups | 3 |
+| An owner's answer: does a merged value belong to each row | 2 |
 
-The first two together free **up to 37** of the 76, and the first three **up to 61**. These are upper bounds: fixing one
-thing can uncover another. More workbooks need "labelled values" than before (44, was 34) because tax rates and discounts
-were hidden among the lines.
+The first three together free **up to 34** of the 59. These are upper bounds: fixing one thing can uncover another.
 
-**Next: labelled values as fields of their document.** In 22 of the 76, every cell still open has its label right beside
-it, already found by SI: "Subtotal", "Tax rate", "Discount", "Invoice #". SI turns such cells into fields, and calculates
-them, only when enough labels on the sheet end in a colon. That is why ms-acct-27 and 63 work and their siblings do not.
-The machinery exists; what it accepts as a label is too narrow. The 22: 06, 07, 08, 10, 11, 15, 19, 25, 27, 30, 35, 39,
-40, 46, 47, 49, 56, 57, 65, 69, 71, 80.
+**Next: `SUBTOTAL` and named formulas.** They stand in the way of 32 workbooks here and 127 of the broader 298, and what
+they must compute is defined exactly. Single results need more workbooks but are several problems, not one. Ordered
+calculations ([ORDERED-CALCULATIONS.md](ORDERED-CALCULATIONS.md)) matter to 12 here and 16 there, and free none alone.
 
-Acceptance: those 22 raise no question about these cells or say exactly why; every one that builds is right with changed
-inputs; no test workbook changes; nothing that is not a label beside a value becomes a field. After it, `SUBTOTAL` and
-named formulas, then measure again. Ordered calculations ([ORDERED-CALCULATIONS.md](ORDERED-CALCULATIONS.md)) matter to 12
-workbooks and free none alone, so they are not next.
-
-Layout matters more than it should: ms-acct-30 and 63 are 87% the same workbook, and SI builds one and refuses the
-other.
-
-SI cannot yet notice **words** left behind (the address lines above, a to-do list beside a shopping list): a heading, an
-instruction and an entry look alike. Two of the four applications lose text this way without a warning. An invoice
-number is shown as 123,456,789, and a bill's stored password is shown to everyone who can read it.
+Known faults in what is built: an invoice number is shown as 1,234,567; empty invoice lines become blank records; a
+second list's button reads "Add … line 2"; times are shown as numbers; a bill's stored password is shown to everyone who
+can read it.
 
 ## How it was measured
 
 - SI's normal path, with no code for any single workbook. No blocking question was answered on an owner's behalf.
 - **Saved values**: the generated application's figures against those Excel saved.
-- **Changed inputs**: every number a person types is changed in a copy; LibreOffice, which shares no code with SI,
+- **Changed inputs**: every number (not date or text) a person types is changed in a copy; LibreOffice, which shares no code with SI,
   recalculates it; the same numbers go into a new installation of the application; every figure is compared. A cell on
-  which LibreOffice disagrees with Excel *before* the change is left out, as are figures that depend on today's date.
-- **Inspection**: the four applications were opened in a browser and compared with their workbooks by the engineer.
-- "Structure read with nothing SI knows it misread" is SI's own view. The 32 workbooks in it that were not built have not
+  which LibreOffice disagrees with Excel *before* the change is left out. Figures that depend on today's date are compared
+  too, since both work them out today.
+- **Inspection**: five applications were opened in a browser and compared with their workbooks by the engineer: 10 and
+  23 on this version, 17, 62 and 63 on the first. The other 16 were measured only.
+- "Structure read with nothing SI knows it misread" is SI's own view. The 29 workbooks in it that were not built have not
   been checked by hand.
 
 Repeat it (Node 26, LibreOffice; about a minute), with a folder outside the repository:

@@ -73,7 +73,7 @@ export interface FieldModel {
   required: boolean;
   identifier?: boolean;
   reference?: { entity: string; field: string };
-  calc?: { expr: SpecExpr; formula: string; exampleRef: string; volatile: boolean; explain: string };
+  calc?: { expr: SpecExpr; formula: string; exampleRef: string; volatile: boolean; explain: string; /** Cells of the column that hold a different rule. */ except?: string[] };
   overrides?: string[];
   source: {
     sheet: string; column: string; header: string; range: string;
