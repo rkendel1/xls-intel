@@ -1,0 +1,2192 @@
+{
+  "generator": "spreadsheet-intelligence-factory/5 (feltkit 0.6.11, appboundry 1.18.0)",
+  "at": "2026-12-22T02:33:54.556Z",
+  "results": [
+    {
+      "slug": "job-costing",
+      "analysisMs": 236,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 31279,
+        "sheets": 6,
+        "hiddenSheets": [],
+        "formulas": 424,
+        "checked": 413,
+        "matched": 413,
+        "volatileNotCompared": 11,
+        "asOfSave": {
+          "savedAt": "2026-12-21T17:19:20.000Z",
+          "checked": 11,
+          "matched": 11,
+          "differ": 0
+        },
+        "mismatches": {
+          "cachedError": 0,
+          "engineError": 0,
+          "differentValue": 0
+        },
+        "mismatchSamples": [],
+        "notEvaluated": 0,
+        "unsupportedFunctions": [],
+        "parseErrors": 0,
+        "volatile": 11,
+        "crossSheetFormulas": 199,
+        "namedRanges": 3,
+        "tables": 2,
+        "validations": 4,
+        "conditionalFormats": 4,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 3,
+        "warnings": []
+      },
+      "score": {
+        "entities": {
+          "expected": 5,
+          "found": 5,
+          "partial": 0
+        },
+        "entityFalsePositives": [],
+        "relationships": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 33,
+          "found": 30,
+          "partial": 3
+        },
+        "parameters": {
+          "expected": 5,
+          "found": 3,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 2,
+          "found": 2,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 3,
+          "found": 3,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 13,
+          "found": 11,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 2,
+          "found": 0,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 3,
+          "found": 3,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 2,
+          "found": 2,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 9,
+          "found": 9,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 8,
+          "engineQuestions": 20,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [
+          "Overhead is worked out differently on 1 of 11 rows of Jobs (=ROUND((J2+K2)*OverheadRate,2) in L2, but =ROUND((J9+K9)*0.12,2) in L9). Which holds for a new job?",
+          "Dashboard shows results the application would not calculate: B9, B10, B13. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?",
+          "2 numbers typed on Settings would not be brought into the application: SI found no record, form or setting they belong to. Build it without them, or hold it?"
+        ],
+        "decidedByEvaluation": [
+          {
+            "question": "Overhead is worked out differently on 1 of 11 rows of Jobs (=ROUND((J2+K2)*OverheadRate,2) in L2, but =ROUND((J9+K9)*0.12,2) in L9). Which holds for a new job?",
+            "choice": "Always =ROUND((J2+K2)*OverheadRate,2)"
+          },
+          {
+            "question": "Dashboard shows results the application would not calculate: B9, B10, B13. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?",
+            "choice": "Build without these results; the application does not show them"
+          },
+          {
+            "question": "2 numbers typed on Settings would not be brought into the application: SI found no record, form or setting they belong to. Build it without them, or hold it?",
+            "choice": "Build without these numbers"
+          }
+        ],
+        "entities": 5,
+        "steps": [
+          "typecheck=0",
+          "build=0"
+        ],
+        "migrationPlan": {
+          "records": 97,
+          "flagged": 7,
+          "expectations": 398
+        },
+        "tests": {
+          "passed": 5,
+          "failed": 0,
+          "names": [
+            "✔ migrated records compute what the workbook computed",
+            "✔ roles: viewers read only; editors write but do not remove or import",
+            "✔ rules hold for new records: required, lists, references and unique identifiers",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
+            "✔ settings drive the rules; overrides are explicit and owners-only"
+          ]
+        },
+        "migration": [
+          {
+            "entity": "job",
+            "added": 12,
+            "skipped": 0
+          },
+          {
+            "entity": "timesheet",
+            "added": 40,
+            "skipped": 0
+          },
+          {
+            "entity": "material",
+            "added": 28,
+            "skipped": 0
+          },
+          {
+            "entity": "changeOrder",
+            "added": 10,
+            "skipped": 0
+          },
+          {
+            "entity": "setting",
+            "added": 7,
+            "skipped": 0
+          }
+        ],
+        "verification": {
+          "ok": true,
+          "summary": {
+            "verified": 423,
+            "partial": 11,
+            "unverified": 1,
+            "difference": 2,
+            "approved-change": 11
+          },
+          "critical": [],
+          "differences": [
+            {
+              "subject": "Timesheets Timesheets!41 weekEnding",
+              "ref": "Timesheets!K41",
+              "expected": {
+                "err": "#VALUE!"
+              },
+              "actual": 1,
+              "note": "needs your review: migration converted timesheet.date from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Dashboard: 46266 labourHours",
+              "ref": "Dashboard!C18",
+              "expected": 76,
+              "actual": 91.5,
+              "note": "needs your review: migration converted timesheet.hours, timesheet.date from text, and the workbook computed with the text"
+            }
+          ],
+          "groups": [
+            {
+              "status": "approved-change",
+              "kind": "migration",
+              "reason": "migrated as the approved assumptions say",
+              "count": 7,
+              "examples": [
+                "Jobs Jobs!3: Overhead override kept from Jobs!L3",
+                "Jobs Jobs!9: Overhead at Jobs!L9 had a rule of its own (=ROUND((J9+K9)*0.12,2)); worked out like the others, as decided",
+                "Jobs Jobs!11: Margin % override kept from Jobs!Q11"
+              ]
+            },
+            {
+              "status": "approved-change",
+              "kind": "calculation",
+              "reason": "kept as a recorded override",
+              "count": 4,
+              "examples": [
+                "Jobs J-1002 overhead",
+                "Jobs J-1008 overhead",
+                "Jobs J-1010 margin2"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "calculation",
+              "reason": "needs your review: migration converted a value from text, and the workbook computed with the text; the application applies the approved rule to the converted value",
+              "count": 1,
+              "examples": [
+                "Timesheets Timesheets!41 weekEnding"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "report",
+              "reason": "needs your review: migration converted timesheet.hours, timesheet.date from text, and the workbook computed with the text",
+              "count": 1,
+              "examples": [
+                "Dashboard: 46266 labourHours"
+              ]
+            },
+            {
+              "status": "partial",
+              "kind": "calculation",
+              "reason": "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same",
+              "count": 10,
+              "examples": [
+                "Change Orders CO-01 daysOpen",
+                "Change Orders CO-02 daysOpen",
+                "Change Orders CO-03 daysOpen"
+              ]
+            },
+            {
+              "status": "partial",
+              "kind": "report",
+              "reason": "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same",
+              "count": 1,
+              "examples": [
+                "Dashboard: As at"
+              ]
+            },
+            {
+              "status": "unverified",
+              "kind": "behaviour",
+              "reason": "the workbook holds no users; owner/editor/viewer were approved as an assumption",
+              "count": 1,
+              "examples": [
+                "Who may do what in your business (roles were assumed, not observed)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "matches the workbook",
+              "count": 383,
+              "examples": [
+                "Jobs J-1001 approvedCos",
+                "Jobs J-1001 revisedContract",
+                "Jobs J-1001 labourCost"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "report",
+              "reason": "matches the workbook",
+              "count": 24,
+              "examples": [
+                "Dashboard: 46204 label",
+                "Dashboard: 46204 labourHours",
+                "Dashboard: 46204 labourCost"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "migration",
+              "reason": "matches the workbook",
+              "count": 5,
+              "examples": [
+                "Jobs: 12 of 12 workbook rows present",
+                "Timesheets: 40 of 40 workbook rows present",
+                "Materials: 28 of 28 workbook rows present"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
+              "count": 5,
+              "examples": [
+                "Jobs: application computes what the approved specification computes (132 values, 12 records)",
+                "Timesheets: application computes what the approved specification computes (200 values, 40 records)",
+                "Materials: application computes what the approved specification computes (56 values, 28 records)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "behaviour",
+              "reason": "generated behaviour test, run against the artifact",
+              "count": 5,
+              "examples": [
+                "migrated records compute what the workbook computed",
+                "roles: viewers read only; editors write but do not remove or import",
+                "rules hold for new records: required, lists, references and unique identifiers"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "runtime",
+              "reason": "module sha256 91f3c815705ef7b1…, environment production",
+              "count": 1,
+              "examples": [
+                "Application answers on AppBoundry"
+              ]
+            }
+          ]
+        }
+      },
+      "stats": {
+        "observed": 56,
+        "inferred": 34,
+        "proposed": 20,
+        "unknowns": 20
+      }
+    },
+    {
+      "slug": "inventory-purchasing",
+      "analysisMs": 188,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 32714,
+        "sheets": 6,
+        "hiddenSheets": [
+          "Lists"
+        ],
+        "formulas": 376,
+        "checked": 349,
+        "matched": 324,
+        "volatileNotCompared": 27,
+        "asOfSave": {
+          "savedAt": "2026-12-21T17:19:21.000Z",
+          "checked": 27,
+          "matched": 27,
+          "differ": 0
+        },
+        "mismatches": {
+          "cachedError": 25,
+          "engineError": 0,
+          "differentValue": 0
+        },
+        "mismatchSamples": [
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E2",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "House Blend Beans 1kg",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E3",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Swiss Water Decaf 1kg",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E4",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Single Origin Ethiopia 1kg",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E5",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Full Cream Milk 2L",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E6",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Barista Oat Milk 1L",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E7",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Barista Almond Milk 1L",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E8",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "House Blend Beans 1kg",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E9",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Swiss Water Decaf 1kg",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E10",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "8oz Double Wall Cup (ctn 1000)",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E11",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "12oz Double Wall Cup (ctn 1000)",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E12",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "90mm Sip Lid (ctn 1000)",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Purchase Orders",
+            "ref": "E13",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Full Cream Milk 2L",
+            "kind": "cached-error"
+          }
+        ],
+        "notEvaluated": 0,
+        "unsupportedFunctions": [],
+        "parseErrors": 0,
+        "volatile": 27,
+        "crossSheetFormulas": 181,
+        "namedRanges": 4,
+        "tables": 1,
+        "validations": 7,
+        "conditionalFormats": 4,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 1,
+        "warnings": []
+      },
+      "score": {
+        "entities": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "entityFalsePositives": [
+          "list (Lists A1:C8, 7 rows)"
+        ],
+        "relationships": {
+          "expected": 5,
+          "found": 2,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 27,
+          "found": 22,
+          "partial": 5
+        },
+        "parameters": {
+          "expected": 3,
+          "found": 1,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 2,
+          "found": 1,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 12,
+          "found": 9,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 8,
+          "found": 7,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 8,
+          "engineQuestions": 16,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [
+          "Stock Summary shows results the application would not calculate: B6, B9, B10, C20. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?"
+        ],
+        "decidedByEvaluation": [
+          {
+            "question": "Stock Summary shows results the application would not calculate: B6, B9, B10, C20. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?",
+            "choice": "Build without these results; the application does not show them"
+          }
+        ],
+        "entities": 5,
+        "steps": [
+          "typecheck=0",
+          "build=0"
+        ],
+        "migrationPlan": {
+          "records": 97,
+          "flagged": 5,
+          "expectations": 341
+        },
+        "tests": {
+          "passed": 5,
+          "failed": 0,
+          "names": [
+            "✔ migrated records compute what the workbook computed",
+            "✔ roles: viewers read only; editors write but do not remove or import",
+            "✔ rules hold for new records: required, lists, references and unique identifiers",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
+            "✔ settings drive the rules; overrides are explicit and owners-only"
+          ]
+        },
+        "migration": [
+          {
+            "entity": "item",
+            "added": 18,
+            "skipped": 0
+          },
+          {
+            "entity": "purchaseOrder",
+            "added": 25,
+            "skipped": 0
+          },
+          {
+            "entity": "movement",
+            "added": 40,
+            "skipped": 0
+          },
+          {
+            "entity": "supplier",
+            "added": 7,
+            "skipped": 0
+          },
+          {
+            "entity": "list",
+            "added": 7,
+            "skipped": 0
+          }
+        ],
+        "verification": {
+          "ok": true,
+          "summary": {
+            "verified": 316,
+            "partial": 27,
+            "unverified": 1,
+            "difference": 45,
+            "approved-change": 6
+          },
+          "critical": [],
+          "differences": [
+            {
+              "subject": "Items CLN-TAB-100 onOrder",
+              "ref": "Items!J14",
+              "expected": 12,
+              "actual": 0,
+              "note": "needs your review: migration converted movement.qty from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Items CLN-TAB-100 available",
+              "ref": "Items!K14",
+              "expected": 28,
+              "actual": 16,
+              "note": "needs your review: migration converted movement.qty from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Items CUP-12OZ-DW-2 onHand",
+              "ref": "Items!I19",
+              "expected": 10,
+              "actual": 0,
+              "note": "needs your review: migration converted movement.qty from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Items CUP-12OZ-DW-2 onOrder",
+              "ref": "Items!J19",
+              "expected": 12,
+              "actual": 0,
+              "note": "needs your review: migration converted movement.qty from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Items CUP-12OZ-DW-2 available",
+              "ref": "Items!K19",
+              "expected": 22,
+              "actual": 0,
+              "note": "needs your review: migration converted movement.qty from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Items CUP-12OZ-DW-2 stockValue",
+              "ref": "Items!N19",
+              "expected": 720,
+              "actual": 0,
+              "note": "needs your review: migration converted movement.qty from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Items CUP-12OZ-DW-2 lastReceived",
+              "ref": "Items!O19",
+              "expected": 46326,
+              "actual": 0,
+              "note": "needs your review: migration converted movement.date from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Purchase Orders Purchase Orders!2 description",
+              "ref": "Purchase Orders!E2",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "House Blend Beans 1kg",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"House Blend Beans 1kg\", and so does the application"
+            },
+            {
+              "subject": "Purchase Orders Purchase Orders!3 description",
+              "ref": "Purchase Orders!E3",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Swiss Water Decaf 1kg",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Swiss Water Decaf 1kg\", and so does the application"
+            },
+            {
+              "subject": "Purchase Orders Purchase Orders!4 description",
+              "ref": "Purchase Orders!E4",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Single Origin Ethiopia 1kg",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Single Origin Ethiopia 1kg\", and so does the application"
+            },
+            {
+              "subject": "Purchase Orders Purchase Orders!5 description",
+              "ref": "Purchase Orders!E5",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Full Cream Milk 2L",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Full Cream Milk 2L\", and so does the application"
+            },
+            {
+              "subject": "Purchase Orders Purchase Orders!6 description",
+              "ref": "Purchase Orders!E6",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Barista Oat Milk 1L",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Barista Oat Milk 1L\", and so does the application"
+            }
+          ],
+          "groups": [
+            {
+              "status": "approved-change",
+              "kind": "migration",
+              "reason": "migrated as the approved assumptions say",
+              "count": 5,
+              "examples": [
+                "Items Items!19: Duplicate CUP-12OZ-DW at Items row 19: migrated as CUP-12OZ-DW-2",
+                "Purchase Orders Purchase Orders!21: Unit Cost override kept from Purchase Orders!G21",
+                "Movements Movements!24: Qty \"12\" stored as text at Movements!D24, migrated as 12"
+              ]
+            },
+            {
+              "status": "approved-change",
+              "kind": "calculation",
+              "reason": "kept as a recorded override",
+              "count": 1,
+              "examples": [
+                "Purchase Orders Purchase Orders!21 unitCost"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "calculation",
+              "reason": "needs your review: the file's saved value is an error (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives a value, and so does the application",
+              "count": 25,
+              "examples": [
+                "Purchase Orders Purchase Orders!2 description",
+                "Purchase Orders Purchase Orders!3 description",
+                "Purchase Orders Purchase Orders!4 description"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "report",
+              "reason": "needs your review: migration converted a value from text, and the workbook computed with the text",
+              "count": 11,
+              "examples": [
+                "Stock Summary: Coffee ofValue",
+                "Stock Summary: Milk ofValue",
+                "Stock Summary: Cups & Lids stockValue"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "calculation",
+              "reason": "needs your review: migration converted a value from text, and the workbook computed with the text; the application applies the approved rule to the converted value",
+              "count": 9,
+              "examples": [
+                "Items CLN-TAB-100 onOrder",
+                "Items CLN-TAB-100 available",
+                "Items CUP-12OZ-DW-2 onHand"
+              ]
+            },
+            {
+              "status": "partial",
+              "kind": "calculation",
+              "reason": "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same",
+              "count": 25,
+              "examples": [
+                "Purchase Orders Purchase Orders!2 late",
+                "Purchase Orders Purchase Orders!3 late",
+                "Purchase Orders Purchase Orders!4 late"
+              ]
+            },
+            {
+              "status": "partial",
+              "kind": "report",
+              "reason": "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same",
+              "count": 2,
+              "examples": [
+                "Stock Summary: Late PO lines",
+                "Stock Summary: Slow movers (no issue in 90 days)"
+              ]
+            },
+            {
+              "status": "unverified",
+              "kind": "behaviour",
+              "reason": "the workbook holds no users; owner/editor/viewer were approved as an assumption",
+              "count": 1,
+              "examples": [
+                "Who may do what in your business (roles were assumed, not observed)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "matches the workbook",
+              "count": 281,
+              "examples": [
+                "Items BEAN-HOUSE-1KG onHand",
+                "Items BEAN-HOUSE-1KG onOrder",
+                "Items BEAN-HOUSE-1KG available"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "report",
+              "reason": "matches the workbook",
+              "count": 19,
+              "examples": [
+                "Stock Summary: Coffee activeSkus",
+                "Stock Summary: Coffee stockValue",
+                "Stock Summary: Coffee unitsOnOrder"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "migration",
+              "reason": "matches the workbook",
+              "count": 5,
+              "examples": [
+                "Items: 18 of 18 workbook rows present",
+                "Purchase Orders: 25 of 25 workbook rows present",
+                "Movements: 40 of 40 workbook rows present"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
+              "count": 5,
+              "examples": [
+                "Items: application computes what the approved specification computes (126 values, 18 records)",
+                "Purchase Orders: application computes what the approved specification computes (175 values, 25 records)",
+                "Movements: application computes what the approved specification computes (40 values, 40 records)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "behaviour",
+              "reason": "generated behaviour test, run against the artifact",
+              "count": 5,
+              "examples": [
+                "migrated records compute what the workbook computed",
+                "roles: viewers read only; editors write but do not remove or import",
+                "rules hold for new records: required, lists, references and unique identifiers"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "runtime",
+              "reason": "module sha256 d6cf98c00451ee49…, environment production",
+              "count": 1,
+              "examples": [
+                "Application answers on AppBoundry"
+              ]
+            }
+          ]
+        }
+      },
+      "stats": {
+        "observed": 48,
+        "inferred": 24,
+        "proposed": 14,
+        "unknowns": 16
+      }
+    },
+    {
+      "slug": "service-scheduling",
+      "analysisMs": 161,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 28790,
+        "sheets": 5,
+        "hiddenSheets": [],
+        "formulas": 432,
+        "checked": 320,
+        "matched": 320,
+        "volatileNotCompared": 112,
+        "asOfSave": {
+          "savedAt": "2026-12-21T17:19:21.000Z",
+          "checked": 112,
+          "matched": 112,
+          "differ": 0
+        },
+        "mismatches": {
+          "cachedError": 0,
+          "engineError": 0,
+          "differentValue": 0
+        },
+        "mismatchSamples": [],
+        "notEvaluated": 0,
+        "unsupportedFunctions": [],
+        "parseErrors": 0,
+        "volatile": 112,
+        "crossSheetFormulas": 372,
+        "namedRanges": 4,
+        "tables": 1,
+        "validations": 6,
+        "conditionalFormats": 3,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 0,
+        "warnings": []
+      },
+      "score": {
+        "entities": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "entityFalsePositives": [
+          "schedule (Schedule A1:O21, 20 rows)"
+        ],
+        "relationships": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 33,
+          "found": 19,
+          "partial": 14
+        },
+        "parameters": {
+          "expected": 4,
+          "found": 2,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 3,
+          "found": 1,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 1,
+          "found": 0,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 12,
+          "found": 8,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 3,
+          "found": 0,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 11,
+          "found": 11,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 9,
+          "engineQuestions": 25,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [
+          "What does Client ID (=Clients!A2) mean in business terms? It could not be mapped to the table's fields.",
+          "What does Client Name (=Clients!B2) mean in business terms? It could not be mapped to the table's fields.",
+          "What does Plan (=Clients!F2) mean in business terms? It could not be mapped to the table's fields.",
+          "What does Next Due (=IF(D2=\"\",\"\",WORKDAY(IF(E2=\"M\",EDATE(IF(F2=0,Clients!G2,F2),D2),IF(F2=0,Clients!G2,F2)+7*D2)-1,1,Holidays))) mean in business terms? It could not be mapped to the table's fields.",
+          "What does Due Status (=IF(Clients!I2<>\"Active\",\"Inactive\",IF(G2=\"\",\"No plan\",_xlfn.IFS(H2<-GraceDays,\"OVERDUE\",H2<0,\"Due now\",H2<=7,\"Due soon\",TRUE(),\"Scheduled\")))) mean in business terms? It could not be mapped to the table's fields.",
+          "What does Tenure (months) (=IFERROR(DATEDIF(Clients!G2,TODAY(),\"m\"),\"\")) mean in business terms? It could not be mapped to the table's fields.",
+          "What does Tech Name (=IFERROR(INDEX(Setup!$I$8:$I$11,MATCH(Clients!H2,Setup!$H$8:$H$11,0)),\"Unassigned\")) mean in business terms? It could not be mapped to the table's fields.",
+          "Dashboard shows results the application would not calculate: B11, B12. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?",
+          "Dashboard works out 26 results the application would leave out or keep as a fixed value: A15 (Technician), B15 (Active clients), C15 (Overdue), D15 (Completed this month), A16, B16, C16, D16, and 18 more. Build the application without calculating them, or hold it?",
+          "8 numbers typed on Setup would not be brought into the application: SI found no record, form or setting they belong to. Build it without them, or hold it?"
+        ],
+        "decidedByEvaluation": [
+          {
+            "question": "What does Client ID (=Clients!A2) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "What does Client Name (=Clients!B2) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "What does Plan (=Clients!F2) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "What does Next Due (=IF(D2=\"\",\"\",WORKDAY(IF(E2=\"M\",EDATE(IF(F2=0,Clients!G2,F2),D2),IF(F2=0,Clients!G2,F2)+7*D2)-1,1,Holidays))) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "What does Due Status (=IF(Clients!I2<>\"Active\",\"Inactive\",IF(G2=\"\",\"No plan\",_xlfn.IFS(H2<-GraceDays,\"OVERDUE\",H2<0,\"Due now\",H2<=7,\"Due soon\",TRUE(),\"Scheduled\")))) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "What does Tenure (months) (=IFERROR(DATEDIF(Clients!G2,TODAY(),\"m\"),\"\")) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "What does Tech Name (=IFERROR(INDEX(Setup!$I$8:$I$11,MATCH(Clients!H2,Setup!$H$8:$H$11,0)),\"Unassigned\")) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "Dashboard shows results the application would not calculate: B11, B12. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?",
+            "choice": "Build without these results; the application does not show them"
+          },
+          {
+            "question": "Dashboard works out 26 results the application would leave out or keep as a fixed value: A15 (Technician), B15 (Active clients), C15 (Overdue), D15 (Completed this month), A16, B16, C16, D16, and 18 more. Build the application without calculating them, or hold it?",
+            "choice": "Build without calculating these results"
+          },
+          {
+            "question": "8 numbers typed on Setup would not be brought into the application: SI found no record, form or setting they belong to. Build it without them, or hold it?",
+            "choice": "Build without these numbers"
+          }
+        ],
+        "entities": 5,
+        "steps": [
+          "typecheck=0",
+          "build=0"
+        ],
+        "migrationPlan": {
+          "records": 88,
+          "flagged": 6,
+          "expectations": 257
+        },
+        "tests": {
+          "passed": 5,
+          "failed": 0,
+          "names": [
+            "✔ migrated records compute what the workbook computed",
+            "✔ roles: viewers read only; editors write but do not remove or import",
+            "✔ rules hold for new records: required, lists, references and unique identifiers",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
+            "✔ settings drive the rules; overrides are explicit and owners-only"
+          ]
+        },
+        "migration": [
+          {
+            "entity": "schedule",
+            "added": 20,
+            "skipped": 0
+          },
+          {
+            "entity": "client",
+            "added": 20,
+            "skipped": 0
+          },
+          {
+            "entity": "visit",
+            "added": 39,
+            "skipped": 0
+          },
+          {
+            "entity": "setupPlanCode",
+            "added": 5,
+            "skipped": 0
+          },
+          {
+            "entity": "setupTechId",
+            "added": 4,
+            "skipped": 0
+          }
+        ],
+        "verification": {
+          "ok": true,
+          "summary": {
+            "verified": 193,
+            "partial": 86,
+            "unverified": 1,
+            "difference": 2,
+            "approved-change": 6
+          },
+          "critical": [],
+          "differences": [
+            {
+              "subject": "Schedule Schedule!2 lastCompleted",
+              "ref": "Schedule!F2",
+              "expected": 46370,
+              "actual": 46374,
+              "note": "needs your review: migration converted visit.visitDate from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Visits V2637 month",
+              "ref": "Visits!J38",
+              "expected": "18/12/2026",
+              "actual": "2026-12",
+              "note": "needs your review: migration converted visit.visitDate from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            }
+          ],
+          "groups": [
+            {
+              "status": "approved-change",
+              "kind": "migration",
+              "reason": "migrated as the approved assumptions say",
+              "count": 6,
+              "examples": [
+                "Schedule Schedule!18: Plan PREM is not a known setup (unlinked)",
+                "Clients Clients!13: Start Date \"15th March 2026\" at Clients!G13 is not a date that can be read without guessing; left blank for review; Start Date missing at Clients!G13",
+                "Clients Clients!18: Plan PREM is not a known setup (unlinked)"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "calculation",
+              "reason": "needs your review: migration converted a value from text, and the workbook computed with the text; the application applies the approved rule to the converted value",
+              "count": 2,
+              "examples": [
+                "Schedule Schedule!2 lastCompleted",
+                "Visits V2637 month"
+              ]
+            },
+            {
+              "status": "partial",
+              "kind": "calculation",
+              "reason": "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same",
+              "count": 80,
+              "examples": [
+                "Schedule Schedule!2 daysUntilDue",
+                "Schedule Schedule!2 missed90d",
+                "Schedule Schedule!2 visitsYtd"
+              ]
+            },
+            {
+              "status": "partial",
+              "kind": "report",
+              "reason": "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same",
+              "count": 6,
+              "examples": [
+                "Dashboard: As of",
+                "Dashboard: Due in next 7 days",
+                "Dashboard: Missed visits (last 30 days)"
+              ]
+            },
+            {
+              "status": "unverified",
+              "kind": "behaviour",
+              "reason": "the workbook holds no users; owner/editor/viewer were approved as an assumption",
+              "count": 1,
+              "examples": [
+                "Who may do what in your business (roles were assumed, not observed)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "matches the workbook",
+              "count": 175,
+              "examples": [
+                "Schedule Schedule!2 interval",
+                "Schedule Schedule!2 unit",
+                "Schedule Schedule!3 interval"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "migration",
+              "reason": "matches the workbook",
+              "count": 5,
+              "examples": [
+                "Schedule: 20 of 20 workbook rows present",
+                "Clients: 20 of 20 workbook rows present",
+                "Visits: 39 of 39 workbook rows present"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
+              "count": 5,
+              "examples": [
+                "Schedule: application computes what the approved specification computes (140 values, 20 records)",
+                "Clients: application computes what the approved specification computes (0 values, 20 records)",
+                "Visits: application computes what the approved specification computes (117 values, 39 records)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "behaviour",
+              "reason": "generated behaviour test, run against the artifact",
+              "count": 5,
+              "examples": [
+                "migrated records compute what the workbook computed",
+                "roles: viewers read only; editors write but do not remove or import",
+                "rules hold for new records: required, lists, references and unique identifiers"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "report",
+              "reason": "matches the workbook",
+              "count": 2,
+              "examples": [
+                "Dashboard: Overdue clients",
+                "Dashboard: Avg minutes per completed visit"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "runtime",
+              "reason": "module sha256 c1a65252d915c706…, environment production",
+              "count": 1,
+              "examples": [
+                "Application answers on AppBoundry"
+              ]
+            }
+          ]
+        }
+      },
+      "stats": {
+        "observed": 54,
+        "inferred": 24,
+        "proposed": 19,
+        "unknowns": 25
+      }
+    },
+    {
+      "slug": "sales-commission",
+      "analysisMs": 212,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 31889,
+        "sheets": 6,
+        "hiddenSheets": [
+          "2025 Plan"
+        ],
+        "formulas": 603,
+        "checked": 595,
+        "matched": 558,
+        "volatileNotCompared": 8,
+        "asOfSave": {
+          "savedAt": "2026-12-21T17:19:22.000Z",
+          "checked": 8,
+          "matched": 8,
+          "differ": 0
+        },
+        "mismatches": {
+          "cachedError": 37,
+          "engineError": 0,
+          "differentValue": 0
+        },
+        "mismatchSamples": [
+          {
+            "sheet": "Deals",
+            "ref": "D2",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Tomas Reyes",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D3",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Hannah Brooks",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D4",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Leila Haddad",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D5",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Bianca Moretti",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D6",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Bianca Moretti",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D7",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Owen Gallagher",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D8",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Bianca Moretti",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D9",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Marcus Webb",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D10",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Leila Haddad",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D11",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Leila Haddad",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D12",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Bianca Moretti",
+            "kind": "cached-error"
+          },
+          {
+            "sheet": "Deals",
+            "ref": "D13",
+            "cached": {
+              "err": "#NAME?"
+            },
+            "computed": "Owen Gallagher",
+            "kind": "cached-error"
+          }
+        ],
+        "notEvaluated": 0,
+        "unsupportedFunctions": [],
+        "parseErrors": 0,
+        "volatile": 8,
+        "crossSheetFormulas": 420,
+        "namedRanges": 4,
+        "tables": 1,
+        "validations": 6,
+        "conditionalFormats": 3,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 1,
+        "warnings": []
+      },
+      "score": {
+        "entities": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "entityFalsePositives": [
+          "commissionCalc (Commission Calc A1:Q25, 24 rows)",
+          "x2025Plan (2025 Plan A3:B8, 5 rows)"
+        ],
+        "relationships": {
+          "expected": 3,
+          "found": 3,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 40,
+          "found": 22,
+          "partial": 18
+        },
+        "parameters": {
+          "expected": 8,
+          "found": 6,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 2,
+          "found": 1,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 9,
+          "found": 9,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 2,
+          "found": 1,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 11,
+          "found": 10,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 9,
+          "engineQuestions": 24,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [
+          "Credited Value is worked out differently on 1 of 37 rows of Deals (=IF(I2=\"Closed Won\",IF(G2=\"Renewal\",H2*RenewalCredit,H2),0) in L2, but =IF(I32=\"Closed Won\",IF(G32=\"Renewal\",H32*0.5,H32),0) in L32). Which holds for a new deal?",
+          "What does Tier Rate (=VLOOKUP(H2,Tiers,2,TRUE())) mean in business terms? It could not be mapped to the table's fields.",
+          "What does Tier (=INDEX('Plan Rates'!$C$4:$C$8,MATCH(H2,'Plan Rates'!$A$4:$A$8,1))) mean in business terms? It could not be mapped to the table's fields.",
+          "Summary shows results the application would not calculate: C13, D13, E13, F13, G13, B15 (Top rep (attainment)), B16, B17, and 1 more. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?",
+          "Summary works out 32 results the application would leave out or keep as a fixed value: C6 (R01), D6 (R01), E6 (R01), F6 (R01), C7 (R02), D7 (R02), E7 (R02), F7 (R02), and 24 more. Build the application without calculating them, or hold it?"
+        ],
+        "decidedByEvaluation": [
+          {
+            "question": "Credited Value is worked out differently on 1 of 37 rows of Deals (=IF(I2=\"Closed Won\",IF(G2=\"Renewal\",H2*RenewalCredit,H2),0) in L2, but =IF(I32=\"Closed Won\",IF(G32=\"Renewal\",H32*0.5,H32),0) in L32). Which holds for a new deal?",
+            "choice": "Always =IF(I2=\"Closed Won\",IF(G2=\"Renewal\",H2*RenewalCredit,H2),0)"
+          },
+          {
+            "question": "What does Tier Rate (=VLOOKUP(H2,Tiers,2,TRUE())) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "What does Tier (=INDEX('Plan Rates'!$C$4:$C$8,MATCH(H2,'Plan Rates'!$A$4:$A$8,1))) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "Summary shows results the application would not calculate: C13, D13, E13, F13, G13, B15 (Top rep (attainment)), B16, B17, and 1 more. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?",
+            "choice": "Build without these results; the application does not show them"
+          },
+          {
+            "question": "Summary works out 32 results the application would leave out or keep as a fixed value: C6 (R01), D6 (R01), E6 (R01), F6 (R01), C7 (R02), D7 (R02), E7 (R02), F7 (R02), and 24 more. Build the application without calculating them, or hold it?",
+            "choice": "Build without calculating these results"
+          }
+        ],
+        "entities": 6,
+        "steps": [
+          "typecheck=0",
+          "build=0"
+        ],
+        "migrationPlan": {
+          "records": 83,
+          "flagged": 6,
+          "expectations": 500
+        },
+        "tests": {
+          "passed": 5,
+          "failed": 0,
+          "names": [
+            "✔ migrated records compute what the workbook computed",
+            "✔ roles: viewers read only; editors write but do not remove or import",
+            "✔ rules hold for new records: required, lists, references and unique identifiers",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
+            "✔ settings drive the rules; overrides are explicit and owners-only"
+          ]
+        },
+        "migration": [
+          {
+            "entity": "deal",
+            "added": 37,
+            "skipped": 0
+          },
+          {
+            "entity": "rep",
+            "added": 7,
+            "skipped": 0
+          },
+          {
+            "entity": "commissionCalc",
+            "added": 24,
+            "skipped": 0
+          },
+          {
+            "entity": "planRatesAttainmentFrom",
+            "added": 5,
+            "skipped": 0
+          },
+          {
+            "entity": "planRatesProductLine",
+            "added": 5,
+            "skipped": 0
+          },
+          {
+            "entity": "x2025Plan",
+            "added": 5,
+            "skipped": 0
+          }
+        ],
+        "verification": {
+          "ok": true,
+          "summary": {
+            "verified": 485,
+            "partial": 7,
+            "unverified": 1,
+            "difference": 40,
+            "approved-change": 8
+          },
+          "critical": [],
+          "differences": [
+            {
+              "subject": "Deals D-26001 repName",
+              "ref": "Deals!D2",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Tomas Reyes",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Tomas Reyes\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26002 repName",
+              "ref": "Deals!D3",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Hannah Brooks",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Hannah Brooks\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26003 repName",
+              "ref": "Deals!D4",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Leila Haddad",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Leila Haddad\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26004 repName",
+              "ref": "Deals!D5",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Bianca Moretti",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Bianca Moretti\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26005 repName",
+              "ref": "Deals!D6",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Bianca Moretti",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Bianca Moretti\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26006 repName",
+              "ref": "Deals!D7",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Owen Gallagher",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Owen Gallagher\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26007 repName",
+              "ref": "Deals!D8",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Bianca Moretti",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Bianca Moretti\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26008 repName",
+              "ref": "Deals!D9",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Marcus Webb",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Marcus Webb\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26009 repName",
+              "ref": "Deals!D10",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Leila Haddad",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Leila Haddad\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26010 repName",
+              "ref": "Deals!D11",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Leila Haddad",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Leila Haddad\", and so does the application"
+            },
+            {
+              "subject": "Deals D-26010 creditedValue",
+              "ref": "Deals!L11",
+              "expected": "42250",
+              "actual": 42250,
+              "note": "needs your review: migration converted deal.dealValue from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Deals D-26011 repName",
+              "ref": "Deals!D12",
+              "expected": {
+                "err": "#NAME?"
+              },
+              "actual": "Bianca Moretti",
+              "note": "needs your review: the file's saved value is {\"err\":\"#NAME?\"} (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives \"Bianca Moretti\", and so does the application"
+            }
+          ],
+          "groups": [
+            {
+              "status": "approved-change",
+              "kind": "migration",
+              "reason": "migrated as the approved assumptions say",
+              "count": 6,
+              "examples": [
+                "Deals Deals!11: Deal Value \"42250\" stored as text at Deals!H11, migrated as 42250",
+                "Deals Deals!19: Rep ID R08 is not a known reps (unlinked)",
+                "Deals Deals!25: Duplicate D-26023 at Deals row 25: migrated as D-26023-2"
+              ]
+            },
+            {
+              "status": "approved-change",
+              "kind": "calculation",
+              "reason": "kept as a recorded override",
+              "count": 2,
+              "examples": [
+                "Deals D-26030 creditedValue",
+                "Commission Calc Commission Calc!19 totalPayable"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "calculation",
+              "reason": "needs your review: the file's saved value is an error (the program that last saved it could not compute this formula); recomputing the workbook's own formula gives a value, and so does the application",
+              "count": 37,
+              "examples": [
+                "Deals D-26001 repName",
+                "Deals D-26002 repName",
+                "Deals D-26003 repName"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "calculation",
+              "reason": "needs your review: migration converted a value from text, and the workbook computed with the text; the application applies the approved rule to the converted value",
+              "count": 3,
+              "examples": [
+                "Deals D-26010 creditedValue",
+                "Commission Calc Commission Calc!11 creditedBookings",
+                "Commission Calc Commission Calc!11 attainment"
+              ]
+            },
+            {
+              "status": "partial",
+              "kind": "calculation",
+              "reason": "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same",
+              "count": 7,
+              "examples": [
+                "Reps R01 tenureYrs",
+                "Reps R02 tenureYrs",
+                "Reps R03 tenureYrs"
+              ]
+            },
+            {
+              "status": "unverified",
+              "kind": "behaviour",
+              "reason": "the workbook holds no users; owner/editor/viewer were approved as an assumption",
+              "count": 1,
+              "examples": [
+                "Who may do what in your business (roles were assumed, not observed)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "matches the workbook",
+              "count": 451,
+              "examples": [
+                "Deals D-26001 quarter",
+                "Deals D-26001 creditedValue",
+                "Deals D-26001 spiff"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "report",
+              "reason": "matches the workbook",
+              "count": 16,
+              "examples": [
+                "Summary: R01 rep",
+                "Summary: R01 payableYtd",
+                "Summary: R02 rep"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "migration",
+              "reason": "matches the workbook",
+              "count": 6,
+              "examples": [
+                "Deals: 37 of 37 workbook rows present",
+                "Reps: 7 of 7 workbook rows present",
+                "Commission Calc: 24 of 24 workbook rows present"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
+              "count": 6,
+              "examples": [
+                "Deals: application computes what the approved specification computes (222 values, 37 records)",
+                "Reps: application computes what the approved specification computes (14 values, 7 records)",
+                "Commission Calc: application computes what the approved specification computes (264 values, 24 records)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "behaviour",
+              "reason": "generated behaviour test, run against the artifact",
+              "count": 5,
+              "examples": [
+                "migrated records compute what the workbook computed",
+                "roles: viewers read only; editors write but do not remove or import",
+                "rules hold for new records: required, lists, references and unique identifiers"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "runtime",
+              "reason": "module sha256 6467428f120ce4f9…, environment production",
+              "count": 1,
+              "examples": [
+                "Application answers on AppBoundry"
+              ]
+            }
+          ]
+        }
+      },
+      "stats": {
+        "observed": 61,
+        "inferred": 33,
+        "proposed": 19,
+        "unknowns": 24
+      }
+    },
+    {
+      "slug": "ar-payments",
+      "analysisMs": 144,
+      "compatibility": {
+        "format": "xlsx",
+        "bytes": 32224,
+        "sheets": 5,
+        "hiddenSheets": [],
+        "formulas": 499,
+        "checked": 424,
+        "matched": 424,
+        "volatileNotCompared": 75,
+        "asOfSave": {
+          "savedAt": "2026-12-21T17:19:22.000Z",
+          "checked": 75,
+          "matched": 75,
+          "differ": 0
+        },
+        "mismatches": {
+          "cachedError": 0,
+          "engineError": 0,
+          "differentValue": 0
+        },
+        "mismatchSamples": [],
+        "notEvaluated": 0,
+        "unsupportedFunctions": [],
+        "parseErrors": 0,
+        "volatile": 75,
+        "crossSheetFormulas": 330,
+        "namedRanges": 5,
+        "tables": 1,
+        "validations": 4,
+        "conditionalFormats": 4,
+        "macros": false,
+        "externalLinks": 0,
+        "overridesFound": 2,
+        "warnings": []
+      },
+      "score": {
+        "entities": {
+          "expected": 5,
+          "found": 5,
+          "partial": 0
+        },
+        "entityFalsePositives": [],
+        "relationships": {
+          "expected": 4,
+          "found": 4,
+          "partial": 0
+        },
+        "calculations": {
+          "expected": 37,
+          "found": 27,
+          "partial": 10
+        },
+        "parameters": {
+          "expected": 4,
+          "found": 2,
+          "partial": 0
+        },
+        "workflows": {
+          "expected": 2,
+          "found": 1,
+          "partial": 0
+        },
+        "overrides": {
+          "expected": 2,
+          "found": 2,
+          "partial": 0
+        },
+        "dataIssues": {
+          "expected": 16,
+          "found": 11,
+          "partial": 0
+        },
+        "hidden": {
+          "expected": 2,
+          "found": 0,
+          "partial": 0
+        },
+        "namedRanges": {
+          "expected": 5,
+          "found": 5,
+          "partial": 0
+        },
+        "tables": {
+          "expected": 1,
+          "found": 1,
+          "partial": 0
+        },
+        "advanced": {
+          "expected": 6,
+          "found": 6,
+          "partial": 0
+        },
+        "ambiguities": {
+          "expected": 9,
+          "engineQuestions": 21,
+          "note": "not matched automatically: free text"
+        }
+      },
+      "factory": {
+        "blocking": [
+          "What does Collections Stage (=IF(G2<=SmallBalance,\"Clear\",VLOOKUP(_xlfn.MAXIFS(Invoices!$O$2:$O$200,Invoices!$C$2:$C$200,A2),Dunning,2,TRUE()))) mean in business terms? It could not be mapped to the table's fields.",
+          "Aging Summary shows results the application would not calculate: B9, C9, D9, B16, C17 (Bellbird Cafe Group), B22. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?",
+          "Aging Summary works out 16 results the application would leave out or keep as a fixed value: D5 (0-30), D6 (31-60), D7 (61-90), D8 (90+), A25 (Collections stage), B25 (Customers), A26, B26, and 8 more. Build the application without calculating them, or hold it?",
+          "1 number typed on Settings would not be brought into the application: SI found no record, form or setting they belong to. Build it without them, or hold it?"
+        ],
+        "decidedByEvaluation": [
+          {
+            "question": "What does Collections Stage (=IF(G2<=SmallBalance,\"Clear\",VLOOKUP(_xlfn.MAXIFS(Invoices!$O$2:$O$200,Invoices!$C$2:$C$200,A2),Dunning,2,TRUE()))) mean in business terms? It could not be mapped to the table's fields.",
+            "choice": "Keep today's values; people type new ones in"
+          },
+          {
+            "question": "Aging Summary shows results the application would not calculate: B9, C9, D9, B16, C17 (Bellbird Cafe Group), B22. SI could not map them to the application's records, forms or reports. Build the application without these results, or hold it until they can be reproduced?",
+            "choice": "Build without these results; the application does not show them"
+          },
+          {
+            "question": "Aging Summary works out 16 results the application would leave out or keep as a fixed value: D5 (0-30), D6 (31-60), D7 (61-90), D8 (90+), A25 (Collections stage), B25 (Customers), A26, B26, and 8 more. Build the application without calculating them, or hold it?",
+            "choice": "Build without calculating these results"
+          },
+          {
+            "question": "1 number typed on Settings would not be brought into the application: SI found no record, form or setting they belong to. Build it without them, or hold it?",
+            "choice": "Build without these numbers"
+          }
+        ],
+        "entities": 5,
+        "steps": [
+          "typecheck=0",
+          "build=0"
+        ],
+        "migrationPlan": {
+          "records": 95,
+          "flagged": 8,
+          "expectations": 445
+        },
+        "tests": {
+          "passed": 5,
+          "failed": 0,
+          "names": [
+            "✔ migrated records compute what the workbook computed",
+            "✔ roles: viewers read only; editors write but do not remove or import",
+            "✔ rules hold for new records: required, lists, references and unique identifiers",
+            "✔ workflow: only allowed steps, by the people allowed to take them, once complete; work can be returned; locked work stays locked",
+            "✔ settings drive the rules; overrides are explicit and owners-only"
+          ]
+        },
+        "migration": [
+          {
+            "entity": "customer",
+            "added": 14,
+            "skipped": 0
+          },
+          {
+            "entity": "invoice",
+            "added": 37,
+            "skipped": 0
+          },
+          {
+            "entity": "payment",
+            "added": 33,
+            "skipped": 0
+          },
+          {
+            "entity": "settingsTerm",
+            "added": 5,
+            "skipped": 0
+          },
+          {
+            "entity": "settingsDaysOverdueFrom",
+            "added": 6,
+            "skipped": 0
+          }
+        ],
+        "verification": {
+          "ok": true,
+          "summary": {
+            "verified": 331,
+            "partial": 139,
+            "unverified": 1,
+            "difference": 9,
+            "approved-change": 10
+          },
+          "critical": [],
+          "differences": [
+            {
+              "subject": "Customers C001 openBalance",
+              "ref": "Customers!G2",
+              "expected": 7141.75,
+              "actual": 140.25,
+              "note": "needs your review: migration converted payment.amount from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Customers C001 overLimit",
+              "ref": "Customers!I2",
+              "expected": "OVER",
+              "actual": "",
+              "note": "needs your review: migration converted payment.amount from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Invoices INV-2405 paid",
+              "ref": "Invoices!J6",
+              "expected": 0,
+              "actual": 7001.5,
+              "note": "needs your review: migration converted payment.amount from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Invoices INV-2405 balance",
+              "ref": "Invoices!L6",
+              "expected": 7001.5,
+              "actual": 0,
+              "note": "needs your review: migration converted payment.amount from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Payments PMT-7730 daysToPay",
+              "ref": "Payments!H32",
+              "expected": "",
+              "actual": -46215,
+              "note": "needs your review: migration converted payment.date from text, and the workbook computed with the text; the application applies the approved rule to the converted value"
+            },
+            {
+              "subject": "Aging Summary: Total receivables (all balances)",
+              "ref": "Aging Summary!B11",
+              "expected": 27921.5,
+              "actual": 20920,
+              "note": "needs your review: migration converted payment.amount from text, and the workbook computed with the text"
+            },
+            {
+              "subject": "Aging Summary: Average days to pay",
+              "ref": "Aging Summary!B14",
+              "expected": 25.4,
+              "actual": -1466.2,
+              "note": "needs your review: migration converted payment.date from text, and the workbook computed with the text"
+            },
+            {
+              "subject": "Aging Summary: Largest debtor",
+              "ref": "Aging Summary!B17",
+              "expected": "Bellbird Cafe Group",
+              "actual": "Harrowgate Real Estate",
+              "note": "needs your review: migration converted payment.amount from text, and the workbook computed with the text"
+            },
+            {
+              "subject": "Aging Summary: Customers over credit limit",
+              "ref": "Aging Summary!B18",
+              "expected": 1,
+              "actual": 0,
+              "note": "needs your review: migration converted payment.amount from text, and the workbook computed with the text"
+            }
+          ],
+          "groups": [
+            {
+              "status": "approved-change",
+              "kind": "migration",
+              "reason": "migrated as the approved assumptions say",
+              "count": 8,
+              "examples": [
+                "Customers Customers!11: Terms blank at Customers!C11: review",
+                "Invoices Invoices!27: Due Date override kept from Invoices!I27",
+                "Invoices Invoices!33: Duplicate INV-2431 at Invoices row 33: migrated as INV-2431-2"
+              ]
+            },
+            {
+              "status": "approved-change",
+              "kind": "calculation",
+              "reason": "kept as a recorded override",
+              "count": 2,
+              "examples": [
+                "Invoices INV-2426 dueDate",
+                "Invoices INV-2435 balance"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "calculation",
+              "reason": "needs your review: migration converted a value from text, and the workbook computed with the text; the application applies the approved rule to the converted value",
+              "count": 5,
+              "examples": [
+                "Customers C001 openBalance",
+                "Customers C001 overLimit",
+                "Invoices INV-2405 paid"
+              ]
+            },
+            {
+              "status": "difference",
+              "kind": "report",
+              "reason": "needs your review: migration converted a value from text, and the workbook computed with the text",
+              "count": 4,
+              "examples": [
+                "Aging Summary: Total receivables (all balances)",
+                "Aging Summary: Average days to pay",
+                "Aging Summary: Largest debtor"
+              ]
+            },
+            {
+              "status": "partial",
+              "kind": "calculation",
+              "reason": "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same",
+              "count": 125,
+              "examples": [
+                "Customers C001 oldestInvoiceDays",
+                "Customers C002 oldestInvoiceDays",
+                "Customers C003 oldestInvoiceDays"
+              ]
+            },
+            {
+              "status": "partial",
+              "kind": "report",
+              "reason": "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same",
+              "count": 14,
+              "examples": [
+                "Aging Summary: 0-30 invoices",
+                "Aging Summary: 0-30 amount",
+                "Aging Summary: 31-60 invoices"
+              ]
+            },
+            {
+              "status": "unverified",
+              "kind": "behaviour",
+              "reason": "the workbook holds no users; owner/editor/viewer were approved as an assumption",
+              "count": 1,
+              "examples": [
+                "Who may do what in your business (roles were assumed, not observed)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "matches the workbook",
+              "count": 313,
+              "examples": [
+                "Customers C002 openBalance",
+                "Customers C002 overLimit",
+                "Customers C003 openBalance"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "migration",
+              "reason": "matches the workbook",
+              "count": 5,
+              "examples": [
+                "Customers: 14 of 14 workbook rows present",
+                "Invoices: 37 of 37 workbook rows present",
+                "Payments: 33 of 33 workbook rows present"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "calculation",
+              "reason": "independent evaluation by Spreadsheet Intelligence's engine over the application's current records",
+              "count": 5,
+              "examples": [
+                "Customers: application computes what the approved specification computes (42 values, 14 records)",
+                "Invoices: application computes what the approved specification computes (370 values, 37 records)",
+                "Payments: application computes what the approved specification computes (33 values, 33 records)"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "behaviour",
+              "reason": "generated behaviour test, run against the artifact",
+              "count": 5,
+              "examples": [
+                "migrated records compute what the workbook computed",
+                "roles: viewers read only; editors write but do not remove or import",
+                "rules hold for new records: required, lists, references and unique identifiers"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "report",
+              "reason": "matches the workbook",
+              "count": 2,
+              "examples": [
+                "Aging Summary: Unapplied cash",
+                "Aging Summary: Invoices in dispute"
+              ]
+            },
+            {
+              "status": "verified",
+              "kind": "runtime",
+              "reason": "module sha256 a41cb759b226681e…, environment production",
+              "count": 1,
+              "examples": [
+                "Application answers on AppBoundry"
+              ]
+            }
+          ]
+        }
+      },
+      "stats": {
+        "observed": 52,
+        "inferred": 27,
+        "proposed": 20,
+        "unknowns": 21
+      }
+    }
+  ]
+}

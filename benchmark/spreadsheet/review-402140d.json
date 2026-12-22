@@ -1,0 +1,46 @@
+{
+ "by": "the engineer who made the change, in a browser, against the workbook; nobody else has reviewed these, and no owner has seen them",
+ "applications": {
+  "ms-sheet-004": {
+   "verdict": "partial",
+   "why": "figures are right; customer, invoice number and shipping address were read as a small table with the wrong headings"
+  },
+  "ms-sheet-012": {
+   "verdict": "partial",
+   "why": "prices, ticket counts and both totals are right; the event's name, typed without a label, stays behind and SI does not say so"
+  },
+  "ms-sheet-032": {
+   "verdict": "partial",
+   "why": "progress, budget and guest counts are right; the occasion and its date were read as a small table"
+  },
+  "ms-sheet-048": {
+   "verdict": "partial",
+   "why": "hours, regular and overtime are right; employee and manager were read as column headings, and times are shown as fractions of a day"
+  },
+  "ms-sheet-091": {
+   "verdict": "partial",
+   "why": "every trip and the total are right; a heading Microsoft named for screen readers became a setting, and times are shown as fractions of a day"
+  },
+  "ms-sheet-206": {
+   "verdict": "partial",
+   "why": "mileage and the total are right. Every trip's date is today's, as in the workbook, where the sample dates are =TODAY(); SI asks about it"
+  },
+  "ms-sheet-220": {
+   "verdict": "faithful",
+   "why": "three lists and the total of the bills"
+  },
+  "ms-sheet-230": {
+   "verdict": "faithful",
+   "why": "the list is complete; its only calculation is today's date, so there was nothing to test with changed inputs"
+  },
+  "ms-sheet-237": {
+   "verdict": "faithful",
+   "why": "income and expenses by month with every total; charts are not rebuilt"
+  },
+  "ms-sheet-296": {
+   "verdict": "faithful",
+   "why": "ten lists of expenses with their totals; the amounts are empty in the template"
+  }
+ },
+ "note": "Opened at 571d82e or its next commit; the measured version (402140d) differs from it in how single results are shown and in what is said about hidden sheets. Applications not listed were measured, not opened. Earlier inspections are in review.json."
+}
