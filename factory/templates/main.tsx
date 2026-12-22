@@ -14,13 +14,31 @@ import { SPEC } from "../feltkit/_spec";
 import { actions, lockedReason, toCsv, type RuleWorkflow } from "../feltkit/_rules";
 import "./styles.css";
 
+/** The access key this browser holds, if it was given one. */
+const keys = browserTokenStore("app-session");
 // One-click sign-in from Spreadsheet Intelligence: #session=<token> is stored once and removed from the address bar
 // (a URL fragment never reaches the server).
 {
   const hit = /[#&]session=([A-Za-z0-9_-]+)/.exec(location.hash);
-  if (hit) { browserTokenStore("app-session").set(hit[1]); history.replaceState(null, "", location.pathname + location.search); }
+  if (hit) { keys.set(hit[1]); history.replaceState(null, "", location.pathname + location.search); }
 }
-const client = createClient({ session: "bearer", tokens: browserTokenStore("app-session") });
+const withKey = () => createClient({ session: "bearer", tokens: keys });
+const withCookie = () => createClient({ session: "cookie" });
+// With an access key, every request carries the key and no cookies. Without one, the browser's own sign-in is used:
+// where the application is hosted, whoever opened it is already signed in.
+let client = keys.get() ? withKey() : withCookie();
+/** Who is signed in. A key that is no longer accepted gives way to the browser's own sign-in; one that could not be checked is kept. */
+async function whoIsHere(): Promise<any> {
+  if (!keys.get()) { if (client.mode !== "cookie") client = withCookie(); return client.session(); }
+  const s: any = await client.session().catch(() => undefined);
+  if (s?.principal) return s;
+  const browser = withCookie(), b: any = await browser.session();
+  if (s?.principal !== null && !b.principal && !b.accounts?.providers?.length) return b;
+  keys.set(null); client = browser;
+  return b;
+}
+/** Back from a provider's page: takes what it left in the address, and says what went wrong if it did. */
+const returned: Promise<string> = client.handleRedirect().then((r) => (r?.kind === "error" ? r.message : ""), () => "");
 const q = (n: string, a: any = {}) => client.query(ref<"query">(n), a) as Promise<any>;
 const m = (n: string, a: any = {}) => client.mutation(ref<"mutation">(n), a) as Promise<any>;
 
@@ -580,13 +598,24 @@ function Settings({ ctx, about }: { ctx: Ctx; about: any }) {
 }
 
 // ---- Sign-in and the shell -------------------------------------------------------------------------------------------------
-function SignIn({ about, env, onDone }: { about: any; env: string; onDone: () => void }) {
+function SignIn({ about, env, providers, onDone }: { about: any; env: string; providers: { id: string; name: string }[]; onDone: () => void }) {
   const [token, setToken] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  useEffect(() => { void returned.then((why) => { if (why) setError(why); }); }, []);
+  if (providers.length) return (
+    <div className="center">
+      <div className="panel signin">
+        <h1>{about?.title ?? "Sign in"}</h1>
+        {about?.purpose ? <p className="muted">{about.purpose}</p> : null}
+        {error ? <div className="callout error" role="alert">{error}</div> : null}
+        {providers.map((p) => <button type="button" className="btn primary" key={p.id} disabled={busy} onClick={() => { setBusy(true); client.signInWith(p.id); }}>Continue with {p.name}</button>)}
+      </div>
+    </div>
+  );
   return (
     <div className="center">
-      <form className="panel signin" onSubmit={async (x) => { x.preventDefault(); setBusy(true); setError(""); try { browserTokenStore("app-session").set(token.trim()); const s = await client.session(); if (!s.principal) throw new Error("That access key was not accepted"); onDone(); } catch (e) { browserTokenStore("app-session").set(null); setError(plain(e)); } finally { setBusy(false); } }}>
+      <form className="panel signin" onSubmit={async (x) => { x.preventDefault(); setBusy(true); setError(""); try { keys.set(token.trim()); const keyed = withKey(), s = await keyed.session(); if (!s.principal) throw new Error("That access key was not accepted"); client = keyed; onDone(); } catch (e) { keys.set(null); setError(plain(e)); } finally { setBusy(false); } }}>
         <h1>{about?.title ?? "Sign in"}</h1>
         {about?.purpose ? <p className="muted">{about.purpose}</p> : null}
         <p>Open this app from Spreadsheet Intelligence to sign in straight away, or enter the access key you were given.</p>
@@ -600,6 +629,19 @@ function SignIn({ about, env, onDone }: { about: any; env: string; onDone: () =>
   );
 }
 
+/** Signed in, but given no role here: nothing of the application is asked for or shown. */
+function NoRole({ about, name, onSignOut }: { about: any; name: string; onSignOut: () => void }) {
+  return (
+    <div className="center">
+      <div className="panel signin">
+        <h1>You don't have access yet</h1>
+        <p>You are signed in as {name}, but you have no role in {about?.title ?? "this application"}. Ask its owner to give you one, then open it again.</p>
+        <button type="button" className="btn" onClick={onSignOut}>Sign out</button>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const [session, setSession] = useState<any>(undefined);
   const [about, setAbout] = useState<any>(null);
@@ -608,30 +650,33 @@ function App() {
   const [route, setRoute] = useState<Route>(parse);
   const [menu, setMenu] = useState(false);
   const toast = useToast();
-  const check = useCallback(() => client.session().then(setSession, () => setSession({ principal: null })), []);
+  const check = useCallback(() => returned.then(whoIsHere).then(setSession, () => setSession({ principal: null })), []);
+  // Asked again after signing out: the answer says how to sign in next time.
+  const signOut = async () => { await client.signOut().catch(() => undefined); keys.set(null); setData(null); await check(); };
   useEffect(() => { void check(); q("meta:about").then(setAbout, () => undefined); }, [check]);
   useEffect(() => { const on = () => { setRoute(parse()); setMenu(false); }; addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
   const reload = useCallback(async () => {
     try {
       const lists = await Promise.all(ENTITIES.map((e) => q(`${e.collection}:list`)));
       setData(Object.fromEntries(ENTITIES.map((e, i) => [e.name, lists[i]]))); setLoadError("");
-    } catch (e) { setLoadError(plain(e)); if ((e as any)?.code === "UNAUTHENTICATED") void check(); }
+    } catch (e) { setLoadError(plain(e)); if ((e as any)?.code === "UNAUTHORIZED") void check(); }
   }, [check]);
-  const signedIn = Boolean(session?.principal);
-  useEffect(() => { if (signedIn) void reload(); }, [signedIn, reload]);
+  const signedIn = Boolean(session?.principal), hasRole = signedIn && (session.permissions ?? []).length > 0;
+  useEffect(() => { if (hasRole) void reload(); }, [hasRole, reload]);
   // Others' changes appear without a reload: on returning to the window, on moving between screens, and every 10
   // seconds while the window is visible.
   useEffect(() => {
-    if (!signedIn) return;
+    if (!hasRole) return;
     const again = () => { if (document.visibilityState === "visible") void reload(); };
     const t = setInterval(again, 10_000);
     addEventListener("focus", again); addEventListener("hashchange", again); document.addEventListener("visibilitychange", again);
     return () => { clearInterval(t); removeEventListener("focus", again); removeEventListener("hashchange", again); document.removeEventListener("visibilitychange", again); };
-  }, [signedIn, reload]);
+  }, [hasRole, reload]);
   useEffect(() => { if (about?.title) document.title = about.title; }, [about]);
   const perms = useMemo(() => new Set<string>(session?.permissions ?? []), [session]);
   if (session === undefined) return null;
-  if (!signedIn) return <SignIn about={about} env={session?.environment?.name ?? ""} onDone={() => void check()} />;
+  if (!signedIn) return <SignIn about={about} env={session?.environment?.name ?? ""} providers={session?.accounts?.providers ?? []} onDone={() => void check()} />;
+  if (!hasRole) return <NoRole about={about} name={session.principal.displayName ?? session.principal.id} onSignOut={() => void signOut()} />;
   const ctx: Ctx | null = data ? { data, reload, can: (p) => perms.has(p), toast } : null;
   const counts = data ? attention(data).filter((i) => i.tone === "warn").reduce((n, i) => n + i.count, 0) : 0;
   const nav = (
@@ -649,7 +694,7 @@ function App() {
           <button className="menu" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}>☰</button></div>
         {nav}
         <div className="who"><span>{session.principal.displayName ?? session.principal.id}<span className="muted"> · {session.principal.roles?.join(", ")}</span></span>
-          <button className="link-btn" onClick={async () => { await client.signOut().catch(() => undefined); browserTokenStore("app-session").set(null); setSession({ principal: null }); }}>Sign out</button></div>
+          <button className="link-btn" onClick={() => void signOut()}>Sign out</button></div>
       </aside>
       <main>
         {loadError ? <div className="callout error" role="alert">{loadError} <button className="btn small" onClick={() => void reload()}>Try again</button></div> : null}
