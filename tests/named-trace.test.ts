@@ -123,3 +123,27 @@ test("a hidden table that is looked up is kept for the calculation, and marked a
   const calc = x.built.spec.entities[0].fields.find((f) => f.calc)!.calc!;
   assert.match(traceSteps(calc.trace!).join("\n"), /Prices!.*a hidden sheet/);
 });
+
+test("a named cell people fill in on a form is that field, not a setting beside it", () => {
+  const x = read(book({ Note: [["Debit note"], ["Number:", 77], ["Customer:", "Ann"], ["Paid:", 50], [], ["Item", "Amount"], ["Tea", 20], ["Cup", 30], ["Pot", 40], [], ["REMITTANCE"], ["Note number:", { f: "Note_Number", v: 77 }], ["Doubled:", { f: "Paid_Now*2", v: 100 }]] }, { Note_Number: "Note!$B$2", Paid_Now: "Note!$B$4" }));
+  assert.equal(x.built.spec.parameters.length, 0);
+  const form = x.built.spec.entities.find((e) => e.form)!, of = (cell: string) => form.fields.find((f) => f.source?.cell === cell)!;
+  assert.deepEqual(of("B12").calc!.expr, { k: "field", field: of("B2").name });
+  assert.ok(of("B12").calc!.trace!.steps.some((s) => s.kind === "name" && s.name === "Note_Number"));
+  assert.match(JSON.stringify(of("B13").calc!.expr), new RegExp(`"field":"${of("B4").name}"`));
+});
+
+test("an empty column that is totalled takes numbers, so what people type there is counted", () => {
+  const x = read(book({ Budget: [["Item", "Estimated", "Note"], ["Hall", null, null], ["Food", null, null], ["Band", null, null], ["Total", { f: "SUBTOTAL(109,B2:B4)", v: 0 }, null]] }, {}, { Budget: { ref: "A1:C5", totals: 1 } }));
+  assert.deepEqual(x.built.blocking, []);
+  const e = x.built.spec.entities[0], type = (label: string) => e.fields.find((f) => f.label === label)!.type;
+  assert.deepEqual([type("Item"), type("Estimated"), type("Note")], ["string", "number", "string"]);
+});
+
+test("results that each build twice on the one before are held, not written out without end", () => {
+  const chain: Cell[][] = Array.from({ length: 60 }, (_, i): Cell[] => [null, null, null, { f: i ? `D${i}+D${i}*0.5` : "SUM(Orders!D2:D5)", v: 1 }]);
+  const started = Date.now(), x = read(book({ Orders: orders(), Chain: chain }));
+  assert.ok(Date.now() - started < 10_000);
+  assert.ok(x.built.blocking.some((q) => /Chain/.test(q)));
+  assert.ok(x.fates.every((f) => f.fate !== "silent"));
+});

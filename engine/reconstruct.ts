@@ -401,6 +401,18 @@ export function reconstruct(all: Inventory, opts: { now?: number } = {}): Recons
     b.unknown({ key: `merged:${ent.name}`, question: `On ${sheet.name}, ${header(x.col)} ${fmt(x.value)} is merged over ${x.range}${more ? ` (and ${more} more like it)` : ""}. Does it apply to every row it covers?`, why: "Each row becomes a record. The workbook stores the value for the first one only, so the others would lose it, or be given something no formula in the workbook saw.", impact: "critical", evidence: [me], options: [SPREAD, "Only to the first row", "Not decided: hold"], holds: ["Not decided: hold"], affects: `merged:${ent.name}` });
   }
 
+  // A named cell people fill in on a form, or in a record, is that field. Were it a setting as well, one value would have
+  // two homes, and changing one would leave the results that read the other as they were.
+  for (const [cell, p] of [...paramCells]) {
+    const { sheet, ref } = p.source, at = parseCell(ref.replace(/\$/g, ""));
+    const filled = formSheets.some((f) => (docCopies.get(f.name) ?? [{ sheet: f.name, rowOffset: 0 }]).some((k) => k.sheet === sheet && formFields.get(f.name)!.some((x) => { const c = parseCell(x.ref); return c.col === at.col && c.row + k.rowOffset === at.row; })))
+      || entityRegions.some((r) => r.sheet.name === sheet && at.row >= r.region.firstDataRow && at.row <= r.region.lastDataRow && r.region.columns.some((c) => c.col === at.col));
+    if (!filled) continue;
+    paramCells.delete(cell);
+    parameters.splice(parameters.indexOf(p), 1);
+    b.findings = b.findings.filter((f) => !(f.category === "parameter" && f.evidence.some((id) => { const e = b.evidence.get(id); return e?.sheet === sheet && e.range?.replace(/\$/g, "") === ref.replace(/\$/g, ""); })));
+  }
+
   const formCells = new Map<string, string>();
   const { translate, filtered } = makeTranslator(inv, roles, entities, paramCells, names, formCells);
 
@@ -806,6 +818,28 @@ export function reconstruct(all: Inventory, opts: { now?: number } = {}): Recons
     b.unknown({ key: "follows-filter", question: `${kept.length === 1 ? "One total is" : `${kept.length} totals are`} written to follow the filter in the spreadsheet (${kept.slice(0, 4).map((t) => `${t.sheet}!${t.ref} =${t.formula}`).join("; ")}${kept.length > 4 ? "; …" : ""}). The application would always total every record. Is that right?`, why: "In the spreadsheet these totals change while a filter hides rows; nothing is hidden in this file, so the values are the same today.", impact: "minor", evidence: cites, assumption: "They total every record, as the file shows them now.", affects: "follows-filter" });
   }
 
+  // ---- Empty columns that are calculated with ---------------------------------------------------------------------------
+  // A template's amounts are often blank. Kept as text, what people type there would never be totalled.
+  const counted = new Map<string, Set<string>>();
+  const NUMERIC = new Set(["sum", "average", "max", "min", "countNumbers", "PRODUCT", "STDEV", "STDEVP", "STDEV.S", "STDEV.P", "VAR", "VARP", "VAR.S", "VAR.P", "MEDIAN", "MODE", "MODE.SNGL", "LARGE", "SMALL"]);
+  const numbersIn = (n: unknown, entity: string | null): void => {
+    if (!n || typeof n !== "object") return;
+    const x = n as SpecExpr, note = (e: string | null, field: unknown) => { if (e && typeof field === "string") (counted.get(e) ?? counted.set(e, new Set()).get(e)!).add(field); };
+    if (x.k === "agg" && NUMERIC.has(x.fn)) note(x.entity, x.field);
+    if (x.k === "bin") for (const [a, b2] of [[x.l, x.r], [x.r, x.l]]) if (a?.k === "field" && (/^[-+*/^]$/.test(x.op) || (/^[<>]=?$/.test(x.op) && b2?.k === "num"))) note(entity, a.field);
+    if (x.k === "fn" && /^(SUM|PRODUCT|AVERAGE|ROUND|ROUNDUP|ROUNDDOWN|MIN|MAX)$/.test(x.name)) for (const a of x.args) if (a?.k === "field") note(entity, a.field);
+    Object.values(x).forEach((y) => numbersIn(y, entity));
+  };
+  for (const e of entities) for (const f of e.fields) numbersIn(f.calc?.expr, e.name);
+  for (const r of reports) for (const m of [...r.outputs, ...r.rows.flatMap((x) => x.metrics)]) numbersIn(m.expr, null);
+  for (const e of entities) for (const f of e.fields) {
+    if (f.calc || f.type !== "string" || f.source.fill || !counted.get(e.name)?.has(f.name)) continue;
+    const s = sheetOf(f.source.sheet)!, at = f.source.cell ? parseCell(f.source.cell) : null, col = at?.col ?? parseCell(`${f.source.column}1`).col;
+    if (s.cells.some((c) => c.col === col && (at ? c.row === at.row : c.row >= e.source.firstDataRow && c.row <= e.source.lastDataRow) && c.value !== null && c.value !== "")) continue;
+    f.type = "number";
+    b.find("INFERRED", "rule", `${f.label} holds numbers`, `${e.label} ${f.label} is empty in this file, and calculations add it up or calculate with it; the application takes numbers there.`, [b.ev({ kind: "column-profile", sheet: f.source.sheet, range: f.source.range, detail: `${f.label} is empty, and formulas calculate with it` })], { rule: "empty-amounts", confidence: "medium" });
+  }
+
   // ---- Conditional formats: highlighted exceptions -----------------------------------------------------------------------
   for (const s of inv.sheets) for (const cf of s.conditionalFormats) {
     const e = b.ev({ kind: "conditional-format", sheet: s.name, range: cf.sqref, detail: cf.rules.map((r) => `${r.type} ${r.operator ?? ""} ${r.formulas.join(" ")}`.trim()).join("; ") });
@@ -1027,10 +1061,11 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
   const at = new Map<string, CellInv>(inv.sheets.flatMap((s) => s.cells.map((c) => [`${s.name}!${c.ref}`, c] as const)));
   let steps: TraceStep[] = [], home = "", whole = false, countsText = false;
   /** Cells and names being worked out: one that leads back to itself has no result. */
-  const open: string[] = [];
-  const within = <T>(key: string, what: string, f: () => T): T => { if (open.includes(key)) throw new Error(`${what} depends on itself`); open.push(key); try { return f(); } finally { open.pop(); } };
+  const open = new Set<string>();
+  const within = <T>(key: string, what: string, f: () => T): T => { if (open.has(key)) throw new Error(`${what} depends on itself`); open.add(key); try { return f(); } finally { open.delete(key); } };
   const hiddenSheets = new Set(inv.sheets.filter((s) => s.state !== "visible").map((s) => s.name));
-  const step = (x: TraceStep) => { const s = "sheet" in x && hiddenSheets.has(x.sheet) ? { ...x, hidden: true as const } : x; if (!steps.some((x) => JSON.stringify(x) === JSON.stringify(s))) steps.push(s); };
+  const step = (x: TraceStep) => { const s = "sheet" in x && hiddenSheets.has(x.sheet) ? { ...x, hidden: true as const } : x; const key = JSON.stringify(s); if (!said.has(key)) { said.add(key); steps.push(s); } };
+  const said = new Set<string>();
   const entityRegion = (sheet: string, col: number, rowStart: number, rowEnd: number) => {
     for (const r of roles) {
       if (r.role !== "entity" || r.sheet.name.toLowerCase() !== sheet.toLowerCase()) continue;
@@ -1226,7 +1261,13 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
     }
   };
   const roleOf = (r: RegionInv) => roles.find((x) => x.region === r)?.role;
+  // Results that build on results that build on results: written out as one calculation, each doubles what it rests on.
+  const FOLLOWED = 500, failed = new Map<string, Error>();
+  let followed = 0;
   const cellOf = (cell: CellInv, ctx: Place): SpecExpr => {
+    const known = failed.get(`${home}|${ctx.region.range}|${ctx.sheet}!${cell.ref}`);
+    if (known) throw known;
+    if (++followed > FOLLOWED) throw new Error(`it rests on more than ${FOLLOWED} other results, too many to follow as one calculation`);
     step({ kind: "cell", sheet: ctx.sheet, ref: cell.ref, formula: cell.asWritten ?? cell.formula!, saved: cell.value });
     return within(`${ctx.sheet}!${cell.ref}`, `${ctx.sheet}!${cell.ref}`, () => tr(parseFormula(cell.formula!), ctx));
   };
@@ -1241,8 +1282,10 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
   /** What a cell's formula means for the application, and how it was worked out. Throws when it cannot be translated. */
   const translate = (formula: string, ref: string, ctx: { sheet: string; region: RegionInv }): { expr: SpecExpr; trace: Trace } => {
     const cell = at.get(`${ctx.sheet}!${ref}`);
-    steps = []; home = ctx.sheet; whole = !!cell?.whole; open.length = 0; open.push(`${ctx.sheet}!${ref}`);
-    const expr = single(parseFormula(formula), { ...ctx, ...parseCell(ref) });
+    steps = []; home = ctx.sheet; whole = !!cell?.whole; said.clear(); followed = 0; open.clear(); open.add(`${ctx.sheet}!${ref}`);
+    let expr: SpecExpr;
+    // What cannot be translated here cannot be where another result reads it.
+    try { expr = single(parseFormula(formula), { ...ctx, ...parseCell(ref) }); } catch (e) { if (cell?.formula === formula) failed.set(`${home}|${ctx.region.range}|${ctx.sheet}!${ref}`, e as Error); throw e; }
     if (JSON.stringify(expr).includes('"rowcells"')) throw new Error("A range across a row is used outside a function");
     return { expr, trace: { sheet: ctx.sheet, ref, formula: cell?.asWritten ?? formula, steps, saved: cell?.value ?? null } };
   };
