@@ -62,6 +62,24 @@ class Builder {
  * outside the grid, and same-row cells of the grid's other computed columns (a share of a total, a lookup keyed on a
  * neighbouring computed cell). Such a column is worked out from elsewhere; the grid is a summary, not a list of records.
  */
+/** The application's own pages: a table or report by one of these names would be a second entry of that name in the menu. */
+const PAGES = ["home", "reports", "settings"];
+
+/** Tables that would share a name with each other, or with a page, each take their first column heading as well. */
+function tellApart(entities: EntityModel[], taken: string[], headers: (e: EntityModel) => string[]) {
+  const key = (l: string) => l.trim().toLowerCase(), pages = new Set(taken.map(key));
+  const shared = entities.filter((e) => pages.has(key(e.label)) || entities.some((x) => x !== e && key(x.label) === key(e.label)));
+  const used = new Set([...pages, ...entities.filter((e) => !shared.includes(e)).map((e) => key(e.label))]);
+  for (const e of shared) {
+    const heading = headers(e).map((h) => h.replace(/\s+/g, " ").replace(/[\s:]+$/, "").trim()).find((h) => /[a-z]{2}/i.test(h) && key(h) !== key(e.label));
+    const base = heading ? `${e.label}${e.label.includes(": ") ? ", " : ": "}${heading.length > 40 ? `${heading.slice(0, 39).trimEnd()}…` : heading}` : e.label;
+    let label = base;
+    for (let k = 2; used.has(key(label)); k++) label = `${base} ${k}`;
+    used.add(key(label));
+    e.label = label;
+  }
+}
+
 function derivedOnly(col: ColumnProfile, computed: ColumnProfile[], region: RegionInv, sheet: string, label: ColumnProfile): boolean {
   let e: Expr;
   try { e = parseFormula(col.dominantFormula!.example); } catch { return false; }
@@ -344,6 +362,7 @@ export function reconstruct(all: Inventory, opts: { now?: number } = {}): Recons
     usedNames.add(name);
     formDocName.set(s.name, name);
   }
+  tellApart(entities, [...PAGES, ...roles.filter((x) => x.role === "report").map((x) => x.sheet.name), ...formSheets.map((s) => formTitle.get(s.name)!)], (e) => regionOfEnt(e)?.columns.map((c) => c.header) ?? []);
 
   // Identifiers first (references need them).
   for (const { region, sheet } of entityRegions) {
@@ -749,7 +768,7 @@ export function reconstruct(all: Inventory, opts: { now?: number } = {}): Recons
     const heading = r.columns.find((c) => /[a-z]/i.test(c.header))?.header ?? `${nth + 1}`;
     let name = camel(`${rr.sheet.name} ${nth ? `${heading} ` : ""}report`);
     for (let k = 2; reports.some((x) => x.name === name); k++) name = camel(`${rr.sheet.name} report ${k}`);
-    const rep: ReportModel = { name, label: nth ? `${rr.sheet.name}: ${heading}` : rr.sheet.name, source: { sheet: rr.sheet.name, range: r.range }, rows: [], outputs: [] };
+    const rep: ReportModel = { name, label: nth || PAGES.includes(rr.sheet.name.trim().toLowerCase()) ? `${rr.sheet.name}: ${heading}` : rr.sheet.name, source: { sheet: rr.sheet.name, range: r.range }, rows: [], outputs: [] };
     for (let row = r.firstDataRow; row <= r.lastDataRow; row++) {
       const labelCell = rr.sheet.cells.find((c) => c.row === row && c.col === r.columns[0].col);
       const metrics = [];
