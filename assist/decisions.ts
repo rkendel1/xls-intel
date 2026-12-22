@@ -15,6 +15,7 @@
  * because of this module; answers resolve the original questions (`answers`), as they always did.
  */
 import type { Reconstruction, Unknown } from "../engine/model.ts";
+import { TYPED } from "../engine/reconstruct.ts";
 
 /**
  * default   what SI does if nobody answers; choosing it records that a person agreed
@@ -271,6 +272,58 @@ const KINDS: Kind[] = [
     },
   },
   {
+    kind: "unread-table", match: /^(.+?) has (\d+) tables? \(.+\) whose entries would not be brought into the application/s,
+    key: (u) => u.id,
+    write: ([q], x) => {
+      const n = Number(q.m[2]), one = n === 1, heads = uniq((x.rec.evidence.find((e) => e.id === q.evidence[0])?.values ?? []).map(String).filter(Boolean));
+      return {
+        level: "blocks", about: [q.m[1]],
+        observed: `${q.m[1]} has ${s(n, "table")} SI could not read as ${one ? "it stands" : "they stand"}${heads.length ? `: ${list(heads.map((h) => `“${h}”`), 2)}` : ""}.`,
+        ask: `Can the application go ahead without ${one ? "this table" : "these tables"}?`,
+        matters: `What people typed in ${one ? "it" : "them"} would be missing from the application, or end up in the wrong place.`,
+        choices: [
+          { id: "without", label: `Go ahead without ${one ? "it" : "them"}`, consequence: `The application is built without ${one ? "this table" : "these tables"}. Your spreadsheet still has ${one ? "it" : "them"}.`, effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
+          { id: "hold", label: "Wait until they can be included", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
+        ],
+      };
+    },
+  },
+  {
+    kind: "left-rows", match: /^(\d+) rows? of text on (.+) \([\d–, ]+\) would not be brought into the application: /s,
+    key: (u) => u.id,
+    write: ([q], x) => {
+      const n = Number(q.m[1]), one = n === 1, sheet = q.m[2], shown = (x.rec.evidence.find((e) => e.id === q.evidence[0])?.values ?? []).map((v) => `“${v}”`);
+      return {
+        level: "blocks", about: [sheet],
+        observed: `${sheet} has ${s(n, "row")} of text SI could not connect to any record, form or setting${shown.length ? `, such as ${list(shown, 2)}` : ""}.`,
+        ask: `Can the application go ahead without ${one ? "this row" : "these rows"}?`,
+        matters: "They may be entries that would be missing, or headings that say what the columns below them mean.",
+        choices: [
+          { id: "without", label: `Go ahead without ${one ? "it" : "them"}`, consequence: `The application is built without ${one ? "this row" : "these rows"}. Your spreadsheet still has ${one ? "it" : "them"}.`, effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
+          { id: "hold", label: "Wait until they can be included", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
+        ],
+      };
+    },
+  },
+  {
+    kind: "loose-text", match: /^(\d+) texts? on (.+) \(titles, addresses, notes\) would stay in the spreadsheet: /s,
+    key: (u) => u.id,
+    write: ([q], x) => {
+      const n = Number(q.m[1]), sheets = uniq(q.evidence.map((id) => x.rec.evidence.find((e) => e.id === id)?.sheet ?? "").filter(Boolean));
+      const shown = uniq(q.evidence.flatMap((id) => (x.rec.evidence.find((e) => e.id === id)?.values ?? []).map(String)));
+      return {
+        level: "confirm", about: sheets.slice(0, 4),
+        observed: `${list(sheets)} also ${sheets.length === 1 ? "has" : "have"} ${s(n, "text")} outside the tables and forms, such as ${list(shown.map((v) => `“${v}”`), 3)}.`,
+        ask: "Can these stay behind in the spreadsheet?",
+        matters: "Titles and instructions can. A customer's name or address typed without a label would be missing from the application.",
+        choices: [
+          { id: "leave", label: "Yes, leave them", consequence: "The application is built without them.", effect: "default", answers: asAssumed([q]) },
+          { id: "needed", label: "Some are needed", note: "Which ones?", consequence: "SI records this, but does not add them. Put a label beside each one in the spreadsheet and upload it again.", effect: "recorded", answers: noted([q], "Needed in the application: ") },
+        ],
+      };
+    },
+  },
+  {
     kind: "left-behind", match: /^(\d+) numbers? typed on (.+) would not be brought into the application: /s,
     key: (u) => u.id,
     write: ([q], x) => {
@@ -284,6 +337,41 @@ const KINDS: Kind[] = [
         choices: [
           { id: "without", label: "Go ahead without them", consequence: `The application is built without ${one ? "it" : "them"}. Your spreadsheet still has ${one ? "it" : "them"}.`, effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
           { id: "hold", label: "Wait until they can be included", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
+        ],
+      };
+    },
+  },
+  {
+    // One column, several rules: the workbook does not say which one is meant for a new record.
+    kind: "mixed-rule", match: /^(.+?) is worked out differently on (\d+) of (\d+) rows of (.+?) \(=/s,
+    key: (u) => u.id,
+    write: ([q], x) => {
+      const label = q.m[1].replace(/\s+/g, " "), n = Number(q.m[2]), { entity } = x.field(q.affects), typed = q.options!.find((o) => o === TYPED)!, rule = q.options!.find((o) => o.startsWith("Always "))!;
+      const enter: Choice = { id: "entered", label: "People enter it", consequence: `Today's values are brought over, and people fill in ${label} for each new record. The application does not work it out.`, effect: "changes", answers: each([q], () => ({ choice: typed })) };
+      const always: Choice = { id: "always", label: "Same calculation on every row", consequence: `${label} is worked out on every row the way the largest group of rows does it. The other rows get a new value, and are flagged for review.`, effect: "changes", answers: each([q], () => ({ choice: rule })) };
+      return {
+        level: "blocks", about: [label],
+        observed: `${label} in ${entity} is not worked out the same way everywhere: ${n} of ${q.m[3]} rows do it differently from the others.`,
+        ask: `How should ${label} be filled in for a new record?`,
+        matters: "The application uses one rule for every record, and the spreadsheet does not show which one is meant.",
+        choices: [...(q.options![0] === typed ? [enter, always] : [always, enter]), { id: "hold", label: "Not sure yet", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) }],
+      };
+    },
+  },
+  {
+    kind: "merged-rows", match: /^On (.+?), .+ is merged over [A-Z]+\d+:[A-Z]+\d+.*\. Does it apply to every row/s,
+    key: (u) => u.id,
+    write: ([q], x) => {
+      const { entity } = x.field(`${q.affects.slice("merged:".length)}.`);
+      return {
+        level: "blocks", about: [entity],
+        observed: `In ${entity}, some values sit in one tall cell beside several rows. The spreadsheet itself stores such a value for the first of those rows only.`,
+        ask: "Does such a value belong to every row it sits beside?",
+        matters: "Each row becomes a record of its own. Without the value, those records would be incomplete.",
+        choices: [
+          { id: "every", label: "Yes, to every row", consequence: "Each of those rows is brought over with the value filled in.", effect: "changes", answers: each([q], (u) => ({ choice: u.options![0] })) },
+          { id: "first", label: "Only to the first row", consequence: "The first row keeps the value. The others are brought over without it.", effect: "changes", answers: each([q], (u) => ({ choice: u.options![1] })) },
+          { id: "hold", label: "Not sure yet", consequence: HOLD_TEXT, effect: "holds", answers: each([q], (u) => ({ choice: u.holds![0] })) },
         ],
       };
     },
@@ -515,7 +603,7 @@ const KINDS: Kind[] = [
 /** Which kind an SI question is; null when the engine asks something this module does not know (shown in SI's words). */
 export function kindOf(u: Unknown): string | null { return KINDS.find((k) => k.match.test(u.question))?.kind ?? null; }
 
-const RANK = ["insufficient", "not-records", "left-behind", "missing-results", "ordered", "macro-function", "macros", "not-calculated", "saved-differs", "google-formula", "unsupported", "duplicate-id", "typed-over", "unlinked", "needs-value", "repeated-row", "spelling", "read-as", "list-or-settings", "across", "fixed-number", "live-dates", "no-identifier", "form-name", "roles"];
+const RANK = ["insufficient", "not-records", "unread-table", "merged-rows", "mixed-rule", "left-behind", "left-rows", "missing-results", "ordered", "macro-function", "macros", "not-calculated", "saved-differs", "google-formula", "unsupported", "duplicate-id", "typed-over", "unlinked", "needs-value", "repeated-row", "spelling", "read-as", "list-or-settings", "across", "fixed-number", "live-dates", "no-identifier", "form-name", "loose-text", "roles"];
 const LEVEL: Level[] = ["blocks", "decide", "confirm"];
 
 /** SI's open questions as the owner's decisions, most consequential first. */

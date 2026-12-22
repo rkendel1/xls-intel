@@ -1,13 +1,17 @@
 {
  "by": "the engineer who ran the benchmark, in a browser, against the workbook; no owner has seen these",
  "applications": {
+  "ms-acct-10": {
+   "verdict": "partial",
+   "why": "every line, tax and total is right; the From and Bill To names and addresses are missing, and SI says so. Empty invoice lines are kept as blank records, and buttons read \"line 2\", \"line 3\""
+  },
   "ms-acct-17": {
    "verdict": "not a process",
    "why": "a page of help text; SI built an application that stores one example prompt"
   },
   "ms-acct-23": {
-   "verdict": "partial",
-   "why": "keeps the shopping half; the to-do list beside it (17 tasks) is missing and SI did not say so"
+   "verdict": "faithful",
+   "why": "both lists are there with their titles (19 to do, 14 to buy). A record's heading is its tick mark rather than its task"
   },
   "ms-acct-62": {
    "verdict": "faithful",
@@ -15,7 +19,8 @@
   },
   "ms-acct-63": {
    "verdict": "partial",
-   "why": "lines, subtotal, tax and amount due are right with any inputs; the address, e-mail and phone lines under Bill to and Bill from are missing and SI did not say so"
+   "why": "inspected at 653686f: calculations right, the address, e-mail and phone lines missing. They are still missing; SI now says so"
   }
- }
+ },
+ "note": "17 and 62 were inspected at 653686f and not reopened; 10 and 23 were opened on this version. The applications not listed were measured, not inspected."
 }

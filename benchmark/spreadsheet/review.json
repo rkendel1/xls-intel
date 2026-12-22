@@ -1,0 +1,18 @@
+{
+ "by": "the engineer who ran the benchmark, in a browser, against the workbook; no owner has seen these",
+ "note": "3 of the 23 applications were opened. The others were measured, not inspected.",
+ "applications": {
+  "ms-sheet-038": {
+   "verdict": "partial",
+   "why": "all 15 products and their totals are right; the chart is not rebuilt"
+  },
+  "ms-sheet-129": {
+   "verdict": "faithful",
+   "why": "the week's grid, seven days by six meals; the workbook holds no meals"
+  },
+  "ms-sheet-148": {
+   "verdict": "faithful",
+   "why": "all 16 merged labels are fields, and repeated ones carry their section's heading; the workbook holds no entries"
+  }
+ }
+}

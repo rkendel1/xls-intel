@@ -4,7 +4,7 @@
  * `tblItems[[#Headers],[SKU]:[UOM]]`, `tblItems[#All]`. The formula as written is kept for provenance; the rewrite
  * is what is parsed and evaluated, so a table formula is checked like any other. Deterministic; imports nothing.
  */
-export interface TableDef { name: string; sheet: string; ref: string; columns: string[]; totalsRowCount?: number }
+export interface TableDef { name: string; sheet: string; ref: string; columns: string[]; totalsRowCount?: number; headless?: true }
 
 const colLetters = (n: number) => { let s = ""; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
 const colNum = (s: string) => [...s.toUpperCase()].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0);

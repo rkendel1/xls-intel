@@ -4,7 +4,7 @@
  * invented. It is versioned by content: `digest` is the SHA-256 of its canonical JSON.
  */
 import type { EntityModel, FieldModel, Reconstruction, SpecExpr, Unknown } from "./model.ts";
-import { explain } from "./reconstruct.ts";
+import { explain, TYPED } from "./reconstruct.ts";
 import { canonicalJson, sha256 } from "./sha256.ts";
 import type { Scalar } from "./calc.ts";
 import type { Step } from "./rules.ts";
@@ -151,6 +151,12 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
       const [en, fn] = u.affects.split(".");
       const f = entities.find((e) => e.name === en)?.fields.find((x) => x.name === fn);
       if (f) delete f.overridable;
+    }
+    // Formulas that only filled in sample values: the field is entered, starting with the values the workbook holds.
+    if (a?.choice === TYPED && u.affects.includes(".")) {
+      const [en, fn] = u.affects.split(".");
+      const f = entities.find((e) => e.name === en)?.fields.find((x) => x.name === fn);
+      if (f) { delete f.calc; delete f.overridable; }
     }
   }
 

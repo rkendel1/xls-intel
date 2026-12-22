@@ -14,6 +14,7 @@
  *
  * It only adds questions, or makes one blocking. It never changes the model, and never answers for the owner.
  */
+import { unreadTables } from "./inspect.ts";
 import type { Evidence, FieldModel, Finding, Reconstruction, Unknown } from "./model.ts";
 import { inRange, numToCol, parseCell, parseRange } from "./refs.ts";
 import { sha256 } from "./sha256.ts";
@@ -30,8 +31,10 @@ export interface FormulaFate { sheet: string; ref: string; row: number; col: num
 export function formulaFates(inv: Inventory, rec: Reconstruction): FormulaFate[] {
   const { entities, reports, parameters } = rec.model;
   const calculated = new Set<string>(), typed = new Map<string, string>(); // cell → entity.field
-  const mark = (f: FieldModel, cell: string, entity: string) => { if (f.calc) calculated.add(cell); else typed.set(cell, `${entity}.${f.name}`); };
-  for (const e of entities) for (const f of e.fields) {
+  const mark = (f: FieldModel, cell: string, entity: string) => { if (f.calc) { if (!f.calc.except?.includes(cell.slice(cell.lastIndexOf("!") + 1))) calculated.add(cell); } else typed.set(cell, `${entity}.${f.name}`); };
+  // A row is brought over for what was typed on it: a table of formulas alone has no records to calculate them on.
+  const typedOn = (e: (typeof entities)[number]) => e.form || e.fields.some((f) => !f.calc);
+  for (const e of entities) if (typedOn(e)) for (const f of e.fields) {
     if (f.source.fill) continue;
     for (const c of e.copies?.length ? e.copies : [{ sheet: f.source.sheet, rowOffset: 0, firstDataRow: undefined, lastDataRow: undefined }]) {
       if (f.source.cell) { const p = parseCell(f.source.cell); mark(f, `${c.sheet}!${numToCol(p.col)}${p.row + c.rowOffset}`, e.name); continue; }
@@ -102,12 +105,27 @@ function notRecords(inv: Inventory, e: Reconstruction["model"]["entities"][numbe
 /** An amount typed as text: "$550.00", "(1,200)", "5%". Not a phone number, a code or a date. */
 const AMOUNT = /^\s*(?=.*[$€£%.,(])[-(]?\s*[$€£]?\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*%?\)?\s*$/;
 /** Numbers and dates typed on visible sheets, as numbers or as text, that end up nowhere in the application. */
-export function lostNumbers(inv: Inventory, rec: Reconstruction): { sheet: string; ref: string }[] {
+/** Whether a cell is where a record, form, setting or report of the model is read from. */
+function placed(rec: Reconstruction) {
   const { entities, parameters, reports } = rec.model;
-  const inside = (sheet: string, at: { row: number; col: number }) =>
+  return (sheet: string, at: { row: number; col: number }) =>
     entities.some((e) => (e.copies ?? [{ sheet: e.source.sheet, rowOffset: 0 }]).some((k) => k.sheet === sheet && e.fields.some((f) => !f.source.fill && (f.source.cell ? parseCell(f.source.cell).row + k.rowOffset === at.row && parseCell(f.source.cell).col === at.col : at.col === parseCell(`${f.source.column}1`).col && at.row >= e.source.firstDataRow + k.rowOffset && at.row <= e.source.lastDataRow + k.rowOffset))))
     || parameters.some((p) => p.source.sheet === sheet && inRange(at, parseRange(p.source.ref.replace(/\$/g, ""))))
     || reports.some((r) => r.source.sheet === sheet && r.source.range && inRange(at, parseRange(r.source.range)));
+}
+/** Rows of text that nothing in the application holds. Three or more side by side are entries, or headings that group them. */
+export function lostRows(inv: Inventory, rec: Reconstruction): { sheet: string; row: number; refs: string[]; texts: string[] }[] {
+  const inside = placed(rec);
+  return inv.sheets.filter((s) => s.state === "visible").flatMap((s) => {
+    const used = new Set([...(s.form ?? []).flatMap((f) => [f.labelRef, f.ref]), ...s.labelled.flatMap((l) => [l.labelRef, l.ref])]), rows = new Map<number, typeof s.cells>();
+    // A table's headings, and those merged above them that its columns are named with ("Q1" in "Q1 Actual").
+    const heading = (row: number, col: number, text: string) => s.regions.some((r) => (r.title && r.title.ref === `${numToCol(col)}${row}`) || (row === r.headerRow && col >= r.columns[0].col && col <= r.columns[r.columns.length - 1].col) || (row === r.headerRow - 1 && r.columns.some((c) => c.col === col && c.header.startsWith(`${text} `))) || (row < r.headerRow && s.merged.some((m) => { const at = parseRange(m); return at.start.row === row && at.start.col === col && at.end.row === r.headerRow; })));
+    for (const c of s.cells) if (typeof c.value === "string" && c.value.trim() && !c.formula && !used.has(c.ref) && !heading(c.row, c.col, c.value.trim()) && !inside(s.name, c)) rows.set(c.row, [...(rows.get(c.row) ?? []), c]);
+    return [...rows].map(([row, cells]) => ({ sheet: s.name, row, refs: cells.map((c) => c.ref), texts: cells.map((c) => String(c.value).trim().replace(/\s+/g, " ").slice(0, 40)) }));
+  });
+}
+export function lostNumbers(inv: Inventory, rec: Reconstruction): { sheet: string; ref: string }[] {
+  const inside = placed(rec);
   return inv.sheets.filter((s) => s.state === "visible").flatMap((s) => s.cells.filter((c) => (typeof c.value === "number" || (typeof c.value === "string" && AMOUNT.test(c.value))) && !c.formula && !inside(s.name, c)).map((c) => ({ sheet: s.name, ref: c.ref })));
 }
 
@@ -165,6 +183,46 @@ export function withCoverage(rec: Reconstruction, inv: Inventory): Reconstructio
     });
   }
 
+  if (!rec.model.insufficient) for (const sheet of inv.sheets.filter((s) => s.state === "visible")) {
+    // A one-column table that only feeds a drop-down is in the application as that list.
+    const lists = inv.sheets.flatMap((s) => s.validations.map((v) => v.listFrom)).filter((x): x is string => !!x && x.startsWith(`${sheet.name}!`)).map((x) => parseRange(x.slice(sheet.name.length + 1)));
+    const missing = unreadTables(sheet).filter((t) => { const at = parseRange(t.ref); return !(at.start.col === at.end.col && lists.some((l) => l.start.col === at.start.col && l.start.row <= at.end.row && l.end.row >= at.start.row)); });
+    if (!missing.length) continue;
+    const cite = ev(`tables:${sheet.name}`, { kind: "structure", sheet: sheet.name, range: missing.map((t) => t.ref).join(","), values: missing.map((t) => t.columns.map((c) => c.replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 4).join(", ")).slice(0, 12), detail: `Excel marks ${plural(missing.length, "table")} here that SI did not read as marked: ${missing.map((t) => `${t.name} ${t.ref} (${t.columns.slice(0, 8).join(", ")})`).join("; ")}` });
+    findings.push({ id: id("fd", `tables:${sheet.name}`), classification: "OBSERVED", category: "missing", title: `${plural(missing.length, "table")} on ${sheet.name} SI did not read`, statement: missing.map((t) => `${t.ref}: ${t.columns.slice(0, 8).join(", ")}`).join("; "), evidence: [cite], source: "deterministic:coverage" });
+    unknowns.push({
+      id: id("uq", `tables:${sheet.name}`), question: `${sheet.name} has ${plural(missing.length, "table")} (${missing.map((t) => t.ref).join(", ")}) whose entries would not be brought into the application as they stand: SI could not read ${missing.length === 1 ? "it" : "them"} as Excel marks ${missing.length === 1 ? "it" : "them"}. Build without, or hold it?`,
+      why: "Entries people rely on would be missing or misplaced, and nothing would say so.",
+      impact: "critical", evidence: [cite], options: ["Build without these tables", COVERAGE_HOLD], holds: [COVERAGE_HOLD], affects: `tables:${sheet.name}`,
+    });
+  }
+
+  const texts = rec.model.insufficient ? [] : lostRows(inv, rec);
+  // A sheet with headings and nothing else has no entries to lose.
+  const bare = new Set(inv.sheets.filter((x) => new Set(x.cells.filter((c) => c.formula || (c.value !== null && c.value !== "")).map((c) => c.row)).size === 1).map((x) => x.name));
+  for (const sheet of inv.sheets) {
+    const rows = texts.filter((r) => r.sheet === sheet.name && r.refs.length >= 3 && !bare.has(sheet.name));
+    if (!rows.length) continue;
+    const cite = ev(`text:${sheet.name}`, { kind: "cell", sheet: sheet.name, range: rows.flatMap((r) => r.refs).slice(0, 200).join(","), values: rows.slice(0, 6).map((r) => r.texts.slice(0, 3).join(", ")), detail: `Rows of text on ${sheet.name} outside every record, form and setting: ${runs(rows.map((r) => r.row))}` });
+    findings.push({ id: id("fd", `text:${sheet.name}`), classification: "OBSERVED", category: "missing", title: `Rows of ${sheet.name} SI found no place for`, statement: rows.slice(0, 12).map((r) => `row ${r.row}: ${r.texts.slice(0, 6).join(", ")}`).join("; "), evidence: [cite], source: "deterministic:coverage" });
+    unknowns.push({
+      id: id("uq", `text:${sheet.name}`), question: `${plural(rows.length, "row")} of text on ${sheet.name} (${runs(rows.map((r) => r.row))}) would not be brought into the application: SI found no record, form or setting they belong to. Build it without them, or hold it?`,
+      why: "They may be entries, or headings that say what the columns below them mean.",
+      impact: "critical", evidence: [cite], options: ["Build without these rows", COVERAGE_HOLD], holds: [COVERAGE_HOLD], affects: `text:${sheet.name}`,
+    });
+  }
+
+  // Titles, addresses, instructions: said once, without holding anything up.
+  const loose = texts.filter((r) => r.refs.length < 3 || bare.has(r.sheet));
+  if (loose.length) {
+    const on = [...new Set(loose.map((r) => r.sheet))], count = loose.reduce((n, r) => n + r.refs.length, 0);
+    const cites = on.map((sheet) => { const rows = loose.filter((r) => r.sheet === sheet); return ev(`loose:${sheet}`, { kind: "cell", sheet, range: rows.flatMap((r) => r.refs).slice(0, 200).join(","), values: rows.flatMap((r) => r.texts).slice(0, 12), detail: `Text on ${sheet} outside every table, form and setting` }); });
+    unknowns.push({
+      id: id("uq", "loose"), question: `${plural(count, "text")} on ${on.join(", ")} (titles, addresses, notes) would stay in the spreadsheet: ${loose.flatMap((r) => r.texts).slice(0, 6).map((t) => `"${t}"`).join(", ")}${count > 6 ? ", …" : ""}. Is anything among them needed in the application?`,
+      why: "SI found no label, table or setting that says what they are.", impact: "minor", evidence: cites, assumption: "They are left out of the application and stay in the workbook.", affects: "loose-text",
+    });
+  }
+
   if (!rec.model.insufficient) {
     const left = lostNumbers(inv, rec), sheets = [...new Set(left.map((x) => x.sheet))];
     if (left.length) {
@@ -179,5 +237,6 @@ export function withCoverage(rec: Reconstruction, inv: Inventory): Reconstructio
       });
     }
   }
-  return { ...rec, evidence, findings, unknowns };
+  const stats = { ...rec.stats, observed: findings.filter((f) => f.classification === "OBSERVED").length, unknowns: unknowns.length };
+  return { ...rec, evidence, findings, unknowns, stats };
 }

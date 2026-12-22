@@ -246,6 +246,7 @@ export async function verify(dep: { url: string; verifierToken: string; status?:
       const ok = near(got, x.workbook);
       const metricExpr = x.metric === "value" ? r.outputs.find((o) => o.label === x.label)?.expr : r.rows.find((row) => row.label === x.label)?.metrics.find((m) => m.name === x.metric)?.expr;
       const specValue = metricExpr ? engine.evaluate(metricExpr as any) : undefined;
+      if (x.volatile) { items.push({ kind: "report", subject: `${r.label}: ${x.label}${x.metric === "value" ? "" : ` ${x.metric}`}`, ref: x.ref, status: "partial", expected: x.workbook, actual: got, note: "depends on today's date: the workbook's value was true on the day it was saved; the formula is the same" }); continue; }
       const status = ok ? "verified" : near(got, specValue) && (changedRules || Object.values(rowsBy).some((rs) => rs.some((row) => row.revision > 1 || !row.sourceRow))) ? "approved-change" : "difference";
       const savedError = status === "difference" && x.savedError && near(got, x.savedError.recomputed);
       const explained = savedError || (status === "difference" && x.inputConverted && near(got, specValue));

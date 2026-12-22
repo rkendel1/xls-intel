@@ -175,12 +175,14 @@ async function factory(file: string, recalculated: string) {
     const inv2 = structuredClone(inv);
     for (const s of inv2.sheets) { for (const c of s.cells) { const at = `${s.name}!${c.ref}`; if (inputs.has(at)) c.value = inputs.get(at)!; else if (c.formula) c.value = (changed.get(at) ?? null) as typeof c.value; } for (const f of s.form ?? []) if (inputs.has(`${s.name}!${f.ref}`)) f.value = inputs.get(`${s.name}!${f.ref}`)!; }
     const plan2 = planMigration(inv2, rec, spec), was = new Map<string, unknown>(inv.formulas.map((f) => [`${f.sheet}!${f.ref}`, f.cached]));
-    const comparable = (x: { ref: string; volatile?: boolean; overridden?: boolean }) => !x.volatile && !x.overridden && was.has(x.ref) && same(control.get(x.ref), was.get(x.ref));
+    // A rule that depends on today's date cannot match the day the file was saved; LibreOffice and the application both work it out today.
+    const daily = (ref: string) => !/\b(RAND|RANDBETWEEN|OFFSET|INDIRECT|NOW)\(/i.test(inv.formulas.find((f) => `${f.sheet}!${f.ref}` === ref)?.formula ?? "RAND()");
+    const comparable = (x: { ref: string; volatile?: boolean; overridden?: boolean }) => !x.overridden && was.has(x.ref) && (x.volatile ? daily(x.ref) && control.has(x.ref) : same(control.get(x.ref), was.get(x.ref)));
     const all = plan2.expectations.length + plan2.reportExpectations.length;
-    plan2.expectations = plan2.expectations.filter(comparable);
-    plan2.reportExpectations = plan2.reportExpectations.filter(comparable).map((x) => ({ ...x, workbook: changed.get(x.ref) as never }));
+    plan2.expectations = plan2.expectations.filter(comparable).map((x) => ({ ...x, volatile: false }));
+    plan2.reportExpectations = plan2.reportExpectations.filter(comparable).map((x) => ({ ...x, volatile: undefined, workbook: changed.get(x.ref) as never }));
     const refs = [...plan2.expectations, ...plan2.reportExpectations].map((x) => x.ref);
-    const moved = refs.filter((r) => !same(changed.get(r), was.get(r))).length;
+    const moved = refs.filter((r) => !same(changed.get(r), control.get(r))).length;
     if (!inputs.size || !refs.length) result.changed = { inputs: inputs.size, compared: 0, notComparable: all, ok: null };
     else {
       const rep2 = await run(plan2, "changed"), items = rep2.items.filter((i) => i.ref && (i.kind === "calculation" || i.kind === "report"));
@@ -197,9 +199,9 @@ async function factory(file: string, recalculated: string) {
 
 const [folder, outdir, ...flags] = process.argv.slice(2);
 const flag = (n: string) => flags.find((f) => f.startsWith(`--${n}=`))?.split("=")[1];
-const say = (x: unknown) => { console.log(`\u0001${JSON.stringify(x)}`); process.exit(0); };
-if (folder === "--analyse") { const { row, detail } = analyse(outdir); say({ row, detail }); }
-if (folder === "--factory") say(await factory(outdir, flags[0]));
+const say = async (x: unknown) => { await new Promise((sent) => process.stdout.write(`\u0001${JSON.stringify(x)}\n`, sent)); process.exit(0); };
+if (folder === "--analyse") { const { row, detail } = analyse(outdir); await say({ row, detail }); }
+if (folder === "--factory") await say(await factory(outdir, flags[0]));
 if (!folder || !outdir) { console.error("usage: node scripts/benchmark-workbooks.ts <folder> <outdir> [--jobs=4] [--only=<text>] [--no-build]"); process.exit(2); }
 
 const jobs = Number(flag("jobs") ?? 4);

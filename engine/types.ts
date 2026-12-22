@@ -32,6 +32,8 @@ export interface ColumnProfile {
   distinct: number;
   duplicates: { value: string; refs: string[] }[];
   dominantFormula?: { r1c1: string; example: string; exampleRef: string; count: number };
+  /** Rows of the column that hold another formula than the dominant one. */
+  otherFormulas?: { r1c1: string; example: string; refs: string[] }[];
   /** Cells holding a constant in a column whose other cells hold the dominant formula. */
   constantsInFormulaColumn: string[];
   /** Text that reads as a number in a mostly numeric column ("42", "7,001.50", "$1,200"). */
@@ -49,6 +51,10 @@ export interface ColumnProfile {
   max?: number;
 }
 export interface RegionInv {
+  /** The title of its own right above it, when the sheet has several tables ("To do", "January"). */
+  title?: { ref: string; text: string };
+  /** Values merged down over several rows that hold other entries of their own. */
+  spans?: { col: number; range: string; value: Scalar }[];
   id: string;
   sheet: string;
   range: string;
@@ -72,7 +78,7 @@ export interface SheetInv {
   merged: string[];
   validations: ValidationInv[];
   conditionalFormats: ConditionalInv[];
-  tables: { name: string; ref: string; columns: string[]; totalsRowCount?: number }[];
+  tables: { name: string; ref: string; columns: string[]; totalsRowCount?: number; /** Its heading row is switched off. */ headless?: true }[];
   regions: RegionInv[];
   /** Cells outside every region: a label to the left of a formula reads as a labelled output. */
   labelled: { label: string; labelRef: string; ref: string; formula?: string; value: Scalar }[];
