@@ -1,15 +1,15 @@
 {
- "at": "2026-12-21",
- "si": "1842f6d plus the refusal checks added with this benchmark",
+ "at": "2026-12-22",
+ "si": "653686f plus records told apart from totals",
  "workbooks": [
   {
    "name": "01-disbursement-journal.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 23734,
-    "ms": 223,
+    "ms": 244,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -71,19 +71,19 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 1,
-    "observed": 20,
+    "observed": 18,
     "inferred": 2,
     "proposed": 0,
     "numbersLost": 0,
-    "questions": 30,
-    "critical": 13,
+    "questions": 28,
+    "critical": 12,
     "decisions": {
      "blocks": 3,
      "decide": 10,
-     "confirm": 6
+     "confirm": 5
     },
     "blockedBy": [
-     "not-records",
+     "missing-results",
      "not-calculated"
     ]
    },
@@ -99,7 +99,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 559725,
-    "ms": 160,
+    "ms": 119,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -180,12 +180,12 @@
   },
   {
    "name": "03-profit-and-loss-income-statement.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 42876,
-    "ms": 432,
+    "ms": 394,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -246,19 +246,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 3,
-    "observed": 97,
+    "observed": 54,
     "inferred": 6,
     "proposed": 2,
     "numbersLost": 0,
-    "questions": 117,
-    "critical": 83,
+    "questions": 74,
+    "critical": 42,
     "decisions": {
      "blocks": 6,
      "decide": 27,
-     "confirm": 6
+     "confirm": 5
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
      "not-calculated"
     ]
@@ -270,12 +269,12 @@
   },
   {
    "name": "04-profit-and-loss-statement-with-logo.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 49186,
-    "ms": 290,
+    "ms": 266,
     "warnings": 0,
     "parseErrors": 166
    },
@@ -313,14 +312,13 @@
     "unsupportedCells": 5,
     "ordered": 0,
     "savedErrors": 0,
-    "calculated": 16,
-    "blocking": 199,
+    "calculated": 17,
+    "blocking": 198,
     "asked": 0,
     "silent": 0,
     "hiddenNotCalculated": 0,
     "needs": {
-     "arithmetic between single results": 174,
-     "grouped total": 5,
+     "arithmetic between single results": 178,
      "total of a column or section": 1,
      "a value shown again elsewhere": 13,
      "names that hold a formula": 1,
@@ -336,25 +334,24 @@
    "process": {
     "records": 6,
     "forms": 0,
-    "inputs": 42,
+    "inputs": 41,
     "settings": 19,
-    "outputs": 4,
+    "outputs": 5,
     "reports": 0,
     "workflows": 0,
     "dependencies": 9,
-    "observed": 62,
-    "inferred": 7,
+    "observed": 53,
+    "inferred": 8,
     "proposed": 1,
     "numbersLost": 0,
-    "questions": 38,
-    "critical": 23,
+    "questions": 28,
+    "critical": 13,
     "decisions": {
-     "blocks": 13,
+     "blocks": 7,
      "decide": 6,
      "confirm": 4
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
      "not-calculated"
     ]
@@ -366,12 +363,12 @@
   },
   {
    "name": "05-allowance-tracker.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 303226,
-    "ms": 215,
+    "ms": 239,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -428,19 +425,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 25,
+    "observed": 26,
     "inferred": 7,
     "proposed": 6,
-    "numbersLost": 0,
-    "questions": 19,
-    "critical": 12,
+    "numbersLost": 6,
+    "questions": 20,
+    "critical": 13,
     "decisions": {
-     "blocks": 7,
+     "blocks": 13,
      "decide": 0,
      "confirm": 7
     },
     "blockedBy": [
-     "not-records",
+     "left-behind",
+     "missing-results",
      "not-calculated"
     ]
    },
@@ -451,12 +449,12 @@
   },
   {
    "name": "06-simple-corporate-gray-red-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 20757,
-    "ms": 149,
+    "ms": 143,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -504,27 +502,28 @@
     "differs": []
    },
    "process": {
-    "records": 1,
+    "records": 3,
     "forms": 0,
-    "inputs": 3,
+    "inputs": 9,
     "settings": 0,
-    "outputs": 1,
+    "outputs": 3,
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
     "observed": 9,
-    "inferred": 2,
-    "proposed": 1,
-    "numbersLost": 0,
-    "questions": 8,
-    "critical": 1,
+    "inferred": 4,
+    "proposed": 0,
+    "numbersLost": 2,
+    "questions": 6,
+    "critical": 2,
     "decisions": {
-     "blocks": 1,
-     "decide": 1,
-     "confirm": 3
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 2
     },
     "blockedBy": [
-     "not-records"
+     "left-behind",
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -539,7 +538,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 18205,
-    "ms": 149,
+    "ms": 73,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -618,12 +617,12 @@
   },
   {
    "name": "08-simple-basic-pink-blue-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 720266,
-    "ms": 163,
+    "ms": 113,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -672,27 +671,28 @@
     "differs": []
    },
    "process": {
-    "records": 3,
+    "records": 5,
     "forms": 1,
-    "inputs": 11,
+    "inputs": 19,
     "settings": 0,
-    "outputs": 3,
+    "outputs": 5,
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 14,
-    "inferred": 10,
-    "proposed": 3,
-    "numbersLost": 0,
-    "questions": 11,
-    "critical": 1,
+    "observed": 13,
+    "inferred": 16,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 6,
+    "critical": 2,
     "decisions": {
-     "blocks": 1,
-     "decide": 1,
-     "confirm": 5
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 3
     },
     "blockedBy": [
-     "not-records"
+     "left-behind",
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -702,12 +702,12 @@
   },
   {
    "name": "09-finance-charge-invoice-basic.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 12895,
-    "ms": 108,
+    "ms": 120,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -743,13 +743,14 @@
     "unsupportedCells": 1,
     "ordered": 0,
     "savedErrors": 0,
-    "calculated": 10,
-    "blocking": 1,
+    "calculated": 9,
+    "blocking": 2,
     "asked": 0,
     "silent": 0,
     "hiddenNotCalculated": 0,
     "needs": {
-     "SUBTOTAL": 1
+     "SUBTOTAL": 1,
+     "arithmetic between single results": 1
     },
     "differ_by": {},
     "differs": []
@@ -757,14 +758,14 @@
    "process": {
     "records": 1,
     "forms": 0,
-    "inputs": 2,
+    "inputs": 3,
     "settings": 4,
-    "outputs": 2,
+    "outputs": 1,
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 9,
-    "inferred": 3,
+    "observed": 8,
+    "inferred": 2,
     "proposed": 0,
     "numbersLost": 0,
     "questions": 4,
@@ -775,7 +776,7 @@
      "confirm": 2
     },
     "blockedBy": [
-     "not-records"
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -785,12 +786,12 @@
   },
   {
    "name": "10-simple-basic-yellow-brown-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 20422,
-    "ms": 153,
+    "ms": 148,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -839,27 +840,28 @@
     "differs": []
    },
    "process": {
-    "records": 2,
+    "records": 4,
     "forms": 0,
-    "inputs": 5,
+    "inputs": 11,
     "settings": 0,
-    "outputs": 3,
+    "outputs": 5,
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
     "observed": 12,
-    "inferred": 5,
-    "proposed": 2,
-    "numbersLost": 0,
-    "questions": 10,
-    "critical": 1,
+    "inferred": 7,
+    "proposed": 1,
+    "numbersLost": 2,
+    "questions": 8,
+    "critical": 2,
     "decisions": {
-     "blocks": 1,
-     "decide": 1,
-     "confirm": 4
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 3
     },
     "blockedBy": [
-     "not-records"
+     "left-behind",
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -869,12 +871,12 @@
   },
   {
    "name": "11-modern-corporate-blue-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 18744,
-    "ms": 82,
+    "ms": 101,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -932,19 +934,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 8,
+    "observed": 5,
     "inferred": 2,
-    "proposed": 1,
-    "numbersLost": 1,
-    "questions": 7,
-    "critical": 3,
+    "proposed": 0,
+    "numbersLost": 3,
+    "questions": 4,
+    "critical": 2,
     "decisions": {
-     "blocks": 3,
-     "decide": 1,
+     "blocks": 2,
+     "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
      "missing-results"
     ]
@@ -956,12 +957,12 @@
   },
   {
    "name": "12-finance-charge-invoice-simple.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 20274,
-    "ms": 130,
+    "ms": 94,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -1021,19 +1022,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 11,
+    "observed": 10,
     "inferred": 2,
     "proposed": 0,
     "numbersLost": 1,
-    "questions": 6,
-    "critical": 3,
+    "questions": 5,
+    "critical": 2,
     "decisions": {
-     "blocks": 3,
+     "blocks": 2,
      "decide": 1,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
      "missing-results"
     ]
@@ -1045,12 +1045,12 @@
   },
   {
    "name": "13-profit-loss-statement.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 46704,
-    "ms": 425,
+    "ms": 521,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -1089,8 +1089,8 @@
     "unsupportedCells": 81,
     "ordered": 0,
     "savedErrors": 0,
-    "calculated": 34,
-    "blocking": 644,
+    "calculated": 33,
+    "blocking": 645,
     "asked": 0,
     "silent": 0,
     "hiddenNotCalculated": 0,
@@ -1099,7 +1099,8 @@
      "arithmetic between single results": 516,
      "SUBTOTAL": 81,
      "today and calendar dates": 1,
-     "a value shown again elsewhere": 10
+     "a value shown again elsewhere": 10,
+     "total across a row": 1
     },
     "differ_by": {},
     "differs": []
@@ -1113,19 +1114,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 3,
-    "observed": 102,
+    "observed": 58,
     "inferred": 6,
     "proposed": 2,
     "numbersLost": 0,
-    "questions": 173,
-    "critical": 85,
+    "questions": 129,
+    "critical": 43,
     "decisions": {
-     "blocks": 7,
+     "blocks": 6,
      "decide": 81,
-     "confirm": 6
+     "confirm": 5
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
      "not-calculated"
     ]
@@ -1137,12 +1137,12 @@
   },
   {
    "name": "14-small-business-profit-and-loss-statement.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 78817,
-    "ms": 236,
+    "ms": 276,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -1179,14 +1179,14 @@
     "unsupportedCells": 0,
     "ordered": 0,
     "savedErrors": 0,
-    "calculated": 46,
-    "blocking": 107,
+    "calculated": 40,
+    "blocking": 113,
     "asked": 0,
     "silent": 0,
     "hiddenNotCalculated": 0,
     "needs": {
      "today and calendar dates": 1,
-     "arithmetic between single results": 55,
+     "arithmetic between single results": 61,
      "names that hold a formula": 33,
      "total of a column or section": 18
     },
@@ -1210,19 +1210,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 24,
+    "observed": 17,
     "inferred": 10,
     "proposed": 3,
-    "numbersLost": 39,
-    "questions": 15,
-    "critical": 9,
+    "numbersLost": 42,
+    "questions": 8,
+    "critical": 5,
     "decisions": {
-     "blocks": 6,
+     "blocks": 5,
      "decide": 2,
-     "confirm": 2
+     "confirm": 1
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
      "missing-results",
      "not-calculated"
@@ -1235,12 +1234,12 @@
   },
   {
    "name": "15-simple-basic-orange-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 21127,
-    "ms": 125,
+    "ms": 122,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -1289,27 +1288,28 @@
     "differs": []
    },
    "process": {
-    "records": 3,
+    "records": 5,
     "forms": 0,
-    "inputs": 6,
+    "inputs": 12,
     "settings": 0,
-    "outputs": 2,
+    "outputs": 4,
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
     "observed": 12,
-    "inferred": 5,
-    "proposed": 3,
-    "numbersLost": 0,
-    "questions": 9,
-    "critical": 1,
+    "inferred": 7,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 7,
+    "critical": 2,
     "decisions": {
-     "blocks": 1,
-     "decide": 1,
-     "confirm": 4
+     "blocks": 2,
+     "decide": 0,
+     "confirm": 3
     },
     "blockedBy": [
-     "not-records"
+     "left-behind",
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -1319,12 +1319,12 @@
   },
   {
    "name": "16-balance-sheet.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 29167,
-    "ms": 118,
+    "ms": 114,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -1386,21 +1386,19 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 4,
-    "observed": 29,
+    "observed": 23,
     "inferred": 1,
     "proposed": 0,
     "numbersLost": 0,
-    "questions": 17,
-    "critical": 10,
+    "questions": 11,
+    "critical": 4,
     "decisions": {
-     "blocks": 6,
+     "blocks": 3,
      "decide": 4,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
-     "missing-results",
-     "not-calculated"
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -1514,12 +1512,12 @@
   },
   {
    "name": "18-check-register-ledger.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 19793,
-    "ms": 155,
+    "ms": 83,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -1585,22 +1583,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 12,
+    "observed": 8,
     "inferred": 2,
     "proposed": 0,
     "numbersLost": 0,
-    "questions": 14,
-    "critical": 6,
+    "questions": 10,
+    "critical": 2,
     "decisions": {
-     "blocks": 4,
+     "blocks": 2,
      "decide": 4,
      "confirm": 4
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
-     "ordered",
-     "not-calculated"
+     "ordered"
     ]
    },
    "reconstruction": {
@@ -1615,7 +1611,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 12505,
-    "ms": 109,
+    "ms": 152,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -1692,12 +1688,12 @@
   },
   {
    "name": "20-balance-sheet-simple.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 32688,
-    "ms": 135,
+    "ms": 80,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -1755,21 +1751,19 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 25,
+    "observed": 9,
     "inferred": 7,
     "proposed": 6,
     "numbersLost": 0,
-    "questions": 30,
-    "critical": 17,
+    "questions": 14,
+    "critical": 1,
     "decisions": {
-     "blocks": 8,
+     "blocks": 1,
      "decide": 12,
      "confirm": 1
     },
     "blockedBy": [
-     "not-records",
-     "missing-results",
-     "not-calculated"
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -1784,7 +1778,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 30509,
-    "ms": 82,
+    "ms": 154,
     "warnings": 0,
     "parseErrors": 1
    },
@@ -1871,7 +1865,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 136304,
-    "ms": 123,
+    "ms": 82,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -1955,7 +1949,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 18491,
-    "ms": 83,
+    "ms": 87,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -2054,12 +2048,12 @@
   },
   {
    "name": "24-monthly-bank-reconciliation.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 21541,
-    "ms": 109,
+    "ms": 158,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -2129,19 +2123,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 25,
-    "inferred": 4,
-    "proposed": 2,
+    "observed": 20,
+    "inferred": 5,
+    "proposed": 3,
     "numbersLost": 0,
-    "questions": 21,
-    "critical": 7,
+    "questions": 15,
+    "critical": 4,
     "decisions": {
-     "blocks": 4,
+     "blocks": 3,
      "decide": 6,
-     "confirm": 6
+     "confirm": 3
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
      "not-calculated"
     ]
@@ -2158,7 +2151,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 19406,
-    "ms": 123,
+    "ms": 170,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -2237,12 +2230,12 @@
   },
   {
    "name": "26-simple-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 36860,
-    "ms": 121,
+    "ms": 166,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -2300,19 +2293,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 11,
+    "observed": 8,
     "inferred": 2,
-    "proposed": 1,
-    "numbersLost": 1,
-    "questions": 8,
-    "critical": 3,
+    "proposed": 0,
+    "numbersLost": 3,
+    "questions": 5,
+    "critical": 2,
     "decisions": {
-     "blocks": 3,
-     "decide": 1,
+     "blocks": 2,
+     "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
      "missing-results"
     ]
@@ -2324,12 +2316,12 @@
   },
   {
    "name": "27-simple-corporate-yellow-standard-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 19036,
-    "ms": 111,
+    "ms": 144,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -2365,40 +2357,36 @@
     "unsupportedCells": 0,
     "ordered": 0,
     "savedErrors": 0,
-    "calculated": 11,
-    "blocking": 2,
+    "calculated": 13,
+    "blocking": 0,
     "asked": 0,
     "silent": 0,
     "hiddenNotCalculated": 0,
-    "needs": {
-     "total of a column or section": 1,
-     "arithmetic between single results": 1
-    },
+    "needs": {},
     "differ_by": {},
     "differs": []
    },
    "process": {
     "records": 2,
     "forms": 1,
-    "inputs": 10,
+    "inputs": 11,
     "settings": 0,
-    "outputs": 3,
+    "outputs": 5,
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 7,
-    "inferred": 8,
-    "proposed": 3,
+    "observed": 5,
+    "inferred": 10,
+    "proposed": 2,
     "numbersLost": 1,
-    "questions": 5,
-    "critical": 2,
+    "questions": 3,
+    "critical": 1,
     "decisions": {
-     "blocks": 2,
-     "decide": 1,
+     "blocks": 1,
+     "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
      "left-behind"
     ]
    },
@@ -2414,7 +2402,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 142621,
-    "ms": 123,
+    "ms": 167,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -2505,7 +2493,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 18653,
-    "ms": 91,
+    "ms": 113,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -2593,7 +2581,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 18080,
-    "ms": 106,
+    "ms": 116,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -2677,7 +2665,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 17967,
-    "ms": 106,
+    "ms": 131,
     "warnings": 0,
     "parseErrors": 4
    },
@@ -2754,12 +2742,12 @@
   },
   {
    "name": "32-event-planner-and-timeline.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 107846,
-    "ms": 256,
+    "ms": 260,
     "warnings": 0,
     "parseErrors": 24
    },
@@ -2825,19 +2813,18 @@
     "reports": 2,
     "workflows": 0,
     "dependencies": 4,
-    "observed": 31,
+    "observed": 19,
     "inferred": 8,
     "proposed": 7,
     "numbersLost": 16,
-    "questions": 46,
-    "critical": 20,
+    "questions": 34,
+    "critical": 8,
     "decisions": {
-     "blocks": 10,
+     "blocks": 5,
      "decide": 25,
      "confirm": 1
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
      "missing-results",
      "not-calculated"
@@ -2855,7 +2842,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 37201,
-    "ms": 270,
+    "ms": 303,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -2945,12 +2932,12 @@
   },
   {
    "name": "34-billing-statement-simple.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 21082,
-    "ms": 142,
+    "ms": 122,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3024,7 +3011,7 @@
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
+     "missing-results",
      "not-calculated"
     ]
    },
@@ -3035,12 +3022,12 @@
   },
   {
    "name": "35-modern-corporate-purple-black-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 18931,
-    "ms": 129,
+    "ms": 140,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3098,19 +3085,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 7,
+    "observed": 5,
     "inferred": 2,
-    "proposed": 1,
-    "numbersLost": 1,
-    "questions": 6,
-    "critical": 3,
+    "proposed": 0,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
     "decisions": {
-     "blocks": 3,
-     "decide": 1,
+     "blocks": 2,
+     "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
      "missing-results"
     ]
@@ -3122,12 +3108,12 @@
   },
   {
    "name": "36-basic-balance-sheet.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 36040,
-    "ms": 173,
+    "ms": 160,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3187,19 +3173,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 4,
-    "observed": 29,
+    "observed": 16,
     "inferred": 8,
     "proposed": 7,
     "numbersLost": 0,
-    "questions": 32,
-    "critical": 19,
+    "questions": 19,
+    "critical": 6,
     "decisions": {
-     "blocks": 11,
+     "blocks": 4,
      "decide": 12,
      "confirm": 1
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
      "not-calculated"
     ]
@@ -3216,7 +3201,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 21711,
-    "ms": 190,
+    "ms": 133,
     "warnings": 0,
     "parseErrors": 10
    },
@@ -3273,20 +3258,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 4,
+    "observed": 5,
     "inferred": 1,
     "proposed": 0,
-    "numbersLost": 0,
-    "questions": 4,
-    "critical": 2,
+    "numbersLost": 1,
+    "questions": 5,
+    "critical": 3,
     "decisions": {
      "blocks": 2,
      "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "missing-results",
-     "not-calculated"
+     "left-behind",
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -3296,12 +3281,12 @@
   },
   {
    "name": "38-check-register-with-transaction-codes.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 19311,
-    "ms": 105,
+    "ms": 91,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3372,22 +3357,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 12,
+    "observed": 8,
     "inferred": 2,
     "proposed": 0,
     "numbersLost": 0,
-    "questions": 15,
-    "critical": 6,
+    "questions": 11,
+    "critical": 2,
     "decisions": {
-     "blocks": 4,
+     "blocks": 2,
      "decide": 5,
      "confirm": 4
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
-     "ordered",
-     "not-calculated"
+     "ordered"
     ]
    },
    "reconstruction": {
@@ -3397,12 +3380,12 @@
   },
   {
    "name": "39-modern-basic-purple-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 17520,
-    "ms": 128,
+    "ms": 121,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3458,19 +3441,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 5,
-    "inferred": 2,
+    "observed": 6,
+    "inferred": 3,
     "proposed": 1,
-    "numbersLost": 0,
+    "numbersLost": 1,
     "questions": 4,
-    "critical": 1,
+    "critical": 2,
     "decisions": {
-     "blocks": 1,
-     "decide": 1,
+     "blocks": 2,
+     "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records"
+     "left-behind",
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -3485,7 +3469,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 19277,
-    "ms": 142,
+    "ms": 146,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3568,7 +3552,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 286589,
-    "ms": 96,
+    "ms": 116,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3733,7 +3717,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 36798,
-    "ms": 171,
+    "ms": 186,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3828,7 +3812,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 512216,
-    "ms": 250,
+    "ms": 158,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3906,12 +3890,12 @@
   },
   {
    "name": "45-tax-expense-journal.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 30053,
-    "ms": 151,
+    "ms": 207,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -3971,19 +3955,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 6,
-    "inferred": 1,
-    "proposed": 0,
+    "observed": 4,
+    "inferred": 2,
+    "proposed": 1,
     "numbersLost": 0,
-    "questions": 7,
-    "critical": 4,
+    "questions": 4,
+    "critical": 2,
     "decisions": {
-     "blocks": 3,
+     "blocks": 2,
      "decide": 1,
-     "confirm": 2
+     "confirm": 1
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
      "not-calculated"
     ]
@@ -3995,12 +3978,12 @@
   },
   {
    "name": "46-simple-yellow-standard-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 17042,
-    "ms": 111,
+    "ms": 96,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4067,7 +4050,7 @@
      "confirm": 2
     },
     "blockedBy": [
-     "not-records"
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -4077,12 +4060,12 @@
   },
   {
    "name": "47-simple-olive-green-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 17714,
-    "ms": 109,
+    "ms": 99,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4138,19 +4121,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 7,
+    "observed": 6,
     "inferred": 6,
-    "proposed": 3,
-    "numbersLost": 0,
-    "questions": 5,
-    "critical": 1,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
     "decisions": {
-     "blocks": 1,
-     "decide": 1,
+     "blocks": 2,
+     "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records"
+     "left-behind",
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -4165,7 +4149,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 12044,
-    "ms": 89,
+    "ms": 67,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4237,12 +4221,12 @@
   },
   {
    "name": "49-simple-purple-credit-note.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 21175,
-    "ms": 75,
+    "ms": 133,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4298,19 +4282,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 7,
+    "observed": 6,
     "inferred": 6,
-    "proposed": 3,
-    "numbersLost": 0,
-    "questions": 5,
-    "critical": 1,
+    "proposed": 2,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
     "decisions": {
-     "blocks": 1,
-     "decide": 1,
+     "blocks": 2,
+     "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records"
+     "left-behind",
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -4325,7 +4310,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 18846,
-    "ms": 120,
+    "ms": 107,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4408,7 +4393,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 264349,
-    "ms": 106,
+    "ms": 115,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4495,7 +4480,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 225978,
-    "ms": 97,
+    "ms": 92,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4567,12 +4552,12 @@
   },
   {
    "name": "53-invoices-tracker.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 18428,
-    "ms": 143,
+    "ms": 112,
     "warnings": 0,
     "parseErrors": 7
    },
@@ -4631,21 +4616,19 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 11,
-    "inferred": 5,
-    "proposed": 0,
+    "observed": 9,
+    "inferred": 6,
+    "proposed": 1,
     "numbersLost": 0,
-    "questions": 15,
-    "critical": 4,
+    "questions": 12,
+    "critical": 2,
     "decisions": {
-     "blocks": 3,
+     "blocks": 1,
      "decide": 2,
-     "confirm": 4
+     "confirm": 3
     },
     "blockedBy": [
-     "not-records",
-     "missing-results",
-     "not-calculated"
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -4655,12 +4638,12 @@
   },
   {
    "name": "54-business-expense-budget.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 97184,
-    "ms": 997,
+    "ms": 805,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4723,19 +4706,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 5,
-    "observed": 253,
+    "observed": 170,
     "inferred": 30,
     "proposed": 15,
     "numbersLost": 0,
-    "questions": 422,
-    "critical": 201,
+    "questions": 339,
+    "critical": 118,
     "decisions": {
-     "blocks": 42,
+     "blocks": 36,
      "decide": 204,
      "confirm": 17
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
      "ordered",
      "not-calculated"
@@ -4753,7 +4735,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 21617,
-    "ms": 85,
+    "ms": 122,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4832,12 +4814,12 @@
   },
   {
    "name": "56-simple-blue-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 17332,
-    "ms": 115,
+    "ms": 154,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -4893,19 +4875,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 6,
+    "observed": 5,
     "inferred": 2,
-    "proposed": 1,
-    "numbersLost": 0,
-    "questions": 5,
-    "critical": 1,
+    "proposed": 0,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
     "decisions": {
-     "blocks": 1,
-     "decide": 1,
+     "blocks": 2,
+     "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records"
+     "left-behind",
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -4920,7 +4903,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 18675,
-    "ms": 117,
+    "ms": 108,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5000,12 +4983,12 @@
   },
   {
    "name": "58-monthly-company-budget.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 37434,
-    "ms": 178,
+    "ms": 272,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5043,14 +5026,14 @@
     "unsupportedCells": 12,
     "ordered": 26,
     "savedErrors": 0,
-    "calculated": 60,
-    "blocking": 36,
+    "calculated": 59,
+    "blocking": 37,
     "asked": 0,
     "silent": 0,
     "hiddenNotCalculated": 0,
     "needs": {
      "a value shown again elsewhere": 5,
-     "arithmetic between single results": 9,
+     "arithmetic between single results": 10,
      "lookup": 5,
      "total of a column or section": 5,
      "SUBTOTAL": 12
@@ -5067,19 +5050,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 6,
-    "observed": 36,
+    "observed": 26,
     "inferred": 14,
     "proposed": 5,
     "numbersLost": 0,
-    "questions": 40,
-    "critical": 18,
+    "questions": 30,
+    "critical": 9,
     "decisions": {
-     "blocks": 9,
+     "blocks": 6,
      "decide": 12,
-     "confirm": 4
+     "confirm": 3
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
      "not-calculated"
     ]
@@ -5096,7 +5078,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 36181,
-    "ms": 467,
+    "ms": 619,
     "warnings": 0,
     "parseErrors": 609
    },
@@ -5194,7 +5176,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 19838,
-    "ms": 86,
+    "ms": 67,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5280,7 +5262,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 28521,
-    "ms": 64,
+    "ms": 94,
     "warnings": 1,
     "parseErrors": 0
    },
@@ -5357,7 +5339,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 19378,
-    "ms": 58,
+    "ms": 63,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5461,7 +5443,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 18834,
-    "ms": 105,
+    "ms": 111,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5572,7 +5554,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 21509,
-    "ms": 92,
+    "ms": 96,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5652,12 +5634,12 @@
   },
   {
    "name": "65-simple-black-purple-commercial-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 19287,
-    "ms": 105,
+    "ms": 154,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5714,19 +5696,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 10,
+    "observed": 8,
     "inferred": 2,
-    "proposed": 1,
-    "numbersLost": 1,
-    "questions": 6,
-    "critical": 3,
+    "proposed": 0,
+    "numbersLost": 2,
+    "questions": 4,
+    "critical": 2,
     "decisions": {
-     "blocks": 3,
-     "decide": 1,
+     "blocks": 2,
+     "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
      "missing-results"
     ]
@@ -5738,12 +5719,12 @@
   },
   {
    "name": "66-service-invoice-simple.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 29396,
-    "ms": 98,
+    "ms": 143,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5781,15 +5762,15 @@
     "unsupportedCells": 0,
     "ordered": 0,
     "savedErrors": 0,
-    "calculated": 14,
-    "blocking": 7,
+    "calculated": 13,
+    "blocking": 8,
     "asked": 0,
     "silent": 0,
     "hiddenNotCalculated": 0,
     "needs": {
      "lookup": 5,
      "total of a column or section": 1,
-     "arithmetic between single results": 1
+     "arithmetic between single results": 2
     },
     "differ_by": {},
     "differs": []
@@ -5803,19 +5784,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 1,
-    "observed": 24,
+    "observed": 22,
     "inferred": 14,
-    "proposed": 4,
+    "proposed": 3,
     "numbersLost": 0,
-    "questions": 8,
+    "questions": 6,
     "critical": 2,
     "decisions": {
-     "blocks": 2,
-     "decide": 1,
-     "confirm": 5
+     "blocks": 1,
+     "decide": 0,
+     "confirm": 4
     },
     "blockedBy": [
-     "not-records",
      "missing-results"
     ]
    },
@@ -5826,12 +5806,12 @@
   },
   {
    "name": "67-colorful-sales-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 28916,
-    "ms": 134,
+    "ms": 112,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5898,19 +5878,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 16,
+    "observed": 15,
     "inferred": 5,
     "proposed": 2,
     "numbersLost": 1,
-    "questions": 11,
-    "critical": 5,
+    "questions": 10,
+    "critical": 4,
     "decisions": {
-     "blocks": 4,
+     "blocks": 3,
      "decide": 4,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
      "missing-results",
      "not-calculated"
@@ -5923,12 +5902,12 @@
   },
   {
    "name": "68-simple-green-black-timesheet-invoice.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 23777,
-    "ms": 136,
+    "ms": 134,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -5984,19 +5963,18 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 9,
+    "observed": 7,
     "inferred": 11,
     "proposed": 2,
     "numbersLost": 0,
-    "questions": 6,
-    "critical": 4,
+    "questions": 4,
+    "critical": 2,
     "decisions": {
-     "blocks": 3,
+     "blocks": 2,
      "decide": 0,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
      "missing-results",
      "not-calculated"
     ]
@@ -6013,7 +5991,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 26828,
-    "ms": 115,
+    "ms": 136,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -6097,7 +6075,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 347253,
-    "ms": 163,
+    "ms": 153,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -6201,7 +6179,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 11828,
-    "ms": 102,
+    "ms": 73,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -6279,12 +6257,12 @@
   },
   {
    "name": "72-cash-flow-statement.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 149135,
-    "ms": 355,
+    "ms": 360,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -6321,14 +6299,14 @@
     "unsupportedCells": 8,
     "ordered": 0,
     "savedErrors": 0,
-    "calculated": 169,
-    "blocking": 51,
+    "calculated": 182,
+    "blocking": 38,
     "asked": 0,
     "silent": 0,
     "hiddenNotCalculated": 0,
     "needs": {
      "names that hold a formula": 7,
-     "grouped total": 28,
+     "grouped total": 15,
      "a value shown again elsewhere": 8,
      "SUBTOTAL": 8
     },
@@ -6348,25 +6326,23 @@
     "forms": 0,
     "inputs": 33,
     "settings": 12,
-    "outputs": 7,
+    "outputs": 20,
     "reports": 1,
     "workflows": 0,
     "dependencies": 4,
-    "observed": 63,
+    "observed": 39,
     "inferred": 17,
     "proposed": 6,
     "numbersLost": 0,
-    "questions": 55,
-    "critical": 31,
+    "questions": 31,
+    "critical": 7,
     "decisions": {
-     "blocks": 14,
+     "blocks": 7,
      "decide": 14,
      "confirm": 4
     },
     "blockedBy": [
-     "not-records",
-     "missing-results",
-     "not-calculated"
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -6381,7 +6357,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 72832,
-    "ms": 250,
+    "ms": 223,
     "warnings": 0,
     "parseErrors": 14
    },
@@ -6470,7 +6446,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 36776,
-    "ms": 197,
+    "ms": 252,
     "warnings": 0,
     "parseErrors": 6
    },
@@ -6555,12 +6531,12 @@
   },
   {
    "name": "75-expense-report-basic.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 20193,
-    "ms": 151,
+    "ms": 103,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -6618,21 +6594,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 0,
-    "observed": 15,
+    "observed": 8,
     "inferred": 2,
-    "proposed": 1,
+    "proposed": 0,
     "numbersLost": 2,
-    "questions": 20,
-    "critical": 9,
+    "questions": 13,
+    "critical": 3,
     "decisions": {
-     "blocks": 3,
-     "decide": 9,
+     "blocks": 2,
+     "decide": 8,
      "confirm": 2
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
-     "not-calculated"
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -6647,7 +6622,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 18861,
-    "ms": 68,
+    "ms": 85,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -6734,7 +6709,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 25837,
-    "ms": 173,
+    "ms": 174,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -6814,12 +6789,12 @@
   },
   {
    "name": "78-personal-money-tracker.xlsx",
-   "stage": "misread",
+   "stage": "waits for an owner",
    "ingestion": {
     "accepted": true,
     "format": "xlsx",
     "bytes": 47486,
-    "ms": 184,
+    "ms": 154,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -6878,22 +6853,20 @@
     "reports": 0,
     "workflows": 0,
     "dependencies": 1,
-    "observed": 19,
+    "observed": 18,
     "inferred": 7,
     "proposed": 3,
     "numbersLost": 14,
-    "questions": 15,
-    "critical": 4,
+    "questions": 14,
+    "critical": 3,
     "decisions": {
-     "blocks": 4,
+     "blocks": 2,
      "decide": 3,
      "confirm": 5
     },
     "blockedBy": [
-     "not-records",
      "left-behind",
-     "missing-results",
-     "not-calculated"
+     "missing-results"
     ]
    },
    "reconstruction": {
@@ -6908,7 +6881,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 23878,
-    "ms": 109,
+    "ms": 123,
     "warnings": 0,
     "parseErrors": 0
    },
@@ -7002,7 +6975,7 @@
     "accepted": true,
     "format": "xlsx",
     "bytes": 20619,
-    "ms": 82,
+    "ms": 80,
     "warnings": 0,
     "parseErrors": 0
    },

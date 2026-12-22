@@ -240,11 +240,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
     }));
     const merged = kids(child(doc, "mergeCells"), "mergeCell").map((m) => m.attrs.ref);
     const sheetRels = target ? rels(files, target) : {};
-    const tables = kids(child(doc, "tableParts"), "tablePart").map((tp) => {
-      const id = Object.entries(tp.attrs).find(([k]) => local(k) === "id")?.[1];
-      const tdoc = id && sheetRels[id] ? child(xmlOf(files, sheetRels[id].target), "table") : undefined;
-      return { name: tdoc?.attrs.displayName ?? tdoc?.attrs.name ?? "Table", ref: tdoc?.attrs.ref ?? "", columns: kids(child(tdoc, "tableColumns"), "tableColumn").map((c) => c.attrs.name) };
-    });
+    const tables = tableDefs.filter((t) => t.sheet === def.attrs.name).map(({ name, ref, columns, totalsRowCount }) => ({ name, ref, columns, ...(totalsRowCount ? { totalsRowCount } : {}) }));
     cells.sort((a, b) => a.row - b.row || a.col - b.col);
     const used = cells.length ? rangeRef({ start: { row: Math.min(...cells.map((c) => c.row)), col: Math.min(...cells.map((c) => c.col)) }, end: { row: Math.max(...cells.map((c) => c.row)), col: Math.max(...cells.map((c) => c.col)) } }) : undefined;
     return {
@@ -528,6 +524,64 @@ function isTotalsRow(row: CellInv[], start: number, end: number, first: number, 
   }) && aggregates > 0;
 }
 
+/** A formula somewhere in which rows of its own column, from the table's first row on and all above it, are aggregated. */
+function sumsOwnColumn(c: CellInv, first: number, sheet: string): boolean {
+  if (!c.formula) return false;
+  let found = false;
+  try {
+    walk(parseFormula(c.formula), (x) => {
+      if (x.k !== "fn" || !AGGREGATES.has(x.name.toUpperCase())) return;
+      for (const a of x.args) if (a.k === "ref" && (!a.sheet || a.sheet === sheet) && a.end && a.start.col === c.col && a.end.col === c.col && a.start.row >= first && a.end.row > a.start.row && a.end.row < c.row) found = true;
+    });
+  } catch { return false; }
+  return found;
+}
+
+/**
+ * Where a table's records stop, when what follows them is not a record: the totals row Excel itself keeps for a table,
+ * a row that adds up its own column (an invoice's subtotal, with the tax and total under it), or the headings of the
+ * next section. Decided from the workbook's own table definitions and formulas, never from words such as "Total".
+ *
+ * Only what ends the table is cut off. When rows that look like records follow the totals (subtotals between groups),
+ * the table is left as it is, and engine/coverage.ts asks the owner: cutting there would lose records.
+ */
+function recordsEnd(s: SheetInv, byRow: Map<number, CellInv[]>, heads: CellInv[], header: number, last: number): number {
+  const start = heads[0].col, end = heads[heads.length - 1].col, first = header + 1;
+  const at = (row: number) => (byRow.get(row) ?? []).filter((c) => c.col >= start && c.col <= end && (c.formula || (c.value !== null && c.value !== "")));
+  const native = s.tables.map((t) => ({ at: parseRange(t.ref), totals: t.totalsRowCount ?? 0 })).find((t) => t.at.start.row === header && t.at.start.col <= end && t.at.end.col >= start);
+  const nativeEnd = native ? native.at.end.row - native.totals : undefined;
+  const repeats = (row: number) => at(row).filter((c) => heads.some((h) => h.col === c.col && String(h.value).trim().toLowerCase() === String(c.value).trim().toLowerCase())).length >= 2;
+  const shape = (c: CellInv | undefined) => { try { return c?.formula ? r1c1(parseFormula(c.formula), c) : null; } catch { return null; } };
+  // A column that adds up the rows above on every row is a running total: that is its rule, not the end of the table.
+  const totals = (row: number) => at(row).some((c) => sumsOwnColumn(c, first, s.name) && shape(at(row - 1).find((x) => x.col === c.col)) !== shape(c));
+  let stop: number | undefined;
+  for (let row = first + 1; row <= last && stop === undefined; row++) if ((native?.totals && row === nativeEnd! + 1) || totals(row) || repeats(row)) stop = row;
+  if (stop === undefined) return last;
+  // Typed by hand like a record: half the columns filled in, and not a label with its value in the last of several
+  // columns ("Tax rate | 5%").
+  const record = (row: number) => {
+    const typed = at(row).filter((c) => !c.formula), [label, value] = typed;
+    const labelled = heads.length > 2 && typed.length === 2 && typeof label.value === "string" && typeof value.value === "number" && value.col === label.col + 1 && value.col === end;
+    return typed.length >= Math.max(2, Math.ceil(heads.length / 2)) && !labelled;
+  };
+  // Below the end of Excel's own table, Excel has already said these are not its records. Otherwise the total is only the
+  // end when no record follows it, and no later total adds up just the rows after it.
+  if (!repeats(stop) && (nativeEnd === undefined || stop <= nativeEnd)) {
+    for (let row = stop + 1; row <= (nativeEnd ?? last) && !repeats(row); row++) {
+      if (record(row) || at(row).some((c) => sumsOwnColumn(c, stop! + 1, s.name))) return native?.totals ? Math.min(last, nativeEnd!) : last;
+    }
+  }
+  let cut = stop - 1;
+  if (nativeEnd !== undefined && nativeEnd < stop && nativeEnd >= first) {
+    // Rows typed under Excel's table without extending it are records too.
+    cut = nativeEnd;
+    for (let row = nativeEnd + 1; row < stop; row++) if (record(row)) cut = row;
+  }
+  // A section's title sits alone on the row above its headings.
+  if (repeats(stop) && cut === stop - 1 && cut > first && at(cut).length === 1 && typeof at(cut)[0].value === "string") cut--;
+  return cut;
+}
+
 /** "Resource Name:" or "Resource Name: (Please Type)": a form label with its value elsewhere. */
 const FORM_LABEL = /^\s*([A-Za-z][^:]{0,79}?)\s*:\s*(?:\([^)]*\)\s*)?$/;
 /** "Manager: Sam Sample": a label with its value typed into the same cell. */
@@ -604,6 +658,8 @@ function detectRegions(s: SheetInv, names: Inventory["workbook"]["definedNames"]
         last = rr;
       }
       if (runs.length > 1 && last - r < 2) continue;
+      const records = recordsEnd(s, byRow, heads, r, last);
+      if (records < last) last = isTotalsRow(byRow.get(records + 1) ?? [], start, end, r + 1, records) ? records + 1 : records;
       regionLast = Math.max(regionLast, last);
       const totalsRow = last - r >= 2 && isTotalsRow(byRow.get(last) ?? [], start, end, r + 1, last - 1) ? last : undefined;
       if (totalsRow) last -= 1;

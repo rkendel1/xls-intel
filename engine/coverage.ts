@@ -99,14 +99,16 @@ function notRecords(inv: Inventory, e: Reconstruction["model"]["entities"][numbe
   return [...rows].sort((a, b) => a - b);
 }
 
-/** Numbers and dates typed on visible sheets that end up nowhere in the application. */
+/** An amount typed as text: "$550.00", "(1,200)", "5%". Not a phone number, a code or a date. */
+const AMOUNT = /^\s*(?=.*[$€£%.,(])[-(]?\s*[$€£]?\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s*%?\)?\s*$/;
+/** Numbers and dates typed on visible sheets, as numbers or as text, that end up nowhere in the application. */
 export function lostNumbers(inv: Inventory, rec: Reconstruction): { sheet: string; ref: string }[] {
   const { entities, parameters, reports } = rec.model;
   const inside = (sheet: string, at: { row: number; col: number }) =>
     entities.some((e) => (e.copies ?? [{ sheet: e.source.sheet, rowOffset: 0 }]).some((k) => k.sheet === sheet && e.fields.some((f) => !f.source.fill && (f.source.cell ? parseCell(f.source.cell).row + k.rowOffset === at.row && parseCell(f.source.cell).col === at.col : at.col === parseCell(`${f.source.column}1`).col && at.row >= e.source.firstDataRow + k.rowOffset && at.row <= e.source.lastDataRow + k.rowOffset))))
     || parameters.some((p) => p.source.sheet === sheet && inRange(at, parseRange(p.source.ref.replace(/\$/g, ""))))
     || reports.some((r) => r.source.sheet === sheet && r.source.range && inRange(at, parseRange(r.source.range)));
-  return inv.sheets.filter((s) => s.state === "visible").flatMap((s) => s.cells.filter((c) => typeof c.value === "number" && !c.formula && !inside(s.name, c)).map((c) => ({ sheet: s.name, ref: c.ref })));
+  return inv.sheets.filter((s) => s.state === "visible").flatMap((s) => s.cells.filter((c) => (typeof c.value === "number" || (typeof c.value === "string" && AMOUNT.test(c.value))) && !c.formula && !inside(s.name, c)).map((c) => ({ sheet: s.name, ref: c.ref })));
 }
 
 export function withCoverage(rec: Reconstruction, inv: Inventory): Reconstruction {

@@ -34,7 +34,7 @@ Sources for U: [Nebius](https://nebiusaibuilderhackathon.devpost.com/rules), [Tw
 analysis finds what is known and unknown; a model on Nebius words the owner's questions; SI checks each wording against
 the evidence and rejects what the evidence does not support; the owner decides; the application is tested with inputs it
 has never seen. The model call is already real ([INFERENCE-COST-FOLLOWUP.md](INFERENCE-COST-FOLLOWUP.md)). Today's
-result (1 of 80) is honest but not a winning demo; the four capabilities in
+result (1 of 80) is honest but not a winning demo; the missing capabilities in
 [ACCOUNTING-BENCHMARK.md](ACCOUNTING-BENCHMARK.md) are what would make it one, and they are product work we need anyway.
 
 Before entering: read the official rules; add an OSI licence (**this repository has none**, and choosing one is the
