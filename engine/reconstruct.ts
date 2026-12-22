@@ -4,9 +4,10 @@
  * an interpretation with its basis and confidence; PROPOSED is a change the customer decides on.
  */
 import { GOOGLE_KEPT } from "./google.ts";
-import { evaluate, isErr, scalarOf, SUPPORTED_FUNCTIONS, type Node, type Scalar } from "./calc.ts";
+import { evaluate, isErr, evaluateCell, SUPPORTED_FUNCTIONS, type Node, type Scalar } from "./calc.ts";
 import { parseFormula, refText, shift, walk, type Expr } from "./formula.ts";
-import { fieldName, workbookResolver } from "./inspect.ts";
+import { fieldName, Grid, workbookResolver } from "./inspect.ts";
+import { Names } from "./names.ts";
 import type { BusinessModel, Category, Classification, EntityModel, Evidence, FieldModel, Finding, ParameterModel, Reconstruction, ReportModel, SpecExpr, Unknown, WorkflowModel } from "./model.ts";
 import { cellRef, numToCol, parseCell, parseRange } from "./refs.ts";
 import { sha256 } from "./sha256.ts";
@@ -95,6 +96,7 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
   const b = new Builder(inv);
   const now = opts.now ?? Date.now();
   const sheetOf = (name: string) => inv.sheets.find((s) => s.name.toLowerCase() === name.toLowerCase());
+  const names = new Names(inv.workbook.definedNames, inv.sheets);
 
   // ---- Structure ------------------------------------------------------------------------------------------------
   for (const s of inv.sheets) {
@@ -444,11 +446,10 @@ export function reconstruct(inv: Inventory, opts: { now?: number } = {}): Recons
           const master = parseFormula(df.example);
           const m0 = parseCell(df.exampleRef);
           const host = sheet.cells;
-          const res = workbookResolver(gridFor(inv), sheet.name, inv.workbook.definedNames, now, inv.workbook.producer);
           for (const ref of col.constantsInFormulaColumn) {
             const a = parseCell(ref);
             let would: Scalar = null;
-            try { would = scalarOf(evaluate(shift(master, a.row - m0.row, a.col - m0.col) as Node, res)); } catch { would = null; }
+            try { would = evaluateCell(shift(master, a.row - m0.row, a.col - m0.col) as Node, workbookResolver(gridFor(inv), { sheet: sheet.name, ...a }, names, now, inv.workbook.producer)); } catch { would = null; }
             const typed = host.find((c) => c.ref === ref)?.value ?? null;
             const notes = region.columns.filter((c) => /note|comment|remark/i.test(c.header)).map((c) => host.find((x) => x.row === a.row && x.col === c.col)?.value).filter((v) => v !== undefined && v !== null && v !== "");
             const oe = b.ev({ kind: "cell", sheet: sheet.name, range: ref, detail: `Typed ${fmt(typed)} where the column's formula would give ${fmt(would)}${notes.length ? `; the row's note says "${notes.join("; ")}"` : ""}`, values: [typed, would] });
@@ -957,6 +958,8 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
   const tr = (e: Expr, ctx: { sheet: string; region: RegionInv; row: number }): SpecExpr => {
     switch (e.k) {
       case "num": case "str": case "bool": case "err": case "missing": return e;
+      case "array": throw new Error("It uses a list of constants, which SI does not translate yet");
+      case "range": throw new Error("It reads a range whose ends are worked out");
       case "pct": return { k: "pct", e: tr(e.e, ctx) };
       case "un": return { k: "un", op: e.op, e: tr(e.e, ctx) };
       case "bin": return { k: "bin", op: e.op, l: tr(e.l, ctx), r: tr(e.r, ctx) };
@@ -1109,6 +1112,7 @@ export function orderedDependency(e: Expr, sheet: string, row: number, region: R
         reasons.push(`the range ${refText(x)} grows or shrinks with each row (a running total)`);
       }
     }
+    if (x.k === "range") reasons.push("it reads a range whose ends are worked out, which grows or shrinks with the rows around it (a running total)");
     if (x.k === "fn" && ORDER_FNS.has(x.name)) reasons.push(`it uses ${x.name}, which orders records by their values`);
     if (x.k === "fn" && (x.name === "LARGE" || x.name === "SMALL") && x.args[1] && rowVarying(x.args[1])) reasons.push(`it takes the n-th ${x.name === "LARGE" ? "largest" : "smallest"} value with n changing from row to row (a sorted list)`);
   });
@@ -1178,29 +1182,8 @@ function orderedUnknown(affects: string, label: string, formula: string, reason:
 
 // ---- Helpers -----------------------------------------------------------------------------------------------------------
 
-let gridCache: { inv: Inventory; grid: any } | null = null;
-function gridFor(inv: Inventory) {
-  if (gridCache?.inv === inv) return gridCache.grid;
-  const map = new Map<string, Map<string, CellInv>>();
-  const bounds = new Map<string, { rows: number; cols: number }>();
-  for (const s of inv.sheets) {
-    const m = new Map<string, CellInv>(); let rows = 0, cols = 0;
-    for (const c of s.cells) { m.set(`${c.row},${c.col}`, c); rows = Math.max(rows, c.row); cols = Math.max(cols, c.col); }
-    map.set(s.name.toLowerCase(), m); bounds.set(s.name.toLowerCase(), { rows, cols });
-  }
-  const grid = {
-    has: (s: string) => map.has(s.toLowerCase()),
-    value: (s: string, r: number, c: number) => map.get(s.toLowerCase())?.get(`${r},${c}`)?.value ?? null,
-    range(s: string, rg: { start: { row: number; col: number }; end: { row: number; col: number } }) {
-      const bd = bounds.get(s.toLowerCase()) ?? { rows: 0, cols: 0 };
-      const out: Scalar[][] = [];
-      for (let r = rg.start.row; r <= Math.min(rg.end.row, Math.max(bd.rows, rg.start.row)); r++) { const line: Scalar[] = []; for (let c = rg.start.col; c <= Math.min(rg.end.col, Math.max(bd.cols, rg.start.col)); c++) line.push(this.value(s, r, c)); out.push(line); }
-      return out;
-    },
-  };
-  gridCache = { inv, grid };
-  return grid as never;
-}
+let gridCache: { inv: Inventory; grid: Grid } | null = null;
+const gridFor = (inv: Inventory) => (gridCache?.inv === inv ? gridCache : (gridCache = { inv, grid: new Grid(inv.sheets) })).grid;
 
 function columnValues(sheet: SheetInv, region: RegionInv, col: number): Scalar[] {
   const out: Scalar[] = [];

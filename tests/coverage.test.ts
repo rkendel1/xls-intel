@@ -9,25 +9,8 @@ import { planMigration } from "../engine/migrate.ts";
 import { numToCol } from "../engine/refs.ts";
 import { buildSpec } from "../engine/spec.ts";
 import { appId } from "../factory/generate.ts";
+import { book, type Cell } from "./book.ts";
 
-type Cell = string | number | null | { f: string; v: number | string };
-/** A small workbook, invented here. Names are workbook-wide defined names. */
-function book(sheets: Record<string, Cell[][]>, names: Record<string, string> = {}, tables: Record<string, { ref: string; totals?: number }> = {}, merges: Record<string, string[]> = {}): Uint8Array {
-  const ns = "http://schemas.openxmlformats.org", esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), titles = Object.keys(sheets);
-  const cell = (c: Cell, ref: string) => c === null ? "" : typeof c === "string" ? `<c r="${ref}" t="inlineStr"><is><t>${esc(c)}</t></is></c>` : typeof c === "number" ? `<c r="${ref}"><v>${c}</v></c>`
-    : `<c r="${ref}"${typeof c.v === "string" ? ' t="str"' : ""}><f>${esc(c.f)}</f><v>${c.v}</v></c>`;
-  const out: Record<string, Uint8Array> = {
-    "[Content_Types].xml": strToU8(`<Types xmlns="${ns}/package/2006/content-types"/>`),
-    "xl/workbook.xml": strToU8(`<workbook xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${ns}/officeDocument/2006/relationships"><sheets>${titles.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><definedNames>${Object.entries(names).map(([k, v]) => `<definedName name="${k}">${v}</definedName>`).join("")}</definedNames></workbook>`),
-    "xl/_rels/workbook.xml.rels": strToU8(`<Relationships xmlns="${ns}/package/2006/relationships">${titles.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${ns}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}</Relationships>`),
-  };
-  titles.forEach((n, i) => { out[`xl/worksheets/sheet${i + 1}.xml`] = strToU8(`<worksheet xmlns="${ns}/spreadsheetml/2006/main"><sheetData>${sheets[n].map((row, r) => `<row r="${r + 1}">${row.map((c, k) => cell(c, `${numToCol(k + 1)}${r + 1}`)).join("")}</row>`).join("")}</sheetData>${merges[n] ? `<mergeCells>${merges[n].map((m) => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : ""}${tables[n] ? `<tableParts count="1"><tablePart r:id="t1"/></tableParts>` : ""}</worksheet>`.replace("<worksheet ", `<worksheet xmlns:r="${ns}/officeDocument/2006/relationships" `));
-    if (!tables[n]) return;
-    out[`xl/worksheets/_rels/sheet${i + 1}.xml.rels`] = strToU8(`<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="t1" Type="${ns}/officeDocument/2006/relationships/table" Target="../tables/table${i + 1}.xml"/></Relationships>`);
-    out[`xl/tables/table${i + 1}.xml`] = strToU8(`<table xmlns="${ns}/spreadsheetml/2006/main" id="1" name="T${i}" displayName="T${i}" ref="${tables[n].ref}"${tables[n].totals ? ` totalsRowCount="${tables[n].totals}"` : ""}><tableColumns>${sheets[n][0].map((h, k) => `<tableColumn id="${k + 1}" name="${esc(String(h))}"/>`).join("")}</tableColumns></table>`);
-  });
-  return zipSync(out);
-}
 const orders: Cell[][] = [["Item", "Quantity", "Price", "Amount"], ...[[2, 10], [3, 5], [1, 40], [4, 2]].map(([q, p], i): Cell[] => [`Item ${i + 1}`, q, p, { f: `B${i + 2}*C${i + 2}`, v: q * p }])];
 const read = (b: Uint8Array, name = "invented.xlsx") => { const { inv, rec } = understand(b, name); return { inv, rec, built: buildSpec(rec), fates: formulaFates(inv, rec) }; };
 

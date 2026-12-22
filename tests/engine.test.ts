@@ -108,7 +108,7 @@ function calc(formula: string, now = Date.UTC(2026, 0, 15)): Value {
       for (let r = n.start.row; r <= n.end.row; r++) { const row = []; for (let c = n.start.col; c <= n.end.col; c++) row.push(cell(r, c)); out.push(row); }
       void ev; return out;
     },
-    reference(text: string, ev: (n: Node) => Value) { return ev(parseFormula(text) as Node); },
+    refer: (what: Node | string) => (typeof what === "string" ? parseFormula(what) as Node : what),
   };
   return evaluate(parseFormula(formula) as Node, resolver);
 }

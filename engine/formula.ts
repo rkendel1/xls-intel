@@ -12,15 +12,20 @@ export type Expr =
   | { k: "err"; v: string }
   | { k: "missing" }
   | { k: "ref"; sheet?: string; start: RefPart; end?: RefPart }
-  | { k: "name"; name: string }
+  /** `sheet`: written with a sheet's name (Loan!Rate), which looks there first. */
+  | { k: "name"; name: string; sheet?: string }
+  /** {1,2;3,4}: rows of constants. */
+  | { k: "array"; v: (number | string | boolean | { err: string })[][] }
   | { k: "fn"; name: string; args: Expr[] }
   | { k: "bin"; op: string; l: Expr; r: Expr }
+  /** Two references joined with ":" when either is worked out: INDEX(A2:A9,1):A5. */
+  | { k: "range"; l: Expr; r: Expr }
   | { k: "un"; op: string; e: Expr }
   | { k: "pct"; e: Expr };
 
 type Tok =
   | { t: "num"; v: number } | { t: "str"; v: string } | { t: "bool"; v: boolean } | { t: "err"; v: string }
-  | { t: "ref"; sheet?: string; v: string } | { t: "name"; v: string } | { t: "fn"; v: string }
+  | { t: "ref"; sheet?: string; v: string } | { t: "name"; v: string; sheet?: string } | { t: "array"; v: Extract<Expr, { k: "array" }>["v"] } | { t: "fn"; v: string }
   | { t: "op"; v: string } | { t: "("} | { t: ")" } | { t: "," } | { t: ":" };
 
 const ERRORS = ["#NULL!", "#DIV/0!", "#VALUE!", "#REF!", "#NAME?", "#NUM!", "#N/A", "#GETTING_DATA"];
@@ -29,13 +34,41 @@ const MAX_COL = 16384;
 
 export class FormulaSyntaxError extends Error {}
 
+/** A sheet as Excel stores it for another workbook: "[1]Sheet1". SI reads one workbook, so such cells are unknown. */
+export const isExternal = (sheet: string | undefined) => !!sheet && /\[[^\]]*\]/.test(sheet);
+
 function tokenize(src: string): Tok[] {
   const out: Tok[] = [];
   let i = 0;
   const s = src;
   const refRe = /^(\$?[A-Za-z]{1,3}\$?\d+|\$?[A-Za-z]{1,3}:\$?[A-Za-z]{1,3}|\$?\d+:\$?\d+)/;
+  /** What follows "Sheet!": a reference, or a name looked up on that sheet. */
+  const onSheet = (sheet: string | undefined, shown: string) => {
+    const rest = s.slice(i), m = refRe.exec(rest), word = /^[A-Za-z_\\][A-Za-z0-9_.\\]*/.exec(rest)?.[0] ?? "";
+    if (rest.startsWith("#REF!")) { out.push({ t: "err", v: "#REF!" }); i += 5; }
+    else if (m && m[1].replace(/\$/g, "").length >= word.length) { out.push({ t: "ref", ...(sheet ? { sheet } : {}), v: m[1] }); i += m[1].length; }
+    else if (word && rest[word.length] !== "(") { out.push({ t: "name", v: word, ...(sheet ? { sheet } : {}) }); i += word.length; }
+    else throw new FormulaSyntaxError(`Expected a reference after ${shown}!`);
+  };
   while (i < s.length) {
     const c = s[i];
+    // "[0]!Name" is this workbook's own name; "[1]Sheet1!A1" and "[1]!Name" are another workbook's. "!A1" is the sheet the formula is on.
+    const book = c === "[" ? /^\[(\d+)\]([^!'"(),]*)!/.exec(s.slice(i)) : null;
+    if (book) { i += book[0].length; onSheet(book[1] === "0" ? book[2] || undefined : `[${book[1]}]${book[2]}`, book[0].slice(0, -1)); continue; }
+    if (c === "!") { i++; onSheet(undefined, ""); continue; }
+    if (c === "{") {
+      const at = i++, rows: Extract<Expr, { k: "array" }>["v"] = [[]];
+      for (;;) {
+        const m = /^\s*(?:"((?:[^"]|"")*)"|([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)|(TRUE|FALSE)|(#[A-Z\/0!?]+))\s*([,;}])/i.exec(s.slice(i));
+        if (!m) throw new FormulaSyntaxError(`Bad array constant at ${at}`);
+        rows[rows.length - 1].push(m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2] !== undefined ? Number(m[2]) : m[3] !== undefined ? m[3].toUpperCase() === "TRUE" : { err: m[4].toUpperCase() });
+        i += m[0].length;
+        if (m[5] === "}") break;
+        if (m[5] === ";") rows.push([]);
+      }
+      if (rows.some((r) => r.length !== rows[0].length)) throw new FormulaSyntaxError("An array constant's rows differ in length");
+      out.push({ t: "array", v: rows }); continue;
+    }
     if (c === " " || c === "\n" || c === "\r" || c === "\t") { i++; continue; }
     if (c === '"') {
       let j = i + 1, v = "";
@@ -60,9 +93,7 @@ function tokenize(src: string): Tok[] {
       }
       if (s[j + 1] !== "!") throw new FormulaSyntaxError("Quoted sheet name must be followed by !");
       i = j + 2;
-      const m = refRe.exec(s.slice(i));
-      if (!m) throw new FormulaSyntaxError(`Expected a reference after '${v}'!`);
-      out.push({ t: "ref", sheet: v, v: m[1] }); i += m[1].length; continue;
+      onSheet(v, `'${v}'`); continue;
     }
     if (/[0-9.]/.test(c)) {
       // A row range like 2:5 is a reference; otherwise a number.
@@ -79,9 +110,7 @@ function tokenize(src: string): Tok[] {
       const after = s[i + word.length];
       if (after === "!") {
         i += word.length + 1;
-        const r = refRe.exec(s.slice(i));
-        if (!r) throw new FormulaSyntaxError(`Expected a reference after ${word}!`);
-        out.push({ t: "ref", sheet: word, v: r[1] }); i += r[1].length; continue;
+        onSheet(word, word); continue;
       }
       if (after === "(") { out.push({ t: "fn", v: word.toUpperCase().replace(/^(?:_XLFN\.|_XLWS\.)+/, "") }); i += word.length; continue; }
       const rm = refRe.exec(s.slice(i));
@@ -100,7 +129,6 @@ function tokenize(src: string): Tok[] {
     if (c === ")") { out.push({ t: ")" }); i++; continue; }
     if (c === "," || c === ";") { out.push({ t: "," }); i++; continue; }
     if (c === ":") { out.push({ t: ":" }); i++; continue; }
-    if (c === "{") throw new FormulaSyntaxError("Array constants are not supported");
     throw new FormulaSyntaxError(`Unexpected character ${JSON.stringify(c)} at ${i}`);
   }
   return out;
@@ -155,13 +183,12 @@ export function parseFormula(formula: string): Expr {
     return e;
   }
   function rangeExpr(): Expr {
-    const e = primary();
-    if (peek()?.t === ":" && e.k === "ref" && !e.end) {
+    let e = primary();
+    while (peek()?.t === ":") {
       p++;
-      const t = toks[p++];
-      if (!t || t.t !== "ref" || t.sheet) throw new FormulaSyntaxError("Expected the end of a range");
-      const r = refPart(t.v);
-      return { ...e, end: r.start };
+      const r = primary(), usable = (x: Expr) => x.k === "ref" || x.k === "name" || x.k === "range" || (x.k === "fn" && ["INDEX", "OFFSET", "INDIRECT"].includes(x.name));
+      if (!usable(e) || !usable(r)) throw new FormulaSyntaxError("Expected the end of a range");
+      e = e.k === "ref" && r.k === "ref" && !e.end && !r.end && !r.sheet ? { ...e, end: r.start } : { k: "range", l: e, r };
     }
     return e;
   }
@@ -174,7 +201,8 @@ export function parseFormula(formula: string): Expr {
       case "bool": return { k: "bool", v: t.v };
       case "err": return { k: "err", v: t.v };
       case "ref": { const r = refPart(t.v); return { k: "ref", ...(t.sheet ? { sheet: t.sheet } : {}), ...r }; }
-      case "name": return { k: "name", name: t.v };
+      case "name": return { k: "name", name: t.v, ...(t.sheet ? { sheet: t.sheet } : {}) };
+      case "array": return { k: "array", v: t.v };
       case "(": { const e = bin(0); expect(")"); return e; }
       case "fn": {
         expect("(");
@@ -212,7 +240,7 @@ export interface FormulaFacts {
 export function walk(e: Expr, f: (e: Expr) => void) {
   f(e);
   if (e.k === "fn") e.args.forEach((a) => walk(a, f));
-  else if (e.k === "bin") { walk(e.l, f); walk(e.r, f); }
+  else if (e.k === "bin" || e.k === "range") { walk(e.l, f); walk(e.r, f); }
   else if (e.k === "un" || e.k === "pct") walk(e.e, f);
 }
 
@@ -249,9 +277,11 @@ export function print(e: Expr, refFmt?: (r: Extract<Expr, { k: "ref" }>) => stri
       case "err": return x.v;
       case "missing": return "";
       case "ref": return refFmt ? refFmt(x) : `${x.sheet ? `${quoteSheet(x.sheet)}!` : ""}${fmtPart(x.start)}${x.end ? `:${fmtPart(x.end)}` : ""}`;
-      case "name": return x.name;
+      case "name": return `${x.sheet ? `${quoteSheet(x.sheet)}!` : ""}${x.name}`;
+      case "array": return `{${x.v.map((r) => r.map((v) => (typeof v === "string" ? `"${v.replace(/"/g, '""')}"` : typeof v === "object" ? v.err : typeof v === "boolean" ? String(v).toUpperCase() : String(v))).join(",")).join(";")}}`;
       case "fn": return `${x.name}(${x.args.map(pr).join(",")})`;
       case "bin": return `${wrap(x.l)}${x.op}${wrap(x.r)}`;
+      case "range": return `${pr(x.l)}:${pr(x.r)}`;
       case "un": return `${x.op}${wrap(x.e)}`;
       case "pct": return `${wrap(x.e)}%`;
     }
@@ -263,12 +293,29 @@ const fmtPart = (r: RefPart) => `${r.colAbs ? "$" : ""}${numToCol(r.col)}${r.row
 
 /** Re-anchor a shared formula (Excel's <f t="shared">) from its master cell to another cell. */
 export function shift(e: Expr, dRow: number, dCol: number): Expr {
-  const mv = (r: RefPart): RefPart => ({ ...r, row: r.rowAbs ? r.row : r.row + dRow, col: r.colAbs ? r.col : r.col + dCol });
+  return mapRefs(e, (x) => { const mv = (r: RefPart): RefPart => ({ ...r, row: r.rowAbs ? r.row : r.row + dRow, col: r.colAbs ? r.col : r.col + dCol }); return { ...x, start: mv(x.start), ...(x.end ? { end: mv(x.end) } : {}) }; });
+}
+/**
+ * A defined name's formula for the cell that uses it. Excel stores a name's relative references as they read from A1,
+ * and they wrap around the sheet's edges: the cell above is stored as row 1048576.
+ */
+export function anchorName(e: Expr, host: { row: number; col: number }): Expr {
+  const wrap = (n: number, max: number) => ((n - 1) % max + max) % max + 1;
+  return mapRefs(e, (x) => {
+    const mv = (r: RefPart): RefPart => ({ ...r, row: r.rowAbs ? r.row : wrap(r.row + host.row - 1, MAX_ROW), col: r.colAbs ? r.col : wrap(r.col + host.col - 1, MAX_COL) });
+    const a = mv(x.start), b = x.end && mv(x.end);
+    if (!b) return { ...x, start: a };
+    return { ...x, start: { ...a, row: Math.min(a.row, b.row), col: Math.min(a.col, b.col) }, end: { ...b, row: Math.max(a.row, b.row), col: Math.max(a.col, b.col) } };
+  });
+}
+/** An expression with each reference (and, when given, each name) replaced. */
+export function mapRefs(e: Expr, ref: (x: Extract<Expr, { k: "ref" }>) => Expr, name?: (x: Extract<Expr, { k: "name" }>) => Expr): Expr {
   const go = (x: Expr): Expr => {
     switch (x.k) {
-      case "ref": return { ...x, start: mv(x.start), ...(x.end ? { end: mv(x.end) } : {}) };
+      case "ref": return ref(x);
+      case "name": return name ? name(x) : x;
       case "fn": return { ...x, args: x.args.map(go) };
-      case "bin": return { ...x, l: go(x.l), r: go(x.r) };
+      case "bin": case "range": return { ...x, l: go(x.l), r: go(x.r) };
       case "un": return { ...x, e: go(x.e) };
       case "pct": return { ...x, e: go(x.e) };
       default: return x;

@@ -2,7 +2,7 @@
  * Evaluates a process specification's calculations over records. Imports only calc.ts, so a generated application
  * embeds both files unchanged: the application computes exactly what Spreadsheet Intelligence verified.
  */
-import { compare, criteria, evaluate, isErr, scalarOf, serialFromMs, type Node, type Scalar, type Value } from "./calc.ts";
+import { UnsupportedFunction, compare, criteria, evaluate, isErr, scalarOf, serialFromMs, type Node, type Scalar, type Value } from "./calc.ts";
 
 export interface RuntimeField { name: string; type: string; calc?: { expr: Node }; overridable?: boolean }
 export interface RuntimeEntity { name: string; idField?: string; fields: RuntimeField[] }
@@ -51,6 +51,8 @@ export class Computer {
     this.active.add(key);
     let v: Scalar;
     try { v = scalarOf(evaluate(f.calc.expr, this.resolver(entity, rec))); }
+    // Not something this calculation can work out from what was typed (a date written as text): shown as such, never guessed.
+    catch (e) { if (!(e instanceof UnsupportedFunction)) throw e; v = { err: "#UNKNOWN!" }; }
     finally { this.active.delete(key); }
     if (v === null) v = 0;
     byRec.set(rec, v);
@@ -63,7 +65,8 @@ export class Computer {
     return out;
   }
   evaluate(expr: Node, entity?: string, rec?: Rec): Scalar {
-    return scalarOf(evaluate(expr, this.resolver(entity, rec)));
+    try { return scalarOf(evaluate(expr, this.resolver(entity, rec))); }
+    catch (e) { if (!(e instanceof UnsupportedFunction)) throw e; return { err: "#UNKNOWN!" }; }
   }
   private resolver(entity: string | undefined, rec: Rec | undefined) {
     return {

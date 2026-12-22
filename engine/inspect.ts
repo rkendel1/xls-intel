@@ -4,13 +4,14 @@
  */
 import { unzipSync } from "fflate";
 import { googleExport } from "./google.ts";
-import { compare, evaluate, isErr, scalarOf, serialFromMs, SUPPORTED_FUNCTIONS, UnsupportedFunction, type Node, type Scalar, type Value } from "./calc.ts";
-import { facts, parseFormula, r1c1, shift, walk, type Expr } from "./formula.ts";
+import { compare, criteria, evaluate, isErr, evaluateCell, serialFromMs, SUPPORTED_FUNCTIONS, UnsupportedFunction, type CellFact, type Node, type Resolver, type Scalar, type Value } from "./calc.ts";
+import { facts, isExternal, parseFormula, r1c1, shift, walk, type Expr } from "./formula.ts";
+import { NameProblem, Names, type Host } from "./names.ts";
 import { rewriteStructured, type TableDef } from "./structured.ts";
 import { cellRef, colToNum, numToCol, parseCell, parseRange, parseSqref, rangeRef, type RangeAddr } from "./refs.ts";
 import { sha256 } from "./sha256.ts";
 import { dateFromText, numberFromText } from "./textvalues.ts";
-import type { CellInv, ColumnProfile, FormFieldInv, FormatKind, Inventory, RegionInv, SheetInv, ValidationInv } from "./types.ts";
+import type { CellInv, ColumnProfile, DefinedName, FormFieldInv, FormatKind, Inventory, RegionInv, SheetInv, ValidationInv } from "./types.ts";
 import { child, kids, local, parseXml, textOf, type XmlNode } from "./xml.ts";
 import { readVbaProject } from "./vba.ts";
 import { analyzeMacros, type MacroButton } from "./macros.ts";
@@ -152,11 +153,12 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
   const sheetNames = sheetDefs.map((s) => s.attrs.name);
   const definedNames = kids(child(wbDoc, "definedNames"), "definedName").map((d) => {
     const ref = d.text.trim();
-    const m = /^(?:'((?:[^']|'')+)'|([^!]+))!(\$?[A-Z]{1,3}\$?\d+(?::\$?[A-Z]{1,3}\$?\d+)?)$/.exec(ref);
+    const m = /^(?:'((?:[^']|'')+)'|([^!]+))!(\$[A-Z]{1,3}\$\d+(?::\$[A-Z]{1,3}\$\d+)?)$/.exec(ref);
     const scope = d.attrs.localSheetId !== undefined ? sheetNames[Number(d.attrs.localSheetId)] : undefined;
-    return { name: d.attrs.name, ref, ...(m ? { sheet: (m[1] ?? m[2]).replace(/''/g, "'"), range: m[3].replace(/\$/g, "") } : {}), hidden: d.attrs.hidden === "1" || d.attrs.hidden === "true", ...(scope ? { scope } : {}) };
+    return { name: d.attrs.name, ref, ...(m ? { sheet: (m[1] ?? m[2]).replace(/''/g, "'"), range: m[3].replace(/\$/g, "") } : {}), hidden: d.attrs.hidden === "1" || d.attrs.hidden === "true", ...(scope ? { scope } : {}) } as DefinedName;
   }).filter((d) => !d.name.startsWith("_xlnm."));
 
+  const tableFilters: { sheet: string; node: XmlNode; last: number }[] = [];
   // Every table in the workbook first: a formula on one sheet may use a table on another.
   const tableDefs: TableDef[] = sheetDefs.flatMap((def) => {
     const rid = def.attrs["r:id"] ?? Object.entries(def.attrs).find(([k]) => local(k) === "id")?.[1];
@@ -167,6 +169,8 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
       const id = Object.entries(tp.attrs).find(([k]) => local(k) === "id")?.[1];
       const tdoc = id && sheetRels[id] ? child(xmlOf(files, sheetRels[id].target), "table") : undefined;
       if (!tdoc) return [];
+      const filter = child(tdoc, "autoFilter");
+      if (filter && tdoc.attrs.ref) tableFilters.push({ sheet: def.attrs.name, node: filter, last: parseRange(tdoc.attrs.ref).end.row - Number(tdoc.attrs.totalsRowCount ?? 0) });
       return [{ name: tdoc.attrs.displayName ?? tdoc.attrs.name ?? "Table", sheet: def.attrs.name, ref: tdoc.attrs.ref ?? "", columns: kids(child(tdoc, "tableColumns"), "tableColumn").map((c) => c.attrs.name), totalsRowCount: Number(tdoc.attrs.totalsRowCount ?? 0), ...(tdoc.attrs.headerRowCount === "0" ? { headless: true as const } : {}) }];
     });
   });
@@ -191,7 +195,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
         let written: string | undefined;
         let google: CellInv["google"];
         let googleWritten: string | undefined;
-        let arrayRef: string | undefined;
+        let arrayRef: string | undefined, whole = false;
         if (fNode) {
           if (fNode.text.trim()) formula = fNode.text.trim();
           const g = formula ? googleExport(formula) : null;
@@ -210,7 +214,8 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
               if (m) formula = printShared(m.expr, r - m.row, col - m.col);
             }
           }
-          if (fNode.attrs.t === "array" && formula && fNode.attrs.ref && fNode.attrs.ref !== ref) arrayRef = fNode.attrs.ref;
+          if (fNode.attrs.t === "array" && formula) whole = true;
+          if (whole && fNode.attrs.ref && fNode.attrs.ref !== ref) arrayRef = fNode.attrs.ref;
         }
         let value: Scalar = null;
         let type: CellInv["type"] = "n";
@@ -228,7 +233,7 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
         const numFmt = xfFormats[Number(c.attrs.s ?? 0)];
         const format = formatKind(numFmt);
         if (date1904 && format === "date" && typeof value === "number") value = value + 1462;
-        cells.push({ ref, row: r, col, type, value: value ?? (formula ? "" : null), ...(formula ? { formula } : {}), ...(googleWritten ? { asWritten: googleWritten } : written ? { asWritten: written } : {}), ...(google ? { google } : {}), ...(arrayRef ? { array: arrayRef } : {}), format, ...(numFmt && numFmt !== "General" ? { numFmt } : {}) });
+        cells.push({ ref, row: r, col, type, value: value ?? (formula ? "" : null), ...(formula ? { formula } : {}), ...(googleWritten ? { asWritten: googleWritten } : written ? { asWritten: written } : {}), ...(google ? { google } : {}), ...(arrayRef ? { array: arrayRef } : {}), ...(whole ? { whole: true as const } : {}), format, ...(numFmt && numFmt !== "General" ? { numFmt } : {}) });
       }
     }
     totalCells += cells.length;
@@ -250,9 +255,11 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
     const used = cells.length ? rangeRef({ start: { row: Math.min(...cells.map((c) => c.row)), col: Math.min(...cells.map((c) => c.col)) }, end: { row: Math.max(...cells.map((c) => c.row)), col: Math.max(...cells.map((c) => c.col)) } }) : undefined;
     return {
       name: def.attrs.name, index, state, ...(child(doc, "dimension") ? { dimension: child(doc, "dimension")!.attrs.ref } : {}), ...(used ? { usedRange: used } : {}),
-      cellCount: cells.length, formulaCount: cells.filter((c) => c.formula).length, cells, merged, validations, conditionalFormats, tables, regions: [], labelled: [], blankRows: [],
+      cellCount: cells.length, formulaCount: cells.filter((c) => c.formula).length, cells, merged, validations, conditionalFormats, tables, ...unseen(doc, cells, tableFilters.filter((f) => f.sheet === def.attrs.name)), regions: [], labelled: [], blankRows: [],
     };
   });
+  const names = new Names(definedNames, sheets);
+  for (const d of definedNames) Object.assign(d, names.describe(d));
 
   // When the workbook was last saved: its cached TODAY()/NOW() results were calculated about then.
   const modifiedNode = child(child(xmlOf(files, "docProps/core.xml"), "coreProperties"), "modified");
@@ -271,8 +278,38 @@ export function inspectXlsx(bytes: Uint8Array, name: string, opts: { now?: numbe
   const lowerFn = sheets.flatMap((sh) => sh.cells.filter((c) => c.formula && !c.google && /(^|[^A-Za-z0-9_."!'$])[a-z][a-z0-9]*\(/.test(c.formula.replace(/"[^"]*"/g, '""')))).length;
   const signature = lowerFn > 0 && /xmlns:mv="urn:schemas-microsoft-com:mac:vml"/.test(dec.decode(files[wbPath] ?? new Uint8Array())) && !all.includes("docProps/app.xml");
   if (signature && !anchors.length && !spills) warnings.push(`Exported from Google Sheets: recognised by Google's export signature (${lowerFn} formula(s) keep lower-case function names, which Excel never writes; Google's workbook namespaces; no application properties). Google's function semantics are used where they differ from Excel's.`);
-  resolveListRanges(sheets, definedNames);
+  resolveListRanges(sheets, names);
   return finish({ name, format: "xlsx", sha256: sha256(bytes), bytes: bytes.length }, { date1904, ...(anchors.length || spills || signature ? { producer: "google-sheets" as const } : {}), macros, definedNames, externalLinks, warnings, ...(savedAt ? { savedAt } : {}) }, sheets, opts);
+}
+
+/**
+ * The rows and columns of a sheet that people do not see. Excel marks a row a filter leaves out and a row hidden by hand
+ * the same way, so a hidden row inside a filtered list is "filtered" only when its own value fails the filter, and
+ * "unclear" otherwise: SUBTOTAL treats the two differently.
+ */
+function unseen(doc: XmlNode | undefined, cells: CellInv[], tables: { node: XmlNode; last: number }[]): Pick<SheetInv, "hiddenRows" | "hiddenColumns"> {
+  const on = (v: string | undefined) => v === "1" || v === "true";
+  const rows = kids(child(doc, "sheetData"), "row").filter((r) => on(r.attrs.hidden)).map((r) => Number(r.attrs.r)).filter((n) => n > 0);
+  const used = cells.reduce((n, c) => Math.max(n, c.col), 0);
+  const hiddenColumns = kids(child(doc, "cols"), "col").filter((c) => on(c.attrs.hidden)).flatMap((c) => { const out: number[] = []; for (let n = Number(c.attrs.min); n <= Math.min(Number(c.attrs.max), used); n++) out.push(n); return out; });
+  const own = child(doc, "autoFilter");
+  const filters = [...(own?.attrs.ref ? [{ node: own, last: Infinity }] : []), ...tables].map(({ node, last }) => ({ at: parseRange(node.attrs.ref.replace(/\$/g, "")), last, columns: kids(node, "filterColumn").filter((c) => c.children.length > 0) })).filter((f) => f.columns.length);
+  const advanced = on(child(doc, "sheetPr")?.attrs.filterMode) && !filters.length;
+  const valueAt = new Map(rows.length && filters.length ? cells.map((c) => [`${c.row}:${c.col}`, c.value]) : []);
+  /** Whether a cell certainly fails one column's filter. Displayed numbers and dates are not compared: not certain. */
+  const fails = (v: Scalar, column: XmlNode): boolean => {
+    const list = child(column, "filters"), custom = child(column, "customFilters");
+    if (list) return v === null || v === "" ? !on(list.attrs.blank) : typeof v === "string" && !kids(list, "dateGroupItem").length && !kids(list, "filter").some((f) => (f.attrs.val ?? "").toLowerCase() === v.toLowerCase());
+    if (!custom || isErr(v)) return false;
+    const tests = kids(custom, "customFilter").map((f) => criteria(`${({ notEqual: "<>", greaterThan: ">", greaterThanOrEqual: ">=", lessThan: "<", lessThanOrEqual: "<=" } as Record<string, string>)[f.attrs.operator ?? ""] ?? "="}${f.attrs.val ?? ""}`)(v));
+    return tests.length > 0 && (on(custom.attrs.and) ? !tests.every(Boolean) : !tests.some(Boolean));
+  };
+  const hiddenRows = rows.map((row) => {
+    const f = filters.find((x) => row > x.at.start.row && row <= Math.min(x.at.end.row, x.last));
+    if (!f) return { row, why: advanced ? "unclear" as const : "hidden" as const };
+    return { row, why: f.columns.some((c) => fails(valueAt.get(`${row}:${f.at.start.col + Number(c.attrs.colId ?? 0)}`) ?? null, c)) ? "filtered" as const : "unclear" as const };
+  });
+  return { ...(hiddenRows.length ? { hiddenRows } : {}), ...(hiddenColumns.length ? { hiddenColumns } : {}) };
 }
 
 function printShared(master: Expr, dRow: number, dCol: number): string {
@@ -343,11 +380,13 @@ export function inspectCsv(text: string, name: string, bytes: Uint8Array, opts: 
 // ---------------------------------------------------------------------------------------------------------------
 // Shared analysis: formulas, dependencies, regions, recomputation.
 
-class Grid {
+export class Grid {
   private bySheet = new Map<string, Map<string, CellInv>>();
   private bounds = new Map<string, { rows: number; cols: number }>();
+  private byRow = new Map<string, { cells: CellInv[]; unseen: Map<number, "hidden" | "filtered" | "unclear"> }>();
   constructor(sheets: SheetInv[]) {
     for (const s of sheets) {
+      this.byRow.set(s.name.toLowerCase(), { cells: s.cells, unseen: new Map(s.hiddenRows?.map((r) => [r.row, r.why])) });
       const m = new Map<string, CellInv>();
       let rows = 0, cols = 0;
       for (const c of s.cells) { m.set(`${c.row},${c.col}`, c); rows = Math.max(rows, c.row); cols = Math.max(cols, c.col); }
@@ -358,6 +397,19 @@ class Grid {
   has(sheet: string) { return this.bySheet.has(sheet.toLowerCase()); }
   get(sheet: string, row: number, col: number): CellInv | undefined { return this.bySheet.get(sheet.toLowerCase())?.get(`${row},${col}`); }
   value(sheet: string, row: number, col: number): Scalar { const c = this.get(sheet, row, col); return c ? c.value : null; }
+  /** The populated cells of a range, row by row, with what SUBTOTAL asks about them. */
+  facts(sheet: string, r: RangeAddr): CellFact[] {
+    const { cells, unseen } = this.byRow.get(sheet.toLowerCase())!, out: CellFact[] = [];
+    let lo = 0, hi = cells.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (cells[mid].row < r.start.row) lo = mid + 1; else hi = mid; }
+    for (; lo < cells.length && cells[lo].row <= r.end.row; lo++) {
+      const c = cells[lo];
+      if (c.col < r.start.col || c.col > r.end.col) continue;
+      const row = unseen.get(c.row);
+      out.push({ v: c.value, ...(c.formula && usesSubtotal(c.formula) ? { subtotal: true as const } : {}), ...(row ? { row } : {}) });
+    }
+    return out;
+  }
   range(sheet: string, r: RangeAddr): Scalar[][] {
     const b = this.bounds.get(sheet.toLowerCase()) ?? { rows: 0, cols: 0 };
     const endRow = Math.min(r.end.row, Math.max(b.rows, r.start.row));
@@ -372,29 +424,44 @@ class Grid {
   }
 }
 
-/** A resolver that reads referenced cells' cached values: each formula is checked on its own inputs. */
-export function workbookResolver(grid: Grid, host: string, names: Inventory["workbook"]["definedNames"], now: number, producer?: Inventory["workbook"]["producer"]) {
+/** Whether a formula works something out with SUBTOTAL or AGGREGATE, anywhere in it: other subtotals leave its cell out. */
+export const usesSubtotal = (formula: string) => /(?<![\w.])(?:_xlfn\.)?(?:SUBTOTAL|AGGREGATE)\(/i.test(formula.replace(/"[^"]*"/g, '""'));
+
+/** A resolver that reads referenced cells' cached values: each formula is checked on its own inputs. What it cannot
+ *  resolve is unknown (UnsupportedFunction), not an error value: Excel may well have worked it out. */
+export function workbookResolver(grid: Grid, host: Host, names: Names, now: number, producer?: Inventory["workbook"]["producer"], whole?: boolean): Resolver {
+  const elsewhere = (sheet: string) => { if (isExternal(sheet)) throw new UnsupportedFunction(`cells of another workbook (${sheet})`); };
+  const named = (node: Node): Expr | null => {
+    try { const d = names.find(node.name, host.sheet, node.sheet); return d ? names.expr(d, host) : null; }
+    catch (e) { if (e instanceof NameProblem) throw new UnsupportedFunction(e.message); throw e; }
+  };
   return {
     now: () => now,
+    at: { row: host.row, col: host.col },
+    // Google Sheets shows the values of a range beside the formula; Excel's ordinary formulas read one cell of it.
+    ...(whole || producer === "google-sheets" ? { whole: true as const } : {}),
     ...(producer === "google-sheets" ? { dialect: "google-sheets" as const } : {}),
     resolve(node: Node, ev: (n: Node) => Value): Value {
       if (node.k === "ref") {
-        const sheet = node.sheet ?? host;
-        if (!grid.has(sheet)) return { err: "#REF!" };
+        const sheet = node.sheet ?? host.sheet;
+        elsewhere(sheet);
+        if (!grid.has(sheet)) { if (sheet.includes(":")) throw new UnsupportedFunction("the same cells on several sheets"); return { err: "#REF!" }; }
         if (!node.end) return grid.value(sheet, node.start.row, node.start.col);
         return grid.range(sheet, { start: node.start, end: node.end });
       }
-      if (node.k === "name") {
-        const d = names.find((n) => n.name.toLowerCase() === String(node.name).toLowerCase() && (!n.scope || n.scope === host)) ?? names.find((n) => n.name.toLowerCase() === String(node.name).toLowerCase());
-        if (!d) return { err: "#NAME?" };
-        try { return ev(parseFormula(d.ref) as Node); } catch { return { err: "#NAME?" }; }
-      }
+      if (node.k === "name") { const e = named(node); return e ? ev(e as Node) : { err: "#NAME?" }; }
       return { err: "#VALUE!" };
     },
-    reference(text: string, ev: (n: Node) => Value): Value {
+    refer(what: Node | string): Node | null {
       let e: Expr;
-      try { e = parseFormula(text); } catch { return { err: "#REF!" }; }
-      return e.k === "ref" || e.k === "name" ? ev(e as Node) : { err: "#REF!" };
+      if (typeof what === "string") { try { e = parseFormula(what); } catch { return null; } if (e.k !== "ref" && e.k !== "name") return null; }
+      else e = what as Expr;
+      return (e.k === "name" ? named(e as Node) : e) as Node | null;
+    },
+    cells(ref: Node) {
+      const sheet = ref.sheet ?? host.sheet;
+      elsewhere(sheet);
+      return grid.has(sheet) ? grid.facts(sheet, { start: ref.start, end: ref.end ?? ref.start }) : { err: "#REF!" };
     },
   };
 }
@@ -411,7 +478,7 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
   const grid = new Grid(sheets);
   const formulas: Inventory["formulas"] = [];
   const recompute: Inventory["recompute"] = { checked: 0, matched: 0, mismatched: [], volatile: [], unsupported: [] };
-  const deps = new Map<string, number>();
+  const deps = new Map<string, number>(), names = new Names(workbook.definedNames, sheets);
   const now = opts.now ?? Date.now();
   for (const s of sheets) {
     for (const c of s.cells) {
@@ -420,14 +487,24 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
       let parseError: string | undefined;
       try { expr = parseFormula(c.formula); } catch (e) { parseError = (e as Error).message; }
       const f = expr ? facts(expr) : { refs: [], names: [], functions: [], volatile: false, constants: [] };
-      const refs = f.refs.map((r) => ({ sheet: canonicalSheet(sheets, r.sheet ?? s.name), range: r.range }));
-      for (const n of f.names) {
-        const d = workbook.definedNames.find((x) => x.name.toLowerCase() === n.toLowerCase());
-        if (d?.sheet) refs.push({ sheet: canonicalSheet(sheets, d.sheet), range: d.range! });
+      const host = { sheet: s.name, row: c.row, col: c.col };
+      const unresolved: string[] = [];
+      // What a name reads, uses and depends on, its formula does too.
+      if (expr && f.names.length) {
+        const t = names.through(expr, host);
+        unresolved.push(...t.problems);
+        for (const x of t.exprs) {
+          const g = facts(x.expr);
+          f.refs.push(...g.refs); f.volatile ||= g.volatile;
+          f.functions = [...new Set([...f.functions, ...g.functions])];
+          if (x.def.problem) unresolved.push(x.def.problem);
+        }
       }
+      for (const r of f.refs) if (isExternal(r.sheet)) unresolved.push(`cells of another workbook (${r.sheet}!${r.range})`);
+      const refs = [...new Map(f.refs.map((r) => ({ sheet: canonicalSheet(sheets, r.sheet ?? s.name), range: r.range })).map((r) => [`${r.sheet}!${r.range}`, r])).values()];
       const unsupported = f.functions.filter((fn) => !SUPPORTED_FUNCTIONS.has(fn) && !["IF", "IFS", "IFERROR", "IFNA"].includes(fn));
       for (const r of refs) if (r.sheet !== s.name) deps.set(`${s.name}\u0000${r.sheet}`, (deps.get(`${s.name}\u0000${r.sheet}`) ?? 0) + 1);
-      formulas.push({ sheet: s.name, ref: c.ref, formula: c.formula, ...(c.asWritten ? { asWritten: c.asWritten } : {}), ...(expr ? { r1c1: r1c1(expr, c) } : {}), refs, names: f.names, functions: f.functions, unsupported, volatile: f.volatile, constants: f.constants, cached: c.value, ...(parseError ? { parseError } : {}) });
+      formulas.push({ sheet: s.name, ref: c.ref, formula: c.formula, ...(c.asWritten ? { asWritten: c.asWritten } : {}), ...(expr ? { r1c1: r1c1(expr, c) } : {}), refs, names: f.names, ...(unresolved.length ? { unresolved: [...new Set(unresolved)] } : {}), functions: f.functions, unsupported, volatile: f.volatile, constants: f.constants, cached: c.value, ...(parseError ? { parseError } : {}) });
       if (!expr) continue;
       if (f.volatile) {
         recompute.volatile.push({ sheet: s.name, ref: c.ref });
@@ -437,7 +514,7 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
           const asOf = recompute.asOfSave ??= { savedAt: workbook.savedAt, checked: 0, matched: 0, differ: [] };
           asOf.checked++;
           try {
-            const v = scalarOf(evaluate(expr as Node, workbookResolver(grid, s.name, workbook.definedNames, workbook.savedAt, workbook.producer)));
+            const v = evaluateCell(expr as Node, workbookResolver(grid, host, names, workbook.savedAt, workbook.producer, c.whole));
             if (sameValue(v, c.value)) asOf.matched++; else asOf.differ.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: v });
           } catch (e) { asOf.checked--; if (e instanceof UnsupportedFunction) recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: e.fn }); }
         }
@@ -446,8 +523,8 @@ function finish(source: Inventory["source"], workbook: Inventory["workbook"], sh
       if (unsupported.length) { recompute.unsupported.push({ sheet: s.name, ref: c.ref, fn: unsupported[0] }); continue; }
       recompute.checked++;
       try {
-        const full = evaluate(expr as Node, workbookResolver(grid, s.name, workbook.definedNames, now, workbook.producer));
-        const v = scalarOf(full);
+        const reader = workbookResolver(grid, host, names, now, workbook.producer, c.whole), full = evaluate(expr as Node, reader);
+        const v = Array.isArray(full) ? evaluateCell(expr as Node, reader) : full;
         if (sameValue(v, c.value)) recompute.matched++;
         else recompute.mismatched.push({ sheet: s.name, ref: c.ref, cached: c.value, computed: v });
         // A Google Sheets formula that spills: its other results were exported as plain values beside it, so each is
@@ -818,12 +895,15 @@ function scanRegions(s: SheetInv, marked: SheetInv["tables"]) {
  * A list validation whose choices are a range ('Lists'!$A$2:$A$9, or a defined name for one) offers the values in that
  * range, as the workbook saved them. They are read here, once every sheet is loaded; nothing is evaluated.
  */
-function resolveListRanges(sheets: SheetInv[], names: Inventory["workbook"]["definedNames"]) {
+function resolveListRanges(sheets: SheetInv[], names: Names) {
   for (const s of sheets) for (const v of s.validations) {
     if (v.type !== "list" || v.list || !v.formula1) continue;
     let text = v.formula1.trim().replace(/^=/, "");
-    const named = names.find((n) => n.name.toLowerCase() === text.toLowerCase() && (!n.scope || n.scope === s.name));
-    if (named) text = named.ref.replace(/^=/, "");
+    // A name may point at the list, or at a table's column that holds it.
+    if (/^[A-Za-z_\\][\w.\\]*$/.test(text)) try {
+      const named = names.find(text, s.name), e = named && names.expr(named, { sheet: s.name, row: 1, col: 1 });
+      if (e?.k === "ref" && e.sheet && e.start.rowAbs) text = printExpr(e);
+    } catch (e) { if (!(e instanceof NameProblem)) throw e; }
     const m = /^(?:'((?:[^']|'')+)'|([^'!]+))?!?(\$?[A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?)$/.exec(text.includes("!") ? text : `!${text}`);
     if (!m) continue;
     const sheetName = (m[1]?.replace(/''/g, "'") ?? m[2] ?? s.name) || s.name;
