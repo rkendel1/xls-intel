@@ -90,7 +90,7 @@ test("one cause is one decision: a code missing from a list, a repeated identifi
   const dup = of("sales-commission").filter((d) => d.kind === "duplicate-id" || d.kind === "repeated-row");
   assert.equal(dup.length, 1, "rows that share an identifier and are identical are one question");
   assert.equal(dup[0].covers.length, 2);
-  assert.equal(of("service-scheduling").find((d) => d.id === "not-calculated:schedule")!.covers.length, 9);
+  assert.equal(of("service-scheduling").find((d) => d.id === "not-calculated:schedule")!.covers.length, 7, "Interval and Unit are looked up through the name PlanTable, and are calculated");
 });
 
 test("a question this version has no words for is asked in SI's own, and a critical one is never settled by a remark", () => {

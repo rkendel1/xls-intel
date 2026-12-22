@@ -1,5 +1,8 @@
 # 80 accounting workbooks: what SI can turn into software, and what stops it
 
+> A later run, with `SUBTOTAL`, named formulas and hidden sheets, is in [SUBTOTAL-AND-NAMES.md](SUBTOTAL-AND-NAMES.md).
+> The figures below are the run they name, kept as published.
+
 Measured 2026-12-22, after labelled values became fields. Earlier runs are kept: `results-653686f.json` (first) and
 `results-340ace1.json` (after records were told apart from totals), in `benchmark/accounting/`. Every number is in
 [evaluation/accounting-results.md](evaluation/accounting-results.md), one row per workbook. A second, broader set of 298
@@ -148,11 +151,11 @@ node scripts/benchmark-fetch.ts benchmark/accounting/manifest.json ~/si-benchmar
 node scripts/benchmark-workbooks.ts ~/si-benchmark/files ~/si-benchmark/out
 ```
 
-To publish new figures, put the contents of `out/results.json` under `workbooks` in `benchmark/accounting/results.json`,
-then:
+Pass `--si=<commit>` to record the version. To publish new figures, copy `out/results.json` to
+`benchmark/accounting/results-<commit>.json` beside the earlier runs, then:
 
 ```bash
-node scripts/benchmark-report.ts benchmark/accounting docs/evaluation/accounting-results.md
+node scripts/benchmark-report.ts benchmark/accounting docs/evaluation/accounting-results-<commit>.md <commit>
 ```
 
 The same command measures any folder, including a customer's. Its `details.json` quotes the workbooks (questions,

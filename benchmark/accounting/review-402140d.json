@@ -1,0 +1,22 @@
+{
+ "by": "the engineer who made the change, in a browser, against the workbook; nobody else has reviewed these, and no owner has seen them",
+ "applications": {
+  "ms-acct-02": {
+   "verdict": "faithful",
+   "why": "assets, depreciation and all four totals are there, and each says how it is worked out. An asset's serial number is shown as 21,345"
+  },
+  "ms-acct-34": {
+   "verdict": "partial",
+   "why": "every figure is right and the remittance slip follows the statement. Part of the sender's address was read as a table of lines, and empty lines are kept as blank records"
+  },
+  "ms-acct-37": {
+   "verdict": "partial",
+   "why": "lines, shipping and totals are right; the company's name and address stay behind, and SI says so. Empty lines are kept as blank records"
+  },
+  "ms-acct-46": {
+   "verdict": "partial",
+   "why": "lines and total are right, but SI found no invoice around them: the number, date and customer stay behind (it says so), and a second invoice's lines would be added to the same total"
+  }
+ },
+ "note": "Opened at 571d82e or its next commit; the measured version (402140d) differs from it in how single results are shown and in what is said about hidden sheets. Applications not listed were measured, not opened. Earlier inspections are in review.json."
+}

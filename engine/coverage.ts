@@ -43,6 +43,8 @@ export function formulaFates(inv: Inventory, rec: Reconstruction): FormulaFate[]
     }
   }
   for (const r of reports) for (const m of [...r.rows.flatMap((x) => x.metrics), ...r.outputs]) calculated.add(m.ref.includes("!") ? m.ref : `${r.source.sheet}!${m.ref}`);
+  // Worked out inside another calculation, whose trace says so.
+  for (const t of [...entities.flatMap((e) => e.fields.map((f) => f.calc?.trace)), ...reports.flatMap((x) => x.outputs.map((o) => o.trace))]) for (const s of t?.steps ?? []) if (s.kind === "cell") calculated.add(`${s.sheet}!${s.ref}`);
   const settings = new Map(parameters.map((p) => [`${p.source.sheet}!${p.source.ref.replace(/\$/g, "")}`, p.label]));
   const evidence = new Map(rec.evidence.map((e) => [e.id, e]));
   const questions = rec.unknowns.map((u) => ({
@@ -129,6 +131,58 @@ export function lostNumbers(inv: Inventory, rec: Reconstruction): { sheet: strin
   return inv.sheets.filter((s) => s.state === "visible").flatMap((s) => s.cells.filter((c) => (typeof c.value === "number" || (typeof c.value === "string" && AMOUNT.test(c.value))) && !c.formula && !inside(s.name, c)).map((c) => ({ sheet: s.name, ref: c.ref })));
 }
 
+/** What visible formulas, lists and charts read on hidden sheets, directly and through the formulas there. */
+function hiddenReads(inv: Inventory) {
+  const off = new Set(inv.sheets.filter((s) => s.state !== "visible").map((s) => s.name)), byCell = new Map(inv.formulas.map((f) => [`${f.sheet}!${f.ref}`, f]));
+  const cells = new Map([...off].map((s) => [s, inv.formulas.filter((f) => f.sheet === s).map((f) => ({ f, at: parseCell(f.ref) }))]));
+  /** Hidden formula cell → what first led to it. Sheet → everything visible that leads to it. Sheet → charts. */
+  const needed = new Map<string, string>(), touched = new Map<string, Set<string>>(), todo: string[] = [];
+  const span = (range: string) => {
+    const one = (t: string) => { const m = /^([A-Z]{0,3})(\d*)$/i.exec(t); return m && (m[1] || m[2]) ? { col: m[1] ? parseCell(`${m[1]}1`).col : null, row: m[2] ? +m[2] : null } : null; };
+    const [a, b = a] = range.replace(/\$/g, "").split(":"), p = one(a), q = one(b);
+    return p && q ? { c1: p.col ?? 1, c2: q.col ?? Infinity, r1: p.row ?? 1, r2: q.row ?? Infinity } : null;
+  };
+  const read = (sheet: string, range: string, by: string) => {
+    if (!off.has(sheet)) return;
+    (touched.get(sheet) ?? touched.set(sheet, new Set()).get(sheet)!).add(by);
+    const x = span(range); if (!x) return;
+    for (const { f, at } of cells.get(sheet)!) {
+      const k = `${sheet}!${f.ref}`;
+      if (at.col >= x.c1 && at.col <= x.c2 && at.row >= x.r1 && at.row <= x.r2 && !needed.has(k)) { needed.set(k, by); todo.push(k); }
+    }
+  };
+  const follow = () => { while (todo.length) { const k = todo.pop()!; for (const ref of byCell.get(k)!.refs) read(ref.sheet, ref.range, needed.get(k)!); } };
+  for (const f of inv.formulas) if (!off.has(f.sheet)) for (const ref of f.refs) read(ref.sheet, ref.range, `${f.sheet}!${f.ref}`);
+  for (const s of inv.sheets) if (!off.has(s.name)) for (const v of s.validations) { const m = v.listFrom && /^(.+)!([^!]+)$/.exec(v.listFrom); if (m) read(m[1].replace(/^'|'$/g, ""), m[2], `${LIST} on ${s.name}`); }
+  follow();
+  // Charts last: what only a chart leads to is known as such.
+  for (const c of inv.charts ?? []) if (!off.has(c.on)) read(c.sheet, c.range, `${CHART} on ${c.on}`);
+  follow();
+  return { needed, touched };
+}
+const CHART = "a chart", LIST = "a list";
+/** Hidden sheets nothing people see reads. Text turned into references (INDIRECT) and macros can read a sheet without
+ *  saying which, so with either of them no sheet is called unused. */
+export function unusedHidden(inv: Inventory): string[] {
+  const hidden = inv.sheets.filter((s) => s.state !== "visible").map((s) => s.name);
+  if (!hidden.length || inv.workbook.macros || inv.formulas.some((f) => !hidden.includes(f.sheet) && (f.functions.includes("INDIRECT") || f.parseError || f.unresolved?.length))) return [];
+  const { touched } = hiddenReads(inv);
+  return hidden.filter((s) => !touched.has(s));
+}
+/** What the sheets people see need from the hidden ones and the application would not calculate, per hidden sheet. A
+ *  hidden sheet is not assumed to be irrelevant, whether Excel's menu lists it ("hidden") or not ("veryHidden"). */
+export function hiddenNeeds(inv: Inventory, rec: Reconstruction): { sheet: string; state: "hidden" | "veryHidden"; missing: string[]; readBy: string[] }[] {
+  const concealed = inv.sheets.filter((s) => s.state !== "visible");
+  if (!concealed.length) return [];
+  const { needed, touched } = hiddenReads(inv);
+  const fates = new Map(formulaFates(inv, rec).map((f) => [`${f.sheet}!${f.ref}`, f.fate]));
+  return concealed.map((s) => ({
+    sheet: s.name, state: s.state as "hidden" | "veryHidden", readBy: [...(touched.get(s.name) ?? [])],
+    // The application draws no charts, so what only a chart shows is not in it either.
+    missing: [...needed].filter(([k, by]) => k.startsWith(`${s.name}!`) && (fates.get(k) !== "calculated" || by.startsWith(CHART))).map(([k]) => k.slice(s.name.length + 1)),
+  }));
+}
+
 export function withCoverage(rec: Reconstruction, inv: Inventory): Reconstruction {
   const evidence: Evidence[] = [...rec.evidence], findings: Finding[] = [...rec.findings];
   const id = (prefix: string, key: string) => `${prefix}_${sha256(`${inv.source.sha256}|coverage|${key}`).slice(0, 16)}`;
@@ -156,14 +210,9 @@ export function withCoverage(rec: Reconstruction, inv: Inventory): Reconstructio
 
   // =TRUE() works nothing out: it is a value written as a formula.
   const constant = (f: string) => /^\s*(TRUE|FALSE)\(\)\s*$/i.test(f);
-  // The names of a report's rows are kept with its rows.
-  const rowNames = new Set(rec.model.reports.flatMap((r) => {
-    const at = r.source.range ? parseRange(r.source.range) : null, labels = new Set(r.rows.map((x) => x.label));
-    return at ? inv.sheets.find((s) => s.name === r.source.sheet)!.cells.filter((c) => typeof c.value === "string" && c.col === at.start.col && inRange(c, at) && labels.has(String(c.value))).map((c) => `${r.source.sheet}!${c.ref}`) : [];
-  }));
   // Google's own functions have their own question, with the values Google saved (engine/google.ts).
   const googles = new Set(inv.sheets.flatMap((s) => s.cells.filter((c) => c.google).map((c) => `${s.name}!${c.ref}`)));
-  const lost = formulaFates(inv, checked).filter((f) => !f.hidden && !constant(f.formula) && f.fate !== "calculated" && f.fate !== "blocking" && !googles.has(`${f.sheet}!${f.ref}`) && !rowNames.has(`${f.sheet}!${f.ref}`));
+  const lost = formulaFates(inv, checked).filter((f) => !f.hidden && !constant(f.formula) && f.fate !== "calculated" && f.fate !== "blocking" && !googles.has(`${f.sheet}!${f.ref}`));
   for (const sheet of new Set(lost.map((f) => f.sheet))) {
     const cells = lost.filter((f) => f.sheet === sheet);
     const at = new Map(inv.sheets.find((s) => s.name === sheet)!.cells.map((c) => [`${c.row}:${c.col}`, c]));
@@ -182,6 +231,34 @@ export function withCoverage(rec: Reconstruction, inv: Inventory): Reconstructio
       impact: "critical", evidence: [cite], options: ["Build without calculating these results", COVERAGE_HOLD], holds: [COVERAGE_HOLD], affects: `uncalculated:${sheet}`,
     });
   }
+
+  // Hidden sheets: what the visible ones need from them is calculated, or an owner is asked; the rest is left alone,
+  // and that is said. Nothing on a hidden sheet is quoted here beyond its name.
+  for (const h of hiddenNeeds(inv, checked)) {
+    if (!h.missing.length) continue;
+    const kind = h.state === "veryHidden" ? "a sheet hidden so that Excel's menu does not list it" : "a hidden sheet";
+    const cellsAndCharts = h.readBy.filter((x) => !x.startsWith(LIST)), by = cellsAndCharts.length ? cellsAndCharts : h.readBy, cite = ev(`hidden:${h.sheet}`, { kind: "formula", sheet: h.sheet, range: h.missing.slice(0, 400).join(","), detail: `${plural(h.missing.length, "formula cell")} on ${h.sheet}, ${kind}, ${h.missing.length === 1 ? "is" : "are"} read by ${by.slice(0, 8).join(", ")}${by.length > 8 ? ` and ${by.length - 8} more` : ""}` });
+    findings.push({ id: id("fd", `hidden:${h.sheet}`), classification: "OBSERVED", category: "missing", title: `What people see depends on the hidden sheet ${h.sheet}`, statement: `${plural(h.missing.length, "calculation")} there ${h.missing.length === 1 ? "feeds" : "feed"} ${by.slice(0, 8).join(", ")}${by.length > 8 ? ", …" : ""}.`, evidence: [cite], source: "deterministic:coverage" });
+    unknowns.push({
+      id: id("uq", `hidden:${h.sheet}`), question: `${h.sheet} is hidden, and ${by.slice(0, 3).join(", ")}${by.length > 3 ? `, and ${by.length - 3} more` : ""} ${by.length === 1 ? "depends" : "depend"} on ${plural(h.missing.length, "calculation")} there that the application would not work out. Build the application without them, or hold it?`,
+      why: "What people see would no longer follow from the entries behind it, and the reason would be on a sheet nobody looks at.",
+      impact: "critical", evidence: [cite], options: ["Build without these calculations", COVERAGE_HOLD], holds: [COVERAGE_HOLD], affects: `hidden:${h.sheet}`,
+    });
+  }
+  const unused = unusedHidden(inv);
+  // Beside what is read, a hidden sheet can hold calculations nothing visible reads. They are not needed, and not hidden from the owner.
+  if (!rec.model.insufficient) {
+    const said = new Set([...unused, ...hiddenNeeds(inv, checked).flatMap((h) => h.missing.map((ref) => `${h.sheet}!${ref}`))]);
+    const rest = formulaFates(inv, checked).filter((f) => f.hidden && f.fate !== "calculated" && f.fate !== "blocking" && !said.has(f.sheet) && !said.has(`${f.sheet}!${f.ref}`)), on = [...new Set(rest.map((f) => f.sheet))];
+    if (rest.length) unknowns.push({
+      id: id("uq", "hidden-rest"), question: `${plural(rest.length, "calculation")} on hidden sheets (${on.join(", ")}) ${rest.length === 1 ? "is" : "are"} not read by anything people see. ${rest.length === 1 ? "It" : "They"} would stay in the spreadsheet. Is that right?`,
+      why: "SI found no formula, list or chart on a visible sheet that leads to them.", impact: "minor", evidence: on.map((sheet) => ev(`rest:${sheet}`, { kind: "formula", sheet, range: rest.filter((f) => f.sheet === sheet).map((f) => f.ref).join(","), detail: `${plural(rest.filter((f) => f.sheet === sheet).length, "formula cell")} on ${sheet}, which is hidden, that nothing on a visible sheet reads` })), assumption: "Left out of the application; the spreadsheet keeps them.", affects: "hidden-rest",
+    });
+  }
+  if (unused.length && !rec.model.insufficient) unknowns.push({
+    id: id("uq", "hidden-unused"), question: `${unused.length === 1 ? `The hidden sheet ${unused[0]} is` : `${unused.length} hidden sheets (${unused.join(", ")}) are`} not used by anything people see. ${unused.length === 1 ? "It" : "They"} would stay in the spreadsheet. Is that right?`,
+    why: "No formula, list or chart on a visible sheet reads it, directly or through other cells.", impact: "minor", evidence: unused.map((sheet) => ev(`unused:${sheet}`, { kind: "structure", sheet, range: inv.sheets.find((s) => s.name === sheet)!.usedRange, detail: `${sheet} is hidden, and nothing on a visible sheet reads it` })), assumption: "Left out of the application; the spreadsheet keeps it.", affects: "hidden-unused",
+  });
 
   if (!rec.model.insufficient) for (const sheet of inv.sheets.filter((s) => s.state === "visible")) {
     // A one-column table that only feeds a drop-down is in the application as that list.

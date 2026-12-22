@@ -25,10 +25,12 @@ const q = (n: string, a: any = {}) => client.query(ref<"query">(n), a) as Promis
 const m = (n: string, a: any = {}) => client.mutation(ref<"mutation">(n), a) as Promise<any>;
 
 // ---- The specification, typed for the screens --------------------------------------------------------------------
-type Field = { name: string; label: string; type: string; required?: boolean; enum?: string[]; enforceEnum?: boolean; reference?: { entity: string; field: string; enforce: boolean }; calc?: { explain: string; formula: string; volatile: boolean }; overridable?: boolean; identifier?: boolean };
-type Entity = { name: string; collection: string; label: string; idField?: string; uniqueId?: boolean; fields: Field[]; partOf?: { entity: string; field: string } };
+type Field = { name: string; label: string; type: string; hidden?: boolean; required?: boolean; enum?: string[]; enforceEnum?: boolean; reference?: { entity: string; field: string; enforce: boolean }; calc?: { explain: string; steps?: string[]; formula: string; volatile: boolean }; overridable?: boolean; identifier?: boolean };
+type Entity = { name: string; collection: string; label: string; hidden?: boolean; idField?: string; uniqueId?: boolean; fields: Field[]; partOf?: { entity: string; field: string } };
 type Workflow = RuleWorkflow;
 const ENTITIES = SPEC.entities as unknown as Entity[];
+/** Tables the spreadsheet kept on hidden sheets: used by the calculations, and listed for the owner under Settings. */
+const SHOWN = ENTITIES.filter((e) => !e.hidden);
 const WORKFLOWS = SPEC.workflows as unknown as Workflow[];
 const REPORTS = SPEC.reports as unknown as { name: string; label: string }[];
 const PARAMS = SPEC.parameters as unknown as { name: string; label: string; value: unknown }[];
@@ -62,7 +64,7 @@ function download(name: string, text: string) {
 const stamped = (e: Entity) => new Set((workflowOf(e)?.stamps ?? []).map((s) => s.field));
 
 /** The record type people work in most: the one with statuses, else the one that refers to others, else the first. */
-const PRIMARY = ENTITIES.find((e) => workflowOf(e)) ?? ENTITIES.find((e) => e.fields.some((f) => f.reference)) ?? ENTITIES[0];
+const PRIMARY = SHOWN.find((e) => workflowOf(e)) ?? SHOWN.find((e) => e.fields.some((f) => f.reference)) ?? SHOWN[0] ?? ENTITIES[0];
 
 // ---- Words and numbers ---------------------------------------------------------------------------------------------
 /** "CustomerID" → "Customer ID", "unit_price" → "Unit price": the spreadsheet's own words, made readable. */
@@ -265,14 +267,14 @@ function Home({ ctx, about }: { ctx: Ctx; about: any }) {
       {tiles.length ? (
         <section className="panel">
           <h2>At a glance</h2>
-          <div className="tiles">{tiles.map((t: any) => <div className="tile" key={t.report + t.label}><strong>{show(t.value)}</strong><span>{human(t.label)}</span></div>)}</div>
+          <div className="tiles">{tiles.map((t: any) => <div className="tile" key={t.report + t.label}><strong>{show(t.value, t.type ? t : undefined)}</strong><span>{human(t.label)}</span></div>)}</div>
           <a className="small" href="#/reports">See the full {REPORTS.length === 1 ? "report" : "reports"} →</a>
         </section>
       ) : null}
 
       <section className="panel">
         <h2>Your records</h2>
-        <div className="tiles">{ENTITIES.map((e) => <a className="tile link" key={e.name} href={href.list(e)}><strong>{(ctx.data[e.name] ?? []).length}</strong><span>{many(e)}</span></a>)}</div>
+        <div className="tiles">{SHOWN.map((e) => <a className="tile link" key={e.name} href={href.list(e)}><strong>{(ctx.data[e.name] ?? []).length}</strong><span>{many(e)}</span></a>)}</div>
       </section>
     </div>
   );
@@ -282,10 +284,10 @@ function Home({ ctx, about }: { ctx: Ctx; about: any }) {
 /** The columns a list shows by default: identifier, status, references, then the rest; at most six. */
 function defaultColumns(e: Entity): Field[] {
   const wf = workflowOf(e);
-  const order = [...e.fields].sort((a, b) => rank(a) - rank(b));
+  const order = e.fields.filter((f) => !f.hidden).sort((a, b) => rank(a) - rank(b));
   function rank(f: Field) { return f.name === e.idField ? 0 : f.name === wf?.field ? 1 : f.reference ? 2 : f.required && !f.calc ? 3 : !f.calc ? 4 : 5; }
   const picked = order.slice(0, 5);
-  const lastCalc = [...e.fields].reverse().find((f) => f.calc && NUMERIC.has(f.type));
+  const lastCalc = [...e.fields].reverse().find((f) => f.calc && !f.hidden && NUMERIC.has(f.type));
   if (lastCalc && !picked.includes(lastCalc)) picked.push(lastCalc);
   return e.fields.filter((f) => picked.includes(f));
 }
@@ -294,8 +296,8 @@ function List({ ctx, e, filter }: { ctx: Ctx; e: Entity; filter?: string }) {
   const [all, setAll] = useState(false);
   const wf = workflowOf(e);
   const rows = ctx.data[e.name] ?? [];
-  const cols = all ? e.fields : defaultColumns(e);
-  const shown = rows.filter((r) => !filter || matches(e, r, filter)).filter((r) => !search || e.fields.some((f) => show(r[f.name], f).toLowerCase().includes(search.toLowerCase())));
+  const cols = all ? e.fields.filter((f) => !f.hidden) : defaultColumns(e);
+  const shown = rows.filter((r) => !filter || matches(e, r, filter)).filter((r) => !search || e.fields.some((f) => !f.hidden && show(r[f.name], f).toLowerCase().includes(search.toLowerCase())));
   return (
     <div className="stack">
       <header className="page-head">
@@ -326,7 +328,7 @@ function List({ ctx, e, filter }: { ctx: Ctx; e: Entity; filter?: string }) {
           </table>
         </div>
       )}
-      {e.fields.length > cols.length || all ? <button className="link-btn" onClick={() => setAll(!all)}>{all ? "Show fewer columns" : `Show all ${e.fields.length} columns`}</button> : null}
+      {e.fields.filter((f) => !f.hidden).length > cols.length || all ? <button className="link-btn" onClick={() => setAll(!all)}>{all ? "Show fewer columns" : `Show all ${e.fields.filter((f) => !f.hidden).length} columns`}</button> : null}
     </div>
   );
 }
@@ -351,10 +353,11 @@ function Record({ ctx, e, id }: { ctx: Ctx; e: Entity; id: string }) {
   const offered = wf ? actions(wf, e as any, r, can, counts, labels) : [];
   const lock = lockOf(ctx, e, r);
   const waiting = offered.length && !offered.some((a) => a.allowed) ? offered.find((a) => a.step.kind === "forward") ?? offered[0] : undefined;
-  const inputs = e.fields.filter((f) => !f.calc);
-  const calcs = e.fields.filter((f) => f.calc);
+  const inputs = e.fields.filter((f) => !f.calc && !f.hidden);
+  const calcs = e.fields.filter((f) => f.calc && !f.hidden);
+  const concealed = e.fields.filter((f) => f.hidden);
   const act = async (f: () => Promise<unknown>, done: string) => { setBusy(true); try { await f(); await ctx.reload(); ctx.toast.ok(done); setHist(null); } catch (x) { ctx.toast.fail(x); await ctx.reload(); } finally { setBusy(false); } };
-  const related = ENTITIES.flatMap((o) => o.fields.filter((f) => f.reference?.entity === e.name).map((f) => ({ o, f, rows: (ctx.data[o.name] ?? []).filter((x) => r[f.reference!.field] !== undefined && String(x[f.name]) === String(r[f.reference!.field])) })));
+  const related = SHOWN.flatMap((o) => o.fields.filter((f) => f.reference?.entity === e.name).map((f) => ({ o, f, rows: (ctx.data[o.name] ?? []).filter((x) => r[f.reference!.field] !== undefined && String(x[f.name]) === String(r[f.reference!.field])) })));
   return (
     <div className="stack">
       <a className="back" href={href.list(e)}>← {many(e)}</a>
@@ -375,6 +378,7 @@ function Record({ ctx, e, id }: { ctx: Ctx; e: Entity; id: string }) {
         <section className="panel">
           <h2>Details</h2>
           <dl className="facts">{inputs.map((f) => <div key={f.name}><dt>{human(f.label)}</dt><dd><Value r={r} f={f} /></dd></div>)}</dl>
+          {concealed.length ? <details className="more"><summary>From columns hidden in your spreadsheet</summary><dl className="facts">{concealed.map((f) => <div key={f.name}><dt>{human(f.label)}</dt><dd><Value r={r} f={f} />{f.calc ? <How explain={f.calc.explain} steps={f.calc.steps} /> : null}</dd></div>)}</dl></details> : null}
         </section>
         {calcs.length ? (
           <section className="panel">
@@ -382,7 +386,7 @@ function Record({ ctx, e, id }: { ctx: Ctx; e: Entity; id: string }) {
             <dl className="facts">{calcs.map((f) => (
               <div key={f.name}>
                 <dt>{human(f.label)}</dt>
-                <dd><Value r={r} f={f} />{f.overridable && r[`${f.name}Override`] !== undefined ? <div className="explain">Set by hand: {r[`${f.name}OverrideReason`] || "no reason given"}</div> : <details className="how"><summary>How is this worked out?</summary><div className="explain">{f.calc!.explain}</div></details>}
+                <dd><Value r={r} f={f} />{f.overridable && r[`${f.name}Override`] !== undefined ? <div className="explain">Set by hand: {r[`${f.name}OverrideReason`] || "no reason given"}</div> : <How explain={f.calc!.explain} steps={f.calc!.steps} />}
                   {f.overridable && ctx.can("override.write") ? (editing === f.name ? (
                     <form className="inline" onSubmit={(x) => { x.preventDefault(); const v = Number(hand.value); if (!hand.value || Number.isNaN(v)) return ctx.toast.fail(new Error("Enter a number")); if (!hand.reason.trim()) return ctx.toast.fail(new Error("Say why it is set by hand")); void act(() => m(`${e.collection}:override`, { id: r.id, field: f.name, value: v, reason: hand.reason.trim() }), `${human(f.label)} set by hand`).then(() => setEditing(null)); }}>
                       <input inputMode="decimal" placeholder="Value" value={hand.value} onChange={(x) => setHand({ ...hand, value: x.target.value })} aria-label="Value" />
@@ -515,6 +519,10 @@ function showColumn(all: any[], v: any): string {
   const cents = nums.some((x) => !Number.isInteger(x) && Math.abs(x) >= 1 && Math.abs(x * 100 - Math.round(x * 100)) < 1e-6);
   return cents && typeof v === "number" ? group(v, 2) : show(v);
 }
+/** How a result is worked out, from what Spreadsheet Intelligence recorded when it translated the formula. */
+function How({ explain, steps }: { explain: string; steps?: string[] }) {
+  return <details className="how"><summary>How is this worked out?</summary><div className="explain">{explain}{steps?.length ? <ul className="steps">{steps.map((x) => <li key={x}>{x}</li>)}</ul> : null}</div></details>;
+}
 function Reports({ ctx }: { ctx: Ctx }) {
   const [out, setOut] = useState<any[] | null>(null);
   useEffect(() => { Promise.all(REPORTS.map((r) => q("reports:run", { name: r.name }))).then(setOut, (x) => { ctx.toast.fail(x); setOut([]); }); }, [ctx.data]);
@@ -525,7 +533,7 @@ function Reports({ ctx }: { ctx: Ctx }) {
       {out.map((r) => (
         <section key={r.name} className="panel">
           {REPORTS.length > 1 ? <h2>{human(r.label)}</h2> : null}
-          {r.outputs.length ? <div className="tiles">{r.outputs.map((o: any) => <div className="tile" key={o.label}><strong>{show(o.value)}</strong><span>{human(o.label)}</span></div>)}</div> : null}
+          {r.outputs.length ? <div className="tiles">{r.outputs.map((o: any) => <div className="tile" key={o.label}><strong>{show(o.value, o.type ? o : undefined)}</strong><span>{human(o.label)}</span>{o.explain ? <How explain={o.explain} steps={o.steps} /> : null}</div>)}</div> : null}
           {r.rows.length ? <div className="table-wrap"><table>
             <thead><tr><th />{r.columns.map((c: any) => <th key={c.name} className="num">{human(c.label)}</th>)}</tr></thead>
             <tbody>{r.rows.map((row: any) => <tr key={row.label} className="static"><th scope="row">{row.label}</th>{r.columns.map((c: any) => <td key={c.name} className="num">{showColumn(r.rows.map((x: any) => x.metrics[c.name]), row.metrics[c.name])}</td>)}</tr>)}</tbody>
@@ -539,7 +547,7 @@ function Settings({ ctx, about }: { ctx: Ctx; about: any }) {
   const [list, setList] = useState<any[] | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [value, setValue] = useState("");
-  const load = useCallback(() => q("settings:list").then(setList, (x) => ctx.toast.fail(x)), []);
+  const load = useCallback(() => q("settings:list").then((all: any[]) => setList(all.filter((p) => !p.hidden || ctx.can("settings.write"))), (x) => ctx.toast.fail(x)), []);
   useEffect(() => { void load(); }, [load]);
   const owner = ctx.can("settings.write");
   return (
@@ -548,7 +556,7 @@ function Settings({ ctx, about }: { ctx: Ctx; about: any }) {
       {!PARAMS.length ? <Empty title="No settings">Your spreadsheet had no separate settings; every rule is part of its records.</Empty> : list === null ? <p className="muted">Loading…</p> : (
         <section className="panel"><ul className="settings">{list.map((p) => (
           <li key={p.name}>
-            <div><strong>{human(p.label)}</strong>{p.value !== p.initial ? <div className="small muted">Was {show(p.initial)} in your spreadsheet</div> : null}</div>
+            <div><strong>{human(p.label)}</strong>{p.hidden ? <div className="small muted">From a sheet hidden in your spreadsheet; only owners see it</div> : null}{p.value !== p.initial ? <div className="small muted">Was {show(p.initial)} in your spreadsheet</div> : null}</div>
             {editing === p.name ? (
               <form className="inline" onSubmit={(x) => { x.preventDefault(); const v = typeof p.initial === "number" ? Number(value) : value; if (typeof p.initial === "number" && (value === "" || Number.isNaN(v))) return ctx.toast.fail(new Error(`${human(p.label)} must be a number`)); m("settings:set", { name: p.name, value: v }).then(async () => { await load(); await ctx.reload(); setEditing(null); ctx.toast.ok(`${human(p.label)} updated`); }, ctx.toast.fail); }}>
                 <input autoFocus value={value} onChange={(x) => setValue(x.target.value)} aria-label={human(p.label)} inputMode={typeof p.initial === "number" ? "decimal" : undefined} />
@@ -558,6 +566,7 @@ function Settings({ ctx, about }: { ctx: Ctx; about: any }) {
           </li>
         ))}</ul></section>
       )}
+      {owner && ENTITIES.some((e) => e.hidden) ? <section className="panel"><h2>Supporting tables</h2><p className="muted small">Your spreadsheet kept these on hidden sheets. Calculations use them; only you see them listed.</p><ul className="settings">{ENTITIES.filter((e) => e.hidden).map((e) => <li key={e.name}><a href={href.list(e)}>{many(e)}</a></li>)}</ul></section> : null}
       <details className="more"><summary>About this app</summary>
         {about ? <dl className="facts">
           <div><dt>Built from</dt><dd>{about.source?.workbook}</dd></div>
@@ -628,7 +637,7 @@ function App() {
   const nav = (
     <nav aria-label="Main">
       <a href="#/" aria-current={route.page === "home" ? "page" : undefined}>Home{counts ? <span className="pill">{counts}</span> : null}</a>
-      {ENTITIES.map((e) => <a key={e.name} href={href.list(e)} aria-current={"entity" in route && route.entity.name === e.name ? "page" : undefined}>{many(e)}</a>)}
+      {SHOWN.map((e) => <a key={e.name} href={href.list(e)} aria-current={"entity" in route && route.entity.name === e.name ? "page" : undefined}>{many(e)}</a>)}
       {REPORTS.length ? <a href="#/reports" aria-current={route.page === "reports" ? "page" : undefined}>{REPORTS.length === 1 ? human(REPORTS[0].label) : "Reports"}</a> : null}
       <a href="#/settings" aria-current={route.page === "settings" ? "page" : undefined}>Settings</a>
     </nav>

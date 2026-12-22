@@ -1,5 +1,8 @@
 # 298 more workbooks of every kind, and merged cells
 
+> A later run, with `SUBTOTAL`, named formulas and hidden sheets, is in [SUBTOTAL-AND-NAMES.md](SUBTOTAL-AND-NAMES.md).
+> The figures below are the run they name, kept as published.
+
 Measured 2026-12-22. One row per workbook is in
 [evaluation/spreadsheet-results.md](evaluation/spreadsheet-results.md); the files behind it are in
 `benchmark/spreadsheet/`. The method, its limits and the licence question are those of

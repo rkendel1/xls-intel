@@ -4,6 +4,20 @@ import type { MacroAnalysis, MacroButton } from "./macros.ts";
 export type CellType = "n" | "s" | "b" | "e";
 export type FormatKind = "general" | "date" | "percent" | "currency" | "number" | "text";
 
+/** A defined name. `scope` is the one sheet it belongs to (absent: the whole workbook). */
+export interface DefinedName {
+  name: string;
+  /** Its definition as the workbook stores it. Relative references read as they would from A1. */
+  ref: string;
+  scope?: string;
+  hidden: boolean;
+  /** Where it points, when it is one fixed cell or range. */
+  sheet?: string;
+  range?: string;
+  kind?: "constant" | "range" | "formula" | "external" | "invalid";
+  /** Why SI cannot use it: another workbook, cells that no longer exist, a name defined twice or through itself. */
+  problem?: string;
+}
 export interface CellInv {
   ref: string;
   row: number;
@@ -17,6 +31,8 @@ export interface CellInv {
   google?: "anchor" | "spill";
   /** An array formula's anchor: the range its results fill (e.g. "Q3:Q56"). */
   array?: string;
+  /** Entered as an array formula: its ranges are worked with as a whole, not one cell at a time. */
+  whole?: true;
   format: FormatKind;
   numFmt?: string;
 }
@@ -81,6 +97,11 @@ export interface SheetInv {
   tables: { name: string; ref: string; columns: string[]; totalsRowCount?: number; /** Its heading row is switched off. */ headless?: true }[];
   regions: RegionInv[];
   /** Cells outside every region: a label to the left of a formula reads as a labelled output. */
+  /** Rows people do not see: hidden by hand (or by grouping), left out by a filter, or one of the two, when the file
+   *  does not say which. */
+  hiddenRows?: { row: number; why: "hidden" | "filtered" | "unclear" }[];
+  /** Columns people do not see, as numbers. */
+  hiddenColumns?: number[];
   labelled: { label: string; labelRef: string; ref: string; formula?: string; value: Scalar }[];
   /** A form's fields: "Label:" rows outside every table, with the cell beside them (or the text after the colon in
    *  the same cell). Only filled when a sheet has at least two such rows. `signoff` marks signature/approval lines. */
@@ -97,8 +118,11 @@ export interface FormulaInv {
   /** As written in the workbook, when `formula` is its rewrite (structured table references → ranges). */
   asWritten?: string;
   r1c1?: string;
+  /** Everything it reads, directly or through the names it uses. */
   refs: { sheet: string; range: string }[];
   names: string[];
+  /** Why it cannot be worked out: a name that cannot be resolved, or cells of another workbook. */
+  unresolved?: string[];
   functions: string[];
   unsupported: string[];
   volatile: boolean;
@@ -114,7 +138,7 @@ export interface Inventory {
     macros: boolean;
     /** The macro project, read as text and analysed statically (never run); or why it could not be read. */
     macroProject?: { readable: true; analysis: MacroAnalysis } | { readable: false; reason: string; buttons: MacroButton[] };
-    definedNames: { name: string; ref: string; sheet?: string; range?: string; hidden: boolean; scope?: string }[];
+    definedNames: DefinedName[];
     externalLinks: number;
     warnings: string[];
     /** docProps/core.xml modified time (ms), when present. */
@@ -123,6 +147,8 @@ export interface Inventory {
     producer?: "google-sheets";
   };
   sheets: SheetInv[];
+  /** Cells the charts read, and the sheet each chart is on. The charts themselves are not rebuilt. */
+  charts?: { on: string; sheet: string; range: string }[];
   formulas: FormulaInv[];
   dependencies: { from: string; to: string; formulas: number }[];
   recompute: {

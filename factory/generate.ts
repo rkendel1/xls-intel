@@ -10,7 +10,7 @@ import type { MigrationPlan } from "../engine/migrate.ts";
 import { RESERVED_COLLECTIONS } from "@feltdb/feltkit";
 import { canonicalJson, sha256 } from "../engine/sha256.ts";
 import { compose, contract, summarize } from "../engine/capabilities.ts";
-import type { ProcessSpec, SpecEntity, SpecField } from "../engine/spec.ts";
+import { traceSteps, type ProcessSpec, type SpecEntity, type SpecField } from "../engine/spec.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ENGINE = join(HERE, "..", "engine");
@@ -40,10 +40,10 @@ function schemaFor(f: SpecField): string {
 /** The runtime's view of the spec: only what computation needs. */
 export function runtimeSpec(spec: ProcessSpec) {
   return {
-    entities: spec.entities.map((e) => ({ name: e.name, collection: e.collection, label: e.label, idField: e.idField, uniqueId: e.uniqueId, ...(e.partOf ? { partOf: e.partOf } : {}), fields: e.fields.map((f) => ({ name: f.name, label: f.label, type: f.type, required: f.required, ...(f.enum ? { enum: f.enum, enforceEnum: Boolean(f.enforceEnum) } : {}), ...(f.reference ? { reference: f.reference } : {}), ...(f.calc ? { calc: { expr: f.calc.expr, explain: f.calc.explain, formula: f.calc.formula, volatile: f.calc.volatile } } : {}), ...(f.overridable ? { overridable: true } : {}), ...(f.identifier ? { identifier: true } : {}) })) })),
-    parameters: spec.parameters.map((p) => ({ name: p.name, label: p.label, value: p.value })),
+    entities: spec.entities.map((e) => ({ name: e.name, collection: e.collection, label: e.label, idField: e.idField, uniqueId: e.uniqueId, ...(e.hidden ? { hidden: true } : {}), ...(e.partOf ? { partOf: e.partOf } : {}), fields: e.fields.map((f) => ({ name: f.name, label: f.label, type: f.type, required: f.required, ...(f.enum ? { enum: f.enum, enforceEnum: Boolean(f.enforceEnum) } : {}), ...(f.reference ? { reference: f.reference } : {}), ...(f.calc ? { calc: { expr: f.calc.expr, explain: f.calc.explain, formula: f.calc.formula, volatile: f.calc.volatile, ...(f.calc.trace ? { steps: traceSteps(f.calc.trace) } : {}) } } : {}), ...(f.source?.hidden ? { hidden: true } : {}), ...(f.overridable ? { overridable: true } : {}), ...(f.identifier ? { identifier: true } : {}) })) })),
+    parameters: spec.parameters.map((p) => ({ name: p.name, label: p.label, value: p.value, ...(p.hidden ? { hidden: true } : {}) })),
     workflows: spec.workflows,
-    reports: spec.reports,
+    reports: spec.reports.map((r) => ({ ...r, outputs: r.outputs.map(({ trace, ...o }) => ({ ...o, ...(trace ? { steps: traceSteps(trace) } : {}) })) })),
     roles: spec.roles,
   };
 }
@@ -261,7 +261,7 @@ export const run = app.query({
       label: r.label,
       rows: r.rows.map((row: any) => ({ label: row.label, metrics: Object.fromEntries(row.metrics.map((m: any) => [m.name, c.evaluate(m.expr)])) })),
       columns: (r.rows[0]?.metrics ?? []).map((m: any) => ({ name: m.name, label: m.label })),
-      outputs: r.outputs.map((o: any) => ({ label: o.label, value: c.evaluate(o.expr) })),
+      outputs: r.outputs.map((o: any) => ({ label: o.label, value: c.evaluate(o.expr), type: o.type, explain: o.explain, steps: o.steps })),
     };
   },
 });
@@ -274,7 +274,7 @@ import { SPEC } from "./_spec.js";
 
 export const list = app.query({
   access: "data.read",
-  handler: async (ctx) => { const p = await params(ctx); return (SPEC.parameters as unknown as any[]).map((x) => ({ name: x.name, label: x.label, value: p[x.name], initial: x.value })); },
+  handler: async (ctx) => { const p = await params(ctx); return (SPEC.parameters as unknown as any[]).map((x) => ({ name: x.name, label: x.label, value: p[x.name], initial: x.value, ...(x.hidden ? { hidden: true } : {}) })); },
 });
 
 export const set = app.mutation({

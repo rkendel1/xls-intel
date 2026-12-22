@@ -15,9 +15,19 @@ function bounds(ref: string) {
 }
 const quote = (sheet: string) => `'${sheet.replace(/'/g, "''")}'`;
 /** Column names in a specifier escape [ ] # ' with a leading '. */
-const unescape = (s: string) => s.replace(/'([\[\]#'])/g, "$1").trim();
+const unescape = (s: string) => s.replace(/'([\[\]#'])/g, "$1");
 
 export class StructuredRefError extends Error {}
+/** A column's position by its name. "Actual" and "Actual " can both exist, so the exact name comes first; line breaks and
+ *  runs of spaces are stored differently in the table and in the formula, so a loose match counts when only one fits. */
+function columnOf(t: TableDef, name: string): number {
+  const exact = (s: string) => s.replace(/_x000[ad]_/gi, "\n").replace(/\r\n?/g, "\n").toLowerCase(), loose = (s: string) => exact(s).replace(/\s+/g, " ").trim();
+  const want = unescape(name), i = t.columns.findIndex((c) => exact(c) === exact(want));
+  if (i >= 0) return i;
+  const near = t.columns.flatMap((c, k) => (loose(c) === loose(want) ? [k] : []));
+  if (near.length !== 1) throw new StructuredRefError(`Table ${t.name} has ${near.length ? `${near.length} columns called` : "no column"} ${want}`);
+  return near[0];
+}
 
 /** Split "[#This Row],[A]:[B]" into its top-level bracketed items, keeping ":" ranges together. */
 function items(spec: string): string[] {
@@ -37,18 +47,14 @@ function items(spec: string): string[] {
 const inner = (s: string) => (s.startsWith("[") && s.endsWith("]") ? s.slice(1, -1) : s);
 
 /** The reference a table and a specifier denote, for a formula in `host`. */
-function resolve(t: TableDef, spec: string | null, host: { sheet: string; row: number }): string {
+function resolve(t: TableDef, spec: string | null, host: { sheet: string; row: number; fixed?: boolean }): string {
   const b = bounds(t.ref);
   if (!b) throw new StructuredRefError(`Table ${t.name} has no range`);
   const totals = t.totalsRowCount ?? 0;
-  const dataR1 = b.r1 + 1, dataR2 = b.r2 - totals;
+  const dataR1 = b.r1 + (t.headless ? 0 : 1), dataR2 = b.r2 - totals;
   let rows: [number, number] | "this" = [dataR1, dataR2];
   let cols: [number, number] = [b.c1, b.c2];
-  const colIndex = (name: string) => {
-    const i = t.columns.findIndex((c) => c.toLowerCase() === unescape(name).toLowerCase());
-    if (i < 0) throw new StructuredRefError(`Table ${t.name} has no column ${unescape(name)}`);
-    return b.c1 + i;
-  };
+  const colIndex = (name: string) => b.c1 + columnOf(t, name);
   if (spec !== null) {
     let parts = items(spec);
     // [@Col] / [@[Col]] / [@] : this row.
@@ -66,12 +72,14 @@ function resolve(t: TableDef, spec: string | null, host: { sheet: string; row: n
     else if (special.includes("#headers") && special.includes("#data")) rows = [b.r1, dataR2];
     else if (special.includes("#data") && special.includes("#totals")) rows = [dataR1, b.r2];
     else if (special.includes("#headers")) rows = [b.r1, b.r1];
-    else if (special.includes("#totals")) rows = [b.r2, b.r2];
+    else if (special.includes("#totals")) { if (!totals) throw new StructuredRefError(`Table ${t.name} has no totals row`); rows = [dataR2 + 1, b.r2]; }
   }
   const sheet = quote(t.sheet);
   if (rows === "this") {
     if (host.sheet.toLowerCase() !== t.sheet.toLowerCase() && !(host.row >= dataR1 && host.row <= dataR2)) throw new StructuredRefError(`${t.name}[#This Row] used outside the table's rows`);
-    return cols[0] === cols[1] ? `${sheet}!$${colLetters(cols[0])}${host.row}` : `${sheet}!$${colLetters(cols[0])}${host.row}:$${colLetters(cols[1])}${host.row}`;
+    // `fixed`: written as $5 for a defined name, whose other references are still to be moved to the cell that uses it.
+    const row = `${host.fixed ? "$" : ""}${host.row}`;
+    return cols[0] === cols[1] ? `${sheet}!$${colLetters(cols[0])}${row}` : `${sheet}!$${colLetters(cols[0])}${row}:$${colLetters(cols[1])}${row}`;
   }
   return `${sheet}!$${colLetters(cols[0])}$${rows[0]}:$${colLetters(cols[1])}$${rows[1]}`;
 }
@@ -80,7 +88,7 @@ function resolve(t: TableDef, spec: string | null, host: { sheet: string; row: n
  * Rewrite every structured reference in a formula. Returns the formula unchanged when it has none.
  * Throws StructuredRefError for a table or column the workbook does not define.
  */
-export function rewriteStructured(formula: string, tables: TableDef[], host: { sheet: string; row: number; col: number }): string {
+export function rewriteStructured(formula: string, tables: TableDef[], host: { sheet: string; row: number; col: number; fixed?: boolean }): string {
   if (!formula.includes("[") && !tables.some((t) => new RegExp(`\\b${t.name}\\b`, "i").test(formula))) return formula;
   const byName = new Map(tables.map((t) => [t.name.toLowerCase(), t]));
   const own = tables.find((t) => { const b = bounds(t.ref); return b && t.sheet.toLowerCase() === host.sheet.toLowerCase() && host.row >= b.r1 && host.row <= b.r2 && host.col >= b.c1 && host.col <= b.c2; });
@@ -100,6 +108,9 @@ export function rewriteStructured(formula: string, tables: TableDef[], host: { s
     const ch = s[i];
     if (ch === '"') { const j = s.indexOf('"', i + 1); let k = j; while (k >= 0 && s[k + 1] === '"') k = s.indexOf('"', k + 2); const end = k < 0 ? s.length - 1 : k; out += s.slice(i, end + 1); i = end + 1; continue; }
     if (ch === "'") { let j = i + 1; while (j < s.length && !(s[j] === "'" && s[j + 1] !== "'")) j += s[j] === "'" ? 2 : 1; out += s.slice(i, j + 1); i = j + 1; continue; }
+    // "[1]Sheet1!A1", "[0]!Name": a workbook, not a table's column.
+    const book = ch === "[" ? /^\[\d+\][^!'"(),\[\]]*!/.exec(s.slice(i)) : null;
+    if (book) { out += book[0]; i += book[0].length; continue; }
     const word = /^[A-Za-z_\\][A-Za-z0-9_.\\]*/.exec(s.slice(i));
     if (word) {
       const name = word[0];

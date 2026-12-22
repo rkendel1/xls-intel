@@ -14,14 +14,25 @@ export interface Resolver {
   resolve(node: Node, ev: (n: Node) => Value): Value;
   /** Milliseconds since the epoch for TODAY()/NOW(). */
   now(): number;
-  /** INDIRECT: a reference given as text. Only a workbook check provides it; elsewhere INDIRECT is unsupported. */
-  reference?(text: string, ev: (n: Node) => Value): Value;
+  /** The reference a name, or a reference given as text (INDIRECT), stands for; null when it stands for something else.
+   *  Only a workbook check provides it; elsewhere there are no references. */
+  refer?(what: Node | string): Node | { err: string } | null;
+  /** The populated cells of a reference, row by row, with what SUBTOTAL and AGGREGATE need to know about each. */
+  cells?(ref: Node): CellFact[] | { err: string };
+  /** The cell being worked out, for ROW() and COLUMN(). */
+  at?: { row: number; col: number };
+  /** An array formula, or an argument that takes arrays: a range stays a range instead of meaning the cell of it that
+   *  is in the formula's own row or column. */
+  whole?: true;
   /**
    * Whose function semantics apply where Excel and Google Sheets differ (SORT's arguments). A Google Sheets export
    * keeps Google's own formulas, so its cells are evaluated with Google's semantics; everything else is Excel's.
    */
   dialect?: "google-sheets";
 }
+
+/** `subtotal`: its formula uses SUBTOTAL or AGGREGATE. `row`: hidden by hand, left out by a filter, or one of the two. */
+export interface CellFact { v: Scalar; subtotal?: true; row?: "hidden" | "filtered" | "unclear" }
 
 export const isErr = (v: unknown): v is { err: string } => typeof v === "object" && v !== null && !Array.isArray(v) && "err" in (v as object);
 export const err = (e: string): { err: string } => ({ err: e });
@@ -46,9 +57,12 @@ export function toNum(v: Scalar): number | { err: string } {
   if (typeof v === "number") return v;
   if (typeof v === "boolean") return v ? 1 : 0;
   const t = v.trim();
-  if (t === "") return 0;
+  if (t === "") return VAL();
   const n = Number(t.replace(/^\$/, "").replace(/,/g, ""));
-  return Number.isFinite(n) ? n : VAL();
+  if (Number.isFinite(n)) return n;
+  // Excel reads "Jan 1" or "9:30" as a date or time, in the workbook's language and year: that is not worked out here.
+  if (/\d/.test(t) && (/^\W*(\d+\W*)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\W*(\d+\W*){0,2}$/i.test(t) || /^(\d{4}|0?\d|1[0-2])([/\-.])\d{1,2}(\2\d{1,4})?$/.test(t) || /^\d{1,2}:\d{2}(:\d{2})?(\s*[ap]m)?$/i.test(t))) throw new UnsupportedFunction("text read as a date or time");
+  return VAL();
 }
 export function toStr(v: Scalar): string | { err: string } {
   if (isErr(v)) return v;
@@ -78,7 +92,8 @@ export function compare(a: Scalar, b: Scalar): number {
   if (b === null) b = typeof a === "string" ? "" : typeof a === "boolean" ? false : 0;
   const ra = rank(a), rb = rank(b);
   if (ra !== rb) return ra - rb;
-  if (typeof a === "number" && typeof b === "number") return a === b ? 0 : a < b ? -1 : 1;
+  // Excel compares what it shows of a number, 15 significant digits: 0.1+0.2 equals 0.3.
+  if (typeof a === "number" && typeof b === "number") return a === b || Number(a.toPrecision(15)) === Number(b.toPrecision(15)) ? 0 : a < b ? -1 : 1;
   if (typeof a === "string" && typeof b === "string") { const x = a.toLowerCase(), y = b.toLowerCase(); return x === y ? 0 : x < y ? -1 : 1; }
   return a === b ? 0 : a ? 1 : -1;
 }
@@ -110,6 +125,7 @@ export function criteria(c: Scalar): (v: Scalar) => boolean {
     if (op === "=" && raw === "") return v === null || v === "";
     if (op === "<>" && raw === "") return !(v === null || v === "");
     if (v === null) return op === "<>";
+    if (raw === "") return false;
     if (typeof target === "number" && typeof v === "string") {
       const n = Number(v);
       if (!Number.isFinite(n) || v.trim() === "") return op === "<>";
@@ -159,7 +175,28 @@ const FUNCTIONS: Record<string, Fn> = {
   MAX: (a) => { const n = numbersOf(a); return isErr(n) ? n : n.length ? Math.max(...n) : 0; },
   AVERAGE: (a) => { const n = numbersOf(a); return isErr(n) ? n : n.length ? n.reduce((x, y) => x + y, 0) / n.length : DIV0(); },
   COUNT: (a) => a.flatMap(flat).filter((x) => typeof x === "number").length,
-  COUNTA: (a) => a.flatMap(flat).filter((x) => x !== null && x !== "").length,
+  // Empty text is something in a cell: Excel counts it (a formula that shows nothing).
+  COUNTA: (a) => a.flatMap(flat).filter((x) => x !== null).length,
+  PRODUCT: (a) => stat(a, (n) => (n.length ? n.reduce((x, y) => x * y, 1) : 0)),
+  STDEV: (a) => stat(a, (n) => (n.length > 1 ? Math.sqrt(squares(n) / (n.length - 1)) : DIV0())),
+  "STDEV.S": (a, r) => FUNCTIONS.STDEV(a, r),
+  STDEVP: (a) => stat(a, (n) => (n.length ? Math.sqrt(squares(n) / n.length) : DIV0())),
+  "STDEV.P": (a, r) => FUNCTIONS.STDEVP(a, r),
+  VAR: (a) => stat(a, (n) => (n.length > 1 ? squares(n) / (n.length - 1) : DIV0())),
+  "VAR.S": (a, r) => FUNCTIONS.VAR(a, r),
+  VARP: (a) => stat(a, (n) => (n.length ? squares(n) / n.length : DIV0())),
+  "VAR.P": (a, r) => FUNCTIONS.VARP(a, r),
+  MEDIAN: (a) => stat(a, (n) => { const x = [...n].sort((p, q) => p - q), m = x.length >> 1; return !x.length ? err("#NUM!") : x.length % 2 ? x[m] : (x[m - 1] + x[m]) / 2; }),
+  // The value that occurs most often; #N/A when none occurs twice. Of several, Excel shows the one that comes first and
+  // LibreOffice the lowest: when those differ, which one it is stays unknown.
+  MODE: (a) => stat(a, (n) => { const uses = new Map<number, number>(); for (const x of n) uses.set(x, (uses.get(x) ?? 0) + 1); const most = Math.max(0, ...uses.values()), top = [...uses].filter(([, c]) => c === most).map(([x]) => x); if (most < 2) return NA(); if (Math.min(...top) !== top[0]) throw new UnsupportedFunction("MODE where several values are equally frequent"); return top[0]; }),
+  "MODE.SNGL": (a, r) => FUNCTIONS.MODE(a, r),
+  PERCENTILE: (a) => percentile(a, false),
+  "PERCENTILE.INC": (a) => percentile(a, false),
+  "PERCENTILE.EXC": (a) => percentile(a, true),
+  QUARTILE: (a) => quartile(a, false),
+  "QUARTILE.INC": (a) => quartile(a, false),
+  "QUARTILE.EXC": (a) => quartile(a, true),
   COUNTBLANK: (a) => a.flatMap(flat).filter((x) => x === null || x === "").length,
   ABS: (a) => { const n = toNum(first(a[0])); return isErr(n) ? n : Math.abs(n); },
   INT: (a) => { const n = toNum(first(a[0])); return isErr(n) ? n : Math.floor(n); },
@@ -230,6 +267,8 @@ const FUNCTIONS: Record<string, Fn> = {
   MATCH: (a) => {
     const key = first(a[0]); const arr = flat(a[1]); const type = a.length > 2 ? toNum(first(a[2])) : 1;
     if (isErr(key)) return key; if (isErr(type)) return type;
+    // -1: the list goes from high to low, and the last value that is not below the key counts.
+    if (type < 0) { let at = 0; for (const [i, v] of arr.entries()) { if (v === null || isErr(v) || typeof v !== typeof key) continue; if (compare(v, key) < 0) break; at = i + 1; } return at || NA(); }
     const idx = type === 0 ? lookupIndex(key, arr, false) : lookupIndex(key, arr, true);
     return idx < 0 ? NA() : idx + 1;
   },
@@ -312,6 +351,121 @@ const FUNCTIONS: Record<string, Fn> = {
     return idx < 0 ? (a.length > 3 ? first(a[3]) : NA()) : ret[idx] ?? null;
   },
 };
+
+const stat = (a: Value[], f: (n: number[]) => Value): Value => { const n = numbersOf(a); return isErr(n) ? n : f(n); };
+/** The sum of squared distances from the average. */
+const squares = (n: number[]) => { const mean = n.reduce((x, y) => x + y, 0) / n.length; return n.reduce((x, y) => x + (y - mean) ** 2, 0); };
+function percentile(a: Value[], exclusive: boolean, share = toNum(first(a[1] ?? null))): Value {
+  const n = numbersOf([a[0]]); if (isErr(n)) return n; if (isErr(share)) return share;
+  if (!n.length || share < 0 || share > 1) return err("#NUM!");
+  n.sort((x, y) => x - y);
+  const at = exclusive ? share * (n.length + 1) - 1 : share * (n.length - 1);
+  if (at < 0 || at > n.length - 1) return err("#NUM!");
+  const lo = Math.floor(at);
+  return lo === at ? n[lo] : n[lo] + (at - lo) * (n[lo + 1] - n[lo]);
+}
+function quartile(a: Value[], exclusive: boolean): Value {
+  const q = toNum(first(a[1] ?? null)); if (isErr(q)) return q;
+  const k = Math.trunc(q);
+  return k < (exclusive ? 1 : 0) || k > (exclusive ? 3 : 4) ? err("#NUM!") : percentile(a, exclusive, k / 4);
+}
+
+// ---- SUBTOTAL and AGGREGATE ------------------------------------------------------------------------------------------
+/** What each function number works out. SUBTOTAL has 1 to 11 (and 101 to 111); AGGREGATE has all of them. */
+export const SUBTOTALS = ["AVERAGE", "COUNT", "COUNTA", "MAX", "MIN", "PRODUCT", "STDEV", "STDEVP", "SUM", "VAR", "VARP", "MEDIAN", "MODE", "LARGE", "SMALL", "PERCENTILE.INC", "QUARTILE.INC", "PERCENTILE.EXC", "QUARTILE.EXC"];
+/** What one call works out and leaves out, read from its first arguments; null when Excel gives #VALUE! for them. */
+export function subtotalOf(name: string, code: number, option = 0): { fn: string; skipsHidden: boolean; skipsErrors: boolean; skipsSubtotals: boolean } | null {
+  code = Math.trunc(code); option = Math.trunc(option);
+  if (name === "SUBTOTAL") {
+    const n = code > 100 ? code - 100 : code;
+    return n >= 1 && n <= 11 ? { fn: SUBTOTALS[n - 1], skipsHidden: code > 100, skipsErrors: false, skipsSubtotals: true } : null;
+  }
+  if (code < 1 || code > 19 || option < 0 || option > 7) return null;
+  return { fn: SUBTOTALS[code - 1], skipsHidden: option % 2 === 1, skipsErrors: option % 4 >= 2, skipsSubtotals: option < 4 };
+}
+/**
+ * SUBTOTAL(number, range, …) and AGGREGATE(number, option, range, …), as Excel works them out:
+ *   - cells that are themselves worked out with either function are left out, so a grand total does not count twice;
+ *   - rows a filter leaves out never count; rows hidden by hand count for 1 to 11 and not for 101 to 111;
+ *   - hidden columns make no difference.
+ * A saved workbook does not always say whether a row was hidden by hand or by a filter. Where that decides the result,
+ * it is not worked out: UnsupportedFunction says so, and the result stays unknown.
+ */
+function subtotal(name: string, args: Node[], r: Resolver, ev: (n: Node) => Value): Value {
+  if (!r.cells) throw new UnsupportedFunction(name);
+  const lead = name === "SUBTOTAL" ? 1 : 2, codes: number[] = [];
+  for (const a of args.slice(0, lead)) { const n = toNum(first(ev(a))); if (isErr(n)) return n; codes.push(n); }
+  const how = subtotalOf(name, codes[0], codes[1]);
+  if (!how || args.length <= lead) return VAL();
+  const ranked = name === "AGGREGATE" && Math.trunc(codes[0]) >= 14, ranges = ranked ? args.slice(lead, lead + 1) : args.slice(lead), kept: Scalar[] = [];
+  for (const a of ranges) {
+    const ref = asRef(a, r, ev);
+    if (isErr(ref)) return ref;
+    // Only the numbered forms that take a k also take an array worked out on the spot; the others need cells.
+    if (!ref) { if (!ranked) return VAL(); kept.push(...flat(evaluate(a, { ...r, whole: true }))); continue; }
+    const cells = r.cells(ref);
+    if (isErr(cells)) return cells;
+    for (const c of cells) {
+      if (how.skipsSubtotals && c.subtotal) continue;
+      if (c.row && how.skipsHidden) continue;
+      if (c.row === "filtered" && name === "SUBTOTAL") continue;
+      if (c.row === "unclear" || (c.row === "filtered" && name === "AGGREGATE")) throw new UnsupportedFunction(`${name} over rows hidden while a filter is on`);
+      kept.push(c.v);
+    }
+  }
+  const values = [(how.skipsErrors ? kept.filter((v) => !isErr(v)) : kept).map((v) => [v])];
+  if (!ranked) return FUNCTIONS[how.fn](values, r);
+  const failed = kept.find(isErr); if (failed && !how.skipsErrors) return failed;
+  return args.length < 4 ? VAL() : FUNCTIONS[how.fn]([...values, ev(args[3])], r);
+}
+/** The cells an expression stands for (Excel's functions of references), or null when it is a value. */
+function asRef(e: Node, r: Resolver, ev: (n: Node) => Value): Node | { err: string } | null {
+  if (e.k === "ref") return e;
+  if (e.k === "name") { const x = r.refer?.(e) ?? null; return !x || isErr(x) ? x : asRef(x, r, ev); }
+  if (e.k === "range") {
+    // Everything between the two, whichever way round they are.
+    const [a, b] = [asRef(e.l, r, ev), asRef(e.r, r, ev)];
+    if (!a || !b) return err("#VALUE!");
+    if (isErr(a)) return a;
+    if (isErr(b)) return b;
+    if (a.sheet && b.sheet && a.sheet.toLowerCase() !== b.sheet.toLowerCase()) return err("#REF!");
+    const ends = [a.start, a.end ?? a.start, b.start, b.end ?? b.start], part = (f: (...n: number[]) => number) => ({ row: f(...ends.map((x) => x.row)), col: f(...ends.map((x) => x.col)), rowAbs: true, colAbs: true });
+    const sheet = a.sheet ?? b.sheet;
+    return { k: "ref", ...(sheet ? { sheet } : {}), start: part(Math.min), end: part(Math.max) };
+  }
+  if (e.k === "fn" && e.name === "IF" && e.args.length > 1) {
+    const c = first(ev(e.args[0])), yes = isErr(c) ? c : toBool(c), then = isErr(yes) ? null : yes ? e.args[1] : e.args[2];
+    return then ? asRef(then, r, ev) : null;
+  }
+  if (e.k !== "fn") return null;
+  const num = (a: Node | undefined, otherwise: number) => (!a || a.k === "missing" ? otherwise : toNum(first(ev(a))));
+  const make = (of: Node, row: number, col: number, h: number, w: number): Node | { err: string } => {
+    if (row < 1 || col < 1 || h < 1 || w < 1) return err("#REF!");
+    const part = (rr: number, cc: number) => ({ row: rr, col: cc, rowAbs: true, colAbs: true });
+    return { k: "ref", ...(of.sheet ? { sheet: of.sheet } : {}), start: part(row, col), ...(h > 1 || w > 1 ? { end: part(row + h - 1, col + w - 1) } : {}) };
+  };
+  if (e.name === "INDIRECT") {
+    if (!r.refer) throw new UnsupportedFunction("INDIRECT");
+    const t = toStr(first(ev(e.args[0]))); if (isErr(t)) return t;
+    const x = r.refer(t); return x && !isErr(x) ? asRef(x, r, ev) ?? err("#REF!") : x ?? err("#REF!");
+  }
+  if (e.name !== "OFFSET" && e.name !== "INDEX") return null;
+  const of = e.args[0] ? asRef(e.args[0], r, ev) : null;
+  if (!of || isErr(of)) return of;
+  const h0 = of.end ? of.end.row - of.start.row + 1 : 1, w0 = of.end ? of.end.col - of.start.col + 1 : 1;
+  if (e.name === "OFFSET") {
+    const [dr, dc, h, w] = [num(e.args[1], 0), num(e.args[2], 0), num(e.args[3], h0), num(e.args[4], w0)];
+    for (const x of [dr, dc, h, w]) if (isErr(x)) return x;
+    const [a, b, c, d] = [dr, dc, h, w].map((x) => Math.trunc(x as number));
+    return make(of, of.start.row + a, of.start.col + b, c, d);
+  }
+  // INDEX(range, row, column): a 0 or an empty argument is the whole row or column. One line takes one position.
+  let row = num(e.args[1], 0), col = num(e.args[2], 0);
+  if (isErr(row)) return row; if (isErr(col)) return col;
+  if (e.args.length === 2 && h0 === 1) [row, col] = [0, row];
+  if (row > h0 || col > w0) return err("#REF!");
+  return make(of, of.start.row + (row ? row - 1 : 0), of.start.col + (col ? col - 1 : 0), row ? 1 : h0, col ? 1 : w0);
+}
 
 /** CEILING/FLOOR(number, significance): to a multiple of significance (Excel: a negative significance with a positive number is #NUM!). */
 function multiple(a: Value[], f: (x: number) => number): Value {
@@ -438,6 +592,7 @@ const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frid
  */
 export function formatText(v: Scalar, f: string): Scalar {
   const fmt = f.replace(/\\(.)/g, "\u0000$1");
+  if (/h|s|am\/pm/i.test(fmt.replace(/"[^"]*"|\u0000./g, ""))) throw new UnsupportedFunction(`TEXT format "${f}"`);
   if (fmt === "@") { const t = toStr(v); return t; }
   // Text that is not a number is returned as it is (Excel and LibreOffice agree).
   if (typeof v === "string" && isErr(toNum(v))) return v;
@@ -500,7 +655,7 @@ function lookupIndex(key: Scalar, arr: Scalar[], approx: boolean): number {
 }
 
 /** Functions of values (FUNCTIONS) and of references (evaluated from the reference itself). INDIRECT needs a resolver that reads references from text. */
-export const SUPPORTED_FUNCTIONS = new Set([...Object.keys(FUNCTIONS), "ROW", "COLUMN", "ROWS", "COLUMNS", "OFFSET", "INDIRECT"]);
+export const SUPPORTED_FUNCTIONS = new Set([...Object.keys(FUNCTIONS), "ROW", "COLUMN", "ROWS", "COLUMNS", "OFFSET", "INDIRECT", "SUBTOTAL", "AGGREGATE"]);
 
 const isArray = (v: Value): v is Scalar[][] => Array.isArray(v);
 function binary(op: string, l: Scalar, rr: Scalar): Scalar {
@@ -527,6 +682,8 @@ function binary(op: string, l: Scalar, rr: Scalar): Scalar {
 }
 /** Functions of single values: applied element by element when an argument is a range. */
 const ELEMENTWISE = new Set(["ABS", "INT", "MOD", "ROUND", "ROUNDUP", "ROUNDDOWN", "CEILING", "FLOOR", "NOT", "ISBLANK", "ISNUMBER", "ISTEXT", "ISERROR", "ISNA", "LEN", "UPPER", "LOWER", "TRIM", "LEFT", "RIGHT", "MID", "VALUE", "YEAR", "MONTH", "DAY", "WEEKDAY", "EOMONTH", "EDATE", "TEXT", "FIND", "SEARCH", "SUBSTITUTE", "DATE"]);
+/** Functions that treat what a cell holds differently from a value typed into the formula, and the nodes that are cells. */
+const OF_CELLS = new Set(["SUM", "AVERAGE", "MIN", "MAX", "PRODUCT", "COUNT", "MEDIAN", "MODE", "MODE.SNGL", "STDEV", "STDEV.S", "STDEVP", "STDEV.P", "VAR", "VAR.S", "VARP", "VAR.P", "AND", "OR"]), CELL_NODES = new Set(["ref", "name", "field", "param", "lookup"]);
 /** Which arguments are single lookup values or criteria (lifted when given an array). */
 const LIFT_ARGS: Record<string, (n: number) => number[]> = {
   MATCH: () => [0],
@@ -566,24 +723,43 @@ function lift2(a: Value, b: Value, f: (x: Scalar, y: Scalar) => Scalar, otherwis
   return out;
 }
 
+/** Arguments of these are worked out as arrays even in an ordinary formula. */
+const TAKES_ARRAYS = new Set(["SUMPRODUCT", "LOOKUP", "MMULT", "FREQUENCY", "TRANSPOSE", "SUBTOTAL", "AGGREGATE", "FILTER", "SORT", "UNIQUE"]);
+/** What an ordinary formula reads where one value is meant and the cells of a range are given: the cell in the formula's
+ *  own row or column ("implicit intersection"), or #VALUE! when it is beside neither. */
+function oneOf(node: Node, v: Value, r: Resolver): Value {
+  if (!r.at || r.whole || !Array.isArray(v) || (v.length === 1 && v[0].length === 1)) return v;
+  const a = asRef(node, r, (n) => evaluate(n, r));
+  if (!a || isErr(a) || !a.end) return v;
+  const { row, col } = r.at, tall = a.end.row > a.start.row, wide = a.end.col > a.start.col;
+  const inside = (x: number, lo: number, hi: number) => x >= lo && x <= hi;
+  if (tall && wide ? !(inside(row, a.start.row, a.end.row) && inside(col, a.start.col, a.end.col)) : tall ? !inside(row, a.start.row, a.end.row) : !inside(col, a.start.col, a.end.col)) return VAL();
+  const at = { row: tall ? row : a.start.row, col: wide ? col : a.start.col, rowAbs: true, colAbs: true };
+  return r.resolve({ k: "ref", ...(a.sheet ? { sheet: a.sheet } : {}), start: at }, (n) => evaluate(n, r));
+}
+/** The one value a cell shows for its formula. */
+export const evaluateCell = (node: Node, r: Resolver): Scalar => first(oneOf(node, evaluate(node, r), r));
+
 export function evaluate(node: Node, r: Resolver): Value {
-  const ev = (n: Node): Value => evaluate(n, r);
+  const ev = (n: Node): Value => evaluate(n, r), one = (n: Node): Value => oneOf(n, ev(n), r);
   switch (node.k) {
     case "num": return node.v;
     case "str": return node.v;
     case "bool": return node.v;
     case "err": return err(node.v);
     case "missing": return null;
-    case "pct": return lift1(ev(node.e), (x) => { const v = toNum(x); return isErr(v) ? v : v / 100; });
-    case "un": return lift1(ev(node.e), (x) => { const v = toNum(x); return isErr(v) ? v : node.op === "-" ? -v : v; });
+    case "array": return node.v;
+    case "range": { const a = asRef(node, r, ev); if (!a) throw new UnsupportedFunction("a range worked out from its ends"); return isErr(a) ? a : r.resolve(a, ev); }
+    case "pct": return lift1(one(node.e), (x) => { const v = toNum(x); return isErr(v) ? v : v / 100; });
+    case "un": return lift1(one(node.e), (x) => { const v = toNum(x); return isErr(v) ? v : node.op === "-" ? -v : v; });
     // Operators work element by element over ranges and arrays (SUMPRODUCT((A2:A9="x")*B2:B9), array formulas),
     // broadcasting a single value, row or column as Excel does; elsewhere they read one value.
-    case "bin": return lift2(ev(node.l), ev(node.r), (l, rr) => binary(node.op, l, rr));
+    case "bin": return lift2(one(node.l), one(node.r), (l, rr) => binary(node.op, l, rr));
     case "fn": {
       const name: string = node.name;
       const args: Node[] = node.args;
       if (name === "IF") {
-        const cv = ev(args[0]);
+        const cv = one(args[0]);
         if (isArray(cv) && cv.flat().length > 1) {
           // An array condition (in an array formula): IF chooses element by element.
           const yes = args.length > 1 ? ev(args[1]) : true, no = args.length > 2 ? ev(args[2]) : false;
@@ -597,46 +773,41 @@ export function evaluate(node: Node, r: Resolver): Value {
         return args.length > 2 ? ev(args[2]) : false;
       }
       if (name === "IFS") {
-        for (let i = 0; i + 1 < args.length; i += 2) { const c = toBool(first(ev(args[i]))); if (isErr(c)) return c; if (c) return ev(args[i + 1]); }
+        for (let i = 0; i + 1 < args.length; i += 2) { const c = toBool(first(one(args[i]))); if (isErr(c)) return c; if (c) return ev(args[i + 1]); }
         return NA();
       }
-      if (name === "IFERROR") { const v = ev(args[0]); return isErr(first(v)) ? ev(args[1]) : v; }
-      if (name === "IFNA") { const v = ev(args[0]); const f = first(v); return isErr(f) && f.err === "#N/A" ? ev(args[1]) : v; }
+      if (name === "IFERROR") { const v = one(args[0]); return isErr(first(v)) ? ev(args[1]) : v; }
+      if (name === "IFNA") { const v = one(args[0]); const f = first(v); return isErr(f) && f.err === "#N/A" ? ev(args[1]) : v; }
       // Functions of references rather than values.
       if (name === "ROW" || name === "COLUMN") {
-        const a = args[0];
-        if (!a || a.k !== "ref") throw new UnsupportedFunction(name);
-        const lo = name === "ROW" ? a.start.row : a.start.col, hi = a.end ? (name === "ROW" ? a.end.row : a.end.col) : lo;
-        if (lo === hi) return lo;
+        const axis = name === "ROW" ? "row" as const : "col" as const;
+        if (!args.length) { if (!r.at) throw new UnsupportedFunction(name); return r.at[axis]; }
+        const a = asRef(args[0], r, ev);
+        if (!a) throw new UnsupportedFunction(name);
+        if (isErr(a)) return a;
+        const lo = a.start[axis], hi = a.end ? a.end[axis] : lo;
+        if (lo === hi || (r.at && !r.whole)) return lo;
         const seq = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
         return name === "ROW" ? seq.map((n) => [n]) : [seq];
       }
       if (name === "ROWS" || name === "COLUMNS") {
-        const a = args[0];
-        if (a?.k === "ref") return a.end ? (name === "ROWS" ? a.end.row - a.start.row + 1 : a.end.col - a.start.col + 1) : 1;
-        const v = ev(a); return isArray(v) ? (name === "ROWS" ? v.length : v[0]?.length ?? 0) : 1;
+        const a = asRef(args[0], r, ev), axis = name === "ROWS" ? "row" : "col";
+        if (a) return isErr(a) ? a : a.end ? a.end[axis] - a.start[axis] + 1 : 1;
+        const v = ev(args[0]); return isArray(v) ? (name === "ROWS" ? v.length : v[0]?.length ?? 0) : 1;
       }
-      if (name === "OFFSET") {
-        const a = args[0];
-        if (!a || a.k !== "ref") throw new UnsupportedFunction(name);
-        const [dr, dc] = [toNum(first(ev(args[1]))), toNum(first(ev(args[2])))];
-        if (isErr(dr)) return dr; if (isErr(dc)) return dc;
-        const h0 = a.end ? a.end.row - a.start.row + 1 : 1, w0 = a.end ? a.end.col - a.start.col + 1 : 1;
-        const h = args[3] && args[3].k !== "missing" ? toNum(first(ev(args[3]))) : h0, w = args[4] && args[4].k !== "missing" ? toNum(first(ev(args[4]))) : w0;
-        if (isErr(h)) return h; if (isErr(w)) return w;
-        const row = a.start.row + dr, col = a.start.col + dc;
-        if (row < 1 || col < 1 || h < 1 || w < 1) return err("#REF!");
-        const part = (rr: number, cc: number) => ({ row: rr, col: cc, rowAbs: true, colAbs: true });
-        return r.resolve({ k: "ref", ...(a.sheet ? { sheet: a.sheet } : {}), start: part(row, col), ...(h > 1 || w > 1 ? { end: part(row + h - 1, col + w - 1) } : {}) }, ev);
+      if (name === "OFFSET" || name === "INDIRECT" || name === "INDEX") {
+        const a = asRef(node, r, ev);
+        if (a) return isErr(a) ? a : r.resolve(a, ev);
+        if (name !== "INDEX") throw new UnsupportedFunction(name);
       }
-      if (name === "INDIRECT") {
-        if (!r.reference) throw new UnsupportedFunction(name);
-        const t = toStr(first(ev(args[0]))); if (isErr(t)) return t;
-        return r.reference(t, ev);
-      }
+      if (name === "SUBTOTAL" || name === "AGGREGATE") return subtotal(name, args, r, ev);
       const f = FUNCTIONS[name];
       if (!f) throw new UnsupportedFunction(name);
-      const vals = args.map(ev);
+      // A definition's own ranges stay ranges, and so do these functions' arguments; a value argument reads one cell.
+      const inArrays = TAKES_ARRAYS.has(name) && !r.whole ? { ...r, whole: true as const } : r, single = new Set(ELEMENTWISE.has(name) ? args.keys() : LIFT_ARGS[name]?.(args.length) ?? []);
+      const vals = args.map((a, i) => single.has(i) ? one(a) : evaluate(a, inArrays));
+      // Text and TRUE in a cell are left out of a total, but typed into the formula they are converted: SUM(A1) is not SUM("5").
+      if (OF_CELLS.has(name)) args.forEach((a, i) => { if (CELL_NODES.has(a.k) && !isArray(vals[i])) vals[i] = [[vals[i] as Scalar]]; });
       // A one-value function given a range (inside SUMPRODUCT or an array formula) applies to each element.
       if (ELEMENTWISE.has(name) && vals.some((v) => isArray(v) && v.flat().length > 1)) return liftN(vals, (xs) => first(f(xs, r)));
       // Lookups and conditional counts given several lookup values or criteria at once return one result for each.
@@ -647,6 +818,8 @@ export function evaluate(node: Node, r: Resolver): Value {
       }
       return f(vals, r);
     }
+    // A name's definition is always worked out as an array formula.
+    case "name": { const whole = r.whole ? r : { ...r, whole: true as const }; return r.resolve(node, (n) => evaluate(n, whole)); }
     default:
       return r.resolve(node, ev);
   }

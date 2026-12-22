@@ -9,25 +9,8 @@ import { planMigration } from "../engine/migrate.ts";
 import { numToCol } from "../engine/refs.ts";
 import { buildSpec } from "../engine/spec.ts";
 import { appId } from "../factory/generate.ts";
+import { book, type Cell } from "./book.ts";
 
-type Cell = string | number | null | { f: string; v: number | string };
-/** A small workbook, invented here. Names are workbook-wide defined names. */
-function book(sheets: Record<string, Cell[][]>, names: Record<string, string> = {}, tables: Record<string, { ref: string; totals?: number }> = {}, merges: Record<string, string[]> = {}): Uint8Array {
-  const ns = "http://schemas.openxmlformats.org", esc = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"), titles = Object.keys(sheets);
-  const cell = (c: Cell, ref: string) => c === null ? "" : typeof c === "string" ? `<c r="${ref}" t="inlineStr"><is><t>${esc(c)}</t></is></c>` : typeof c === "number" ? `<c r="${ref}"><v>${c}</v></c>`
-    : `<c r="${ref}"${typeof c.v === "string" ? ' t="str"' : ""}><f>${esc(c.f)}</f><v>${c.v}</v></c>`;
-  const out: Record<string, Uint8Array> = {
-    "[Content_Types].xml": strToU8(`<Types xmlns="${ns}/package/2006/content-types"/>`),
-    "xl/workbook.xml": strToU8(`<workbook xmlns="${ns}/spreadsheetml/2006/main" xmlns:r="${ns}/officeDocument/2006/relationships"><sheets>${titles.map((n, i) => `<sheet name="${n}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}</sheets><definedNames>${Object.entries(names).map(([k, v]) => `<definedName name="${k}">${v}</definedName>`).join("")}</definedNames></workbook>`),
-    "xl/_rels/workbook.xml.rels": strToU8(`<Relationships xmlns="${ns}/package/2006/relationships">${titles.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${ns}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}</Relationships>`),
-  };
-  titles.forEach((n, i) => { out[`xl/worksheets/sheet${i + 1}.xml`] = strToU8(`<worksheet xmlns="${ns}/spreadsheetml/2006/main"><sheetData>${sheets[n].map((row, r) => `<row r="${r + 1}">${row.map((c, k) => cell(c, `${numToCol(k + 1)}${r + 1}`)).join("")}</row>`).join("")}</sheetData>${merges[n] ? `<mergeCells>${merges[n].map((m) => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : ""}${tables[n] ? `<tableParts count="1"><tablePart r:id="t1"/></tableParts>` : ""}</worksheet>`.replace("<worksheet ", `<worksheet xmlns:r="${ns}/officeDocument/2006/relationships" `));
-    if (!tables[n]) return;
-    out[`xl/worksheets/_rels/sheet${i + 1}.xml.rels`] = strToU8(`<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="t1" Type="${ns}/officeDocument/2006/relationships/table" Target="../tables/table${i + 1}.xml"/></Relationships>`);
-    out[`xl/tables/table${i + 1}.xml`] = strToU8(`<table xmlns="${ns}/spreadsheetml/2006/main" id="1" name="T${i}" displayName="T${i}" ref="${tables[n].ref}"${tables[n].totals ? ` totalsRowCount="${tables[n].totals}"` : ""}><tableColumns>${sheets[n][0].map((h, k) => `<tableColumn id="${k + 1}" name="${esc(String(h))}"/>`).join("")}</tableColumns></table>`);
-  });
-  return zipSync(out);
-}
 const orders: Cell[][] = [["Item", "Quantity", "Price", "Amount"], ...[[2, 10], [3, 5], [1, 40], [4, 2]].map(([q, p], i): Cell[] => [`Item ${i + 1}`, q, p, { f: `B${i + 2}*C${i + 2}`, v: q * p }])];
 const read = (b: Uint8Array, name = "invented.xlsx") => { const { inv, rec } = understand(b, name); return { inv, rec, built: buildSpec(rec), fates: formulaFates(inv, rec) }; };
 
@@ -38,15 +21,15 @@ test("a workbook whose calculations are all reproduced is asked nothing more", (
   assert.ok(!rec.unknowns.some((u) => /^(uncalculated|rows):/.test(u.affects)));
 });
 
-test("a named result is not turned into a setting someone can type over without the owner being asked", () => {
+test("a named result is never a setting someone can type over, and is asked about when it is not calculated", () => {
   const { rec, built, inv } = read(book({ Orders: orders, Summary: [["Income", 500], ["Costs", 120], ["Net income", { f: "B1-B2", v: 380 }]] }, { NetIncome: "Summary!$B$3" }));
-  assert.ok(rec.model.parameters.some((p) => p.source.ref.replace(/\$/g, "") === "B3"), "SI reads the named cell as a setting");
-  const u = rec.unknowns.find((x) => x.affects === "uncalculated:Summary")!;
+  assert.ok(!rec.model.parameters.some((p) => p.source.ref.replace(/\$/g, "") === "B3"), "a formula is not a setting, whatever its name");
+  const u = rec.unknowns.find((x) => /^Summary shows results the application would not calculate: B3/.test(x.question))!;
   assert.equal(u.impact, "critical");
   assert.equal(u.assumption, undefined, "nothing is assumed for the owner");
   assert.ok(built.blocking.includes(u.question));
   const answer = (choice: string) => buildSpec(rec, { answers: { [u.id]: { choice } } }).blocking.includes(u.question);
-  assert.equal(answer(COVERAGE_HOLD), true, "waiting keeps it blocked");
+  assert.equal(answer(u.holds![0]), true, "waiting keeps it blocked");
   assert.equal(answer(u.options![0]), false, "the owner can decide to go without it");
   assert.ok(formulaFates(inv, rec).every((f) => f.fate === "calculated" || f.fate === "blocking"), "every formula is calculated or blocks");
   assert.equal(decisions(rec).filter((d) => d.about.includes("Summary") && d.kind === "missing-results").length, 1, "one decision about the sheet");

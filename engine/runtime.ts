@@ -2,7 +2,7 @@
  * Evaluates a process specification's calculations over records. Imports only calc.ts, so a generated application
  * embeds both files unchanged: the application computes exactly what Spreadsheet Intelligence verified.
  */
-import { compare, criteria, evaluate, isErr, scalarOf, serialFromMs, type Node, type Scalar, type Value } from "./calc.ts";
+import { UnsupportedFunction, compare, criteria, evaluate, isErr, scalarOf, serialFromMs, type Node, type Scalar, type Value } from "./calc.ts";
 
 export interface RuntimeField { name: string; type: string; calc?: { expr: Node }; overridable?: boolean }
 export interface RuntimeEntity { name: string; idField?: string; fields: RuntimeField[] }
@@ -51,6 +51,8 @@ export class Computer {
     this.active.add(key);
     let v: Scalar;
     try { v = scalarOf(evaluate(f.calc.expr, this.resolver(entity, rec))); }
+    // Not something this calculation can work out from what was typed (a date written as text): shown as such, never guessed.
+    catch (e) { if (!(e instanceof UnsupportedFunction)) throw e; v = { err: "#UNKNOWN!" }; }
     finally { this.active.delete(key); }
     if (v === null) v = 0;
     byRec.set(rec, v);
@@ -63,7 +65,8 @@ export class Computer {
     return out;
   }
   evaluate(expr: Node, entity?: string, rec?: Rec): Scalar {
-    return scalarOf(evaluate(expr, this.resolver(entity, rec)));
+    try { return scalarOf(evaluate(expr, this.resolver(entity, rec))); }
+    catch (e) { if (!(e instanceof UnsupportedFunction)) throw e; return { err: "#UNKNOWN!" }; }
   }
   private resolver(entity: string | undefined, rec: Rec | undefined) {
     return {
@@ -82,13 +85,19 @@ export class Computer {
             const tests = (node.where as { field: string; test: Node }[]).map((w) => ({ field: w.field, test: criteria(scalarOf(ev(w.test))) }));
             const rows = (this.data[node.entity] ?? []).filter((r) => tests.every((t) => t.test(this.value(node.entity, r, t.field))));
             if (node.fn === "count") return rows.length;
-            const nums = rows.map((r) => this.value(node.entity, r, node.field)).filter((x): x is number => typeof x === "number");
+            let values = rows.map((r) => this.value(node.entity, r, node.field));
+            if (node.fn === "countFilled") return values.filter((x) => x !== null && x !== undefined).length;
+            // As in the workbook: a value that could not be worked out makes a total of it one that cannot either.
+            if (node.skipErrors) values = values.filter((x) => !isErr(x));
+            else if (node.fn !== "countNumbers") { const failed = values.find(isErr); if (failed) return failed; }
+            const nums = values.filter((x): x is number => typeof x === "number");
             if (node.fn === "countNumbers") return nums.length;
             if (node.fn === "sum") return nums.reduce((a, b) => a + b, 0);
             if (node.fn === "average") return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : { err: "#DIV/0!" };
             if (node.fn === "max") return nums.length ? Math.max(...nums) : 0;
             if (node.fn === "min") return nums.length ? Math.min(...nums) : 0;
-            return { err: "#VALUE!" };
+            // The other statistics are the spreadsheet functions themselves, over this column of records.
+            return ev({ k: "fn", name: node.fn, args: [{ k: "array", v: values.map((v) => [v]) }, ...(node.arg ? [node.arg] : [])] });
           }
           default: return { err: "#VALUE!" };
         }

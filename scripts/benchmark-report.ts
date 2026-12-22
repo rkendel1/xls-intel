@@ -2,11 +2,19 @@
  * The tables of a workbook benchmark, from what was measured:
  *   node scripts/benchmark-report.ts benchmark/accounting docs/evaluation/accounting-results.md
  * reads manifest.json, results.json, before.json and review.json. The reading of them is docs/ACCOUNTING-BENCHMARK.md.
+ *   node scripts/benchmark-report.ts <dir> <report.md> <run>
+ * reads results-<run>.json and review-<run>.json instead, and compares with results.json: an earlier run is never replaced.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-const [dir, out] = process.argv.slice(2), load = (f: string) => JSON.parse(readFileSync(join(dir, f), "utf8"));
-const manifest = load("manifest.json"), rows: any[] = load("results.json").workbooks, about = load("results.json"), before = load("before.json"), review = existsSync(join(dir, "review.json")) ? load("review.json") : null;
+const [dir, out, tag] = process.argv.slice(2), load = (f: string) => JSON.parse(readFileSync(join(dir, f), "utf8"));
+const manifest = load("manifest.json"), about = load(tag ? `results-${tag}.json` : "results.json"), rows: any[] = about.workbooks, reviewFile = tag ? `review-${tag}.json` : "review.json", review = existsSync(join(dir, reviewFile)) ? load(reviewFile) : null;
+const count = (xs: any[], f: (r: any) => boolean) => xs.filter(f).length;
+const summary = (x: any) => ({
+  note: `the run of ${x.at} at SI ${x.si} (\`${dir}/results.json\`).`, wouldBuild: count(x.workbooks, (r) => r.stage === "would build"), ownVerificationRefused: count(x.workbooks, (r) => r.application && !r.application.saved?.ok), ownVerificationAccepted: count(x.workbooks, (r) => Boolean(r.application?.saved?.ok)),
+  acceptedButWrong: count(x.workbooks, (r) => r.application?.saved?.ok && r.application.outcome === "wrong when inputs change"), silent: x.workbooks.reduce((a: number, r: any) => a + (r.calculation?.silent ?? 0), 0), workbooksWithSilent: count(x.workbooks, (r) => r.calculation?.silent > 0),
+});
+const before = tag ? summary(load("results.json")) : load("before.json");
 const by = new Map(rows.map((r) => [r.name, r])), all = manifest.entries.map((e: any) => ({ e, r: by.get(e.file)! }));
 const missing = manifest.entries.filter((e: any) => !by.has(e.file)); if (missing.length) throw new Error(`${missing.length} workbooks in the manifest have no result`);
 const n = (f: (x: any) => boolean) => all.filter(f).length, sum = (f: (r: any) => number) => rows.reduce((a, r) => a + f(r), 0);

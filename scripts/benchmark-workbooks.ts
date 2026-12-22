@@ -1,7 +1,7 @@
 /**
  * What SI makes of a folder of real workbooks, measured without an answer key (docs/ACCOUNTING-BENCHMARK.md):
  *
- *   node scripts/benchmark-workbooks.ts <folder> <outdir> [--jobs=4] [--only=<text>] [--no-build]
+ *   node scripts/benchmark-workbooks.ts <folder> <outdir> [--jobs=4] [--only=<text>] [--no-build] [--si=<commit>]
  *
  * Every workbook goes through the product's own path: inspect, reconstruct, macros, coverage, specification, refusal.
  * One SI will not build without an owner's decision stops there: this script answers nothing for an owner. One it will
@@ -19,7 +19,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import { decisions } from "../assist/decisions.ts";
-import { formulaFates, lostNumbers, type FormulaFate } from "../engine/coverage.ts";
+import { formulaFates, hiddenNeeds, lostNumbers, unusedHidden, type FormulaFate } from "../engine/coverage.ts";
 import { inspect } from "../engine/inspect.ts";
 import { understand } from "../engine/macro-evidence.ts";
 import { planMigration } from "../engine/migrate.ts";
@@ -36,15 +36,20 @@ const FAMILY: Record<string, RegExp> = {
   text: /^(TEXT|CONCAT.*|TEXTJOIN|LEFT|RIGHT|MID|UPPER|LOWER|PROPER|TRIM|LEN|FIND|SEARCH|SUBSTITUTE|VALUE|REPT)$/, financial: /^(PMT|IPMT|PPMT|FV|PV|NPER|RATE|NPV|IRR|SLN|DB|DDB|SYD)$/, position: /^(ROW|COLUMN|ROWS|COLUMNS|OFFSET|INDIRECT|ADDRESS|HYPERLINK)$/,
 };
 const fn = (x: string) => x.replace(/^_xlfn\.(_xlws\.)?/i, "").toUpperCase();
+/** What stopped a calculation, without quoting the workbook. */
+const lacks = (x: string) => (/^[A-Z][A-Z0-9.]*$/.test(fn(x)) ? fn(x) : /^TEXT format/i.test(x) ? "a TEXT format" : /rows hidden while a filter/.test(x) ? "rows hidden while a filter is on" : /equally frequent/.test(x) ? "MODE with a tie" : /several sheets/.test(x) ? "the same cells on several sheets" : /date or time/.test(x) ? "text read as a date or time" : /name|refers|defined/.test(x) ? "a name that cannot be followed" : /another workbook/.test(x) ? "cells of another workbook" : "other");
 const DYNAMIC = /^(FILTER|SORT|SORTBY|UNIQUE|SEQUENCE|LET|LAMBDA|VSTACK|HSTACK|TAKE|DROP|MAP|REDUCE|SCAN|BYROW|BYCOL|RANDARRAY|TOCOL|TOROW)$/;
+
+/** Changes when the same engine would be described differently. 1: SUBTOTAL and named formulas are their own reasons. 2: SI
+ *  computes both, so a formula is described by what it does through its names; hidden sheets are told apart by use. */
+const EVALUATOR = 2;
 
 /** Why one formula is not calculated: the first of these that applies. Read from the formula alone. */
 function need(inv: Inventory, f: FormulaFate): string {
   const x = inv.formulas.find((y) => y.sheet === f.sheet && y.ref === f.ref)!, fns = x.functions.map(fn), written = x.asWritten ?? x.formula;
-  const names = new Map(inv.workbook.definedNames.map((n) => [n.name.toLowerCase(), n]));
   if (fns.some((n) => DYNAMIC.test(n))) return "dynamic arrays";
-  if (x.unsupported.length) return x.unsupported.some((n) => fn(n) !== "SUBTOTAL") ? "other functions SI lacks" : "SUBTOTAL";
-  if (x.names.some((n) => { const d = names.get(n.toLowerCase()); return d && !d.range; })) return "names that hold a formula";
+  if (x.unresolved?.length) return "names and cells that cannot be followed";
+  if (x.unsupported.length) return "other functions SI lacks";
   if (running(inv, x)) return "running balance or ordered steps";
   if (fns.some((n) => FAMILY.lookup.test(n))) return "lookup";
   if (fns.some((n) => FAMILY["conditional aggregation"].test(n))) return "grouped total";
@@ -78,6 +83,7 @@ function analyse(file: string) {
   // Why a value SI works out differs from the one Excel saved.
   const differ: Record<string, number> = {};
   for (const x of inv.recompute.mismatched) { const c = cells.find((y) => y.sheet === x.sheet && y.ref === x.ref)!, n = need(inv, c); differ[n] = (differ[n] ?? 0) + 1; }
+  const unused = new Set(unusedHidden(inv));
   const m = rec.model, rc = inv.recompute, lost = lostNumbers(inv, rec);
   const calcFields = m.entities.flatMap((e) => e.fields.filter((f) => f.calc)), named = inv.workbook.definedNames.filter((n) => !n.hidden && !/^_xlnm/.test(n.name));
   const byName = new Set(inv.formulas.flatMap((f) => f.names.map((n) => n.toLowerCase())));
@@ -91,9 +97,9 @@ function analyse(file: string) {
       validations: inv.sheets.reduce((n, s) => n + s.validations.length, 0), conditionalFormats: inv.sheets.reduce((n, s) => n + s.conditionalFormats.length, 0), charts: parts.filter((p) => /^xl\/charts\/chart[^/]*\.xml$/.test(p)).length, pivots: parts.filter((p) => /^xl\/pivotTables\/pivotTable\d+\.xml$/.test(p)).length,
     },
     calculation: {
-      compared: rc.checked, matched: rc.matched, differ: rc.mismatched.length, volatile: rc.volatile.length, unsupported: [...new Set(rc.unsupported.map((u) => fn(u.fn)))].sort(), unsupportedCells: rc.unsupported.length,
+      compared: rc.checked, matched: rc.matched, differ: rc.mismatched.length, volatile: rc.volatile.length, unsupported: [...new Set(rc.unsupported.map((u) => lacks(u.fn)))].sort(), unsupportedCells: rc.unsupported.length,
       ordered: inv.formulas.filter((f) => running(inv, f)).length, savedErrors: inv.formulas.filter((f) => typeof f.cached === "object" && f.cached !== null).length,
-      calculated: count((c) => !c.hidden && c.fate === "calculated"), blocking: count((c) => !c.hidden && c.fate === "blocking"), asked: count((c) => !c.hidden && c.fate === "asked"), silent: count((c) => !c.hidden && c.fate === "silent" && missing.includes(c)), hiddenNotCalculated: count((c) => c.hidden && c.fate !== "calculated"),
+      calculated: count((c) => !c.hidden && c.fate === "calculated"), blocking: count((c) => !c.hidden && c.fate === "blocking"), asked: count((c) => !c.hidden && c.fate === "asked"), silent: count((c) => !c.hidden && c.fate === "silent" && missing.includes(c)), hiddenNotCalculated: count((c) => c.hidden && c.fate !== "calculated"), hiddenNeeded: hiddenNeeds(inv, rec).reduce((n, h) => n + h.missing.length, 0), hiddenUnused: count((c) => unused.has(c.sheet)),
       needs, differ_by: differ, differs: rc.mismatched.slice(0, 5).map((x) => `${x.sheet}!${x.ref}`),
     },
     process: {
@@ -119,6 +125,12 @@ function changedInputs(inv: Inventory, spec: ProcessSpec): Map<string, number> {
       const here = f.source.cell ? c.ref === `${numToCol(parseCell(f.source.cell).col)}${parseCell(f.source.cell).row + k.rowOffset}` : numToCol(c.col) === f.source.column && c.row >= e.source.firstDataRow + k.rowOffset && c.row <= e.source.lastDataRow + k.rowOffset;
       if (here) out.set(`${k.sheet}!${c.ref}`, f.type === "percent" ? c.value / 2 + 0.01 : Number.isInteger(c.value) ? c.value + 3 : Math.round(c.value * 1.1 * 1e4) / 1e4);
     }
+    // A template's amounts are often empty: a number is typed into every record, or nothing would test their totals.
+    const s = inv.sheets.find((x) => x.name === e.source.sheet)!, at = f.source.cell ? parseCell(f.source.cell) : null, col = at?.col ?? parseCell(`${f.source.column}1`).col, typed = (c: { row: number; col: number; value: unknown; formula?: string }) => c.value !== null && c.value !== "" && !c.formula;
+    const within = (row: number) => (at ? row === at.row : row >= e.source.firstDataRow && row <= e.source.lastDataRow);
+    if (e.copies || s.cells.some((c) => c.col === col && within(c.row) && c.value !== null && c.value !== "")) continue;
+    const rows = at ? [at.row] : [...new Set(s.cells.filter((c) => within(c.row) && typed(c) && e.fields.some((x) => x.source && !x.source.fill && parseCell(`${x.source.column}1`).col === c.col)).map((c) => c.row))];
+    for (const row of rows) out.set(`${s.name}!${numToCol(col)}${row}`, f.type === "percent" ? 0.1 + row / 1000 : 10 + row);
   }
   return out;
 }
@@ -135,7 +147,7 @@ function withInputs(bytes: Uint8Array, inputs: Map<string, number>): Uint8Array 
       if (/<f[\s>\/]/.test(body)) return `<c${attrs}>${body.replace(/<v>[\s\S]*?<\/v>/, "")}</c>`;
       const v = inputs.get(`${sheet}!${/\br="([^"]+)"/.exec(attrs)?.[1]}`);
       return v === undefined ? all : `<c${attrs}><v>${v}</v></c>`;
-    }));
+    }).replace(/<c\b([^>]*?)\/>/g, (all, attrs) => { const v = inputs.get(`${sheet}!${/\br="([^"]+)"/.exec(attrs)?.[1]}`); return v === undefined ? all : `<c${attrs.replace(/\bt="[^"]*"/, "")}><v>${v}</v></c>`; }));
   }
   return zipSync(zip);
 }
@@ -172,7 +184,10 @@ async function factory(file: string, recalculated: string) {
     // The same application, other numbers.
     const inputs = changedInputs(inv, spec), base = file.split("/").pop()!.replace(/\.[^.]+$/, "");
     const control = cellsOf(join(recalculated, `${base}.control.xlsx`)), changed = cellsOf(join(recalculated, `${base}.changed.xlsx`));
+    // An empty cell the file does not store could not be typed into: neither side is given a value there.
+    for (const [at, v] of inputs) if (!same(changed.get(at), v)) inputs.delete(at);
     const inv2 = structuredClone(inv);
+    for (const at of inputs.keys()) { const [sheet, ref] = [at.slice(0, at.lastIndexOf("!")), at.slice(at.lastIndexOf("!") + 1)], s = inv2.sheets.find((x) => x.name === sheet)!; if (!s.cells.some((c) => c.ref === ref)) s.cells.push({ ref, ...parseCell(ref), value: null, format: "general" } as never); }
     for (const s of inv2.sheets) { for (const c of s.cells) { const at = `${s.name}!${c.ref}`; if (inputs.has(at)) c.value = inputs.get(at)!; else if (c.formula) c.value = (changed.get(at) ?? null) as typeof c.value; } for (const f of s.form ?? []) if (inputs.has(`${s.name}!${f.ref}`)) f.value = inputs.get(`${s.name}!${f.ref}`)!; }
     const plan2 = planMigration(inv2, rec, spec), was = new Map<string, unknown>(inv.formulas.map((f) => [`${f.sheet}!${f.ref}`, f.cached]));
     // A rule that depends on today's date cannot match the day the file was saved; LibreOffice and the application both work it out today.
@@ -230,7 +245,7 @@ if (ready.length && !flags.includes("--no-build")) {
     ready.forEach((f, i) => { read[files.indexOf(f)].row.application = built[i]; });
   } finally { rmSync(work, { recursive: true, force: true }); }
 }
-writeFileSync(join(outdir, "results.json"), JSON.stringify(read.map((r) => r.row), null, 1) + "\n");
+writeFileSync(join(outdir, "results.json"), `{"at":${JSON.stringify(new Date().toISOString().slice(0, 10))},"si":${JSON.stringify(flag("si") ?? "not given")},"evaluator":${EVALUATOR},"workbooks":[\n${read.map((r) => JSON.stringify(r.row)).join(",\n")}\n]}\n`);
 writeFileSync(join(outdir, "details.json"), JSON.stringify(read.map((r) => r.detail), null, 1) + "\n");
 const by: Record<string, number> = {}; for (const r of read) by[r.row.stage] = (by[r.row.stage] ?? 0) + 1;
 console.log({ workbooks: files.length, stages: by, generated: read.filter((r) => r.row.application?.generated).length, verified: read.filter((r) => r.row.application?.verified).length });
