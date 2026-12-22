@@ -1,6 +1,11 @@
 # Coordinating the calculation-model work
 
-Status: **proposed; the owner decides ownership**. Recorded 2026-12-21; corrected the same day (see "Correction").
+Status: **superseded on 2026-12-22.** The owner decided that `claude/nifty-sagan-tu5qws` owns all six engine files
+(`reconstruct.ts`, `spec.ts`, `runtime.ts`, `calc.ts`, `inspect.ts`, `types.ts`). The ordered-calculation increment is no
+longer the priority: separating totals from records comes first (40 of 80 workbooks in its benchmark, against 12 for
+ordered steps), and the order is then reassessed against that benchmark. `claude/ordered-calculations` makes no further
+changes to those files and had no unpushed edits to them at the handover. The fold design stays in
+`docs/ORDERED-CALCULATIONS.md` for whoever takes it up. The rest of this document is the record as it stood before.
 
 Two lines of work change the same engine files. This document records who owns which files for the next increment,
 what each line holds today, and the rules for bringing them together. It is not a merge plan: nothing is merged or
