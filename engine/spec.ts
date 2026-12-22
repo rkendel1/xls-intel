@@ -33,7 +33,7 @@ export interface ProcessSpec {
   entities: SpecEntity[];
   parameters: { name: string; label: string; value: Scalar; source?: { sheet: string; ref: string }; hidden?: true }[];
   workflows: { entity: string; field: string; states: string[]; transitions: "forward-one" | "any"; stamps: { field: string; state: string }[]; steps?: Step[]; lockedIn?: string[]; actors?: { submit?: string; approve?: string } }[];
-  reports: { name: string; label: string; rows: { label: string; metrics: { name: string; label: string; expr: SpecExpr }[] }[]; outputs: { label: string; expr: SpecExpr; explain?: string; trace?: Trace }[] }[];
+  reports: { name: string; label: string; rows: { label: string; metrics: { name: string; label: string; expr: SpecExpr }[] }[]; outputs: { label: string; expr: SpecExpr; type?: "date" | "currency" | "percent"; explain?: string; trace?: Trace }[] }[];
   roles: { name: string; label: string; may: string[] }[];
   rules: { text: string; kind: string; findings: string[] }[];
   preserved: string[];
@@ -133,7 +133,7 @@ export function buildSpec(rec: Reconstruction, d: Decisions = {}): { spec: Proce
     return { ...base, ...approvalSteps(base, entities, { approver: isOn(`approver:${w.entity}`), returns: isOn(`return:${w.entity}`), complete: isOn(`complete:${w.entity}`), lock: isOn(`lock:${w.entity}`) }) };
   });
   const parameters = rec.model.parameters.map((p) => ({ name: p.name, label: p.label, value: p.value, source: { sheet: p.source.sheet, ref: p.source.ref }, ...(p.source.hidden ? { hidden: true as const } : {}) }));
-  const reports = rec.model.reports.map((r) => ({ name: r.name, label: r.label, rows: r.rows.map((row) => ({ label: row.label, metrics: row.metrics.map((m) => ({ name: m.name, label: m.label, expr: m.expr })) })), outputs: r.outputs.map((o) => ({ label: o.label, expr: o.expr, explain: explain(o.expr, undefined, rec.model.entities), ...(o.trace ? { trace: o.trace } : {}) })) }));
+  const reports = rec.model.reports.map((r) => ({ name: r.name, label: r.label, rows: r.rows.map((row) => ({ label: row.label, metrics: row.metrics.map((m) => ({ name: m.name, label: m.label, expr: m.expr })) })), outputs: r.outputs.map((o) => ({ label: o.label, expr: o.expr, ...(o.type ? { type: o.type } : {}), explain: explain(o.expr, undefined, rec.model.entities), ...(o.trace ? { trace: o.trace } : {}) })) }));
 
   const assumptions: ProcessSpec["assumptions"] = [];
   const unresolved: ProcessSpec["unresolved"] = [];
@@ -364,7 +364,7 @@ export function traceSteps(t: Trace): string[] {
       switch (s.kind) {
         case "name": return `${s.name} is a name the spreadsheet defines${s.scope ? ` on ${s.scope}` : ""}: =${s.definition}`;
         case "cell": return s.hidden ? `${s.sheet}!${s.ref}${hides(s)}, is worked out as part of this` : `${s.sheet}!${s.ref} is worked out as part of this: =${s.formula} (the spreadsheet showed ${value(s.saved)})`;
-        case "records": return `${s.field}: every record of ${s.label} (${s.sheet}!${s.range}${hides(s)})`;
+        case "records": return `${s.field}: ${s.of ? `the ${s.label.toLowerCase()} of this ${s.of}` : `every record of ${s.label}`} (${s.sheet}!${s.range}${hides(s)})`;
         case "setting": return `${s.label} is a setting (${s.sheet}!${s.ref}${hides(s)})`;
         case "meaning": return s.text;
       }

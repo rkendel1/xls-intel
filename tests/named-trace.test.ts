@@ -31,7 +31,7 @@ test("a SUBTOTAL under a table becomes a result over every record, and says what
   assert.equal(`${t.sheet}!${t.ref}=${t.formula}`, "Orders!D6=SUBTOTAL(109,D2:D5)");
   assert.equal(t.saved, 44);
   assert.ok(t.steps.some((s) => s.kind === "records" && s.range === "D2:D5"));
-  assert.match(traceSteps(t).join("\n"), /follows the filter.*the application totals every record/);
+  assert.match(traceSteps(t).join("\n"), /follows the filter.*the application always counts them all/);
 });
 
 test("a SUBTOTAL that leaves out rows hidden in the file holds the application", () => {
@@ -146,4 +146,12 @@ test("results that each build twice on the one before are held, not written out 
   assert.ok(Date.now() - started < 10_000);
   assert.ok(x.built.blocking.some((q) => /Chain/.test(q)));
   assert.ok(x.fates.every((f) => f.fate !== "silent"));
+});
+
+test("a single result keeps the way the workbook shows it", () => {
+  const files = unzipSync(book({ Orders: orders(), Summary: [["Share done", { f: "SUM(Orders!D2:D5)/100", v: 0.44 }]] })), at = "xl/worksheets/sheet2.xml";
+  files["xl/styles.xml"] = strToU8(`<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cellXfs><xf numFmtId="0"/><xf numFmtId="9"/></cellXfs></styleSheet>`);
+  files["xl/_rels/workbook.xml.rels"] = strToU8(new TextDecoder().decode(files["xl/_rels/workbook.xml.rels"]).replace("</Relationships>", '<Relationship Id="rS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'));
+  files[at] = strToU8(new TextDecoder().decode(files[at]).replace('<c r="B1"', '<c r="B1" s="1"'));
+  assert.equal(read(zipSync(files)).outputs[0].type, "percent");
 });

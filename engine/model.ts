@@ -75,7 +75,7 @@ export type TraceStep =
   /** A cell with its own formula, worked out in place. */
   | { kind: "cell"; sheet: string; ref: string; formula: string; saved: Scalar; /** On a sheet the workbook hides (as below). */ hidden?: true }
   /** A column of records. */
-  | { kind: "records"; label: string; field: string; sheet: string; range: string; hidden?: true }
+  | { kind: "records"; label: string; field: string; sheet: string; range: string; hidden?: true; /** Only the lines of this document ("statement"). */ of?: string }
   | { kind: "setting"; label: string; sheet: string; ref: string; saved: Scalar; hidden?: true }
   /** What a function means here, or what the workbook's version of it does that the application's does not. */
   | { kind: "meaning"; text: string };
@@ -133,7 +133,7 @@ export interface ReportModel {
   label: string;
   source: { sheet: string; range: string };
   rows: { label: string; metrics: { name: string; label: string; expr: SpecExpr; ref: string; cached: Scalar }[] }[];
-  outputs: { label: string; expr: SpecExpr; ref: string; cached: Scalar; trace?: Trace }[];
+  outputs: { label: string; expr: SpecExpr; ref: string; cached: Scalar; trace?: Trace; /** How the workbook shows it, when not as a plain number. */ type?: "date" | "currency" | "percent" }[];
 }
 export interface BusinessModel {
   purpose: string;

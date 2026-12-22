@@ -261,7 +261,7 @@ export const run = app.query({
       label: r.label,
       rows: r.rows.map((row: any) => ({ label: row.label, metrics: Object.fromEntries(row.metrics.map((m: any) => [m.name, c.evaluate(m.expr)])) })),
       columns: (r.rows[0]?.metrics ?? []).map((m: any) => ({ name: m.name, label: m.label })),
-      outputs: r.outputs.map((o: any) => ({ label: o.label, value: c.evaluate(o.expr), explain: o.explain, steps: o.steps })),
+      outputs: r.outputs.map((o: any) => ({ label: o.label, value: c.evaluate(o.expr), type: o.type, explain: o.explain, steps: o.steps })),
     };
   },
 });

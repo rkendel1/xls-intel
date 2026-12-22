@@ -627,7 +627,7 @@ export function reconstruct(all: Inventory, opts: { now?: number } = {}): Recons
     for (const p of pending) {
       const pe = b.ev({ kind: "formula", sheet: s.name, range: p.ref, formula: p.formula, detail: `${s.name}!${p.ref} = ${p.formula}` });
       let expr: SpecExpr | null = null, problem = "", trace: Trace | undefined;
-      try { const x = translate(p.formula, p.ref, { sheet: s.name, region: none }); expr = own(x.expr); trace = x.trace; } catch (e) { problem = (e as Error).message; }
+      try { const x = translate(p.formula, p.ref, { sheet: s.name, region: none }); expr = own(x.expr); trace = { ...x.trace, steps: x.trace.steps.map((q) => (q.kind === "records" && lines.some((l) => l.label === q.label && l.source.sheet === q.sheet) ? { ...q, of: one.toLowerCase() } : q)) }; } catch (e) { problem = (e as Error).message; }
       if (expr) {
         const volatile = /\b(TODAY|NOW|RAND|RANDBETWEEN|OFFSET|INDIRECT)\(/i.test(p.formula);
         p.field.calc = { expr, formula: p.formula, exampleRef: p.ref, volatile, explain: explain(expr, doc, [doc, ...entities]), trace };
@@ -811,6 +811,7 @@ export function reconstruct(all: Inventory, opts: { now?: number } = {}): Recons
     for (let k = 2; reports.some((x) => x.name === name); k++) name = camel(`${s.name} totals ${k}`);
     reports.push({ name, label: `${s.name}: results`, source: { sheet: s.name, range: "" }, rows: [], outputs });
   }
+  for (const r of reports) for (const o of r.outputs) { const f = sheetOf(r.source.sheet)?.cells.find((c) => c.ref === o.ref)?.format; if (f === "date" || f === "currency" || f === "percent") o.type = f; }
   // Totals that follow the sheet's filter have one meaning in an application that always counts every record: said once.
   const kept = [...entities.flatMap((e) => e.fields.flatMap((f) => (f.calc ? [f.calc.trace] : []))), ...reports.flatMap((x) => x.outputs.map((o) => o.trace))].filter((t): t is Trace => !!t && filtered.has(`${t.sheet}!${t.ref}`));
   if (kept.length) {
@@ -1105,7 +1106,7 @@ function makeTranslator(inv: Inventory, roles: RegionRole[], entities: EntityMod
       try { records(sheet, e, hit, how.skipsSubtotals); } finally { countsText = false; }
       return { k: "column", entity: hit.ent.name, field: hit.col.field };
     });
-    step({ kind: "meaning", text: `${name}(${code}${name === "AGGREGATE" ? `,${option}` : ""},…) is ${how.fn}${how.skipsSubtotals ? ", leaving out other subtotals" : ""}${how.skipsErrors ? " and errors" : ""}. In the workbook it follows the filter${how.skipsHidden ? " and leaves out rows hidden by hand" : ""}; the application totals every record.` });
+    step({ kind: "meaning", text: `${name}(${code}${name === "AGGREGATE" ? `,${option}` : ""},…) is ${how.fn}${how.skipsSubtotals ? ", leaving out other subtotals" : ""}${how.skipsErrors ? " and errors" : ""}. In the workbook it follows the filter${how.skipsHidden ? " and leaves out rows hidden by hand" : ""}; the application always counts them all.` });
     filtered.add(`${home}!${numToCol(ctx.col)}${ctx.row}`);
     const one = (c: SpecExpr): SpecExpr => ({ k: "agg", fn: TOTALS[how.fn] ?? how.fn, entity: c.entity, field: c.field, where: [], ...(how.skipsErrors ? { skipErrors: true } : {}), ...(ranked ? { arg: tr(args[3], ctx) } : {}) });
     if (columns.length === 1) return one(columns[0]);

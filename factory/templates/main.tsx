@@ -267,7 +267,7 @@ function Home({ ctx, about }: { ctx: Ctx; about: any }) {
       {tiles.length ? (
         <section className="panel">
           <h2>At a glance</h2>
-          <div className="tiles">{tiles.map((t: any) => <div className="tile" key={t.report + t.label}><strong>{show(t.value)}</strong><span>{human(t.label)}</span></div>)}</div>
+          <div className="tiles">{tiles.map((t: any) => <div className="tile" key={t.report + t.label}><strong>{show(t.value, t.type ? t : undefined)}</strong><span>{human(t.label)}</span></div>)}</div>
           <a className="small" href="#/reports">See the full {REPORTS.length === 1 ? "report" : "reports"} →</a>
         </section>
       ) : null}
@@ -533,7 +533,7 @@ function Reports({ ctx }: { ctx: Ctx }) {
       {out.map((r) => (
         <section key={r.name} className="panel">
           {REPORTS.length > 1 ? <h2>{human(r.label)}</h2> : null}
-          {r.outputs.length ? <div className="tiles">{r.outputs.map((o: any) => <div className="tile" key={o.label}><strong>{show(o.value)}</strong><span>{human(o.label)}</span>{o.explain ? <How explain={o.explain} steps={o.steps} /> : null}</div>)}</div> : null}
+          {r.outputs.length ? <div className="tiles">{r.outputs.map((o: any) => <div className="tile" key={o.label}><strong>{show(o.value, o.type ? o : undefined)}</strong><span>{human(o.label)}</span>{o.explain ? <How explain={o.explain} steps={o.steps} /> : null}</div>)}</div> : null}
           {r.rows.length ? <div className="table-wrap"><table>
             <thead><tr><th />{r.columns.map((c: any) => <th key={c.name} className="num">{human(c.label)}</th>)}</tr></thead>
             <tbody>{r.rows.map((row: any) => <tr key={row.label} className="static"><th scope="row">{row.label}</th>{r.columns.map((c: any) => <td key={c.name} className="num">{showColumn(r.rows.map((x: any) => x.metrics[c.name]), row.metrics[c.name])}</td>)}</tr>)}</tbody>
