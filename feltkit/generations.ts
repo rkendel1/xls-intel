@@ -16,6 +16,7 @@ import { planMigration } from "../engine/migrate.ts";
 import type { Reconstruction } from "../engine/model.ts";
 import type { ProcessSpec } from "../engine/spec.ts";
 import type { Inventory } from "../engine/types.ts";
+import { appId } from "../factory/generate.ts";
 import { alive, build, call, deploy, generate, GENERATOR, issueSession, migrate, stage, stop, testArtifact, verify, writeProject, type StepEvidence } from "../factory/pipeline.ts";
 import { analyses, app, approvals, deployments, generations, isStaleGeneration, projects, specs } from "./app.js";
 import { actorOf, getBlob, hostRoot, must, remember, requireProject } from "./_si.js";
@@ -41,7 +42,7 @@ export const request = app.mutation({
     }
     if (earlier.some((g: any) => !isStaleGeneration(g, now) && !["live", "rejected", "failed"].includes(g.status))) fail("CONFLICT", "A generation is already in progress for this project.");
     const full = await getBlob<ProcessSpec>(ctx, projectId, spec.blobDigest);
-    const id = await ctx.db.insert(generations, { projectId, approvalId: approval.id, specVersion, specDigest: spec.digest, appName: full.app.name, status: "queued", steps: [], requestedBy: actorOf(ctx), requestedAt: Date.now(), updatedAt: Date.now() });
+    const id = await ctx.db.insert(generations, { projectId, approvalId: approval.id, specVersion, specDigest: spec.digest, appName: appId(full.app.name), status: "queued", steps: [], requestedBy: actorOf(ctx), requestedAt: Date.now(), updatedAt: Date.now() });
     await ctx.db.patch(projects, projectId, { status: "generating", statusDetail: `Generating version ${specVersion}`, updatedAt: Date.now() });
     await remember(ctx, projectId, "generation.requested", { generationId: id, specVersion });
     void p;

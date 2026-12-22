@@ -1,0 +1,21 @@
+{
+ "by": "the engineer who ran the benchmark, in a browser, against the workbook; no owner has seen these",
+ "applications": {
+  "ms-acct-17": {
+   "verdict": "not a process",
+   "why": "a page of help text; SI built an application that stores one example prompt"
+  },
+  "ms-acct-23": {
+   "verdict": "partial",
+   "why": "keeps the shopping half; the to-do list beside it (17 tasks) is missing and SI did not say so"
+  },
+  "ms-acct-62": {
+   "verdict": "faithful",
+   "why": "every column of the bill list is kept; there is nothing to calculate. Passwords are shown to everyone who can read a bill"
+  },
+  "ms-acct-63": {
+   "verdict": "partial",
+   "why": "lines, subtotal, tax and amount due are right with any inputs; the address, e-mail and phone lines under Bill to and Bill from are missing and SI did not say so"
+  }
+ }
+}

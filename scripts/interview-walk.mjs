@@ -62,12 +62,18 @@ try {
   await calc.getByRole("button", { name: "No, it must be calculated" }).click();
   await calc.locator(".note input").fill("The tier is the highest one whose attainment they reached");
   await calc.locator(".note").getByRole("button", { name: "Save" }).click();
-  await state("not-calculated", "decided");
+  await state("not-calculated", "held");
   await card("typed-over").getByRole("button", { name: "No, use the calculation" }).click();
   await state("typed-over", "decided");
   await page.reload(); await card("typed-over").waitFor({ timeout: 20000 });
-  await state("typed-over", "decided"); await state("not-calculated", "decided"); await state("missing-results", "decided");
+  await state("typed-over", "decided"); await state("not-calculated", "held"); await state("missing-results", "decided");
   assert.match(await calc.innerText(), /highest one whose attainment/);
+  await screen("Approval"); await page.waitForTimeout(1500);
+  assert.match(await main(), /On hold, as you chose/, "explaining how it is calculated does not build an application that does not calculate it");
+  await screen("Understanding");
+  await calc.getByRole("button", { name: "Change" }).click();
+  await calc.getByRole("button", { name: "Yes, by hand is fine" }).click();
+  await state("not-calculated", "decided");
   await shot("i4-decided");
 
   if (process.env.SI_REWORD) {

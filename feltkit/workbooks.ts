@@ -6,7 +6,7 @@ import { fail, s } from "@feltdb/feltkit";
 import { ref } from "@feltdb/feltkit/client";
 import { exportName, exportPath, parseSheetLink } from "../engine/google.ts";
 import { inspect as inspectWorkbook, LIMITS, sniff, WorkbookRejected } from "../engine/inspect.ts";
-import { reconstruct } from "../engine/reconstruct.ts";
+import { understand } from "../engine/macro-evidence.ts";
 import { sha256 } from "../engine/sha256.ts";
 import { analyses, app, evidence, findings, projects, questions, workbooks } from "./app.js";
 import { actorOf, ENGINE_VERSION, must, putBlob, refreshSpec, remember, requireProject } from "./_si.js";
@@ -174,8 +174,8 @@ async function runInspection(ctx: any, workbookId: string) {
   if (!wb || wb.status !== "received") return { skipped: true };
   const { bytes } = await ctx.services.files.read(wb.fileId);
   if (sha256(bytes) !== wb.sha256) fail("FAILED_PRECONDITION", "The stored workbook no longer matches what was uploaded.");
-  let inv;
-  try { inv = inspectWorkbook(bytes, wb.name); } catch (e) {
+  let inv, rec;
+  try { ({ inv, rec } = understand(bytes, wb.name)); } catch (e) {
     const code = e instanceof WorkbookRejected ? e.code : "UNREADABLE";
     const message = (e as Error).message;
     await ctx.db.patch(workbooks, workbookId, { status: "rejected", rejection: { code, message } });
@@ -183,7 +183,6 @@ async function runInspection(ctx: any, workbookId: string) {
     await remember(ctx, wb.projectId, "workbook.rejected", { code, message });
     return { rejected: code };
   }
-  const rec = reconstruct(inv);
   const inventoryDigest = await putBlob(ctx, wb.projectId, "inventory", inv);
   const reconstructionDigest = await putBlob(ctx, wb.projectId, "reconstruction", rec);
   const analysisId = await ctx.db.insert(analyses, {

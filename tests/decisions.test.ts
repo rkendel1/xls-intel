@@ -7,17 +7,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { answersFor, decisions, kindOf, standing, type Decision } from "../assist/decisions.ts";
-import { inspect } from "../engine/inspect.ts";
+import { understand } from "../engine/macro-evidence.ts";
 import { planMigration } from "../engine/migrate.ts";
-import { reconstruct } from "../engine/reconstruct.ts";
 import { buildSpec } from "../engine/spec.ts";
 import type { Unknown } from "../engine/model.ts";
 
 const root = new URL("../", import.meta.url);
-const files = ["corpus", "fixtures", "fixtures/shapes"].flatMap((d) => readdirSync(new URL(`${d}/`, root)).filter((f) => f.endsWith(".xlsx")).map((f) => `${d}/${f}`));
+const files = ["corpus", "fixtures", "fixtures/shapes", "fixtures/macros"].flatMap((d) => readdirSync(new URL(`${d}/`, root)).filter((f) => /\.xls[xm]$/.test(f)).map((f) => `${d}/${f}`));
 const books = files.map((f) => {
-  const inv = inspect(new Uint8Array(readFileSync(new URL(f, root))), f.split("/").pop()!);
-  const rec = reconstruct(inv);
+  const { inv, rec } = understand(new Uint8Array(readFileSync(new URL(f, root))), f.split("/").pop()!);
   return { f, inv, rec, ds: decisions(rec) };
 });
 const own = (d: Decision) => `${d.observed} ${d.ask} ${d.matters} ${d.choices.map((c) => `${c.label} ${c.consequence}`).join(" ")} ${d.ifUnanswered}`;
@@ -32,7 +30,7 @@ test("every SI question is in exactly one decision, and every kind of question t
       assert.ok(d.evidence.length && d.evidence.every((e) => ev.has(e)), `${f} ${d.id} cites evidence that exists`);
       const critical = d.covers.some((id) => rec.unknowns.find((u) => u.id === id)!.impact === "critical");
       assert.equal(d.level === "blocks", critical, `${f} ${d.id}: a decision blocks exactly when a question it covers does`);
-      if (critical) assert.equal(d.covers.length, 1, "critical questions stand alone");
+      if (critical && !["missing-results", "not-calculated", "not-records"].includes(d.kind)) assert.equal(d.covers.length, 1, "critical questions stand alone, but for one sheet's results and one table's formulas");
     }
   }
 });
@@ -78,7 +76,7 @@ test("every choice does what it claims: checked by applying it to the engine and
     }
     assert.ok(ds.every((d) => standing(d, () => undefined).state === "open"));
   }
-  for (const k of ["missing-results/hold", "typed-over/recalculate", "duplicate-id/same", "not-calculated/explain", "saved-differs/formula", "unlinked/mistake"]) assert.ok(seen.has(k), `${k} was exercised`);
+  for (const k of ["missing-results/hold", "typed-over/recalculate", "duplicate-id/same", "not-calculated/explain", "saved-differs/formula", "unlinked/mistake", "macros/hold", "macros/without", "macro-function/keep"]) assert.ok(seen.has(k), `${k} was exercised`);
 });
 
 test("one cause is one decision: a code missing from a list, a repeated identifier, several formulas in one table", () => {

@@ -1,0 +1,1670 @@
+{
+ "name": "Microsoft Excel templates found by a search for \"accounting\"",
+ "source": "https://excel.cloud.microsoft/en-us/search/accounting/",
+ "acquired": "2026-12-21",
+ "attribution": "Microsoft Corporation and its content suppliers",
+ "method": "The search page was opened in a browser and scrolled to its end; each result names its own public download file and its SHA-256. The file for the web app (.xlsx) was taken.",
+ "license": {
+  "committedHere": "metadata and measurements only; no template, and no text from inside one",
+  "found": "No page we read names these templates. Microsoft's general terms of use limit site content to personal, non-commercial use and do not allow copying or distributing it.",
+  "terms": "https://www.microsoft.com/en-us/legal/terms-of-use",
+  "unresolved": "Whether the templates may be used in commercial evaluation or shown in a public demonstration has not been confirmed with Microsoft or a lawyer. The Microsoft 365 supplemental terms were not read."
+ },
+ "discovered": 80,
+ "entries": [
+  {
+   "id": "ms-acct-01",
+   "file": "01-disbursement-journal.xlsx",
+   "title": "Disbursement journal",
+   "family": "Bookkeeping: registers and journals",
+   "catalogId": "6f5bf452-1f0e-435c-b4f7-72f1305a4e2b",
+   "templateId": "TM03934534",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=journal"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/6f5bf452-1f0e-435c-b4f7-72f1305a4e2b/TF6f5bf452-1f0e-435c-b4f7-72f1305a4e2bae87b3e0_wac-53e216780331.xlsx",
+   "format": "xlsx",
+   "bytes": 23734,
+   "sha256": "5fc43effb3062e6bb7792bbd3afb05d868e040a75b2d4ac58e76c47e3fdf3846",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-02",
+   "file": "02-fixed-asset-record-with-depreciation.xlsx",
+   "title": "Fixed asset record with depreciation",
+   "family": "Fixed assets, loans and estates",
+   "catalogId": "90d892c6-542f-41aa-a7dc-1bc34cbc29ce",
+   "templateId": "TM04099108",
+   "catalogTags": [
+    "content-type=xlsx-invent",
+    "content-type=excel",
+    "verticals=business",
+    "intent=inventory"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/90d892c6-542f-41aa-a7dc-1bc34cbc29ce/TF90d892c6-542f-41aa-a7dc-1bc34cbc29cedb7cdd97_wac-76021af0e08f.xlsx",
+   "format": "xlsx",
+   "bytes": 559725,
+   "sha256": "c6907c8ef44f344c37c7165a0b647c0f3049c1203d266e75479f06ad4df86094",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-03",
+   "file": "03-profit-and-loss-income-statement.xlsx",
+   "title": "Profit and loss income statement",
+   "family": "Financial statements",
+   "catalogId": "866209af-21e9-4546-8d32-04624d91daa1",
+   "templateId": "TM45130229",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/866209af-21e9-4546-8d32-04624d91daa1/TF866209af-21e9-4546-8d32-04624d91daa107360e44_wac-79c41e78ec6a.xlsx",
+   "format": "xlsx",
+   "bytes": 42876,
+   "sha256": "3566dae9acd37daf6673b76d5ef9fc11c60c22a8d5e473ff02bdce12482e5816",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-04",
+   "file": "04-profit-and-loss-statement-with-logo.xlsx",
+   "title": "Profit and loss statement (with logo)",
+   "family": "Financial statements",
+   "catalogId": "1a6c8d9a-c5d5-4d4c-bd45-a4b913d3334c",
+   "templateId": "TM03986991",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/1a6c8d9a-c5d5-4d4c-bd45-a4b913d3334c/TF1a6c8d9a-c5d5-4d4c-bd45-a4b913d3334c6bfac40e_wac-07cc7f906b84.xlsx",
+   "format": "xlsx",
+   "bytes": 49186,
+   "sha256": "0a08ec6076149dbe559a9572c76a1a50aca5065b0b8d36c4dd62de3186d33683",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-05",
+   "file": "05-allowance-tracker.xlsx",
+   "title": "Allowance tracker",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "4d5edb6c-5ded-4772-8f67-78536f06983c",
+   "templateId": "TM00355297",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=general",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/4d5edb6c-5ded-4772-8f67-78536f06983c/TF4d5edb6c-5ded-4772-8f67-78536f06983c1aefc227_wac-56f5bf652a4d.xlsx",
+   "format": "xlsx",
+   "bytes": 303226,
+   "sha256": "3c730c12216bae6f1a7d0c948255aa22b09488f6a7d005ea205ad2f9e1c2c85d",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-06",
+   "file": "06-simple-corporate-gray-red-timesheet-invoice.xlsx",
+   "title": "Simple corporate gray & red timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "dc084f86-0d5e-4fb7-b923-861360dffd11",
+   "templateId": "dc084f86-0d5e-4fb7-b923-861360dffd11",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/4356546c-5ce7-4fab-9f0c-d102b2bfc9e3-TFdc084f86-0d5e-4fb7-b923-861360dffd11_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 20757,
+   "sha256": "dca285347933e000d3784ac5b8c2a0163d2bd94d8d4e492ea3d25aaa3e1751ec",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-07",
+   "file": "07-simple-corporate-green-yellow-standard-invoice.xlsx",
+   "title": "Simple corporate green & yellow standard invoice",
+   "family": "Invoicing",
+   "catalogId": "805eb306-05c4-45aa-adfd-5c971c754b7b",
+   "templateId": "805eb306-05c4-45aa-adfd-5c971c754b7b",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/232180a7-6039-43c2-9f80-9428efef1971-TF805eb306-05c4-45aa-adfd-5c971c754b7b_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 18205,
+   "sha256": "68f13ee2a950ba8ffe098720fbeea83343fdd412fa9c4f965610c339682784b5",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-08",
+   "file": "08-simple-basic-pink-blue-timesheet-invoice.xlsx",
+   "title": "Simple basic pink & blue timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "00412873-eaa9-4cf6-8490-2b8bb80e1366",
+   "templateId": "00412873-eaa9-4cf6-8490-2b8bb80e1366",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/405b4878-3c8e-4eef-b3a6-73c36c236df3-TF00412873-eaa9-4cf6-8490-2b8bb80e1366_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 720266,
+   "sha256": "0188d7748362514d46881e071592c54af59c9d26fa7ac9e4fc4e674a33126375",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-09",
+   "file": "09-finance-charge-invoice-basic.xlsx",
+   "title": "Finance charge invoice basic",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "a84a5db0-1196-4053-8287-9893d81a9b35",
+   "templateId": "TM04068890",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/a84a5db0-1196-4053-8287-9893d81a9b35/TFa84a5db0-1196-4053-8287-9893d81a9b35abc24d6c_wac-b498cce65994.xlsx",
+   "format": "xlsx",
+   "bytes": 12895,
+   "sha256": "07b45da6139ab80a3d08f1d2e099d4938da1855cacb97efdc14e85c9d3cffd30",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-10",
+   "file": "10-simple-basic-yellow-brown-timesheet-invoice.xlsx",
+   "title": "Simple basic yellow & brown timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "66a78e4f-b667-40d6-a308-31c4415c7b1e",
+   "templateId": "66a78e4f-b667-40d6-a308-31c4415c7b1e",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/66bea752-d2b1-499a-b9d9-22efa003c89c-TF66a78e4f-b667-40d6-a308-31c4415c7b1e_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 20422,
+   "sha256": "68e056b2758bc4f2462129efa8f6b651f5f0cccb26d8b2dc61a90c764ffcd265",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-11",
+   "file": "11-modern-corporate-blue-timesheet-invoice.xlsx",
+   "title": "Modern corporate blue timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "a7d282ae-3645-4e29-bbe2-01163fdb84f9",
+   "templateId": "a7d282ae-3645-4e29-bbe2-01163fdb84f9",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/5dd226a9-e941-40f1-a5fc-5023b4e5a1e6-TFa7d282ae-3645-4e29-bbe2-01163fdb84f9_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 18744,
+   "sha256": "d473f4d2e958c66002b128228823fc66e0136b63ff7fe80193800e20ef89b561",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-12",
+   "file": "12-finance-charge-invoice-simple.xlsx",
+   "title": "Finance charge invoice simple",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "753d155e-5efd-497c-816d-8a1458571426",
+   "templateId": "TM04068891",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/753d155e-5efd-497c-816d-8a1458571426/TF753d155e-5efd-497c-816d-8a14585714265cf94b2e_wac-db90d41ffe1f.xlsx",
+   "format": "xlsx",
+   "bytes": 20274,
+   "sha256": "063b3773b2760cf83efa815d13c3a1f3a772bf3baf539b981ca8da80fb3bf099",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-13",
+   "file": "13-profit-loss-statement.xlsx",
+   "title": "Profit loss statement",
+   "family": "Financial statements",
+   "catalogId": "b3a410cc-f521-44c8-a72e-ab39815d9b4e",
+   "templateId": "TM02802361",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/b3a410cc-f521-44c8-a72e-ab39815d9b4e/TFb3a410cc-f521-44c8-a72e-ab39815d9b4e0822a846_wac-0dd27a714bda.xlsx",
+   "format": "xlsx",
+   "bytes": 46704,
+   "sha256": "a3db0fce7956bf91b9a45d2fe32967b30d400ba63db07c08b3c81a0e44cbb8f4",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-14",
+   "file": "14-small-business-profit-and-loss-statement.xlsx",
+   "title": "Small business profit and loss statement",
+   "family": "Financial statements",
+   "catalogId": "798cbc44-0673-4488-a701-febf3c181247",
+   "templateId": "TM77986610",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/798cbc44-0673-4488-a701-febf3c181247/TF798cbc44-0673-4488-a701-febf3c1812470778c599_wac-d34001e8e3b4.xlsx",
+   "format": "xlsx",
+   "bytes": 78817,
+   "sha256": "db775ae82cff9bbb32cc54cfbc958dc38f015db35097ad465f1d145d32ed3733",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-15",
+   "file": "15-simple-basic-orange-timesheet-invoice.xlsx",
+   "title": "Simple basic orange timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "6b34d350-befa-4f86-8fa5-f36eb1673381",
+   "templateId": "6b34d350-befa-4f86-8fa5-f36eb1673381",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/777dcf0e-baf3-405e-acb2-a7652d409917-TF6b34d350-befa-4f86-8fa5-f36eb1673381_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 21127,
+   "sha256": "88b048178a8afd66754f24ae2a72965b3665aa8798a2c2a4ee2a757fa13d1a31",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-16",
+   "file": "16-balance-sheet.xlsx",
+   "title": "Balance sheet",
+   "family": "Financial statements",
+   "catalogId": "efbf4064-cbfc-4844-8c23-f685fc0d826d",
+   "templateId": "TM03934533",
+   "catalogTags": [
+    "content-type=xlsx-budget",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/efbf4064-cbfc-4844-8c23-f685fc0d826d/TFefbf4064-cbfc-4844-8c23-f685fc0d826da018fd66_wac-9db0b50647bd.xlsx",
+   "format": "xlsx",
+   "bytes": 29167,
+   "sha256": "6b4d70d3d301d7985117db71a1540ec4a8a879884ecb5739f64780a6ec052f68",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-17",
+   "file": "17-quickstart-guide-to-copilot-in-excel.xlsx",
+   "title": "Quickstart guide to Copilot in Excel",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "c6312fef-157b-4e9a-a4c2-a4065e7155b1",
+   "templateId": "c6312fef-157b-4e9a-a4c2-a4065e7155b1",
+   "catalogTags": [
+    "ContentType=excel",
+    "verticals=general",
+    "intent=general-purpose",
+    "content-type=excel",
+    "content-type=xlsx"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/manualWxpfTemplates/temp/en-us/TFc6312fef-157b-4e9a-a4c2-a4065e7155b1_wac-4ed90f7ef5a7.xlsx",
+   "format": "xlsx",
+   "bytes": 99641,
+   "sha256": "684296a097e4902d6b56a1c16e33e6b3dcd191964ea0de1921d802ebbbbcc38c",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-18",
+   "file": "18-check-register-ledger.xlsx",
+   "title": "Check register ledger",
+   "family": "Bookkeeping: registers and journals",
+   "catalogId": "709cb4e8-13bb-4f1a-b351-bd5a2db4b010",
+   "templateId": "TM33558258",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/709cb4e8-13bb-4f1a-b351-bd5a2db4b010/TF709cb4e8-13bb-4f1a-b351-bd5a2db4b0104c11c8e6_wac-fa7a516dc87e.xlsx",
+   "format": "xlsx",
+   "bytes": 19793,
+   "sha256": "97d5052f8f3da24b8b13d987eac97ad2018a06eefc414a262d7ec23b8802edf4",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-19",
+   "file": "19-statement-of-account.xlsx",
+   "title": "Statement of account",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "61090794-87f2-4569-a8cc-1d5636e69765",
+   "templateId": "TM16400646",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/61090794-87f2-4569-a8cc-1d5636e69765/TF61090794-87f2-4569-a8cc-1d5636e69765711ff134_wac-06e3dd505dd9.xlsx",
+   "format": "xlsx",
+   "bytes": 12505,
+   "sha256": "e6ca0d47c15da26d6e22efa36b50e85702ce5db434f0a3e33a173f80e8d700d5",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-20",
+   "file": "20-balance-sheet-simple.xlsx",
+   "title": "Balance sheet (simple)",
+   "family": "Financial statements",
+   "catalogId": "06f742fb-19ea-4913-8e10-8e6de4785e61",
+   "templateId": "TM16410219",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/06f742fb-19ea-4913-8e10-8e6de4785e61/TF06f742fb-19ea-4913-8e10-8e6de4785e61fe96031e_wac-403b14681489.xlsx",
+   "format": "xlsx",
+   "bytes": 32688,
+   "sha256": "e2d4cbb22eff559d732d495636c75f22918949802c341603d480a2861ea74721",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-21",
+   "file": "21-sales-receipt-with-logo.xlsx",
+   "title": "Sales receipt with logo",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "dde0026d-7e1b-4bc6-917e-56ceb12f1523",
+   "templateId": "TM78101481",
+   "catalogTags": [
+    "content-type=xlsx-receipt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=receipt"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/dde0026d-7e1b-4bc6-917e-56ceb12f1523/TFdde0026d-7e1b-4bc6-917e-56ceb12f152307d8b108_wac-884516354efc.xlsx",
+   "format": "xlsx",
+   "bytes": 30509,
+   "sha256": "154c22655104e64a1ff7a2651b81a142cf112c70f65ae58520ab4fe07824d1cd",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-22",
+   "file": "22-check-register-with-spending-summary.xlsx",
+   "title": "Check register with spending summary",
+   "family": "Bookkeeping: registers and journals",
+   "catalogId": "0447d9de-1de1-4935-a399-1f14b489e5b9",
+   "templateId": "TM00000043",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=general",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/0447d9de-1de1-4935-a399-1f14b489e5b9/TF0447d9de-1de1-4935-a399-1f14b489e5b93bda66cd_wac-6ccca27e7aeb.xlsx",
+   "format": "xlsx",
+   "bytes": 136304,
+   "sha256": "89b41692d3987d3c8ca70147a4bd144a9d210086dfc8d4be8ef368f5ab1d0a90",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-23",
+   "file": "23-back-to-school-checklist.xlsx",
+   "title": "Back to school checklist",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "a5bdc654-dbce-476c-a16c-da792ea5e547",
+   "templateId": "TM02930023",
+   "catalogTags": [
+    "content-type=xlsx-edu",
+    "content-type=excel",
+    "verticals=education",
+    "intent=checklist",
+    "season=fall",
+    "holiday=back-to-school-(northern-hemisphere)"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/a5bdc654-dbce-476c-a16c-da792ea5e547/TFa5bdc654-dbce-476c-a16c-da792ea5e547f39d1f44_wac-f6631590c174.xlsx",
+   "format": "xlsx",
+   "bytes": 18491,
+   "sha256": "9e0df1a4b2828fc7c4cf9da5165799bf7386958c727d042104a507f1bd2387a5",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-24",
+   "file": "24-monthly-bank-reconciliation.xlsx",
+   "title": "Monthly bank reconciliation",
+   "family": "Reconciliation",
+   "catalogId": "82757043-069e-479d-afa9-5db77eb9feda",
+   "templateId": "TM03783525",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=general",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/82757043-069e-479d-afa9-5db77eb9feda/TF82757043-069e-479d-afa9-5db77eb9feda5cecaf39_wac-cc404a9c1217.xlsx",
+   "format": "xlsx",
+   "bytes": 21541,
+   "sha256": "c31b7dfc7d60677bb963f1c14526c6b9a683fea3d0d0d00da182c34ea70a248b",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-25",
+   "file": "25-modern-corporate-green-standard-invoice.xlsx",
+   "title": "Modern corporate green standard invoice",
+   "family": "Invoicing",
+   "catalogId": "dc36fb40-1069-4f71-a49b-b2fa09abb6c1",
+   "templateId": "dc36fb40-1069-4f71-a49b-b2fa09abb6c1",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/4d255e5b-dcd1-4342-ab88-918c1a1e70aa-TFdc36fb40-1069-4f71-a49b-b2fa09abb6c1_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 19406,
+   "sha256": "988f3bdaa59103a61217778d10da83e2e6d85cbf0e559c29a246e1ea88958dd9",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-26",
+   "file": "26-simple-invoice.xlsx",
+   "title": "Simple invoice",
+   "family": "Invoicing",
+   "catalogId": "7c5c0318-8bc0-4ec9-8be3-2683dbf8adae",
+   "templateId": "TM03987161",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/7c5c0318-8bc0-4ec9-8be3-2683dbf8adae/TF7c5c0318-8bc0-4ec9-8be3-2683dbf8adae007ae15d_wac-0fed86f99f5b.xlsx",
+   "format": "xlsx",
+   "bytes": 36860,
+   "sha256": "3d0991a6af168d47e027bfacd7c61248625015b6308c66904ce294c6dcd6d4af",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-27",
+   "file": "27-simple-corporate-yellow-standard-invoice.xlsx",
+   "title": "Simple corporate yellow standard invoice",
+   "family": "Invoicing",
+   "catalogId": "e0e07448-d685-45e3-b844-7b8b077c1de6",
+   "templateId": "e0e07448-d685-45e3-b844-7b8b077c1de6",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/3696a883-1d53-4bd9-ae6a-a84e747ad0ea-TFe0e07448-d685-45e3-b844-7b8b077c1de6_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 19036,
+   "sha256": "c2f5801d319625f9dd983fb47e88bd2acaf357208f6dcaca1e539588436e2780",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-28",
+   "file": "28-back-to-school-planner.xlsx",
+   "title": "Back to School Planner",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "e6ae6c3f-7542-4b5a-80ce-d131a04ae548",
+   "templateId": "TM16400501",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=education",
+    "intent=planner"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/e6ae6c3f-7542-4b5a-80ce-d131a04ae548/TFe6ae6c3f-7542-4b5a-80ce-d131a04ae54880b3e4b5_wac-034cc1abfa54.xlsx",
+   "format": "xlsx",
+   "bytes": 142621,
+   "sha256": "f4cd9b0d72e7f69190f809474a8386568b44dcf7ec969f06f721a02ac6dc8ed0",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-29",
+   "file": "29-petty-cash-log.xlsx",
+   "title": "Petty cash log",
+   "family": "Bookkeeping: registers and journals",
+   "catalogId": "f83c7f04-1da3-48b2-854c-fc5db85c58be",
+   "templateId": "TM16400493",
+   "catalogTags": [
+    "content-type=xlsx-list",
+    "content-type=excel",
+    "verticals=business",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/f83c7f04-1da3-48b2-854c-fc5db85c58be/TFf83c7f04-1da3-48b2-854c-fc5db85c58beb29f2998_wac-260598eb64b8.xlsx",
+   "format": "xlsx",
+   "bytes": 18653,
+   "sha256": "c3765db97ad2def8fdce4649c0f8867529ae2851fc59b228faebb49c89d42cd9",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-30",
+   "file": "30-simple-corporate-purple-black-standard-invoice.xlsx",
+   "title": "Simple corporate purple & black standard invoice",
+   "family": "Invoicing",
+   "catalogId": "395984f7-f6bd-448f-8fb2-8127ff281a77",
+   "templateId": "395984f7-f6bd-448f-8fb2-8127ff281a77",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/5d403313-90ee-4703-a0ec-6dead38ede1d-TF395984f7-f6bd-448f-8fb2-8127ff281a77_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 18080,
+   "sha256": "31f8a963538205bd689cf42ce3b5ae687cba9e02fe91c98c0e4d451ba4048d32",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-31",
+   "file": "31-billing-statement-of-account.xlsx",
+   "title": "Billing statement of account",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "7b54c8ed-826b-4f2e-ba0d-8a6a01320836",
+   "templateId": "TM04035482",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/7b54c8ed-826b-4f2e-ba0d-8a6a01320836/TF7b54c8ed-826b-4f2e-ba0d-8a6a013208360f90e69f_wac-42d1b622cb56.xlsx",
+   "format": "xlsx",
+   "bytes": 17967,
+   "sha256": "76bbfc4e8e27f19dc49f81378a43efa4b885a85bd1a3b1f315b16fbb69498871",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-32",
+   "file": "32-event-planner-and-timeline.xlsx",
+   "title": "Event planner and timeline",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "c2b640a6-8ee1-4258-9669-a8ab0b41240f",
+   "templateId": "TM44917183",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=general",
+    "intent=planner",
+    "intent=timeline"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/c2b640a6-8ee1-4258-9669-a8ab0b41240f/TFc2b640a6-8ee1-4258-9669-a8ab0b41240f8a1eace0_wac-67297ebe40c5.xlsx",
+   "format": "xlsx",
+   "bytes": 107846,
+   "sha256": "b02ba57be37a34e2a49a08546f62b42ce7dd40ba99a15508cebf96a0e85a404c",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-33",
+   "file": "33-semester-at-a-glance.xlsx",
+   "title": "Semester at a glance",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "786cd45b-98d4-44dd-90fe-bfb117f42d16",
+   "templateId": "TM03987055",
+   "catalogTags": [
+    "content-type=xlsx-schedule",
+    "content-type=excel",
+    "verticals=education",
+    "intent=schedule"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/786cd45b-98d4-44dd-90fe-bfb117f42d16/TF786cd45b-98d4-44dd-90fe-bfb117f42d165d654839_wac-f9e91b636b1d.xlsx",
+   "format": "xlsx",
+   "bytes": 37201,
+   "sha256": "93fb6de82065c5d6ea291110309c23606e5e816efdb7ffb694c5de9cf1c15212",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-34",
+   "file": "34-billing-statement-simple.xlsx",
+   "title": "Billing statement (Simple)",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "75479e35-28fc-4549-9789-3ac958a55c2f",
+   "templateId": "TM89656079",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/75479e35-28fc-4549-9789-3ac958a55c2f/TF75479e35-28fc-4549-9789-3ac958a55c2fe1e1a7fe_wac-9b72ee16d29c.xlsx",
+   "format": "xlsx",
+   "bytes": 21082,
+   "sha256": "db0e365fcb293f6ca50ff9789381ccd231e06a5dfb956942d87291c099cd0c76",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-35",
+   "file": "35-modern-corporate-purple-black-timesheet-invoice.xlsx",
+   "title": "Modern corporate purple & black timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "0cd9a688-672a-433e-b120-43762e48bced",
+   "templateId": "0cd9a688-672a-433e-b120-43762e48bced",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/397ed698-d19b-424e-be00-78d2659d11a2-TF0cd9a688-672a-433e-b120-43762e48bced_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 18931,
+   "sha256": "bebe8f5ed9d8939c1a3d8e573e6df4b18fbe1b0391943506b75acece4b754006",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-36",
+   "file": "36-basic-balance-sheet.xlsx",
+   "title": "Basic balance sheet",
+   "family": "Financial statements",
+   "catalogId": "151ddd53-24bb-4f41-a3b0-d178e68734a2",
+   "templateId": "TM44461500",
+   "catalogTags": [
+    "content-type=xlsx-budget",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/151ddd53-24bb-4f41-a3b0-d178e68734a2/TF151ddd53-24bb-4f41-a3b0-d178e68734a252128ce0_wac-8ce1aa9dc57b.xlsx",
+   "format": "xlsx",
+   "bytes": 36040,
+   "sha256": "10ed91444bb8225847023678c40c10400cda8a6f116ce3103fff70d43671ba60",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-37",
+   "file": "37-simple-green-debit-note.xlsx",
+   "title": "Simple green debit note",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "14122818-fed0-4b3b-8eea-8a1209b68235",
+   "templateId": "14122818-fed0-4b3b-8eea-8a1209b68235",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/3ebb6226-0bf5-418f-9923-480fc87835f9-TF14122818-fed0-4b3b-8eea-8a1209b68235_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 21711,
+   "sha256": "82527b4ab0ca1b5d1aa3d0f4c2d5024bd137bb41cd0e2f01b82462b5b64add59",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-38",
+   "file": "38-check-register-with-transaction-codes.xlsx",
+   "title": "Check register with transaction codes",
+   "family": "Bookkeeping: registers and journals",
+   "catalogId": "2604dba6-4963-4903-be92-686e80b490a6",
+   "templateId": "TM03427367",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=general",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/2604dba6-4963-4903-be92-686e80b490a6/TF2604dba6-4963-4903-be92-686e80b490a63e66d3d2_wac-9ddfd0aa7180.xlsx",
+   "format": "xlsx",
+   "bytes": 19311,
+   "sha256": "fa51e3c5cb6b5df3b9c672a54433a84bebb078137306bad760f737f8d5404ab8",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-39",
+   "file": "39-modern-basic-purple-timesheet-invoice.xlsx",
+   "title": "Modern basic purple timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "87049c0b-0896-4f4c-a718-f79c2c8c1222",
+   "templateId": "87049c0b-0896-4f4c-a718-f79c2c8c1222",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/61bada52-c33a-4a82-b89d-1bd42dc9c6e4-TF87049c0b-0896-4f4c-a718-f79c2c8c1222_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 17520,
+   "sha256": "6c7382c09290173864ec4fcc3809e0e6344a06cb4a35ef6478dcb4f1e87e2c19",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-40",
+   "file": "40-simple-corporate-purple-standard-invoice.xlsx",
+   "title": "Simple corporate purple standard invoice",
+   "family": "Invoicing",
+   "catalogId": "3aa5a59d-8517-46db-9d4d-c3baf23ad26a",
+   "templateId": "3aa5a59d-8517-46db-9d4d-c3baf23ad26a",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/118c98bf-dca9-436d-a325-b6e3cf6379b1-TF3aa5a59d-8517-46db-9d4d-c3baf23ad26a_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 19277,
+   "sha256": "3dd9733ff08876bfc3c15fd205d7913263ca32cff48f07701b07d0bfee5356be",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-41",
+   "file": "41-invoice-with-finance-charge.xlsx",
+   "title": "Invoice with finance charge",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "e536ba1b-9723-4ef6-a885-9bc9f8c2e7a2",
+   "templateId": "TM04068888",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/e536ba1b-9723-4ef6-a885-9bc9f8c2e7a2/TFe536ba1b-9723-4ef6-a885-9bc9f8c2e7a24ef190a7_wac-cd1174e78a12.xlsx",
+   "format": "xlsx",
+   "bytes": 286589,
+   "sha256": "a4c6c07fbf92544ab4db77cbdaee87091ae068f9f6cc8c34ea8a54c2bcc51f2a",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-42",
+   "file": "42-expenses-calculator.xlsx",
+   "title": "Expenses calculator",
+   "family": "Expenses and bills",
+   "catalogId": "b273e96f-bb7d-47af-b69f-687e315f58d7",
+   "templateId": "TM03427588",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/b273e96f-bb7d-47af-b69f-687e315f58d7/TFb273e96f-bb7d-47af-b69f-687e315f58d70a550768_wac-f7e8c401fed2.xlsx",
+   "format": "xlsx",
+   "bytes": 37968,
+   "sha256": "c351f3d0a48ce12e4025f76d5b33db70d226eb76c30afd393259ab30e52eb287",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-43",
+   "file": "43-simple-gantt-chart.xlsx",
+   "title": "Simple Gantt chart",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "4bf6b793-490f-4623-84ca-c9c6251a91fc",
+   "templateId": "TM16400962",
+   "catalogTags": [
+    "content-type=xlsx-chart",
+    "content-type=excel",
+    "verticals=business",
+    "intent=chart"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/4bf6b793-490f-4623-84ca-c9c6251a91fc/TF4bf6b793-490f-4623-84ca-c9c6251a91fcccfc8a17_wac-90da771544e0.xlsx",
+   "format": "xlsx",
+   "bytes": 36798,
+   "sha256": "d65b8377a4209154a99d5861efca8f0341ba480afd073bfd47f2730eb9d8f7ea",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-44",
+   "file": "44-check-register-simple-design.xlsx",
+   "title": "Check register (simple design)",
+   "family": "Bookkeeping: registers and journals",
+   "catalogId": "7c132015-bf36-4226-9434-18c2f4825e4e",
+   "templateId": "TM16400632",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=general",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/7c132015-bf36-4226-9434-18c2f4825e4e/TF7c132015-bf36-4226-9434-18c2f4825e4eebb2ebd4_wac-ab459d731021.xlsx",
+   "format": "xlsx",
+   "bytes": 512216,
+   "sha256": "33f79cebbf70bad743414c30e0a8baed1c4aede30cd96aa2563ebc8ec55a1e47",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-45",
+   "file": "45-tax-expense-journal.xlsx",
+   "title": "Tax expense journal",
+   "family": "Bookkeeping: registers and journals",
+   "catalogId": "fcec5777-c2db-4f8e-a694-3837478afd18",
+   "templateId": "TM00000076",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "verticals=financial",
+    "verticals=general",
+    "intent=journal"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/fcec5777-c2db-4f8e-a694-3837478afd18/TFfcec5777-c2db-4f8e-a694-3837478afd18441a5918_wac-62e34c44c75b.xlsx",
+   "format": "xlsx",
+   "bytes": 30053,
+   "sha256": "88fc7e93858e3261eab9f198b18f332ae15b88c2a78a62a92c1efc01140c7b81",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-46",
+   "file": "46-simple-yellow-standard-invoice.xlsx",
+   "title": "Simple yellow standard invoice",
+   "family": "Invoicing",
+   "catalogId": "382be78b-81c8-4e48-920e-8458eee0faf9",
+   "templateId": "382be78b-81c8-4e48-920e-8458eee0faf9",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/fd2c923b-c722-497c-b466-4470179ec4c5-TF382be78b-81c8-4e48-920e-8458eee0faf9_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 17042,
+   "sha256": "6512b77b65492b3ae17110c0a72bc6d35f458f56c64e3bd3afb2d923cacb437a",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-47",
+   "file": "47-simple-olive-green-timesheet-invoice.xlsx",
+   "title": "Simple olive green timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "1fe9eebc-32cf-4a4f-b874-3f3d9d32c94b",
+   "templateId": "1fe9eebc-32cf-4a4f-b874-3f3d9d32c94b",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/cb28479c-e16b-40ae-8867-c9cbbf6dd473-TF1fe9eebc-32cf-4a4f-b874-3f3d9d32c94b_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 17714,
+   "sha256": "799f5b0fe365e81f989de281a5eff8d2e311698562c6c571e490ec88e85eff1e",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-48",
+   "file": "48-gantt-project-planner.xlsx",
+   "title": "Gantt project planner",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "8eab671c-2214-4ce4-b5ee-17b3ad09c5a1",
+   "templateId": "TM02887601",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=chart",
+    "intent=planner"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/8eab671c-2214-4ce4-b5ee-17b3ad09c5a1/TF8eab671c-2214-4ce4-b5ee-17b3ad09c5a1b6606b31_wac-1384b541709f.xlsx",
+   "format": "xlsx",
+   "bytes": 12044,
+   "sha256": "dde00e33a0ddb0f4d3cd1a913a40285aef2f4975415404766697e1ab9534ec68",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-49",
+   "file": "49-simple-purple-credit-note.xlsx",
+   "title": "Simple purple credit note",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "28f9c82a-2a06-4b40-8ea7-921e6611e843",
+   "templateId": "28f9c82a-2a06-4b40-8ea7-921e6611e843",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/5c756c6a-de0c-470a-87a6-51d9e685e2cc-TF28f9c82a-2a06-4b40-8ea7-921e6611e843_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 21175,
+   "sha256": "d80404a9de040eddf858ed74dfbf9895026309002e6428bb997add4beed91d3e",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-50",
+   "file": "50-basic-invoice.xlsx",
+   "title": "Basic invoice",
+   "family": "Invoicing",
+   "catalogId": "cc905cd8-698e-433e-b220-0a5133bbbe04",
+   "templateId": "TM00000042",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/cc905cd8-698e-433e-b220-0a5133bbbe04/TFcc905cd8-698e-433e-b220-0a5133bbbe04f2316950_wac-71aa224dec2e.xlsx",
+   "format": "xlsx",
+   "bytes": 18846,
+   "sha256": "1d35c3e91d28351c0787567582910532b9c4e5bd3a80fa434ec6ede3efee1dfa",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-51",
+   "file": "51-check-register.xlsx",
+   "title": "Check register",
+   "family": "Bookkeeping: registers and journals",
+   "catalogId": "af710e64-4bac-48e5-bff0-e1fb5f5b2e48",
+   "templateId": "TM10000141",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=general",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/af710e64-4bac-48e5-bff0-e1fb5f5b2e48/TFaf710e64-4bac-48e5-bff0-e1fb5f5b2e48ba5d2b7e_wac-330b11cb2107.xlsx",
+   "format": "xlsx",
+   "bytes": 264349,
+   "sha256": "dd08cfeeedb1dcb9dda09a980a9e01fff6ceec8b48d2d3981e276e03e834468a",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-52",
+   "file": "52-brainstorming-worksheet.xlsx",
+   "title": "Brainstorming worksheet",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "5909fd85-7da1-4e0d-bceb-2f64ada45741",
+   "templateId": "TM00000006",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/5909fd85-7da1-4e0d-bceb-2f64ada45741/TF5909fd85-7da1-4e0d-bceb-2f64ada45741c5a4adfc_wac-0efb14086f0c.xlsx",
+   "format": "xlsx",
+   "bytes": 225978,
+   "sha256": "0f81984ecaf3926cdca80b9a24a030f8d141425917b7fac20f3dcf9b1f9f7919",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-53",
+   "file": "53-invoices-tracker.xlsx",
+   "title": "Invoices tracker",
+   "family": "Accounts receivable statements, notes and receipts",
+   "catalogId": "64b96609-6948-4ff5-8b7f-72ce19565052",
+   "templateId": "TM16400626",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/64b96609-6948-4ff5-8b7f-72ce19565052/TF64b96609-6948-4ff5-8b7f-72ce195650528404c86e_wac-3a6f256428bb.xlsx",
+   "format": "xlsx",
+   "bytes": 18428,
+   "sha256": "5a0313fe92a30675b6ca47048ab612c83df044fd5c402cdd7ef39c47aa25a136",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-54",
+   "file": "54-business-expense-budget.xlsx",
+   "title": "Business expense budget",
+   "family": "Budgeting and forecasting",
+   "catalogId": "d14f83e2-f49d-4080-9e95-0bd4849fa63f",
+   "templateId": "TM04035489",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/d14f83e2-f49d-4080-9e95-0bd4849fa63f/TFd14f83e2-f49d-4080-9e95-0bd4849fa63f10bd17a5_wac-6d185d203a9f.xlsx",
+   "format": "xlsx",
+   "bytes": 97184,
+   "sha256": "f3a462783621ea3d1280f6639c78c8ac3811e3d4229e03ac2a94c2274d51febb",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-55",
+   "file": "55-income-statement-1-year.xlsx",
+   "title": "Income statement 1 year",
+   "family": "Financial statements",
+   "catalogId": "36836876-728a-4ad7-8de9-e6841d3954b2",
+   "templateId": "TM16410109",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/36836876-728a-4ad7-8de9-e6841d3954b2/TF36836876-728a-4ad7-8de9-e6841d3954b2815b31cf_wac-7a33f0431b1c.xlsx",
+   "format": "xlsx",
+   "bytes": 21617,
+   "sha256": "ddf0e6d2298471e998213ddf9a47b345a8ce1fa8e1cfa427313da121132cd7b4",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-56",
+   "file": "56-simple-blue-timesheet-invoice.xlsx",
+   "title": "Simple blue timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "a7392801-af11-49e2-be91-d7cc02fea0d1",
+   "templateId": "a7392801-af11-49e2-be91-d7cc02fea0d1",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/71d3545e-388c-4a4f-9de1-c85104d96aaa-TFa7392801-af11-49e2-be91-d7cc02fea0d1_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 17332,
+   "sha256": "7657cf2f766756bbbce8fb973a0d7cc26df173da08c59acfbfcb7d4354e908ec",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-57",
+   "file": "57-simple-basic-blue-standard-invoice.xlsx",
+   "title": "Simple basic blue standard invoice",
+   "family": "Invoicing",
+   "catalogId": "47877acf-d563-4d81-a724-6c6ac61acfc4",
+   "templateId": "47877acf-d563-4d81-a724-6c6ac61acfc4",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/2a132fa5-cd3e-49a6-9ed5-2aa42a8015f6-TF47877acf-d563-4d81-a724-6c6ac61acfc4_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 18675,
+   "sha256": "c3ee4173a4b6da1829396eb06fc52eab66a0552bc5f14c2655828c403bef30fc",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-58",
+   "file": "58-monthly-company-budget.xlsx",
+   "title": "Monthly company budget",
+   "family": "Budgeting and forecasting",
+   "catalogId": "354f6f67-c90f-42d7-bc0c-480e2eab0a95",
+   "templateId": "TM03458075",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/354f6f67-c90f-42d7-bc0c-480e2eab0a95/TF354f6f67-c90f-42d7-bc0c-480e2eab0a95b613bae4_wac-60aaa2391b64.xlsx",
+   "format": "xlsx",
+   "bytes": 37434,
+   "sha256": "47b2a99a67aa5bd6c206ca557ac01a075e28f390ff21e158e806baf25b4c9a96",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-59",
+   "file": "59-loan-amortization-schedule.xlsx",
+   "title": "Loan amortization schedule",
+   "family": "Fixed assets, loans and estates",
+   "catalogId": "51ec1b4d-92a5-4915-8d83-ea5155e0e4d0",
+   "templateId": "TM03986974",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=schedule"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/51ec1b4d-92a5-4915-8d83-ea5155e0e4d0/TF51ec1b4d-92a5-4915-8d83-ea5155e0e4d0aa5dddd6_wac-2ced8a80450f.xlsx",
+   "format": "xlsx",
+   "bytes": 36181,
+   "sha256": "5ea94b3f7713b6349ad29f13900f03f22b05fa98db4e209d4fcd43994eb32cf2",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-60",
+   "file": "60-simple-business-invoice.xlsx",
+   "title": "Simple business invoice",
+   "family": "Invoicing",
+   "catalogId": "94db67f1-b638-4ed2-a9a2-e77a9221d8db",
+   "templateId": "TM89113857",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=general",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/94db67f1-b638-4ed2-a9a2-e77a9221d8db/TF94db67f1-b638-4ed2-a9a2-e77a9221d8db3794e846_wac-fe962b22011d.xlsx",
+   "format": "xlsx",
+   "bytes": 19838,
+   "sha256": "b3fed0103224031313137c03b5040fd037991f2d9018dc97bb1750afde245147",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-61",
+   "file": "61-tournament-bracket-16-teams.xlsx",
+   "title": "Tournament bracket 16 teams",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "accfd8b5-8670-4935-8512-408a7f16b2eb",
+   "templateId": "TM16410137",
+   "catalogTags": [
+    "content-type=xlsx-fungame",
+    "content-type=excel",
+    "verticals=health-&-fitness",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/accfd8b5-8670-4935-8512-408a7f16b2eb/TFaccfd8b5-8670-4935-8512-408a7f16b2eb5a044468_wac-ba1394c907a4.xlsx",
+   "format": "xlsx",
+   "bytes": 28521,
+   "sha256": "076e8a7c51efe757903d8d4ead3072717a51c19d8681fce452255f8c294ff392",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-62",
+   "file": "62-bill-paid-tracker.xlsx",
+   "title": "Bill Paid Tracker",
+   "family": "Expenses and bills",
+   "catalogId": "85902f02-9d7c-4b6a-a1b3-2e2d4f2d0147",
+   "templateId": "TM16400945",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=general",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/85902f02-9d7c-4b6a-a1b3-2e2d4f2d0147/TF85902f02-9d7c-4b6a-a1b3-2e2d4f2d014775a05f5e_wac-ab412f91088c.xlsx",
+   "format": "xlsx",
+   "bytes": 19378,
+   "sha256": "a3a4026b4bf439e7670b4ef35f618783dc7a5836a85f1a1e39f6ea7b080a44bd",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-63",
+   "file": "63-modern-basic-black-yellow-standard-invoice.xlsx",
+   "title": "Modern basic black & yellow standard invoice",
+   "family": "Invoicing",
+   "catalogId": "e55254af-bc10-49d9-a949-f46859454147",
+   "templateId": "e55254af-bc10-49d9-a949-f46859454147",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/9e3b6bd3-dfca-4a0f-8da6-254564dab4b8-TFe55254af-bc10-49d9-a949-f46859454147_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 18834,
+   "sha256": "5f45356103c46ca93f77ba13940a9cc9c1f622832a926ac9b512e28bab6f8e72",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-64",
+   "file": "64-idea-planner-tasks.xlsx",
+   "title": "Idea planner (tasks)",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "684d3472-ad1c-4b10-b8e7-6f0757115700",
+   "templateId": "TM00000017",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=planner"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/684d3472-ad1c-4b10-b8e7-6f0757115700/TF684d3472-ad1c-4b10-b8e7-6f07571157007ddfb94a_wac-5854052dc5ec.xlsx",
+   "format": "xlsx",
+   "bytes": 21509,
+   "sha256": "9351637e7e81412d8ab131d279e8d7154cf3b7d9e43425f02b7316454977e4fd",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-65",
+   "file": "65-simple-black-purple-commercial-invoice.xlsx",
+   "title": "Simple black & purple commercial invoice",
+   "family": "Invoicing",
+   "catalogId": "0eed7676-b2f0-4b4b-9a44-093f37ae2b9b",
+   "templateId": "0eed7676-b2f0-4b4b-9a44-093f37ae2b9b",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/20ec6777-ec55-4a9d-a993-2d3ccb0b1fb5-TF0eed7676-b2f0-4b4b-9a44-093f37ae2b9b_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 19287,
+   "sha256": "942dd41b142df9a1bd521a513adb0a1fcb27dbbcfa039d46f2de91a7510033b5",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-66",
+   "file": "66-service-invoice-simple.xlsx",
+   "title": "Service invoice simple",
+   "family": "Invoicing",
+   "catalogId": "2d002d58-ebe1-4e32-9b01-838cd003d2cd",
+   "templateId": "TM00000031",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/2d002d58-ebe1-4e32-9b01-838cd003d2cd/TF2d002d58-ebe1-4e32-9b01-838cd003d2cd08c30d8e_wac-b4df54420820.xlsx",
+   "format": "xlsx",
+   "bytes": 29396,
+   "sha256": "3207a697d8a2c29ad3a3b384e3bb936ea2e32f580d0a6b63ef021d535afb9755",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-67",
+   "file": "67-colorful-sales-invoice.xlsx",
+   "title": "Colorful sales invoice",
+   "family": "Invoicing",
+   "catalogId": "ab23ef87-ea37-4022-a93d-41713d7a1e57",
+   "templateId": "TM10000142",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/ab23ef87-ea37-4022-a93d-41713d7a1e57/TFab23ef87-ea37-4022-a93d-41713d7a1e57fd7a0284_wac-7eb43bad646e.xlsx",
+   "format": "xlsx",
+   "bytes": 28916,
+   "sha256": "f606f8fb27c0a7f9f65d41d7abaa8beaf256fe87b6cf2f21fc4d0e2522cac3d9",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-68",
+   "file": "68-simple-green-black-timesheet-invoice.xlsx",
+   "title": "Simple green & black timesheet invoice",
+   "family": "Invoicing",
+   "catalogId": "b673b028-3b7b-410f-80bc-44d7fa5a1a09",
+   "templateId": "b673b028-3b7b-410f-80bc-44d7fa5a1a09",
+   "catalogTags": [
+    "content-type=excel",
+    "content-type=xlsx-invoice",
+    "content-type=op-template",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/uploadedfiles/uploads/087d74ff-2932-42b0-8e94-fb57422ec8bc-TFb673b028-3b7b-410f-80bc-44d7fa5a1a09_wac.xlsx",
+   "format": "xlsx",
+   "bytes": 23777,
+   "sha256": "23b7cae841dc845256788c8debb32714c297f835752ae06f67c299451a17fecf",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-69",
+   "file": "69-expense-tracker.xlsx",
+   "title": "Expense tracker",
+   "family": "Expenses and bills",
+   "catalogId": "6aab7182-eafe-4373-8c7c-ca9b212ff512",
+   "templateId": "TM22613637",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=general",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/6aab7182-eafe-4373-8c7c-ca9b212ff512/TF6aab7182-eafe-4373-8c7c-ca9b212ff5123aae1db5_wac-3d9ae9aa6563.xlsx",
+   "format": "xlsx",
+   "bytes": 26828,
+   "sha256": "759ca50fb010d1c6d6703e652808034b0a69307fd0b0dd80dae1e2e0e97ec39e",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-70",
+   "file": "70-check-register-with-chart.xlsx",
+   "title": "Check register with chart",
+   "family": "Bookkeeping: registers and journals",
+   "catalogId": "86466670-3e9e-4baa-a47b-7ddd073708d0",
+   "templateId": "TM02425924",
+   "catalogTags": [
+    "content-type=xlsx-chart",
+    "content-type=excel",
+    "verticals=general",
+    "intent=chart"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/86466670-3e9e-4baa-a47b-7ddd073708d0/TF86466670-3e9e-4baa-a47b-7ddd073708d0b0a09420_wac-0f3732a6279a.xlsx",
+   "format": "xlsx",
+   "bytes": 347253,
+   "sha256": "4becb8a0fee930466d1865e9f418d6d169050da24a635e356ab0a79e1e5d2c29",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-71",
+   "file": "71-basic-business-invoice.xlsx",
+   "title": "Basic business invoice",
+   "family": "Invoicing",
+   "catalogId": "0ed682bd-0050-4b54-8b50-e7842583290a",
+   "templateId": "TM89309507",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/0ed682bd-0050-4b54-8b50-e7842583290a/TF0ed682bd-0050-4b54-8b50-e7842583290a67a7c965_wac-42ef831969e3.xlsx",
+   "format": "xlsx",
+   "bytes": 11828,
+   "sha256": "4241317afb01ed98ac3023f6de84a9b25991bbbc5bfea4616ae578442834bb44",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-72",
+   "file": "72-cash-flow-statement.xlsx",
+   "title": "Cash flow statement",
+   "family": "Cash flow",
+   "catalogId": "b55730e7-4e7a-44bc-b0f3-ababbf53f223",
+   "templateId": "TM00000055",
+   "catalogTags": [
+    "content-type=xlsx-financmgmt",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/b55730e7-4e7a-44bc-b0f3-ababbf53f223/TFb55730e7-4e7a-44bc-b0f3-ababbf53f2231b5f28b4_wac-50744284f86d.xlsx",
+   "format": "xlsx",
+   "bytes": 149135,
+   "sha256": "8aaebea134fbd567820933e4d920842efb55309feb29887ccf669b89eb39fcad",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-73",
+   "file": "73-probate-inventory.xlsx",
+   "title": "Probate inventory",
+   "family": "Fixed assets, loans and estates",
+   "catalogId": "5c5a8ea5-d609-44ef-9363-bb0463409537",
+   "templateId": "TM33996222",
+   "catalogTags": [
+    "content-type=xlsx-invent",
+    "content-type=excel",
+    "verticals=general",
+    "intent=inventory"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/5c5a8ea5-d609-44ef-9363-bb0463409537/TF5c5a8ea5-d609-44ef-9363-bb0463409537361f2bc3_wac-87256e6fde64.xlsx",
+   "format": "xlsx",
+   "bytes": 72832,
+   "sha256": "302e39d9ea213dc554eb7a7fd8744b6083d7d4882158abf2046a76957d5f99e6",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-74",
+   "file": "74-small-business-cash-flow-projection.xlsx",
+   "title": "Small business cash flow projection",
+   "family": "Budgeting and forecasting",
+   "catalogId": "eb47068d-002e-4395-afa7-ffdfcff6fd55",
+   "templateId": "TM16410107",
+   "catalogTags": [
+    "content-type=xlsx-chart",
+    "content-type=excel",
+    "verticals=business",
+    "intent=budget"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/eb47068d-002e-4395-afa7-ffdfcff6fd55/TFeb47068d-002e-4395-afa7-ffdfcff6fd5553dcb90d_wac-044222eb0b4e.xlsx",
+   "format": "xlsx",
+   "bytes": 36776,
+   "sha256": "0a6407565096b28c96ba1143b2867bfe478bf81f2dd9f3af871b3cd916bafbec",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-75",
+   "file": "75-expense-report-basic.xlsx",
+   "title": "Expense report basic",
+   "family": "Expenses and bills",
+   "catalogId": "1abfc262-0c26-42c8-82d0-6d8c56f84e12",
+   "templateId": "TM66811421",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=report"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/1abfc262-0c26-42c8-82d0-6d8c56f84e12/TF1abfc262-0c26-42c8-82d0-6d8c56f84e127e10e6dd_wac-bd1922921eb6.xlsx",
+   "format": "xlsx",
+   "bytes": 20193,
+   "sha256": "fbe4e75285ab32dc6d3cc82db048f794be6b817026bdfe2a9ef1b5400be7ff8d",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-76",
+   "file": "76-simple-invoice-that-calculates-total.xlsx",
+   "title": "Simple invoice that calculates total",
+   "family": "Invoicing",
+   "catalogId": "ca9afd6a-d5ee-4cb2-8bb2-1fc9ebcac7f3",
+   "templateId": "TM16400410",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/ca9afd6a-d5ee-4cb2-8bb2-1fc9ebcac7f3/TFca9afd6a-d5ee-4cb2-8bb2-1fc9ebcac7f3910c9950_wac-1337f0738d42.xlsx",
+   "format": "xlsx",
+   "bytes": 18861,
+   "sha256": "de9973d41505f43589cdfbdb51e895e5f927260fbbd72c2ddfcaf4a533378c78",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-77",
+   "file": "77-project-tracker.xlsx",
+   "title": "Project tracker",
+   "family": "Not accounting (planners, trackers, guides)",
+   "catalogId": "70e92525-9158-4518-8a71-6eed0ff468bf",
+   "templateId": "TM02930041",
+   "catalogTags": [
+    "content-type=xlsx-pltracker",
+    "content-type=excel",
+    "verticals=business",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/70e92525-9158-4518-8a71-6eed0ff468bf/TF70e92525-9158-4518-8a71-6eed0ff468bf8b04d701_wac-b1e4102c978d.xlsx",
+   "format": "xlsx",
+   "bytes": 25837,
+   "sha256": "b38d057ca9a5e7f5afba3bdcfdd4e814a6922d9b46b12443ab28a932ec38d922",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-78",
+   "file": "78-personal-money-tracker.xlsx",
+   "title": "Personal money tracker",
+   "family": "Expenses and bills",
+   "catalogId": "8e54992a-21ae-407f-abd6-4e9fa8e102f0",
+   "templateId": "TM00000038",
+   "catalogTags": [
+    "content-type=xlsx-budget",
+    "content-type=excel",
+    "verticals=general",
+    "intent=tracker"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/8e54992a-21ae-407f-abd6-4e9fa8e102f0/TF8e54992a-21ae-407f-abd6-4e9fa8e102f0009df081_wac-184957cbc319.xlsx",
+   "format": "xlsx",
+   "bytes": 47486,
+   "sha256": "a57957bb335dccd85bc36e708ac37b98864d0ce5d047d1bb58688f62ea73da1b",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-79",
+   "file": "79-weekly-timesheet.xlsx",
+   "title": "Weekly timesheet",
+   "family": "Time and payroll",
+   "catalogId": "bf992aaa-e0f0-4d43-b441-c818d8b25e5f",
+   "templateId": "TM67403092",
+   "catalogTags": [
+    "content-type=xlsx-payroll",
+    "content-type=excel",
+    "verticals=business",
+    "intent=timesheet"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/bf992aaa-e0f0-4d43-b441-c818d8b25e5f/TFbf992aaa-e0f0-4d43-b441-c818d8b25e5fae47c0d2_wac-339c1a8cdb59.xlsx",
+   "format": "xlsx",
+   "bytes": 23878,
+   "sha256": "f6bd9aeeae0cb62ca1677270aac5eb956c7e341eba90bc0c6102707422f87efe",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  },
+  {
+   "id": "ms-acct-80",
+   "file": "80-sales-invoice-simple-design.xlsx",
+   "title": "Sales invoice (simple design)",
+   "family": "Invoicing",
+   "catalogId": "d7228cf7-c1a0-4072-b713-3f36e0e5ef13",
+   "templateId": "TM16410233",
+   "catalogTags": [
+    "content-type=xlsx-invoice",
+    "content-type=excel",
+    "verticals=business",
+    "intent=invoice"
+   ],
+   "download": "https://createcatalog.public.onecdn.static.microsoft/catalog-assets/en-us/d7228cf7-c1a0-4072-b713-3f36e0e5ef13/TFd7228cf7-c1a0-4072-b713-3f36e0e5ef1329cdddaa_wac-bdb9f3e74a03.xlsx",
+   "format": "xlsx",
+   "bytes": 20619,
+   "sha256": "f82fa8fd3bdd965f9e68275453203b074f240f6f7a7064dbaab74cedd8e14f1d",
+   "checksumMatchesCatalog": true,
+   "premium": false
+  }
+ ],
+ "nearDuplicates": {
+  "measure": "shared formulas and wording over all formulas and wording (Jaccard), 0 to 1; pairs of 0.8 or more",
+  "pairs": [
+   [
+    "ms-acct-07",
+    "ms-acct-25",
+    0.97
+   ],
+   [
+    "ms-acct-27",
+    "ms-acct-40",
+    0.88
+   ],
+   [
+    "ms-acct-30",
+    "ms-acct-63",
+    0.87
+   ],
+   [
+    "ms-acct-25",
+    "ms-acct-57",
+    0.8
+   ]
+  ],
+  "distinctDesigns": 76
+ }
+}

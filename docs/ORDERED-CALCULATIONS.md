@@ -277,11 +277,10 @@ not mapped back to the form; fixed). Its build expectation is looser than its na
   work onto it. Do not edit `reconstruct.ts` and `calc.ts` in both places at once.
 - No workbook data is committed. All fixtures are synthetic and built inside the tests.
 
-Macro recovery (separate, future): `engine/vba.ts` reads the VBA project statically (compound file, MS-OVBA
-decompression, module source). `engine/macros.ts` matches statements against known business patterns and keeps
-everything else as "not understood". Both are imported by `inspect.ts` but **never called**. The inventory records
-only that a VBA project exists, and there are no tests for either. Nothing executes macros. Wiring them in is its own
-piece of work, with its own tests, and is not part of this branch.
+Macro evidence was a separate piece of work and is now in place: see [MACROS.md](MACROS.md).
+
+Priority: on 80 real accounting workbooks, ordered steps matter to 12 and free none on their own. See
+[ACCOUNTING-BENCHMARK.md](ACCOUNTING-BENCHMARK.md).
 
 ## 8. Readiness assessment
 
@@ -296,7 +295,7 @@ piece of work, with its own tests, and is not part of this branch.
 | Ordered fold representation | **no** (proposal) | no | no | no | no |
 | VA Calculator as a working application | **no** | no | no | no | no |
 | Nebius as an interview provider | yes, on the Understanding screen | yes, real endpoint (wording only) | no | no | no |
-| Macro recovery | reader exists, not wired | no | no | no | no |
+| Macros read as evidence (never run or rebuilt) | yes | yes (synthetic) | n/a | no | no |
 
 Not claimed: that the VA Calculator is reconstructed; Excel compatibility (the VA results came from a Google Sheets
 export); real-world generalisation (the corpus and the fixtures here are synthetic).

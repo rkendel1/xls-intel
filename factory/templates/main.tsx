@@ -85,6 +85,8 @@ function show(v: any, f?: Pick<Field, "type">): string {
   if (typeof v === "boolean") return v ? "Yes" : "No";
   if (typeof v === "number") {
     if (f?.type === "currency") return group(v, 2);
+    // A calculated date arrives as the day number formulas count in; a time of day is its fraction.
+    if (f?.type === "date" && v >= 0 && v < 2958466) return show(new Date(Math.floor(v) * 86_400_000 - 2_209_161_600_000).toISOString().slice(0, 10), f);
     if (f?.type === "percent") return `${group(v * 100, Number.isInteger(Math.round(v * 10000) / 100) ? 0 : 2)}%`;
     if (Number.isInteger(v)) return group(v, 0);
     return group(v, Math.abs(v) < 1 ? 4 : 2).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");

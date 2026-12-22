@@ -15,7 +15,7 @@ import { decisions, type Decision } from "../assist/decisions.ts";
 import { validate } from "../assist/interview.ts";
 import { checkWording, parseWording, wordingInput, type Wording } from "../assist/wording.ts";
 import { inspect } from "../engine/inspect.ts";
-import { reconstruct } from "../engine/reconstruct.ts";
+import { understand } from "../engine/macro-evidence.ts";
 import { numToCol } from "../engine/refs.ts";
 import { api } from "../feltkit/_generated/api.js";
 
@@ -25,7 +25,7 @@ process.env.FELTKIT_CREDENTIAL_STANDIN = KEY;
 
 const read = (f: string) => new Uint8Array(readFileSync(new URL(`../${f}`, import.meta.url)));
 const COMMISSION = read("corpus/sales-commission.xlsx");
-const rec = reconstruct(inspect(COMMISSION, "sales-commission.xlsx"));
+const { rec } = understand(COMMISSION, "sales-commission.xlsx");
 const ds = decisions(rec);
 const asIs = (d: Decision): Wording => ({ id: d.id, observed: d.observed, ask: d.ask, matters: d.matters, evidence: [d.evidence[0]] });
 
@@ -161,7 +161,7 @@ test("a calculator SI cannot reproduce: two blocking decisions in plain words; w
     assert.deepEqual(blocks.map((d: any) => d.kind).sort(), ["missing-results", "ordered"]);
     for (const d of blocks) assert.doesNotMatch(`${d.observed} ${d.ask} ${d.matters}`, /\b[A-Z]\d+\b|=|ROUND/);
     const shown = blocks.find((d: any) => d.kind === "missing-results"), chain = blocks.find((d: any) => d.kind === "ordered");
-    assert.match(shown.observed, /Result shows 2 results .*including Overall/);
+    assert.match(shown.observed, /Result works out 2 results .*including Overall/);
     assert.match(shown.observed, /build up from one row to the next/);
     const approve = async () => { const s = await spec(); return ada.mutation(api.approvals.approve, { projectId, specVersion: s.version, specDigest: s.digest, acceptAssumptions: true }); };
     await assert.rejects(approve(), { code: "FAILED_PRECONDITION" });
@@ -199,8 +199,9 @@ test("a decision answers every finding behind it, once, and keeps what was asked
     const rule = before.decisions.find((d: any) => d.kind === "not-calculated");
     await assert.rejects(decide(rule.id, "explain"), { code: "INVALID_ARGUMENT" }, "it needs the owner's words");
     await decide(rule.id, "explain", "Tier comes from attainment");
-    const full = ((await ada.query(api.specs.get, { projectId })) as any).spec;
-    assert.equal(full.assumptions.filter((a: any) => a.resolution === "Must be calculated: Tier comes from attainment" && a.by === "answer").length, 2);
+    const held = (await interview()).decisions.find((d: any) => d.id === rule.id);
+    assert.deepEqual([held.standing.state, held.standing.choice, held.findings.length], ["held", "explain", 2]);
+    for (const q of held.findings) assert.equal(q.answer.text, "Must be calculated: Tier comes from attainment", "the owner's explanation is kept, and the application waits");
     await assert.rejects(decide(dup.id, "nope"), { code: "INVALID_ARGUMENT" });
     await assert.rejects(decide("made:up", "same"), { code: "NOT_FOUND" });
     await t.tenancy!.provision({ tenantId: tenant, principal: { id: "vic", type: "user" }, role: "viewer" }, "test");

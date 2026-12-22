@@ -1,10 +1,8 @@
 // Print a workbook's reconstruction: node scripts/reconstruct.ts <file>
 import { readFileSync } from "node:fs";
-import { inspect } from "../engine/inspect.ts";
-import { reconstruct } from "../engine/reconstruct.ts";
+import { understand } from "../engine/macro-evidence.ts";
 const file = process.argv[2];
-const inv = inspect(new Uint8Array(readFileSync(file)), file.split("/").pop()!);
-const r = reconstruct(inv);
+const { rec: r } = understand(new Uint8Array(readFileSync(file)), file.split("/").pop()!);
 console.log(r.stats);
 for (const f of r.findings) console.log(f.classification.padEnd(9), f.category.padEnd(13), f.title, "|", f.statement.slice(0, 220));
 console.log("--- unknowns");

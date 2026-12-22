@@ -2,7 +2,7 @@
 Builds a vbaProject.bin (an [MS-CFB] compound file holding an [MS-OVBA] VBA project) from module source text, so test
 workbooks can carry real macros without Excel. Used only to build fixtures; the macros are never run by anything.
 
-Checked against an independent reader (oletools' olevba) when the fixtures are built: see build_portfolio.py.
+Checked against an independent reader (oletools' olevba) when the fixtures are built: see build_macros.py.
 """
 import struct
 

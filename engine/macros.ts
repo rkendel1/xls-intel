@@ -33,6 +33,7 @@ export type MacroAction =
   | { type: "prompt"; text: string; line: number }
   | { type: "calls"; name: string; line: number }
   | { type: "unsafe"; what: string; line: number };
+/** `sheet` is absent when the code does not say which sheet: whichever is open, or one held in a variable. */
 export interface Ref { sheet?: string; range: string }
 
 export interface Procedure {
@@ -70,15 +71,16 @@ function statements(source: string): { line: number; text: string }[] {
   const raw = source.split("\n");
   const out: { line: number; text: string }[] = [];
   let buf = "", start = 0;
+  let hidden = 0; // attribute lines, which the VBA editor does not show: line numbers are the ones a person sees there
   for (let i = 0; i < raw.length; i++) {
     let l = raw[i];
-    if (/^\s*Attribute\s+VB_/i.test(l)) continue;
+    if (/^\s*Attribute\s+[\w.]*VB_/i.test(l)) { hidden++; continue; }
     // Strip a comment: ' outside a string, or Rem at the start.
     let inStr = false, cut = l.length;
     for (let k = 0; k < l.length; k++) { if (l[k] === '"') inStr = !inStr; else if (!inStr && l[k] === "'") { cut = k; break; } }
     l = l.slice(0, cut);
     if (/^\s*Rem\b/i.test(l)) l = "";
-    if (!buf) start = i + 1;
+    if (!buf) start = i + 1 - hidden;
     if (/\s_\s*$/.test(l)) { buf += l.replace(/\s_\s*$/, " "); continue; }
     buf += l;
     // Split on ":" outside strings, except ":=" (named arguments).
@@ -100,28 +102,39 @@ function statements(source: string): { line: number; text: string }[] {
 }
 
 const RANGE = /(?:(?:Sheets|Worksheets)\("([^"]+)"\)\.)?Range\("([^"]+)"\)|\[([A-Z]{1,3}\d+(?::[A-Z]{1,3}\d+)?)\]/i;
-function refOf(text: string, sheet: string | undefined): Ref | undefined {
-  const m = RANGE.exec(text);
-  if (!m) return undefined;
-  return { ...(m[1] ?? sheet ? { sheet: m[1] ?? sheet } : {}), range: (m[2] ?? m[3]).replace(/\$/g, "").toUpperCase() };
-}
-function refsOf(text: string, sheet: string | undefined): Ref[] {
+/** Where the code points. `at` is the open sheet, if known; `within` the sheet of the enclosing With, for ".Range(…)". */
+interface Where { at?: string; within?: string }
+function refsOf(text: string, w: Where): Ref[] {
   const out: Ref[] = [];
   const re = new RegExp(RANGE.source, "gi");
-  for (let m = re.exec(text); m; m = re.exec(text)) out.push({ ...(m[1] ?? sheet ? { sheet: m[1] ?? sheet } : {}), range: (m[2] ?? m[3]).replace(/\$/g, "").toUpperCase() });
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const dotted = !m[1] && text[m.index - 1] === ".";
+    // ".Range" belongs to the With; "ws.Range" to something the code holds in a variable, so its sheet is not known.
+    const sheet = m[1] ?? (!dotted ? w.at : m.index === 1 || /[\s(,=&+*/<>-]/.test(text[m.index - 2]) ? w.within : undefined);
+    out.push({ ...(sheet ? { sheet } : {}), range: (m[2] ?? m[3]).replace(/\$/g, "").toUpperCase() });
+  }
   return out;
 }
+const refOf = (text: string, w: Where): Ref | undefined => refsOf(text, w)[0];
+/** Longer statements than any person writes are not matched: the patterns below are not run on hostile input. */
+const MAX_STATEMENT = 2000;
 const strOf = (t: string) => /"((?:[^"]|"")*)"/.exec(t)?.[1].replace(/""/g, '"');
-const show = (r: Ref) => `${r.sheet ? `${r.sheet}!` : ""}${r.range}`;
+const show = (r: Ref) => (r.sheet ? `${r.sheet}!${r.range}` : `${r.range} (on a sheet the code does not name)`);
+/** Actions that only show something. Everything else changes the workbook, leaves it, or starts something that may. */
+const SHOWS = new Set<MacroAction["type"]>(["message"]);
 
-export function analyzeMacros(modules: VbaModule[], buttons: MacroButton[] = []): MacroAnalysis {
+/** `tabs`: the name on each sheet's tab, by the code name its module has. */
+export function analyzeMacros(modules: VbaModule[], buttons: MacroButton[] = [], tabs: Map<string, string> = new Map()): MacroAnalysis {
   const procedures: Procedure[] = [];
   for (const mod of modules) {
-    const docSheet = mod.type === "document" && !/^ThisWorkbook/i.test(mod.name) ? mod.name : undefined;
+    const docSheet = mod.type === "document" && !/^ThisWorkbook/i.test(mod.name) ? tabs.get(mod.name.toLowerCase()) ?? mod.name : undefined;
     const st = statements(mod.source);
     let cur: Procedure | undefined;
-    let sheet: string | undefined;
-    const ifs: { cond: string; line: number; msg?: string; exits: boolean; actionsAt: number }[] = [];
+    let sheet: Where = {};
+    const ifs: { cond: string; line: number; msg?: string; exits: boolean; branched: boolean; actionsAt: number }[] = [];
+    // Loops and Select Case: what is inside does not simply happen once.
+    const blocks: { text: string; line: number; actionsAt: number }[] = [];
+    const withs: (string | undefined)[] = [];
     for (const s of st) {
       const head = /^(?:(Public|Private|Friend)\s+)?(?:Static\s+)?(Sub|Function|Property\s+(?:Get|Let|Set))\s+(\w+)/i.exec(s.text);
       if (head && !cur) {
@@ -129,7 +142,8 @@ export function analyzeMacros(modules: VbaModule[], buttons: MacroButton[] = [])
         const ev = EVENTS[head[3].toLowerCase()];
         if (ev) cur.entry.push({ kind: "event", detail: `${docSheet ? `${docSheet}: ` : ""}${ev}` });
         else if (mod.type === "procedural" && !/^Private$/i.test(head[1] ?? "") && /^Sub$/i.test(head[2]) && !/\(\s*\w/.test(s.text.slice(head[0].length))) cur.entry.push({ kind: "macro-list", detail: "can be run from the Macros list" });
-        sheet = docSheet;
+        sheet = docSheet ? { at: docSheet } : {};
+        withs.length = 0; blocks.length = 0; ifs.length = 0;
         continue;
       }
       if (!cur) {
@@ -141,29 +155,46 @@ export function analyzeMacros(modules: VbaModule[], buttons: MacroButton[] = [])
       const t = s.text;
       const A = cur.actions;
       const push = (a: MacroAction) => A.push(a);
+      if (t.length > MAX_STATEMENT) { cur.notUnderstood.push({ line: s.line, text: `${t.slice(0, 160)}…` }); continue; }
       const unsafe = UNSAFE.find(([re]) => re.test(t));
       if (unsafe) { push({ type: "unsafe", what: unsafe[1], line: s.line }); continue; }
       // Sheet context.
-      const ctxSheet = /^(?:With\s+)?(?:Sheets|Worksheets)\("([^"]+)"\)(?:\.(?:Activate|Select))?\s*$/i.exec(t);
-      if (ctxSheet) { sheet = ctxSheet[1]; continue; }
+      const ctxSheet = /^(With\s+)?(?:Sheets|Worksheets)\("([^"]+)"\)(\.(?:Activate|Select))?\s*$/i.exec(t);
+      if (ctxSheet?.[3]) { sheet = { ...sheet, at: ctxSheet[2] }; continue; }
+      if (/^With\b/i.test(t)) { withs.push(sheet.within); sheet = { ...sheet, within: ctxSheet?.[2] }; continue; }
+      if (/^End With$/i.test(t)) { sheet = { ...sheet, within: withs.pop() }; continue; }
+      if (/^(?:For|Do|While|Select Case)\b/i.test(t)) { blocks.push({ text: t, line: s.line, actionsAt: A.length }); continue; }
+      if (/^(?:Next|Loop|Wend|End Select)\b/i.test(t)) {
+        const b = blocks.pop();
+        // Copying or deleting rows is what a loop over rows is for; anything else repeated or chosen by case is not
+        // described by its actions alone.
+        if (b && A.slice(b.actionsAt).some((a) => a.type !== "copy-rows" && a.type !== "delete-rows" && a.type !== "row-require" && !SHOWS.has(a.type))) cur.notUnderstood.push({ line: b.line, text: b.text.slice(0, 160) });
+        continue;
+      }
       // If … Then (block or single line).
       const iff = /^If\s+(.+?)\s+Then\s*(.*)$/i.exec(t);
       if (iff) {
-        ifs.push({ cond: iff[1], line: s.line, exits: false, actionsAt: A.length });
+        ifs.push({ cond: iff[1], line: s.line, exits: false, branched: / Else /i.test(` ${iff[2]} `), actionsAt: A.length });
         if (iff[2]) { for (const part of iff[2].split(" \u0001 ")) classify(part.trim(), s.line); closeIf(s.line); }
         continue;
       }
       if (/^End If$/i.test(t)) { closeIf(s.line); continue; }
+      if (/^Else(?:If\b.*)?$/i.test(t)) { const top = ifs[ifs.length - 1]; if (top) top.branched = true; continue; }
       classify(t, s.line);
 
       function closeIf(line: number) {
         const b = ifs.pop();
         if (!b) return;
-        if (!b.exits) { // a condition that does not stop the macro: record a row condition for copies inside it
-          const eq = /Cells\(\s*\w+\s*,\s*(\d+|"[A-Z]+")\s*\)(?:\.Value)?\s*=\s*"([^"]*)"|Range\("([A-Z]+)"\s*&\s*\w+\)(?:\.Value)?\s*=\s*"([^"]*)"/i.exec(b.cond);
-          if (eq) for (const a of A.slice(b.actionsAt)) if (a.type === "copy-rows") a.when = { column: (eq[1] ?? eq[3]).replace(/"/g, ""), equals: eq[2] ?? eq[4] };
+        const inside = A.slice(b.actionsAt).filter((a) => !SHOWS.has(a.type));
+        const lost = () => cur!.notUnderstood.push({ line: b.line, text: `If ${b.cond} Then …`.slice(0, 160) });
+        if (b.branched) { if (inside.length || b.exits) lost(); return; } // which branch does what is not recorded
+        if (!b.exits) { // a condition that does not stop the macro: kept on row copies, the one action that carries it
+          const eq = /^(?:(?:Sheets|Worksheets)\("[^"]+"\)|\w+)?\.?(?:Cells\(\s*\w+\s*,\s*(\d+|"[A-Z]+")\s*\)(?:\.Value)?\s*=\s*"([^"]*)"|Range\("([A-Z]+)"\s*&\s*\w+\)(?:\.Value)?\s*=\s*"([^"]*)")$/i.exec(b.cond.trim());
+          if (eq) for (const a of inside) if (a.type === "copy-rows") a.when = { column: (eq[1] ?? eq[3]).replace(/"/g, ""), equals: eq[2] ?? eq[4] };
+          if (inside.some((a) => a.type !== "copy-rows" || !eq)) lost();
           return;
         }
+        if (inside.length) { lost(); return; } // it does something before it stops
         // A check that stops the macro: a requirement or a threshold.
         const c = b.cond;
         const blank = /^(?:IsEmpty\((.+)\)|Len\((?:Trim\()?(.+?)\)?\)\s*=\s*0|(?:Trim\()?(.+?)\)?\s*=\s*""|(.+?)\s*=\s*vbNullString)$/i.exec(c);
@@ -188,7 +219,7 @@ export function analyzeMacros(modules: VbaModule[], buttons: MacroButton[] = [])
         const top = ifs[ifs.length - 1];
         if (/^Exit\s+(Sub|Function)$/i.test(t)) { if (top) top.exits = true; return; }
         const msg = /^MsgBox\s*\(?\s*(.+?)\)?\s*(?:,.*)?$/i.exec(t);
-        if (msg) { const text = strOf(msg[1]) ?? msg[1]; if (top) top.msg = text; push({ type: "message", text, line }); return; }
+        if (msg) { const text = strOf(t) ?? msg[1]; if (top) top.msg = text; push({ type: "message", text, line }); return; }
         const input = /InputBox\s*\(\s*"([^"]*)"/i.exec(t);
         if (input) { push({ type: "prompt", text: input[1], line }); return; }
         if (/CreateObject\("Outlook\.Application"\)|\.Send\b|MailItem|\.SendMail\b/i.test(t)) { push({ type: "email", line }); return; }
@@ -196,7 +227,7 @@ export function analyzeMacros(modules: VbaModule[], buttons: MacroButton[] = [])
         if (/\.PrintOut\b|\.PrintPreview\b/i.test(t)) { push({ type: "print", line }); return; }
         const file = /(Workbooks\.(Open|Add)|\.SaveAs\b|\.SaveCopyAs\b|\.Save\b|\.Close\b)/i.exec(t);
         if (file) { push({ type: "file", detail: file[1], line }); return; }
-        const copySheet = /(?:Sheets|Worksheets)\("([^"]+)"\)\.Copy\b/i.exec(t) ?? (/^ActiveSheet\.Copy\b/i.test(t) && sheet ? [t, sheet] : null);
+        const copySheet = /(?:Sheets|Worksheets)\("([^"]+)"\)\.Copy\b/i.exec(t) ?? (/^ActiveSheet\.Copy\b/i.test(t) && sheet.at ? [t, sheet.at] : null);
         if (copySheet) { push({ type: "copy-sheet", sheet: copySheet[1], line }); return; }
         if (/^(?:Sheets|Worksheets)\.Add\b/i.test(t)) { push({ type: "add-sheet", line }); return; }
         const nameSheet = /^(?:ActiveSheet|Sheets\(.+\)|Worksheets\(.+\))\.Name\s*=\s*(.+)$/i.exec(t);
@@ -222,6 +253,8 @@ export function analyzeMacros(modules: VbaModule[], buttons: MacroButton[] = [])
           else push({ type: "compute", ref: to, expr: v, line });
           return;
         }
+        // What a function works out is its result, never housekeeping.
+        if (cur!.kind !== "Sub" && t.toLowerCase().startsWith(cur!.name.toLowerCase()) && /^\w+\s*=/.test(t)) { cur!.notUnderstood.push({ line, text: t.slice(0, 160) }); return; }
         const call = /^(?:Call\s+)?(\w+)\s*(?:\(.*\))?$/i.exec(t);
         if (call && !HOUSEKEEPING.test(t) && !/^(End|Exit|Next|Loop|Wend|Else|DoEvents|Calculate)$/i.test(call[1])) { push({ type: "calls", name: call[1], line }); return; }
         if (HOUSEKEEPING.test(t)) return;
@@ -237,12 +270,13 @@ export function analyzeMacros(modules: VbaModule[], buttons: MacroButton[] = [])
     const p = procedures.find((x) => x.name.toLowerCase() === name.toLowerCase());
     if (p) p.entry.unshift({ kind: "button", detail: `the "${b.caption ?? name}" button on ${b.sheet}` });
   }
+  const called = new Set(procedures.flatMap((p) => p.actions.flatMap((a) => (a.type === "calls" ? [a.name.toLowerCase()] : []))));
   for (const p of procedures) {
     p.unsafe = p.actions.some((a) => a.type === "unsafe");
     p.external = p.unsafe || p.actions.some((a) => a.type === "email" || a.type === "file" || a.type === "print" || a.type === "pdf");
     const meaningful = p.actions.filter((a) => a.type !== "message" && a.type !== "calls");
     p.understanding = p.unsafe ? "unsupported" : p.notUnderstood.length === 0 ? "direct" : meaningful.length ? "partial" : "unsupported";
-    if (!p.entry.length) p.entry.push({ kind: "internal", detail: "called by other procedures" });
+    if (!p.entry.length) p.entry.push({ kind: "internal", detail: called.has(p.name.toLowerCase()) ? "called by other procedures" : "nothing that starts it was found" });
     p.explanation = explainProcedure(p);
   }
   return { modules: modules.map((m) => ({ name: m.name, type: m.type, lines: m.source.split("\n").filter((l) => l.trim() && !/^Attribute VB_/i.test(l)).length })), procedures, buttons };
@@ -281,7 +315,10 @@ export function explainProcedure(p: Procedure): string {
   }
   const msgs = p.actions.filter((a): a is Extract<MacroAction, { type: "message" }> => a.type === "message");
   if (msgs.length) parts.push(`shows ${msgs.map((m) => `"${m.text}"`).join(", ")}`);
-  const how = p.entry.map((e) => e.kind === "button" ? `When ${e.detail} is pressed` : e.kind === "event" ? cap(e.detail) : e.kind === "macro-list" ? "When run" : "When called").join("; or ");
-  return `${how}, ${p.name} ${parts.length ? parts.join(", then ") : "does nothing that could be recognised"}.${p.notUnderstood.length ? ` ${p.notUnderstood.length} statement${p.notUnderstood.length === 1 ? " was" : "s were"} not understood (line${p.notUnderstood.length === 1 ? "" : "s"} ${p.notUnderstood.map((n) => n.line).join(", ")}).` : ""}`;
+  const said = parts.filter((x, i) => x !== parts[i - 1]);
+  // Anything on the Macros list can be run from there; say so only when nothing else starts it.
+  const starts = p.entry.some((e) => e.kind === "button") ? p.entry.filter((e) => e.kind !== "macro-list") : p.entry;
+  const how = starts.map((e) => e.kind === "button" ? `When ${e.detail} is pressed` : e.kind === "event" ? cap(e.detail) : e.kind === "macro-list" ? "When run" : "When called").map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(", or ");
+  return `${how}, ${p.name} ${said.length ? said.join(", then ") : "does nothing SI recognises"}.${p.notUnderstood.length ? ` ${p.notUnderstood.length} statement${p.notUnderstood.length === 1 ? " was" : "s were"} not understood (line${p.notUnderstood.length === 1 ? "" : "s"} ${p.notUnderstood.slice(0, 12).map((n) => n.line).join(", ")}${p.notUnderstood.length > 12 ? ", …" : ""}), so this description is incomplete.` : ""}`;
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

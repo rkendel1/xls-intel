@@ -110,6 +110,7 @@ export function Understanding({ projectId, v }: { projectId: string; v: any }) {
   const card = (d: Shown) => <DecisionCard key={d.id} d={d} projectId={projectId}>{d.findings.map((q) => <Question key={q.id} q={q} projectId={projectId} />)}</DecisionCard>;
   const s = (spec.data as any)?.spec;
   const rows = (name: string) => s?.migration.entities.find((m: any) => m.entity === name)?.rows;
+  const macros = all.filter((f) => f.category === "macro");
   const notable = all.filter((f) => NOTABLE.has(f.category)).slice(0, 6);
   return (
     <div className="section">
@@ -149,6 +150,12 @@ export function Understanding({ projectId, v }: { projectId: string; v: any }) {
           <h2>Worth knowing about your spreadsheet</h2>
           <ul className="small" style={{ margin: 0 }}>{notable.map((f) => <li key={f.id}>{f.title}</li>)}</ul>
         </div>
+      ) : null}
+
+      {macros.length ? (
+        <More summary={`What the macros do, read without running them (${macros.length})`}>
+          <div className="panel">{macros.map((f) => <FindingRow key={f.id} f={f} projectId={projectId} />)}</div>
+        </More>
       ) : null}
 
       <More summary={`Everything we found, with the cells behind it (${all.length})`}>

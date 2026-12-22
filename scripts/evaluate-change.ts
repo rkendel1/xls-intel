@@ -7,16 +7,15 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { streamGeneration } from "@appport/services";
-import { inspect } from "../engine/inspect.ts";
-import { reconstruct } from "../engine/reconstruct.ts";
+import { understand } from "../engine/macro-evidence.ts";
 import { applyChange, buildSpec } from "../engine/spec.ts";
 import { changeInput, changeRequest, checkChange, parseChange } from "../assist/change.ts";
 
 const MODEL = process.env.ASSIST_MODEL ?? "claude-opus-5-5";
 const key = process.env.BENCH_API_KEY;
 if (!key) { console.error("BENCH_API_KEY is not set"); process.exit(2); }
-const inv = inspect(new Uint8Array(readFileSync("fixtures/timesheet.xlsx")), "timesheet.xlsx");
-const { spec } = buildSpec(reconstruct(inv));
+const { inv, rec } = understand(new Uint8Array(readFileSync("fixtures/timesheet.xlsx")), "timesheet.xlsx");
+const { spec } = buildSpec(rec);
 const CASES = [
   { name: "mileage", description: "Add a mileage section to the timesheet. Employees should enter the date, destination, business purpose, and miles driven. Include mileage in the weekly summary, but keep it separate from billable hours. Managers must approve mileage before it appears in the final report." },
   { name: "task-notes", description: "Each line of a timesheet should also say what task was worked on, in a few words." },
